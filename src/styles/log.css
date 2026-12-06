@@ -113,14 +113,6 @@ button.sd:hover .sd-stack i:not(.is-off){transform:scaleX(1.12)}
 
 .rows li{animation:log-rise .32s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*22ms)}
 
-.foot{border-top:1px solid var(--ln);padding:calc(25px*var(--dn,1)) 0 calc(45px*var(--dn,1));font-size:14px;color:var(--faint)}
-.foot .wrap{display:flex;gap:calc(28px*var(--dn,1));flex-wrap:wrap;align-items:center}
-.foot b{color:var(--ink);font-weight:650}
-.foot a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
-.foot a:hover{color:var(--ink)}
-.foot .soc{display:flex;gap:2px}
-.foot .soc a{justify-content:center}
-.foot .r{margin-left:auto;display:flex;gap:calc(22px*var(--dn,1));flex-wrap:wrap}
 
 @media (max-width:1080px){
   .lead-in{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:calc(40px*var(--dn,1))}
@@ -170,7 +162,6 @@ button.sd:hover .sd-stack i:not(.is-off){transform:scaleX(1.12)}
   .gap{padding:0;margin-top:calc(14px*var(--dn,1))}
   .gap::before{content:"";flex:1;border-top:1px dashed var(--ln2)}
   .end{padding:calc(20px*var(--dn,1)) 0 0;margin-top:calc(12px*var(--dn,1))}
-  .foot .r{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){
   .rows li{animation:none}

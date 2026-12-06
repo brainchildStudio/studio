@@ -36,3 +36,26 @@ main:focus{outline:none}
 /* 홈의 토큰 놀이터 자리 */
 .play-wait{min-height:60vh}
 }
+
+/* 바닥줄 (모든 화면 공용, Footer.tsx) */
+.sf{border-top:1px solid var(--ln);margin-top:calc(40px*var(--dn,1));padding:calc(48px*var(--dn,1)) 0 calc(28px*var(--dn,1));font-size:14px;color:var(--mut)}
+.sf-in{max-width:1304px;margin:0 auto;padding:0 32px}
+.sf-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.sf .sf-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:-.02em;color:var(--ink)}
+.sf-logo i{display:flex;gap:2px;height:16px}
+.sf-logo i b{width:3px;border-radius:2px;background:var(--w)}
+.sf-brand p{margin:6px 0 0;color:var(--mut)}
+.sf-col{display:flex;flex-direction:column;align-items:flex-start}
+.sf h2{margin:0 0 6px;font-family:inherit;font-size:14px;font-weight:650;color:var(--ink);letter-spacing:0;line-height:44px}
+.sf h3{margin:10px 0 0;font-family:inherit;font-size:12px;font-weight:500;color:var(--faint);letter-spacing:0}
+.sf-col a,.sf-col .sf-txt{display:inline-flex;align-items:center;min-height:40px;color:var(--mut)}
+.sf a:hover{color:var(--ink)}
+.sf-bot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:calc(36px*var(--dn,1));padding-top:16px;border-top:1px solid var(--ln);color:var(--faint);font-size:13px}
+.sf-soc{display:flex;gap:2px}
+.sf-soc a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--mut)}
+@media (max-width:899px){
+  .sf-in{padding:0 20px}
+  .sf-top{grid-template-columns:1fr 1fr;gap:8px 24px}
+  .sf-brand{grid-column:1/-1;margin-bottom:12px}
+  .sf-col:last-child{grid-column:1/-1}
+}

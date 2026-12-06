@@ -113,14 +113,6 @@ a.lk:hover .arr{color:var(--ink)}
 .mail-b{display:flex;justify-content:center;gap:calc(10px*var(--dn,1));margin-top:calc(40px*var(--dn,1));flex-wrap:wrap}
 .mail-b .btn{min-width:132px}
 
-.foot{border-top:1px solid var(--ln);padding:calc(25px*var(--dn,1)) 0 calc(45px*var(--dn,1));font-size:14px;color:var(--faint)}
-.foot .wrap{display:flex;gap:calc(28px*var(--dn,1));flex-wrap:wrap;align-items:center}
-.foot b{color:var(--ink);font-weight:650}
-.foot a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
-.foot a:hover{color:var(--ink)}
-.foot .soc{display:flex;gap:2px}
-.foot .soc a{justify-content:center}
-.foot .r{margin-left:auto;display:flex;gap:calc(22px*var(--dn,1));flex-wrap:wrap}
 
 @media (max-width:1180px){
   .intro .wrap{grid-template-columns:minmax(0,1fr) 360px;gap:calc(40px*var(--dn,1))}
@@ -157,7 +149,6 @@ a.lk:hover .arr{color:var(--ink)}
   .mail{padding:calc(72px*var(--dn,1)) 0 calc(80px*var(--dn,1));text-align:left}
   .mail-b{justify-content:flex-start;margin-top:calc(28px*var(--dn,1))}
   .mail-b .btn{flex:1}
-  .foot .r{margin-left:0}
 }
 @media (prefers-reduced-motion:no-preference){
   .loop i{animation:about-back 3.6s cubic-bezier(.5,0,.3,1) 1.2s infinite}

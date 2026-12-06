@@ -8,7 +8,7 @@ import radar from './works/radar.ts';
 
 export const SITE = 'https://www.brainchild.studio';
 export const SITE_NAME = 'BrainChild Studio';
-export const MAIL = 'brainchild.idea@gmail.com';
+export const MAIL = 'hello@brainchild.works';
 
 export const WORKS: Work[] = [kiln, harness, ttm, pinch, radar];
 
