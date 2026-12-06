@@ -1,0 +1,113 @@
+/* 문서 md 를 읽는 순수 함수. 브라우저(Vite glob)와 빌드 스크립트(fs)가 같이 쓴다 */
+import type { L, Lang } from '../types.ts';
+
+export interface Doc {
+  group: string;
+  slug: string;
+  path: string;
+  order: number;
+  title: string;
+  /* 목차에 쓰는 짧은 이름. 없으면 title */
+  nav: string;
+  /* 목차에서 묶는 작은 제목 (작업 이름 등) */
+  section?: string;
+  summary: string;
+  body: string;
+  raw: string;
+}
+
+export interface DocGroup {
+  id: string;
+  name: L;
+}
+
+/* 목차 묶음과 순서. 문서를 더할 때는 docs/<묶음>/<slug>.md 한 파일만 만든다 */
+export const GROUPS: DocGroup[] = [
+  { id: 'start', name: { en: 'Start Here', ko: '시작' } },
+  { id: 'works', name: { en: 'Works', ko: '작업' } },
+  { id: 'tools', name: { en: 'Tools', ko: '도구' } },
+  { id: 'skills', name: { en: 'Studio Skills', ko: 'Studio Skills' } },
+  { id: 'guides', name: { en: 'Guides', ko: '가이드' } },
+  { id: 'recipes', name: { en: 'Recipes', ko: '레시피' } },
+  { id: 'faq', name: { en: 'FAQ', ko: 'FAQ' } }
+];
+
+export function parseDoc(group: string, slug: string, raw: string): Doc {
+  const m = /^---\n([\s\S]*?)\n---\n?/.exec(raw);
+  const meta: Record<string, string> = {};
+  if (m) {
+    for (const line of m[1].split('\n')) {
+      const i = line.indexOf(':');
+      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+  }
+  const title = meta.title ?? slug;
+  return {
+    group,
+    slug,
+    path: `/docs/${group}/${slug}`,
+    order: Number(meta.order ?? 99),
+    title,
+    nav: meta.nav ?? title,
+    section: meta.section,
+    summary: meta.summary ?? '',
+    body: (m ? raw.slice(m[0].length) : raw).trim(),
+    raw
+  };
+}
+
+/* 파일 목록(경로 → 원문)에서 언어별 문서 목록을 만든다. 한국어 짝이 없으면 영어로 채운다 */
+export function buildDocs(files: Record<string, string>): Record<Lang, Doc[]> {
+  const en: Doc[] = [];
+  const ko = new Map<string, Doc>();
+  for (const [file, raw] of Object.entries(files)) {
+    const m = /([a-z0-9-]+)\/([a-z0-9-]+?)(\.ko)?\.md$/.exec(file);
+    if (!m) continue;
+    const doc = parseDoc(m[1], m[2], raw);
+    if (m[3]) ko.set(doc.path, doc);
+    else en.push(doc);
+  }
+  const rank = (d: Doc) => {
+    const g = GROUPS.findIndex((x) => x.id === d.group);
+    return (g < 0 ? GROUPS.length : g) * 1000 + d.order;
+  };
+  en.sort((a, b) => rank(a) - rank(b) || a.slug.localeCompare(b.slug));
+  return { en, ko: en.map((d) => ko.get(d.path) ?? d) };
+}
+
+export interface Heading {
+  depth: 2 | 3;
+  text: string;
+  id: string;
+}
+
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[`*[\]()]/g, '')
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+
+/* 본문의 ## 과 ### (코드 블록 안은 뺀다) */
+export function headings(body: string): Heading[] {
+  const out: Heading[] = [];
+  let code = false;
+  for (const line of body.split('\n')) {
+    if (line.startsWith('```')) code = !code;
+    if (code) continue;
+    const m = /^(##|###) (.+)$/.exec(line);
+    if (m) out.push({ depth: m[1].length as 2 | 3, text: m[2].replace(/[`*]/g, ''), id: slugify(m[2]) });
+  }
+  return out;
+}
+
+/* 검색과 llms.txt 에 쓰는 글만 남긴 본문 */
+export const plain = (body: string) =>
+  body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*`|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();

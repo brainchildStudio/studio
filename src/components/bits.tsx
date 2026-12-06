@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { Work } from '../content/types.ts';
+import type { L, Work } from '../content/types.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 
@@ -33,7 +33,17 @@ export async function copyText(text: string) {
 }
 
 /* 누르면 잠깐 「복사됨」 으로 바뀌는 버튼 */
-export function CopyButton({ text, className, onCopied }: { text: string; className: string; onCopied?: () => void }) {
+export function CopyButton({
+  text,
+  className,
+  onCopied,
+  label
+}: {
+  text: string;
+  className: string;
+  onCopied?: () => void;
+  label?: L;
+}) {
   const { t } = useLang();
   const [ok, setOk] = useState(false);
   const timer = useRef(0);
@@ -50,7 +60,7 @@ export function CopyButton({ text, className, onCopied }: { text: string; classN
         });
       }}
     >
-      {t(ok ? UI.copied : UI.copy)}
+      {t(ok ? UI.copied : (label ?? UI.copy))}
     </button>
   );
 }
