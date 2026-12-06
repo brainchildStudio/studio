@@ -52,7 +52,8 @@ export function parseDoc(group: string, slug: string, raw: string): Doc {
     section: meta.section,
     summary: meta.summary ?? '',
     body: (m ? raw.slice(m[0].length) : raw).trim(),
-    raw
+    /* 화면에만 끼우는 조각 표시(::이름::)는 원본 내려받기에서 뺀다 */
+    raw: raw.replace(/^::[\w-]+::\n+/gm, '')
   };
 }
 
@@ -106,6 +107,7 @@ export function headings(body: string): Heading[] {
 export const plain = (body: string) =>
   body
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^::[\w-]+::$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[#>*`|]/g, ' ')

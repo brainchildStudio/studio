@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CopyButton } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
@@ -107,7 +107,7 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
             <h1>{doc.title}</h1>
             {doc.summary && <p className="d-sum">{doc.summary}</p>}
             <div className="d-body">
-              <Markdown body={doc.body} href={href} />
+              <Markdown body={doc.body} href={href} embeds={EMBEDS} />
             </div>
             <div className="d-act">
               <CopyButton className="btn" text={doc.raw} label={{ en: 'Copy page as Markdown', ko: '마크다운으로 복사' }} />
@@ -149,6 +149,16 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
     </>
   );
 }
+
+const Layers = lazy(() => import('../tokens/ui/Layers.tsx').then((m) => ({ default: m.Layers })));
+/* 문서 본문의 ::이름:: 자리에 들어가는 블록 */
+const EMBEDS = {
+  'living-tokens': (
+    <Suspense fallback={null}>
+      <Layers />
+    </Suspense>
+  )
+};
 
 export default function Docs() {
   const { group, slug } = useParams();
