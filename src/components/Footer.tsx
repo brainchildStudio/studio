@@ -57,7 +57,6 @@ export function Footer({ rss }: { rss?: boolean }) {
             <a href={'mailto:' + MAIL}>{MAIL}</a>
             <h3>{t(COPY.elsewhere)}</h3>
             <a href="https://apps.brainchild.studio">{t(UI.apps)}</a>
-            <a href="https://work.brainchild.kr">{t(UI.past)}</a>
           </div>
         </div>
         <div className="sf-bot">
