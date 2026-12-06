@@ -8,4 +8,16 @@ h1,h2,h3,.nums b,.head-n,.tile-n,.sp-h,.gn-logo,.logo{font-family:var(--disp)}
 .hero h1{letter-spacing:-.03em;word-spacing:.08em}
 h1,h2,.band h2,.sec-h h2,.head-n,.sp-h{word-spacing:.06em}
 .nums b{letter-spacing:-.03em}
+/* 밝은 테마에서만 달라지는 몇 곳. 어두운 기본값은 시안 그대로 둔다 */
+&[data-theme="light"]{
+  .btn-solid:hover,a.tool-b:hover{background:color-mix(in oklab,var(--ink) 84%,var(--bg))}
+  .top{--gn-pv:var(--s2)}
+  .top.is-float .top-bar,.top.is-open .top-bar,.gn-menu{box-shadow:0 0 0 1px var(--ln),0 18px 40px -18px rgb(16 18 22/.28)}
+}
+/* 모션 다이얼이 꺼짐이면 움직임 없음 */
+&[data-motion="off"] *,&[data-motion="off"] *::before,&[data-motion="off"] *::after{transition:none!important;animation:none!important}
+/* 홈의 토큰 놀이터 자리 */
+.playsec{padding:0 0 calc(112px*var(--dn,1))}
+.playsec .lt.play{margin-top:calc(44px*var(--dn,1));padding-top:0}
+.play-wait{min-height:60vh}
 }

@@ -4,11 +4,13 @@ import { WORKS, workPath } from '../content/index.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import type { Work } from '../content/types.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { useTokens } from '../tokens/useTokens.ts';
 import { WorkIcon } from './bits.tsx';
 
 /* 공용 상단 바: 스크롤하면 떠 있는 알약으로 줄고, Works 메뉴에 작업과 미리보기, 좁은 폭에서는 버튼 하나로 접힘 */
 export function TopBar() {
   const { lang, setLang, t, href } = useLang();
+  const { panelOpen, setPanelOpen, isDefault } = useTokens();
   const loc = useLocation();
   const section = loc.pathname.split('/')[1] ?? '';
   const cur = section === 'works' ? WORKS.find((w) => workPath(w) === loc.pathname.replace(/\/$/, '')) : undefined;
@@ -142,6 +144,16 @@ export function TopBar() {
               KO
             </button>
           </div>
+          <button
+            type="button"
+            className={'tk-btn' + (isDefault ? '' : ' is-set')}
+            aria-expanded={panelOpen}
+            aria-controls="token-panel"
+            onClick={() => setPanelOpen(!panelOpen)}
+          >
+            <i aria-hidden="true" />
+            Tokens
+          </button>
           <button
             ref={burger}
             type="button"

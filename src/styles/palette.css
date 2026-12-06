@@ -1,16 +1,16 @@
 /* 검색·명령 팔레트. 어느 화면에서나 뜬다 */
 html:root{
 .pal{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;padding:12vh 20px 20px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.pal-box{width:100%;max-width:620px;max-height:min(560px,76vh);display:flex;flex-direction:column;border-radius:16px;border:1px solid var(--ln2);background:var(--s1);box-shadow:0 24px 80px rgba(0,0,0,.45);overflow:hidden}
+.pal-box{width:100%;max-width:620px;max-height:min(560px,76vh);display:flex;flex-direction:column;border-radius:calc(16px*var(--r,1));border:1px solid var(--ln2);background:var(--s1);box-shadow:0 24px 80px rgba(0,0,0,.45);overflow:hidden}
 .pal-in{display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;height:56px;border-bottom:1px solid var(--ln);color:var(--faint);flex:none}
 .pal-in svg{width:16px;height:16px;flex:none}
 .pal-in input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:16px}
 .pal-in input::placeholder{color:var(--faint)}
-.pal-x{height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--ln2);font-family:var(--mono);font-size:11px;color:var(--faint)}
+.pal-x{height:26px;padding:0 8px;border-radius:calc(7px*var(--r,1));border:1px solid var(--ln2);font-family:var(--mono);font-size:11px;color:var(--faint)}
 .pal-x:hover{color:var(--ink)}
 .pal-list{overflow-y:auto;padding:8px;display:grid;gap:2px}
 .pal-none{padding:22px 12px;font-size:14px;color:var(--faint);margin:0}
-.pal-it{display:flex;align-items:flex-start;gap:14px;width:100%;padding:10px 12px;border-radius:10px;text-align:left;min-height:44px}
+.pal-it{display:flex;align-items:flex-start;gap:14px;width:100%;padding:10px 12px;border-radius:calc(10px*var(--r,1));text-align:left;min-height:44px}
 .pal-it[aria-selected="true"]{background:var(--s3)}
 .pal-k{flex:none;width:52px;padding-top:3px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pal-t{min-width:0;display:grid;gap:2px}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
@@ -10,6 +10,8 @@ import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { usePage } from '../lib/page.ts';
 import '../styles/home.css';
+
+const Playground = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.Playground })));
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const KO = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
@@ -250,6 +252,25 @@ export default function Home() {
               nextWork={WORKS[(work + 1) % WORKS.length]}
               onNextWork={() => setWork((work + 1) % WORKS.length, true)}
             />
+          </div>
+        </section>
+
+        <section className="playsec" id="play">
+          <div className="wrap">
+            <div className="sec-h">
+              <div>
+                <p className="eyebrow">{lang === 'ko' ? '토큰 / 직접 돌려 보기' : 'Tokens / Turn them yourself'}</p>
+                <h2>{lang === 'ko' ? '다이얼을 돌리면 사이트 전체가 바뀜' : 'Turn the dials. The whole site follows.'}</h2>
+              </div>
+              <p className="sub">
+                {lang === 'ko'
+                  ? '결과는 DESIGN.md, tokens.css, tokens.json 으로 가져가기.'
+                  : 'Take the result as DESIGN.md, tokens.css and tokens.json.'}
+              </p>
+            </div>
+            <Suspense fallback={<div className="play-wait" />}>
+              <Playground />
+            </Suspense>
           </div>
         </section>
 
