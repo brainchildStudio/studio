@@ -1,0 +1,330 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Arrow, WorkIcon } from '../components/bits.tsx';
+import { Footer } from '../components/Footer.tsx';
+import { Steps } from '../components/Steps.tsx';
+import { WALL } from '../content/home.ts';
+import { COUNTS, LATEST, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
+import { TOOLS } from '../content/tools.ts';
+import { STATUS, UI } from '../content/ui.ts';
+import { useLang } from '../lib/i18n.tsx';
+import { usePage } from '../lib/page.ts';
+import '../styles/home.css';
+
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+const KO = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
+
+/* 숫자 띠: 보일 때 한 번 세기 */
+function Count({ to }: { to: number }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      (en) => {
+        if (!en.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / 900);
+          el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to]);
+  return <b ref={ref}>{to}</b>;
+}
+
+export default function Home() {
+  const { lang, t, href } = useLang();
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  usePage('home', SITE_NAME);
+
+  const [work, setWorkIdx] = useState(() => Math.max(0, WORKS.findIndex((w) => w.id === params.get('w'))));
+  const [step, setStep] = useState(() => {
+    const s = Math.max(0, (parseInt(params.get('s') ?? '', 10) || 1) - 1);
+    return Math.min(s, WORKS[work].steps.length - 1);
+  });
+  const sec = useRef<HTMLElement>(null);
+  const w = WORKS[work];
+  const setWork = (i: number, scroll?: boolean) => {
+    setWorkIdx(i);
+    setStep(0);
+    if (scroll) sec.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const n = COUNTS.works;
+  const live = COUNTS.live;
+
+  return (
+    <>
+      <main id="top">
+        <section className="hero">
+          <div className="wrap">
+            <p className="eyebrow">{lang === 'ko' ? 'AI 작업 스튜디오' : 'AI work studio'}</p>
+            {lang === 'ko' ? (
+              <h1>
+                <em>AI 작업 스튜디오.</em>
+                <br />
+                설명 대신 직접 써 보게 합니다.
+              </h1>
+            ) : (
+              <h1>
+                <em>An AI work studio.</em>
+                <br />
+                Skip the pitch, try the work.
+              </h1>
+            )}
+            <p className="lead">
+              {lang === 'ko'
+                ? 'Claude Code, Codex 와 함께 만든 작업을 모아 두는 곳. 하나를 골라 첫 요청부터 완성 화면까지 단계대로 따라가 보기.'
+                : 'Built with Claude Code and Codex, kept here. Pick one and follow its steps, from the first request to the finished screen.'}
+            </p>
+            <div className="cta">
+              <a className="btn btn-solid" href="#works">
+                {lang === 'ko' ? '작업 따라가기 ↓' : 'Follow a work ↓'}
+              </a>
+              <Link className="btn btn-line" to={href('/log')}>
+                {lang === 'ko' ? '작업 로그' : 'Work log'}
+              </Link>
+            </div>
+            <div className="tiles" id="tiles">
+              {WORKS.map((x) => (
+                <button key={x.id} type="button" className="tile" data-w={x.id} onClick={() => nav(href(workPath(x)))}>
+                  <span className="tile-ic">
+                    <WorkIcon work={x} />
+                  </span>
+                  <span className="tile-tx">
+                    <span className="tile-no">No.{x.no}</span>
+                    <b className="tile-n">{t(x.name)}</b>
+                    <span className="tile-l">{t(x.short)}</span>
+                  </span>
+                  <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="band" aria-labelledby="band-h">
+          <div className="wall" id="wall" aria-hidden="true">
+            {[...WALL, ...WALL].map(([id, img], i) => {
+              const x = workById(id)!;
+              return (
+                <div key={i} className={'wc' + (img ? '' : ' wc-icon')} data-w={x.id}>
+                  {img ? (
+                    <span className="wc-shot">
+                      <img src={img} alt="" loading="lazy" decoding="async" />
+                    </span>
+                  ) : (
+                    <span className="wc-ic">
+                      <WorkIcon work={x} />
+                    </span>
+                  )}
+                  <b>{t(x.name)}</b>
+                  <span className="wc-l">{t(x.short)}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="band-in">
+            {lang === 'ko' ? (
+              <h2 id="band-h">
+                지금까지 작업 {KO[n] ?? n},
+                <br />
+                그중 {KO[live] ?? live}은 바로 열림
+              </h2>
+            ) : (
+              <h2 id="band-h">
+                {WORDS[n] ?? n} works so far.
+                <br />
+                {WORDS[live] ?? live} open right now.
+              </h2>
+            )}
+            <div className="nums">
+              <div>
+                <Count to={n} />
+                <span>{t(UI.works)}</span>
+              </div>
+              <div>
+                <Count to={live} />
+                <span>{lang === 'ko' ? '바로 열리는 작업' : 'Open to try'}</span>
+              </div>
+              <div>
+                <Count to={COUNTS.entries} />
+                <span>{lang === 'ko' ? '로그 기록' : 'Log entries'}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="works" id="works" data-w={w.id} ref={sec}>
+          <div className="wrap">
+            <div className="sec-h">
+              <div>
+                <p className="eyebrow">{lang === 'ko' ? '작업 / 따라하기' : 'Works / Follow along'}</p>
+                <h2>{lang === 'ko' ? '작업 고르고, 단계대로 따라가기' : 'Pick a work. Follow it step by step.'}</h2>
+              </div>
+              <p className="sub">
+                {lang === 'ko'
+                  ? '작업마다 실제로 쓰는 순서 그대로. 공개된 작업은 마지막 단계에서 실제 화면이 열림.'
+                  : 'Each work is laid out in the order it is actually used. The last step of a live one opens the real thing.'}
+              </p>
+            </div>
+            <div
+              className="wtabs"
+              id="work-tabs"
+              role="tablist"
+              aria-label="Works"
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                e.preventDefault();
+                const i = (work + (e.key === 'ArrowRight' ? 1 : -1) + WORKS.length) % WORKS.length;
+                setWork(i);
+                e.currentTarget.querySelectorAll<HTMLElement>('.wt')[i]?.focus();
+              }}
+            >
+              {WORKS.map((x, i) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  className="wt"
+                  data-w={x.id}
+                  aria-selected={i === work}
+                  tabIndex={i === work ? undefined : -1}
+                  onClick={() => setWork(i)}
+                >
+                  <span className="wt-ic">
+                    <WorkIcon work={x} />
+                  </span>
+                  <span className="wt-n">{t(x.name)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="head" id="work-head">
+              <div className="head-id">
+                <span className="head-ic">
+                  <WorkIcon work={w} />
+                </span>
+                <div>
+                  <p className="head-meta">
+                    <span className="no">No.{w.no}</span>
+                    <span className={'st st-' + w.status}>{t(STATUS[w.status])}</span>
+                  </p>
+                  <h3 className="head-n">{t(w.name)}</h3>
+                </div>
+              </div>
+              <p className="head-l">{t(w.line)}</p>
+              <div className="head-links">
+                {w.links.length ? (
+                  w.links.map((l) => (
+                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={l.url} target="_blank" rel="noopener">
+                      {t(l.label)}
+                      <Arrow />
+                    </a>
+                  ))
+                ) : (
+                  <span className="head-note">{t(w.linkNote)}</span>
+                )}
+                <Link className="btn btn-line" to={href(workPath(w))}>
+                  {t(UI.details)} →
+                </Link>
+              </div>
+            </div>
+            <Steps
+              work={w}
+              steps={w.steps}
+              step={step}
+              onStep={setStep}
+              nextWork={WORKS[(work + 1) % WORKS.length]}
+              onNextWork={() => setWork((work + 1) % WORKS.length, true)}
+            />
+          </div>
+        </section>
+
+        <section className="tools" id="tools">
+          <div className="wrap">
+            <div className="tools-box">
+              <div>
+                <p className="eyebrow">{t(UI.tools)}</p>
+                <h2>{lang === 'ko' ? '작은 도구' : 'Small tools'}</h2>
+                <p className="tools-sub">
+                  {lang === 'ko'
+                    ? '작업하다 만든 한 가지 용도의 도구. 따라갈 단계 없이 열어서 바로 쓰기.'
+                    : 'Single-purpose tools from the same bench. No steps to follow, just open and use.'}
+                </p>
+              </div>
+              <ul className="tgrid" id="tools-list">
+                {TOOLS.map((x) => {
+                  const on = x.status === 'live' && x.href;
+                  return (
+                    <li key={x.id} className={'tool' + (on ? '' : ' is-soon')} data-tool={x.id}>
+                      <span className="tool-ic">
+                        <svg viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: x.icon }} />
+                      </span>
+                      <div className="tool-tx">
+                        <h3 className="tool-n">{t(x.name)}</h3>
+                        <p className="tool-l">{t(x.line)}</p>
+                      </div>
+                      {on ? (
+                        <a className="tool-b" href={href(x.href!)}>
+                          {t(x.cta ?? UI.tryIt)}
+                          <Arrow />
+                        </a>
+                      ) : (
+                        <button type="button" className="tool-b" disabled>
+                          {t(UI.soon)}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="log" id="log">
+          <div className="wrap">
+            <div className="log-box">
+              <div>
+                <p className="eyebrow">{t(UI.log)}</p>
+                <h2>{lang === 'ko' ? '작업 로그' : 'Work log'}</h2>
+                <Link className="log-more" to={href('/log')}>
+                  {lang === 'ko' ? `기록 ${COUNTS.entries}개 전체 →` : `All ${COUNTS.entries} entries →`}
+                </Link>
+              </div>
+              <ul id="log-list">
+                {LATEST.map((l, i) => {
+                  const x = workById(l.w)!;
+                  return (
+                    <li key={i} data-w={x.id}>
+                      <time>{l.d}</time>
+                      <span className="log-w">
+                        <i />
+                        {t(x.name)}
+                      </span>
+                      <span className="log-t">{t(l)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

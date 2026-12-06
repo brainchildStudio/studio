@@ -1,0 +1,66 @@
+import { useRef, useState } from 'react';
+import type { Work } from '../content/types.ts';
+import { UI } from '../content/ui.ts';
+import { useLang } from '../lib/i18n.tsx';
+
+export function Arrow() {
+  return (
+    <svg className="arr" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M5 11L11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function WorkIcon({ work }: { work: Work }) {
+  return <img src={work.meta.icon} alt="" width="256" height="256" decoding="async" />;
+}
+
+export async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } catch {
+      /* 복사 불가 환경 */
+    }
+    ta.remove();
+  }
+}
+
+/* 누르면 잠깐 「복사됨」 으로 바뀌는 버튼 */
+export function CopyButton({ text, className, onCopied }: { text: string; className: string; onCopied?: () => void }) {
+  const { t } = useLang();
+  const [ok, setOk] = useState(false);
+  const timer = useRef(0);
+  return (
+    <button
+      type="button"
+      className={className + (ok ? ' is-ok' : '')}
+      onClick={() => {
+        void copyText(text).then(() => {
+          setOk(true);
+          onCopied?.();
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => setOk(false), 1400);
+        });
+      }}
+    >
+      {t(ok ? UI.copied : UI.copy)}
+    </button>
+  );
+}
+
+export function CopyBox({ label, text, mono }: { label: string; text: string; mono?: boolean }) {
+  return (
+    <div className="copy">
+      <span className="copy-l">{label}</span>
+      <code className={'copy-t' + (mono ? ' is-mono' : '')}>{text}</code>
+      <CopyButton className="copy-b" text={text} />
+    </div>
+  );
+}

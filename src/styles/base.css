@@ -1,0 +1,11 @@
+/* 글꼴 둘과 영문 디스플레이 글꼴 규칙. 화면별 스타일은 html.pg-<화면> 아래에 있다 */
+@font-face{font-family:"Pretendard Variable";src:url("/fonts/PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans.woff2") format("woff2-variations");font-weight:200 800;font-display:swap}
+html:root{
+--disp:"Plus Jakarta Sans","Pretendard Variable",Pretendard,-apple-system,sans-serif;
+h1,h2,h3,.nums b,.head-n,.tile-n,.sp-h,.gn-logo,.logo{font-family:var(--disp)}
+/* Jakarta 는 Pretendard 보다 단어 사이가 좁아 보여 자간을 조금 풀고 단어 간격을 넓힌다 */
+.hero h1{letter-spacing:-.03em;word-spacing:.08em}
+h1,h2,.band h2,.sec-h h2,.head-n,.sp-h{word-spacing:.06em}
+.nums b{letter-spacing:-.03em}
+}
