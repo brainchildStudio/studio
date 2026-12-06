@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamp | BrainChild Studio</title>
+<meta name="description" content="One icon in. Favicons, home-screen icons, an OG card and the head code out, all in your browser.">
+<link rel="stylesheet" href="/tools/nav.css">
+<link rel="stylesheet" href="stamp.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-bar">
+    <a class="logo" href="/" aria-label="BrainChild Studio">
+      <i aria-hidden="true"><b data-w="kiln"></b><b data-w="harness"></b><b data-w="ttm"></b><b data-w="pinch"></b><b data-w="radar"></b></i>
+      BrainChild <span>Studio</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#works" data-en="Works" data-ko="작업">Works</a>
+      <a href="/#tools" aria-current="page" data-en="Tools" data-ko="도구">Tools</a>
+      <a href="/log" data-en="Log" data-ko="로그">Log</a>
+      <a href="/about" data-en="About" data-ko="소개">About</a>
+    </nav>
+    <div class="gn-r">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ko" aria-pressed="false">KO</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><b>No.06</b> <span data-en="/ Tool" data-ko="/ 도구">/ Tool</span></p>
+      <h1 data-en="<em>One icon in.</em><br>Favicons, card and tags out." data-ko="<em>아이콘 한 장이면</em><br>파비콘과 OG 카드까지 한 번에">One icon in.<br>Favicons, card and tags out.</h1>
+      <p class="lead" data-en="Drop a square icon. Get favicons, a home-screen icon, a maskable icon, an OG card and the head code as one zip." data-ko="정사각 아이콘 하나 올리기. 파비콘, 홈 화면 아이콘, maskable, OG 카드, head 코드를 zip 하나로 받기">Drop a square icon. Get favicons, a home-screen icon, a maskable icon, an OG card and the head code as one zip.</p>
+      <p class="safe"><i aria-hidden="true"></i><span data-en="Your files never leave this page. No server, no key." data-ko="올린 파일은 이 페이지 밖으로 나가지 않음. 서버·키 없음">Your files never leave this page. No server, no key.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="steps">
+
+      <!-- 1 올리기 -->
+      <aside class="side">
+        <p class="sec-k">01 <span data-en="Upload" data-ko="올리기">Upload</span></p>
+        <div class="card">
+          <div class="drop" id="drop">
+            <svg class="drop-ic" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="32" height="32" rx="9"/><path d="M22 29V15M16 20.5 22 14.5l6 6"/></svg>
+            <p class="drop-t" data-en="Drop a square icon here" data-ko="정사각 아이콘을 여기에 놓기">Drop a square icon here</p>
+            <p class="drop-s" data-en="PNG or SVG, 1024 px recommended" data-ko="PNG·SVG, 1024px 권장">PNG or SVG, 1024 px recommended</p>
+            <img class="th" id="iconTh" alt="">
+            <div class="info"><b id="iconName">icon.png</b><span id="iconMeta"></span></div>
+            <div class="drop-a">
+              <button type="button" class="pill" id="pick" data-en="Choose file" data-ko="파일 선택">Choose file</button>
+              <button type="button" class="pill" id="sample" data-en="Use a sample" data-ko="샘플로 보기">Use a sample</button>
+            </div>
+            <input type="file" id="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden>
+          </div>
+
+          <div class="flat" id="flat">
+            <img class="th" id="flatTh" alt="">
+            <div class="flat-t"><b data-en="Flat mark (optional)" data-ko="평면 마크 (선택)">Flat mark (optional)</b><span id="flatHint" data-en="Used for the 16 to 48 px favicons" data-ko="16~48px 파비콘에 사용">Used for the 16 to 48 px favicons</span></div>
+            <button type="button" class="pill" id="flatPick" data-en="Add" data-ko="추가">Add</button>
+            <input type="file" id="flatFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden>
+          </div>
+
+          <div class="fld"><label for="name" data-en="Name" data-ko="이름">Name</label>
+            <input class="in" id="name" maxlength="40" autocomplete="off" data-en-ph="Your app" data-ko-ph="앱 이름" placeholder="Your app"></div>
+          <div class="fld"><label for="line" data-en="One line" data-ko="한 줄">One line</label>
+            <input class="in" id="line" maxlength="90" autocomplete="off" data-en-ph="What it does, in one line" data-ko-ph="무엇을 하는지 한 줄" placeholder="What it does, in one line"></div>
+          <div class="two">
+            <div class="fld"><label for="accentHex" data-en="Accent color" data-ko="강조색">Accent color</label>
+              <div class="clr"><input type="color" id="accent" value="#ff5d73" aria-label="Accent color"><input class="in" id="accentHex" value="#ff5d73" maxlength="7" spellcheck="false"></div>
+              <small id="accentNote" data-en="Picked from the icon" data-ko="아이콘에서 뽑음" hidden>Picked from the icon</small></div>
+            <div class="fld"><label for="bgHex" data-en="Icon background" data-ko="아이콘 배경색">Icon background</label>
+              <div class="clr"><input type="color" id="bg" value="#0b0a09" aria-label="Icon background"><input class="in" id="bgHex" value="#0b0a09" maxlength="7" spellcheck="false"></div>
+              <small data-en="Behind home-screen and maskable" data-ko="홈 화면·maskable 뒷배경">Behind home-screen and maskable</small></div>
+          </div>
+          <div class="fld"><label for="url" data-en="Site URL (optional)" data-ko="사이트 주소 (선택)">Site URL (optional)</label>
+            <input class="in" id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com"></div>
+        </div>
+      </aside>
+
+      <!-- 2 미리보기 -->
+      <section aria-live="polite">
+        <p class="sec-k">02 <span data-en="Preview" data-ko="미리보기">Preview</span></p>
+        <div class="empty" id="empty">
+          <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p data-en="Previews appear once an icon is in." data-ko="아이콘을 올리면 미리보기 표시">Previews appear once an icon is in.</p>
+        </div>
+
+        <div class="pvs" id="pvs" hidden>
+          <article class="card pv c6">
+            <div class="pv-h"><h3 data-en="Browser tab" data-ko="브라우저 탭">Browser tab</h3><span>16 / 32 / 48</span></div>
+            <div class="pv-b"><div class="br-wrap">
+              <div class="br">
+                <div class="br-bar"><div class="br-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div class="br-tab"><img id="tabIc" alt=""><span id="tabT">Your app</span><u aria-hidden="true">×</u></div></div>
+                <div class="br-url"><i id="tabU">example.com</i></div>
+                <div class="br-page"></div>
+              </div>
+              <div class="zoom">
+                <figure><img id="z16" alt="16 px"><span>16 px</span></figure>
+                <figure><img id="z32" alt="32 px"><span>32 px</span></figure>
+                <figure><img id="z48" alt="48 px"><span>48 px</span></figure>
+                <figure><div class="real"><img id="r16" alt=""><img id="r32" alt=""></div><span data-en="Actual size" data-ko="실제 크기">Actual size</span></figure>
+              </div>
+            </div></div>
+          </article>
+
+          <article class="card pv c3">
+            <div class="pv-h"><h3 data-en="iOS home screen" data-ko="iOS 홈 화면">iOS home screen</h3><span>180 px</span></div>
+            <div class="pv-b"><div class="ios" id="ios">
+              <div class="ios-g">
+                <div class="ios-a"><i></i><u></u></div><div class="ios-a"><i></i><u></u></div>
+                <div class="ios-a"><img id="iosIc" alt=""><span id="iosN">Your app</span></div>
+                <div class="ios-a"><i></i><u></u></div>
+                <div class="ios-a"><i></i><u></u></div><div class="ios-a"><i></i><u></u></div><div class="ios-a"><i></i><u></u></div><div class="ios-a"><i></i><u></u></div>
+              </div>
+              <div class="ios-dock" aria-hidden="true"></div>
+            </div></div>
+          </article>
+
+          <article class="card pv c3">
+            <div class="pv-h"><h3 data-en="Android maskable" data-ko="안드로이드 maskable">Android maskable</h3><span>512 px</span></div>
+            <div class="pv-b" style="flex-direction:column;gap:18px">
+              <div class="mk3">
+                <figure><div class="mk circle big"><img id="mkA" alt=""><span class="sz" id="szA"></span></div><span data-en="Safe zone" data-ko="안전 영역">Safe zone</span></figure>
+                <figure><div class="mk circle"><img id="mkB" alt=""></div><span data-en="Circle" data-ko="원형">Circle</span></figure>
+                <figure><div class="mk sq"><img id="mkC" alt=""></div><span data-en="Squircle" data-ko="둥근 사각">Squircle</span></figure>
+                <figure><div class="mk tear"><img id="mkD" alt=""></div><span data-en="Teardrop" data-ko="물방울">Teardrop</span></figure>
+              </div>
+              <label class="tg"><input type="checkbox" id="szOn" checked><span data-en="Show safe zone" data-ko="안전 영역 겹쳐 보기">Show safe zone</span></label>
+            </div>
+          </article>
+
+          <article class="card pv c6">
+            <div class="pv-h"><h3 data-en="OG card" data-ko="OG 카드">OG card</h3><span>1200 x 630</span></div>
+            <div class="pv-b" style="padding:14px"><img class="og" id="ogIm" alt="OG card preview" width="1200" height="630"></div>
+          </article>
+
+          <article class="card pv c6">
+            <div class="pv-h"><h3 data-en="Link preview" data-ko="링크 미리보기">Link preview</h3><span data-en="Messenger / Slack" data-ko="메신저 / 슬랙">Messenger / Slack</span></div>
+            <div class="lk">
+              <div class="lk-bg"><span data-en="MESSENGER" data-ko="메신저">MESSENGER</span>
+                <div class="bub"><img id="bubIm" alt="">
+                  <div class="bub-t"><b id="bubT">Your app</b><p id="bubD">What it does, in one line</p><em id="bubU">example.com</em></div></div></div>
+              <div class="lk-bg"><span>SLACK</span>
+                <div class="slk"><div class="slk-s"><img id="slkIc" alt=""><span id="slkN">Your app</span></div>
+                  <p class="slk-t" id="slkT">Your app</p><p class="slk-d" id="slkD">What it does, in one line</p><img class="im" id="slkIm" alt=""></div></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3 받기 -->
+      <section class="card get" id="get">
+        <p class="sec-k">03 <span data-en="Download" data-ko="받기">Download</span></p>
+        <div class="get-top">
+          <p class="get-sum" id="sum"></p>
+          <div class="get-b">
+            <button type="button" class="btn btn-w" id="dl" disabled data-en="Download zip" data-ko="zip 받기">Download zip</button>
+            <button type="button" class="btn btn-line" id="cp" disabled data-en="Copy head code" data-ko="head 코드 복사">Copy head code</button>
+          </div>
+        </div>
+        <ul class="files" id="files"></ul>
+        <p class="code-h"><span data-en="Paste into your head" data-ko="head 에 붙여 넣기">Paste into your head</span></p>
+        <pre id="code" tabindex="0"></pre>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap foot"><p><a href="/">BrainChild Studio</a> <span data-en="/ Stamp. Everything runs in your browser with Canvas." data-ko="/ Stamp. 모든 처리는 브라우저 Canvas 안에서만">/ Stamp. Everything runs in your browser with Canvas.</span></p></footer>
+
+<script src="stamp.js"></script>
+</body>
+</html>

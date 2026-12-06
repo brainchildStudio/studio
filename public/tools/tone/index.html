@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tone | BrainChild Studio</title>
+<meta name="description" content="Korean UI copy checker. Rule-based, runs in the browser.">
+<style>
+@font-face{font-family:"Pretendard Variable";src:url("/fonts/PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans.woff2") format("woff2-variations");font-weight:200 800;font-display:swap}
+:root{
+  --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;
+  --ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);
+  --ink:#f3f5f8;--mut:#a6adb9;--faint:#727987;
+  --w:#f26ab0;--w-on:#2a0618;
+  --warn:#ffb347;--hint:#8ab0ff;--good:#34c58a;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --disp:"Plus Jakarta Sans","Pretendard Variable",Pretendard,-apple-system,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --pad:32px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+code{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--w);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1304px;margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.top{height:76px}
+.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;letter-spacing:-.02em;font-size:16px;white-space:nowrap}
+.logo i{display:flex;gap:2px;height:16px}
+.logo i b{width:3px;border-radius:2px}
+.logo i b:nth-child(1){background:#de5320}.logo i b:nth-child(2){background:#9a85ff}.logo i b:nth-child(3){background:#e45d0e}.logo i b:nth-child(4){background:#7488ff}.logo i b:nth-child(5){background:#3fd0dd}
+.logo span{color:var(--mut);font-weight:500}
+.crumb{color:var(--faint);font-weight:500;font-size:14.5px}
+.crumb b{color:var(--w);font-weight:650}
+.lang{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.06);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;line-height:1.5}
+.lang button{padding:6px 10px;border-radius:7px;color:var(--mut);font-weight:500}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+
+/* hero */
+.hero{padding:44px 0 44px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.eyebrow b{color:var(--w);font-weight:500}
+.hero h1{margin-top:18px;font-family:var(--disp);font-size:clamp(34px,5.4vw,68px);line-height:1.06;letter-spacing:-.035em;word-spacing:.06em;font-weight:800}
+.hero .lead{max-width:56ch;margin-top:20px;font-size:17px;line-height:1.65;color:var(--mut)}
+
+/* tool */
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start;padding-bottom:72px}
+.pane{border:1px solid var(--ln);border-radius:22px;background:var(--s1);overflow:hidden}
+.in{position:sticky;top:16px}
+.pane-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--ln);min-height:64px}
+.pane-h h2{font-family:var(--disp);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.pane-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sm{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);font-size:13px;font-weight:600;white-space:nowrap;transition:border-color .15s,color .15s,background-color .15s}
+.sm:hover{border-color:var(--mut)}
+.sm:disabled{opacity:.4;cursor:default}
+.sm:disabled:hover{border-color:var(--ln2)}
+.sm-w{background:var(--w);border-color:var(--w);color:var(--w-on)}
+.sm-w:hover{background:var(--w);border-color:#fff}
+.sm-w:disabled:hover{border-color:var(--w)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:16px 20px 0;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
+.seg button{height:40px;border-radius:9px;color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-checked="true"]{background:var(--s3);color:var(--ink);box-shadow:0 0 0 1px var(--ln2)}
+.kind-note{margin:10px 22px 0;font-size:13px;color:var(--faint);min-height:21px}
+#in{display:block;width:calc(100% - 40px);margin:12px 20px 20px;height:min(480px,58vh);min-height:220px;padding:16px 18px;border-radius:14px;border:1px solid var(--ln2);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.75;resize:vertical;word-break:keep-all}
+#in::placeholder{color:var(--faint)}
+#in:focus{outline:none;border-color:var(--w);box-shadow:0 0 0 3px color-mix(in srgb,var(--w) 22%,transparent)}
+
+/* results */
+.sum{font-size:13.5px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.sum:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px rgba(255,179,71,.2)}
+.sum.is-ok::before{background:var(--good);box-shadow:0 0 0 3px rgba(52,197,138,.2)}
+.fixn{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.res{padding:6px 0}
+.res>li{list-style:none}
+.empty{padding:56px 24px;text-align:center;color:var(--faint);font-size:15px}
+.gap{height:10px;border-top:1px dashed var(--ln);margin:6px 20px 0}
+.blk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 14px 2px;padding:10px 14px;border-radius:12px;background:rgba(255,179,71,.09);border:1px solid rgba(255,179,71,.3);font-size:13.5px}
+.blk b{color:var(--warn);font-weight:650}
+.blk span{color:var(--ink)}
+.blk i{font-style:normal;font-family:var(--mono);color:var(--warn)}
+.ln{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:14px 20px 14px 18px;border-bottom:1px solid var(--ln)}
+.res>.ln:last-child{border-bottom:0}
+.ln-n{font-family:var(--mono);font-size:12px;color:var(--faint);padding-top:4px}
+.ln-t{font-size:17px;line-height:1.7;font-weight:500;white-space:pre-wrap}
+.is-clean .ln-t{color:var(--mut);font-weight:450}
+.okk{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;font-weight:600;color:var(--good)}
+.okk::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--good)}
+mark{color:inherit;background:none;border-radius:4px;padding:1px 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.m-warn{background:rgba(255,179,71,.2);box-shadow:inset 0 -2px 0 var(--warn)}
+.m-hint{background:rgba(138,176,255,.18);box-shadow:inset 0 -2px 0 var(--hint)}
+.iss{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.is{padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--hint)}
+.is-warn{border-left-color:var(--warn)}
+.is-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:650;white-space:nowrap;border:1px solid color-mix(in srgb,var(--hint) 50%,transparent);color:var(--hint)}
+.is-warn .tag{border-color:color-mix(in srgb,var(--warn) 50%,transparent);color:var(--warn)}
+.chg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px}
+.chg code,.chg del,.chg ins{font-family:var(--sans);font-size:15px;font-weight:550;text-decoration:none}
+.chg del{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.chg i{font-style:normal;color:var(--faint)}
+.chg ins{color:var(--good)}
+.chg ins em{font-style:normal;color:var(--faint);font-weight:500}
+.nofix{font-size:12.5px;color:var(--faint)}
+.why{margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.off{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--faint);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
+.off:hover{color:var(--ink)}
+
+.foot{padding-top:0;padding-bottom:64px;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13.5px;color:var(--faint)}
+.foot a{color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* rules dialog */
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--ln2);border-radius:20px;background:var(--s1);color:var(--ink);box-shadow:0 40px 90px -20px rgba(0,0,0,.9)}
+dialog::backdrop{background:rgba(5,6,8,.72)}
+.dlg-h{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 16px;background:var(--s1);border-bottom:1px solid var(--ln)}
+.dlg-h h2{font-family:var(--disp);font-size:20px;font-weight:750;letter-spacing:-.02em}
+.dlg-h p{margin-top:2px;font-size:13.5px;color:var(--mut)}
+.dlg-b{padding:4px 24px 24px;overflow:auto;max-height:calc(100vh - 160px)}
+.dlg-b h3{margin:22px 0 6px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--w)}
+.rule{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.rule input{position:absolute;opacity:0}
+.sw{position:relative;width:40px;height:24px;margin-top:2px;border-radius:99px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--ln2);transition:background-color .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform .18s,background-color .15s}
+.rule input:checked+.sw{background:var(--w)}
+.rule input:checked+.sw::after{transform:translateX(16px);background:var(--w-on)}
+.rule input:focus-visible+.sw{outline:2px solid var(--w);outline-offset:3px}
+.rule-tx{display:flex;flex-direction:column;gap:3px}
+.rule-tx b{font-size:15px;font-weight:650}
+.rid{font-size:11.5px;color:var(--faint)}
+.rd{font-size:13.5px;color:var(--mut);line-height:1.55}
+.ex{display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:13.5px}
+.ex i{display:inline-block;min-width:54px;font-style:normal;font-size:11.5px;font-weight:650;color:var(--faint)}
+
+@media (max-width:980px){
+  .tool{grid-template-columns:minmax(0,1fr)}
+  .in{position:static}
+}
+@media (max-width:600px){
+  :root{--pad:18px}
+  .top,.top-in{height:64px}
+  .logo span,.crumb{display:none}
+  .hero{padding:20px 0 28px}
+  .hero .lead{font-size:15.5px}
+  .pane{border-radius:18px}
+  .pane-h{padding:14px 14px}
+  .seg{margin:14px 14px 0}
+  .seg button{font-size:13px;padding:0 4px}
+  .kind-note{margin:10px 16px 0}
+  #in{width:calc(100% - 28px);margin:12px 14px 14px;height:240px;font-size:16px}
+  .ln{padding:12px 14px 12px 12px;grid-template-columns:26px minmax(0,1fr);gap:6px}
+  .ln-t{font-size:16px}
+  .blk{margin:8px 10px 2px}
+  .dlg-h,.dlg-b{padding-left:16px;padding-right:16px}
+  .pane-h.res-h{flex-wrap:wrap}
+  .pane-h.res-h .pane-act{width:100%;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/" aria-label="BrainChild Studio">
+      <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
+      BrainChild <span>Studio</span>
+      <span class="crumb">/ <b>Tone</b></span>
+    </a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ko" aria-pressed="false">KO</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><b>Tone</b> &nbsp;/&nbsp; <span data-i="eyebrow">Sub tool</span></p>
+      <h1 data-i="h1">Korean UI copy,<br>checked line by line.</h1>
+      <p class="lead" data-i="lead">Paste copy, one line each. Rules run in this browser only. No key, nothing is sent.</p>
+    </div>
+  </section>
+
+  <section class="wrap tool" aria-label="Tone">
+    <div class="pane in">
+      <div class="pane-h">
+        <h2 data-i="input">Copy</h2>
+        <div class="pane-act">
+          <button type="button" class="sm" id="sample" data-i="sample">Load sample</button>
+          <button type="button" class="sm" id="clear" data-i="clear">Clear</button>
+        </div>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Copy type">
+        <button type="button" role="radio" data-kind="button" aria-checked="false" data-i="k_button">Button / label</button>
+        <button type="button" role="radio" data-kind="info" aria-checked="true" data-i="k_info">Sentence</button>
+        <button type="button" role="radio" data-kind="error" aria-checked="false" data-i="k_error">Error</button>
+      </div>
+      <p class="kind-note" id="kindNote"></p>
+      <textarea id="in" lang="ko" spellcheck="false" aria-label="Copy"></textarea>
+    </div>
+
+    <div class="pane out" aria-live="polite">
+      <div class="pane-h res-h">
+        <div>
+          <h2 data-i="results">Results</h2>
+        </div>
+        <div class="pane-act">
+          <span class="sum" id="sum"></span>
+          <button type="button" class="sm" id="rulesBtn"><span></span></button>
+          <button type="button" class="sm" id="undo" hidden data-i="undo">Undo</button>
+          <span class="fixn" id="fixn"></span>
+          <button type="button" class="sm sm-w" id="apply" data-i="apply">Apply all fixes and copy</button>
+        </div>
+      </div>
+      <ol class="res" id="out"></ol>
+    </div>
+  </section>
+
+  <div class="wrap foot">
+    <span data-i="foot1">Static checks can miss or misflag. The final call is yours.</span>
+    <a href="rules.md" data-i="foot2">All rules, with examples: rules.md</a>
+  </div>
+</main>
+
+<dialog id="rules" aria-labelledby="rulesT">
+  <div class="dlg-h">
+    <div>
+      <h2 id="rulesT" data-i="rulesH">Rules</h2>
+      <p data-i="rulesSub">Switch off what does not fit your copy. Saved in this browser.</p>
+    </div>
+    <button type="button" class="sm" id="rulesClose" data-i="close">Close</button>
+  </div>
+  <div class="dlg-b" id="rulesBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="rules.js"></script>
+<script src="tone.js"></script>
+</body>
+</html>
