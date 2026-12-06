@@ -15,6 +15,7 @@ const COPY = {
   contact: { en: 'Contact', ko: '연락' },
   elsewhere: { en: 'Elsewhere', ko: '다른 곳' }
 };
+const TEAM = 'https://brainchild.works';
 
 export function Footer({ rss }: { rss?: boolean }) {
   const { t, href } = useLang();
@@ -60,7 +61,12 @@ export function Footer({ rss }: { rss?: boolean }) {
           </div>
         </div>
         <div className="sf-bot">
-          <span>© 2026 BrainChild</span>
+          <span className="sf-copy">
+            © 2026 BrainChild ·{' '}
+            <a href={TEAM} target="_blank" rel="noopener noreferrer">
+              Brainchild Works ↗
+            </a>
+          </span>
           <span className="sf-soc">
             <a href={IG} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">

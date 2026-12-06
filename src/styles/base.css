@@ -59,3 +59,4 @@ main:focus{outline:none}
   .sf-brand{grid-column:1/-1;margin-bottom:12px}
   .sf-col:last-child{grid-column:1/-1}
 }
+.sf-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut)}
