@@ -10,14 +10,16 @@ order: 31
 
 A 3D bench for characters and clay icons: set the angle, export clean PNGs, and ask AI to make new icons.
 
-- Status: Building
+- Status: Live
 - Started: 2026-12-04
-- Log entries: 9
+- Log entries: 10
 - Work page: [/works/pinch](/works/pinch)
 
 ## Links
 
-No address yet. It runs with a local AI bridge.
+- Open site: [pinch.brainchild.studio](https://pinch.brainchild.studio)
+
+The app runs with a local AI bridge.
 
 ## Screen
 

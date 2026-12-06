@@ -11,7 +11,7 @@ order: 2
 | Check an AI draft against your style guide | [Kiln](/docs/works/kiln-overview) | Live |
 | Keep design rules enforced by a system | [AI Design Harness](/docs/works/harness-overview) | Live |
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
-| Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Building |
+| Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Personal |
 
 ## What the status means

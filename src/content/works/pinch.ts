@@ -5,7 +5,7 @@ const work: Work = {
   id: 'pinch',
   slug: 'pinch',
   no: '04',
-  status: 'building',
+  status: 'live',
   name: { en: 'Pinch', ko: 'Pinch 핀치' },
   short: { en: 'A 3D bench for characters and icons', ko: '캐릭터와 아이콘 3D 작업대' },
   line: {
@@ -22,12 +22,18 @@ const work: Work = {
     fav16svg: '/works/pinch/fav-16.svg',
     touch: '/works/pinch/touch-180.png'
   },
-  links: [],
-  linkNote: { en: 'No address yet. It runs with a local AI bridge.', ko: '주소 아직 없음. 로컬 AI 브리지 필요' },
+  links: [
+    {
+      label: { en: 'Open site', ko: '사이트 열기' },
+      url: 'https://pinch.brainchild.studio',
+      main: true
+    }
+  ],
+  linkNote: { en: 'The app runs with a local AI bridge.', ko: '앱은 로컬 AI 브리지 필요' },
   detail: {
     jump: { en: 'See the screens ↓', ko: '화면 보기 ↓' },
     tryK: { en: 'Screens', ko: '화면' },
-    tryH: { en: 'Five screens from the build', ko: '만드는 중인 화면 다섯 장' },
+    tryH: { en: 'Five screens from the app', ko: '앱 화면 다섯 장' },
     shots: [
       '/works/pinch/01-menchi.webp',
       '/works/pinch/02-icons.webp',
@@ -112,8 +118,8 @@ const work: Work = {
         },
         {
           t: 'status',
-          kind: 'building',
-          text: { en: 'Still building. No public address yet, because it runs with a local AI bridge.', ko: '만드는 중. 로컬 AI 브리지가 필요해 공개 주소 아직 없음' }
+          kind: 'live',
+          text: { en: 'The landing page is public. The app runs with a local AI bridge.', ko: '소개 페이지 공개. 앱은 로컬 AI 브리지 필요' }
         }
       ]
     }
@@ -132,7 +138,8 @@ const work: Work = {
     { d: '2026-12-06', en: 'Kiln-style layout in blue', ko: '킬른 구조에 블루 톤' },
     { d: '2026-12-06', en: 'Watches a Blender folder and converts .blend files', ko: 'Blender 폴더 지켜보기, .blend 변환' },
     { d: '2026-12-06', en: 'High-quality render through Blender', ko: 'Blender 고퀄 렌더' },
-    { d: '2026-12-06', en: 'Puffy icons and AI self-review', ko: '풍선 결 아이콘과 AI 자기 검토', img: '/works/pinch/02-icons.webp' }
+    { d: '2026-12-06', en: 'Puffy icons and AI self-review', ko: '풍선 결 아이콘과 AI 자기 검토', img: '/works/pinch/02-icons.webp' },
+    { d: '2026-12-07', en: 'Landing page public at pinch.brainchild.studio', ko: '소개 페이지 공개 (pinch.brainchild.studio)' }
   ]
 };
 

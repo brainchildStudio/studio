@@ -39,4 +39,4 @@ Pick 512, 1024, or 2048 and export. Several angles at once come out as one zip.
 
 ![Export panel with size choices and a saved file notice](/works/pinch/05-export-png.webp)
 
-Still building. No public address yet, because it runs with a local AI bridge.
+The landing page is public. The app runs with a local AI bridge.

@@ -8,6 +8,6 @@ order: 32
 
 ## 상태
 
-만드는 중. 주소 아직 없음. 로컬 AI 브리지 필요
+소개 페이지 공개: [pinch.brainchild.studio](https://pinch.brainchild.studio). 앱은 로컬 AI 브리지 필요
 
 설치 순서는 준비 중.
