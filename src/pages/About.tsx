@@ -63,7 +63,6 @@ const KIT: [L, L][] = [
 /* 세 번째 칸이 true 면 화면에서 뺀다. v8 주소는 아직 연결 전이라 숨겨 두고, 붙으면 true 를 지운다 */
 const LINKS: [L, string, boolean?][] = [
   [{ en: 'Apps', ko: '앱 모음' }, 'apps.brainchild.studio'],
-  [{ en: 'Past work', ko: '지난 작업' }, 'work.brainchild.kr'],
   [{ en: 'Previous site', ko: '이전 사이트' }, 'v8.brainchild.studio', true]
 ];
 
