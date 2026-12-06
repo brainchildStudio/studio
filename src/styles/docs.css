@@ -102,6 +102,8 @@ code{font-family:var(--mono)}
 .foot b{color:var(--ink);font-weight:650}
 .foot a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 .foot a:hover{color:var(--ink)}
+.foot .soc{display:flex;gap:2px}
+.foot .soc a{justify-content:center}
 .foot .r{margin-left:auto;display:flex;gap:calc(22px*var(--dn,1));flex-wrap:wrap}
 
 @media (max-width:1180px){
