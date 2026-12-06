@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { TopBar } from "./components/TopBar.tsx";
 import { WORKS } from "./content/index.ts";
+import { UI } from "./content/ui.ts";
 import { LangProvider, useLang } from "./lib/i18n.tsx";
 import { PALETTE_EVENT } from "./lib/palette.ts";
 import { EXPORTS } from "./tokens/export.ts";
@@ -123,12 +124,34 @@ function PaletteHost() {
   );
 }
 
+/* 본문 바로가기: 키보드 첫 탭에 나타나 상단 바를 건너뛴다 */
+function SkipLink() {
+  const { t } = useLang();
+  return (
+    <a
+      className="skip"
+      href="#main"
+      onClick={(e) => {
+        e.preventDefault();
+        const main = document.querySelector("main");
+        if (!main) return;
+        main.setAttribute("tabindex", "-1");
+        main.focus({ preventScroll: true });
+        main.scrollIntoView();
+      }}
+    >
+      {t(UI.skip)}
+    </a>
+  );
+}
+
 export default function App() {
   return (
     <LangProvider>
       <TokenProvider>
         <WorkColors />
         <ScrollManager />
+        <SkipLink />
         <TopBar />
         <PaletteHost />
         <Suspense fallback={null}>

@@ -15,7 +15,7 @@ const work: Work = {
   color: { w: '#3fd0dd', on: '#04262a' },
   meta: {
     icon: '/works/radar/icon.webp',
-    og: '/works/radar/og.png',
+    og: '/works/radar/og.jpg',
     fav32: '/works/radar/fav-32.png',
     fav16: '/works/radar/fav-16.png',
     fav32svg: '/works/radar/fav-32.svg',

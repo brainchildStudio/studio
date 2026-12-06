@@ -1,0 +1,19 @@
+/* 화면별 제목과 설명. 빌드 때 프리렌더(scripts/site.ts)와 브라우저의 head 맞춤(src/lib/page.ts)이 같이 읽는다 */
+import type { L } from './types.ts';
+
+export const HOME_DESC: L = {
+  en: 'An AI work studio. Skip the pitch, try the work.',
+  ko: 'AI 작업 스튜디오. 설명보다 먼저 직접 써 보는 곳.'
+};
+export const LOG_META = {
+  title: { en: 'Work log', ko: '작업 로그' },
+  desc: { en: 'One line each time a work changes. Newest on top.', ko: '작업이 바뀔 때마다 한 줄씩. 최신 기록이 맨 위.' }
+} satisfies Record<string, L>;
+export const ABOUT_META = {
+  title: { en: 'About', ko: '소개' },
+  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild. AI와 함께 만드는 디자인 도구.' }
+} satisfies Record<string, L>;
+export const NOT_FOUND_META = {
+  title: { en: 'Page not found', ko: '없는 주소' },
+  desc: { en: 'This address does not exist on BrainChild Studio.', ko: 'BrainChild Studio 에 없는 주소.' }
+} satisfies Record<string, L>;

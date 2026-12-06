@@ -15,7 +15,7 @@ const work: Work = {
   color: { w: '#7488ff', on: '#06133a' },
   meta: {
     icon: '/works/pinch/icon.webp',
-    og: '/works/pinch/og.png',
+    og: '/works/pinch/og.jpg',
     fav32: '/works/pinch/fav-32.png',
     fav16: '/works/pinch/fav-16.png',
     fav32svg: '/works/pinch/fav-32.svg',

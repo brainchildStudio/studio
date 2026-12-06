@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
 import { WALL } from '../content/home.ts';
 import { COUNTS, LATEST, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
+import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
@@ -52,7 +53,7 @@ export default function Home() {
   const { lang, t, href } = useLang();
   const nav = useNavigate();
   const [params] = useSearchParams();
-  usePage('home', SITE_NAME);
+  usePage('home', SITE_NAME, { description: t(HOME_DESC) });
 
   const [work, setWorkIdx] = useState(() => Math.max(0, WORKS.findIndex((w) => w.id === params.get('w'))));
   const [step, setStep] = useState(() => {
@@ -74,12 +75,12 @@ export default function Home() {
       <main id="top">
         <section className="hero">
           <div className="wrap">
-            <p className="eyebrow">{lang === 'ko' ? 'AI 작업 스튜디오' : 'AI work studio'}</p>
+            <p className="eyebrow">BrainChild Studio</p>
             {lang === 'ko' ? (
               <h1>
                 <em>AI 작업 스튜디오.</em>
                 <br />
-                설명 대신 직접 써 보게 합니다.
+                설명보다 먼저, 직접 써 보는 곳.
               </h1>
             ) : (
               <h1>
@@ -103,7 +104,7 @@ export default function Home() {
             </div>
             <div className="tiles" id="tiles">
               {WORKS.map((x) => (
-                <button key={x.id} type="button" className="tile" data-w={x.id} onClick={() => nav(href(workPath(x)))}>
+                <button key={x.id} type="button" className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} onClick={() => nav(href(workPath(x)))}>
                   <span className="tile-ic">
                     <WorkIcon work={x} />
                   </span>

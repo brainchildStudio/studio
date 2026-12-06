@@ -10,10 +10,12 @@ interface Props {
   w: number;
   h: number;
   phoneNote?: boolean;
+  /* false: 그 앱이 iframe 을 막음. 캡처 위에 열기 버튼만 둔다 */
+  embed?: boolean;
 }
 
 /* 실제 사이트 넣기: 넓은 화면에서만 iframe(1280 폭을 줄여 넣음), 좁으면 캡처와 열기 */
-export function Live({ url, poster, w, h, phoneNote }: Props) {
+export function Live({ url, poster, w, h, phoneNote, embed = true }: Props) {
   const { t } = useLang();
   const box = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(false);
@@ -33,10 +35,10 @@ export function Live({ url, poster, w, h, phoneNote }: Props) {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(min-width: 900px)').matches) setFrame(true);
+    if (embed && window.matchMedia('(min-width: 900px)').matches) setFrame(true);
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [fit]);
+  }, [fit, embed]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('has-full', full);
@@ -51,6 +53,27 @@ export function Live({ url, poster, w, h, phoneNote }: Props) {
       document.documentElement.classList.remove('has-full');
     };
   }, [full, fit, frame]);
+
+  if (!embed)
+    return (
+      <div className="live is-shot">
+        <div className="live-bar">
+          <span className="live-dot" />
+          <span className="live-tag">{t(UI.shotTag)}</span>
+          <span className="live-url">{host(url)}</span>
+        </div>
+        <div className="live-view">
+          <img className="live-poster" src={poster} width={w} height={h} alt="" />
+          <div className="live-cta">
+            <a className="live-go" href={url} target="_blank" rel="noopener">
+              {t(UI.open)}
+              <Arrow />
+            </a>
+            <p>{t(UI.noEmbed)}</p>
+          </div>
+        </div>
+      </div>
+    );
 
   return (
     <div ref={box} className={'live' + (frame ? ' is-frame' : '') + (full ? ' is-full' : '')}>

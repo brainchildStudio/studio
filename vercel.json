@@ -3,6 +3,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/works/ttm",
+      "destination": "/works/type-to-make",
+      "permanent": true
+    },
+    {
       "source": "/projects",
       "has": [
         {
@@ -313,12 +318,6 @@
           "value": "text/plain; charset=utf-8"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/((?!tools/|docs/.*\\.md$|assets/).*)",
-      "destination": "/index.html"
     }
   ]
 }

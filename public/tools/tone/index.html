@@ -1,17 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tool="tone" data-i18n="own" data-title-en="Tone | BrainChild Studio" data-title-ko="Tone 한국어 문구 검사 | BrainChild Studio" data-desc-en="Korean UI copy checker. Rule-based, runs in the browser." data-desc-ko="한국어 화면 문구 검사. 규칙 기반, 브라우저 안에서만 실행.">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0b0e">
 <title>Tone | BrainChild Studio</title>
 <meta name="description" content="Korean UI copy checker. Rule-based, runs in the browser.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/tone/">
+<link rel="alternate" hreflang="en" href="https://www.brainchild.studio/tools/tone/">
+<link rel="alternate" hreflang="ko" href="https://www.brainchild.studio/tools/tone/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://www.brainchild.studio/tools/tone/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:title" content="Tone | BrainChild Studio">
+<meta property="og:description" content="Korean UI copy checker. Rule-based, runs in the browser.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/tone/">
+<meta property="og:image" content="https://www.brainchild.studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tone | BrainChild Studio">
+<meta name="twitter:description" content="Korean UI copy checker. Rule-based, runs in the browser.">
+<meta name="twitter:image" content="https://www.brainchild.studio/og.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts/pretendard.css">
 <style>
-@font-face{font-family:"Pretendard Variable";src:url("/fonts/PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}
-@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans.woff2") format("woff2-variations");font-weight:200 800;font-display:swap}
 :root{
   --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;
   --ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);
-  --ink:#f3f5f8;--mut:#a6adb9;--faint:#727987;
+  --ink:#f3f5f8;--mut:#a6adb9;--faint:#7d8492;
   --w:#f26ab0;--w-on:#2a0618;
   --warn:#ffb347;--hint:#8ab0ff;--good:#34c58a;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
@@ -32,21 +47,6 @@ code{font-family:var(--mono)}
 .wrap{max-width:1304px;margin:0 auto;padding:0 var(--pad)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* top bar */
-.top{height:76px}
-.top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;letter-spacing:-.02em;font-size:16px;white-space:nowrap}
-.logo i{display:flex;gap:2px;height:16px}
-.logo i b{width:3px;border-radius:2px}
-.logo i b:nth-child(1){background:#de5320}.logo i b:nth-child(2){background:#9a85ff}.logo i b:nth-child(3){background:#e45d0e}.logo i b:nth-child(4){background:#7488ff}.logo i b:nth-child(5){background:#3fd0dd}
-.logo span{color:var(--mut);font-weight:500}
-.crumb{color:var(--faint);font-weight:500;font-size:14.5px}
-.crumb b{color:var(--w);font-weight:650}
-.lang{display:flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.06);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;line-height:1.5}
-.lang button{padding:6px 10px;border-radius:7px;color:var(--mut);font-weight:500}
-.lang button:hover{color:var(--ink)}
-.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
-
 /* hero */
 .hero{padding:44px 0 44px}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
@@ -61,7 +61,7 @@ code{font-family:var(--mono)}
 .pane-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--ln);min-height:64px}
 .pane-h h2{font-family:var(--disp);font-size:15px;font-weight:700;letter-spacing:-.01em}
 .pane-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.sm{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);font-size:13px;font-weight:600;white-space:nowrap;transition:border-color .15s,color .15s,background-color .15s}
+.sm{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);font-size:13px;font-weight:600;white-space:nowrap;transition:border-color .15s,color .15s,background-color .15s}
 .sm:hover{border-color:var(--mut)}
 .sm:disabled{opacity:.4;cursor:default}
 .sm:disabled:hover{border-color:var(--ln2)}
@@ -69,7 +69,7 @@ code{font-family:var(--mono)}
 .sm-w:hover{background:var(--w);border-color:#fff}
 .sm-w:disabled:hover{border-color:var(--w)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:16px 20px 0;padding:4px;border-radius:12px;background:var(--bg);border:1px solid var(--ln)}
-.seg button{height:40px;border-radius:9px;color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}
+.seg button{height:44px;border-radius:9px;color:var(--mut);font-size:14px;font-weight:600;white-space:nowrap}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-checked="true"]{background:var(--s3);color:var(--ink);box-shadow:0 0 0 1px var(--ln2)}
 .kind-note{margin:10px 22px 0;font-size:13px;color:var(--faint);min-height:21px}
@@ -114,11 +114,11 @@ mark{color:inherit;background:none;border-radius:4px;padding:1px 1px;box-decorat
 .chg ins em{font-style:normal;color:var(--faint);font-weight:500}
 .nofix{font-size:12.5px;color:var(--faint)}
 .why{margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--mut)}
-.off{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--faint);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
+.off{display:inline-flex;align-items:center;min-height:44px;margin-top:0;font-size:12.5px;font-weight:600;color:var(--faint);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
 .off:hover{color:var(--ink)}
 
-.foot{padding-top:0;padding-bottom:64px;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13.5px;color:var(--faint)}
-.foot a{color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
+.foot{padding-top:0;padding-bottom:64px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;font-size:13.5px;color:var(--faint)}
+.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln2)}
 
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:650;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
@@ -151,8 +151,6 @@ dialog::backdrop{background:rgba(5,6,8,.72)}
 }
 @media (max-width:600px){
   :root{--pad:18px}
-  .top,.top-in{height:64px}
-  .logo span,.crumb{display:none}
   .hero{padding:20px 0 28px}
   .hero .lead{font-size:15.5px}
   .pane{border-radius:18px}
@@ -170,28 +168,16 @@ dialog::backdrop{background:rgba(5,6,8,.72)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="/tools/shell.css">
 </head>
 <body>
+<script src="/tools/shell.js"></script>
 
-<header class="top">
-  <div class="wrap top-in">
-    <a class="logo" href="/" aria-label="BrainChild Studio">
-      <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
-      BrainChild <span>Studio</span>
-      <span class="crumb">/ <b>Tone</b></span>
-    </a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="ko" aria-pressed="false">KO</button>
-    </div>
-  </div>
-</header>
-
-<main>
+<main id="main">
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow"><b>Tone</b> &nbsp;/&nbsp; <span data-i="eyebrow">Sub tool</span></p>
-      <h1 data-i="h1">Korean UI copy,<br>checked line by line.</h1>
+      <p class="eyebrow"><b>Tone</b> <span data-i="eyebrow">/ Small tool</span></p>
+      <h1 data-i="h1"><em>Korean UI copy,</em><br>checked line by line.</h1>
       <p class="lead" data-i="lead">Paste copy, one line each. Rules run in this browser only. No key, nothing is sent.</p>
     </div>
   </section>

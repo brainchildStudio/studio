@@ -2,6 +2,7 @@
    브라우저 전용 글롭을 쓰지 않아 node 와 테스트에서 그대로 부른다 */
 import { COUNTS, LOG, SITE, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { GROUPS, plain, type Doc } from '../src/content/docs/parse.ts';
+import { ABOUT_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
 
@@ -15,37 +16,33 @@ export interface RouteMeta {
   title: string;
   description: string;
   image: string;
+  /* 검색에 올리지 않는 화면(404). canonical 과 언어 짝도 달지 않는다 */
+  noindex?: boolean;
 }
 
-const HOME = {
-  en: 'An AI work studio. Skip the pitch, try the work.',
-  ko: 'AI 작업 스튜디오. 설명 대신 직접 써 보게 합니다.'
-};
-const LOG_PAGE = {
-  en: { title: 'Work log', description: 'One line each time a work changes. Newest on top.' },
-  ko: { title: '작업 로그', description: '작업이 바뀔 때마다 한 줄씩. 최신 기록이 맨 위.' }
-};
-const ABOUT = {
-  en: { title: 'About', description: 'BrainChild. Design tools, made with AI.' },
-  ko: { title: '소개', description: 'BrainChild. AI 와 함께 만드는 디자인 도구.' }
-};
-
-export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
-  const page = (path: string, name: string, description: string, image = DEFAULT_IMAGE): RouteMeta => ({
+const page = (path: string, name: string, description: string, image = DEFAULT_IMAGE): RouteMeta => ({
     path,
     title: name ? name + ' | ' + SITE_NAME : SITE_NAME,
     description,
-    image: SITE + image
-  });
+  image: SITE + image
+});
+
+export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
   return [
-    page('/', '', HOME[lang]),
+    page('/', '', HOME_DESC[lang]),
     ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og)),
-    page('/log', LOG_PAGE[lang].title, LOG_PAGE[lang].description),
-    page('/about', ABOUT[lang].title, ABOUT[lang].description),
+    page('/log', LOG_META.title[lang], LOG_META.desc[lang]),
+    page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang]),
     ...(docs[0] ? [page('/docs', 'Docs', docs[0].summary)] : []),
     ...docs.map((d) => page(d.path, d.title + ' | Docs', d.summary))
   ];
 }
+
+/* 없는 주소에 내보내는 화면. 호스트가 dist/404.html 을 404 상태로 준다 */
+export const notFoundRoute = (lang: Lang): RouteMeta => ({
+  ...page('/404', NOT_FOUND_META.title[lang], NOT_FOUND_META.desc[lang]),
+  noindex: true
+});
 
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -65,12 +62,13 @@ export function applyMeta(template: string, m: RouteMeta, lang: Lang = 'en'): st
   const stripped = template
     .replace(/[ \t]*<meta property="og:(title|description|url|image|locale|locale:alternate)"[^>]*>\n?/g, '')
     .replace(/[ \t]*<meta name="twitter:[a-z:]+"[^>]*>\n?/g, '')
+    .replace(/[ \t]*<meta name="robots"[^>]*>\n?/g, '')
     .replace(/[ \t]*<link rel="canonical"[^>]*>\n?/g, '')
     .replace(/[ \t]*<link rel="alternate" hreflang[^>]*>\n?/g, '');
   const block = [
     `<meta property="og:title" content="${e(m.title)}" />`,
     `<meta property="og:description" content="${e(m.description)}" />`,
-    `<meta property="og:url" content="${e(url)}" />`,
+    ...(m.noindex ? [`<meta name="robots" content="noindex" />`] : [`<meta property="og:url" content="${e(url)}" />`]),
     `<meta property="og:image" content="${e(m.image)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${e(m.title)}" />`,
@@ -78,10 +76,14 @@ export function applyMeta(template: string, m: RouteMeta, lang: Lang = 'en'): st
     `<meta name="twitter:image" content="${e(m.image)}" />`,
     `<meta property="og:locale" content="${LOCALE[lang]}" />`,
     `<meta property="og:locale:alternate" content="${LOCALE[lang === 'ko' ? 'en' : 'ko']}" />`,
-    `<link rel="canonical" href="${e(url)}" />`,
-    `<link rel="alternate" hreflang="en" href="${e(pageUrl(m.path))}" />`,
-    `<link rel="alternate" hreflang="ko" href="${e(pageUrl(m.path, 'ko'))}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${e(pageUrl(m.path))}" />`
+    ...(m.noindex
+      ? []
+      : [
+          `<link rel="canonical" href="${e(url)}" />`,
+          `<link rel="alternate" hreflang="en" href="${e(pageUrl(m.path))}" />`,
+          `<link rel="alternate" hreflang="ko" href="${e(pageUrl(m.path, 'ko'))}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${e(pageUrl(m.path))}" />`
+        ])
   ]
     .map((l) => '    ' + l)
     .join('\n');
@@ -92,9 +94,21 @@ export function applyMeta(template: string, m: RouteMeta, lang: Lang = 'en'): st
     .replace(siteRe, (site) => site + '\n' + block);
 }
 
+/* 경로마다 영어 주소 하나와 언어 짝(영어, 한국어 ?lang=ko)을 적는다 */
 export function buildSitemap(paths: string[]): string {
-  const urls = paths.map((p) => `  <url><loc>${escapeHtml(SITE + p)}</loc></url>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  const e = escapeHtml;
+  const urls = paths
+    .map((p) =>
+      [
+        '  <url>',
+        `    <loc>${e(pageUrl(p))}</loc>`,
+        `    <xhtml:link rel="alternate" hreflang="en" href="${e(pageUrl(p))}" />`,
+        `    <xhtml:link rel="alternate" hreflang="ko" href="${e(pageUrl(p, 'ko'))}" />`,
+        '  </url>'
+      ].join('\n')
+    )
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
 
 export const buildRobots = () => `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`;
@@ -104,7 +118,7 @@ export function buildLlms(docs: Doc[]): string {
   const out: string[] = [
     '# ' + SITE_NAME,
     '',
-    '> ' + HOME.en,
+    '> ' + HOME_DESC.en,
     '',
     `${COUNTS.works} works, ${COUNTS.live} live. English by default, Korean with ?lang=ko.`,
     '',
@@ -125,7 +139,7 @@ export function buildLlms(docs: Doc[]): string {
     for (const d of list) out.push(`- [${d.title}](${SITE + d.path}.md)${d.summary ? ': ' + d.summary : ''}`);
     out.push('');
   }
-  out.push('## More', '', `- [Work log](${SITE}/log): ${LOG_PAGE.en.description}`, `- [RSS](${SITE}/rss.xml)`, `- [About](${SITE}/about)`, '');
+  out.push('## More', '', `- [Work log](${SITE}/log): ${LOG_META.desc.en}`, `- [RSS](${SITE}/rss.xml)`, `- [About](${SITE}/about)`, '');
   return out.join('\n');
 }
 
@@ -146,7 +160,7 @@ export function buildRss(limit = 60): string {
       ].join('\n');
     })
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${e(SITE_NAME)} work log</title>\n    <link>${SITE}/log</link>\n    <description>${e(LOG_PAGE.en.description)}</description>\n    <language>en</language>\n${items}\n  </channel>\n</rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${e(SITE_NAME)} work log</title>\n    <link>${SITE}/log</link>\n    <description>${e(LOG_META.desc.en)}</description>\n    <language>en</language>\n${items}\n  </channel>\n</rss>\n`;
 }
 
 /* 검색용 글이 비지 않았는지 테스트에서 본다 */

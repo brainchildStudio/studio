@@ -90,8 +90,8 @@
 
   var S = {
     en: {
-      eyebrow: 'Sub tool',
-      h1: 'Korean UI copy,<br>checked line by line.',
+      eyebrow: '/ Small tool',
+      h1: '<em>Korean UI copy,</em><br>checked line by line.',
       lead: 'Paste copy, one line each. Rules run in this browser only. No key, nothing is sent.',
       kind: 'Copy type', k_button: 'Button / label', k_info: 'Sentence', k_error: 'Error',
       kn_button: 'Noun form expected.', kn_info: 'One ending per block.', kn_error: 'Cause and next step, no blame.',
@@ -107,8 +107,8 @@
       line: 'Line'
     },
     ko: {
-      eyebrow: '서브 도구',
-      h1: '한국어 화면 문구,<br>줄마다 검사',
+      eyebrow: '/ 작은 도구',
+      h1: '<em>한국어 화면 문구,</em><br>줄마다 검사',
       lead: '문구를 한 줄에 하나씩 붙여 넣기. 규칙 검사는 이 브라우저 안에서만, 키와 전송 없음.',
       kind: '문구 종류', k_button: '버튼·라벨', k_info: '안내 문장', k_error: '오류',
       kn_button: '명사형 기준', kn_info: '한 묶음 어미 통일', kn_error: '원인과 다음 행동, 탓하기 없음',
@@ -129,7 +129,7 @@
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var q = new URLSearchParams(location.search);
   var st = {
-    lang: q.get('lang') === 'ko' ? 'ko' : 'en',
+    lang: window.STUDIO ? window.STUDIO.lang : q.get('lang') === 'ko' ? 'ko' : 'en',
     kind: ls.get('tone.kind') || 'info',
     off: {}, undo: null, res: null
   };
@@ -228,7 +228,7 @@
       b.tabIndex = b.getAttribute('data-kind') === st.kind ? 0 : -1;
     });
     $('#kindNote').textContent = t('kn_' + st.kind);
-    document.title = 'Tone | BrainChild Studio';
+    document.title = window.STUDIO ? window.STUDIO.title(st.lang) : 'Tone | BrainChild Studio';
   }
 
   function rulesDialog() {

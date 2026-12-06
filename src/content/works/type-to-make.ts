@@ -12,10 +12,10 @@ const work: Work = {
     en: 'A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.',
     ko: '터미널에서 AI 를 처음 쓰는 사람을 위한 입문 가이드. Claude Code, Codex, Gemini CLI'
   },
-  color: { w: '#e45d0e', on: '#fff' },
+  color: { w: '#e45d0e', on: '#220c01' },
   meta: {
     icon: '/works/type-to-make/icon.webp',
-    og: '/works/type-to-make/og.png',
+    og: '/works/type-to-make/og.jpg',
     fav32: '/works/type-to-make/fav-32.png',
     fav16: '/works/type-to-make/fav-16.png',
     fav32svg: '/works/type-to-make/fav-32.svg',

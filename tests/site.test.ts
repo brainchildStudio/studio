@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { SITE, WORKS } from '../src/content/index.ts';
 import { GROUPS, headings } from '../src/content/docs/parse.ts';
 import { readDocs } from '../scripts/read-docs.ts';
-import { applyMeta, buildLlms, buildRoutes, buildRss, buildSitemap, docText } from '../scripts/site.ts';
+import { readFileSync } from 'node:fs';
+import { applyMeta, buildLlms, buildRoutes, buildRss, buildSitemap, docText, notFoundRoute, pageUrl } from '../scripts/site.ts';
 
 const docs = readDocs();
 const TEMPLATE =
@@ -58,6 +59,38 @@ test('메타를 두 번 입혀도 결과가 같고 canonical 이 그 경로다',
   expect(applyMeta(once, m)).toBe(once);
   expect(once).toContain(`<link rel="canonical" href="${SITE}/works/kiln" />`);
   expect(applyMeta(TEMPLATE, m, 'ko')).toContain(`href="${SITE}/works/kiln?lang=ko"`);
+});
+
+const canonicalOf = (html: string) => html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+
+test('모든 경로의 canonical 이 자기 주소다', () => {
+  for (const lang of ['en', 'ko'] as const) {
+    const routes = buildRoutes(lang, docs[lang]);
+    expect(new Set(routes.map((r) => r.description)).size, lang).toBeGreaterThan(routes.length / 2);
+    for (const r of routes) {
+      const html = applyMeta(TEMPLATE, r, lang);
+      expect(canonicalOf(html), r.path).toBe(pageUrl(r.path, lang));
+      expect(html, r.path).toContain(`<meta property="og:url" content="${pageUrl(r.path, lang)}" />`);
+      expect(html, r.path).not.toContain('noindex');
+    }
+  }
+});
+
+test('없는 경로 화면은 noindex 이고 canonical 이 없다', () => {
+  for (const lang of ['en', 'ko'] as const) {
+    const html = applyMeta(TEMPLATE, notFoundRoute(lang), lang);
+    expect(html).toContain('noindex');
+    expect(canonicalOf(html)).toBeUndefined();
+  }
+});
+
+test('도구 화면의 canonical 이 자기 주소다', () => {
+  for (const path of ['/tools/stamp/', '/tools/tone/', '/tools/measure/sample/']) {
+    const html = readFileSync(new URL(`../public${path}index.html`, import.meta.url), 'utf8');
+    expect(canonicalOf(html), path).toBe(SITE + path);
+    expect(html, path).toMatch(/<meta name="description" content="[^"]{20,}"/);
+    expect(html, path).toContain('/tools/shell.js');
+  }
 });
 
 test('sitemap 과 rss 가 만들어진다', () => {

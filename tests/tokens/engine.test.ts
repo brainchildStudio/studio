@@ -73,7 +73,7 @@ test("defaults are the studio sample: dark surfaces, a paper-white button, nothi
   assert.deepEqual(t.fixes, []);
   const s = t.semantic;
   assert.deepEqual(s.surface, { canvas: "#0a0b0e", raised: "#111318", sunken: "#181b22", inverse: "#f3f5f8" });
-  assert.deepEqual([s.text.default, s.text.muted, s.text.subtle], ["#f3f5f8", "#a6adb9", "#727987"]);
+  assert.deepEqual([s.text.default, s.text.muted, s.text.subtle], ["#f3f5f8", "#a6adb9", "#7d8492"]);
   assert.equal(s.accent.default, "#f3f5f8");
   assert.equal(s.accent.on, "#0a0b0e");
   // 밝은 테마에서는 흰 버튼이 종이에 묻히므로 먹 버튼으로 뒤집힌다

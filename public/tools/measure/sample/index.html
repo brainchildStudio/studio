@@ -1,72 +1,141 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Measure | a</title>
+<html lang="en" data-tool="measure" data-title-en="Measure sample result | BrainChild Studio" data-title-ko="Measure 측정 결과 예시 | BrainChild Studio" data-desc-en="What Measure reports for a live site: color roles, type scale, spacing, radius and shadows. This one measures BrainChild Studio." data-desc-ko="Measure 가 사이트 하나를 실측해 내놓는 결과. 색 역할, 글자 단계, 간격, 반경, 그림자. BrainChild Studio 를 잰 예시.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0b0e">
+<title>Measure sample result | BrainChild Studio</title>
+<meta name="description" content="What Measure reports for a live site: color roles, type scale, spacing, radius and shadows. This one measures BrainChild Studio.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/measure/sample/">
+<link rel="alternate" hreflang="en" href="https://www.brainchild.studio/tools/measure/sample/">
+<link rel="alternate" hreflang="ko" href="https://www.brainchild.studio/tools/measure/sample/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://www.brainchild.studio/tools/measure/sample/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:title" content="Measure sample result | BrainChild Studio">
+<meta property="og:description" content="What Measure reports for a live site: color roles, type scale, spacing, radius and shadows. This one measures BrainChild Studio.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/measure/sample/">
+<meta property="og:image" content="https://www.brainchild.studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Measure sample result | BrainChild Studio">
+<meta name="twitter:description" content="What Measure reports for a live site: color roles, type scale, spacing, radius and shadows. This one measures BrainChild Studio.">
+<meta name="twitter:image" content="https://www.brainchild.studio/og.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts/pretendard.css">
 <style>
-:root{--bg:#0a0b0e;--s1:#111318;--s2:#181b22;--ln:rgba(255,255,255,.09);--ink:#f3f5f8;--mut:#a6adb9;--faint:#727987;--w:#3fd0dd;
---sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);padding:48px 32px 96px}
-main{max-width:1040px;margin:0 auto}h1{font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px}
-h2{font-size:20px;margin:56px 0 16px;letter-spacing:-.01em}.meta{color:var(--mut);font-size:14px}
-.note{margin-top:20px;padding:16px 20px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);color:var(--mut);font-size:14px}
+/* Measure 결과 화면. 본문의 값(색, 글자 단계, 간격)은 측정기가 뽑은 그대로. 상단 바, 테마, 첫 화면 글자는 /tools/shell.css */
+:root{--bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);--ink:#f3f5f8;--mut:#a6adb9;--faint:#7d8492;--w:#3fd0dd;--w-on:#04262a;
+--sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--pad:32px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,p{margin:0;padding:0}
+:focus-visible{outline:2px solid var(--w);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1304px;margin:0 auto;padding:0 var(--pad)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.facts li{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--ln2);font-family:var(--mono);font-size:12.5px;color:var(--mut);list-style:none}
+.facts{padding:0}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:18px;font-size:14.5px;font-weight:600;color:var(--mut)}
+.back:hover{color:var(--ink)}
+.rep{padding-bottom:96px}
+.rep h2{display:flex;align-items:baseline;gap:12px;margin:64px 0 18px;padding-top:22px;border-top:1px solid var(--ln);font-family:var(--disp);font-size:22px;letter-spacing:-.02em;font-weight:750}
+.rep h2:first-child{margin-top:0}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.chip{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--s1)}
-.chip i{display:block;height:72px}.chip div{padding:10px 12px;font-size:13px}.chip b{display:block;font-size:14px}
+.chip{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--s1)}
+.chip i{display:block;height:72px;box-shadow:inset 0 -1px 0 var(--ln)}
+.chip div{padding:10px 12px;font-size:13px}
+.chip b{display:block;font-size:14px;font-weight:650}
 .chip code,td code{font:12px var(--mono);color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln)}th{color:var(--faint);font-weight:500;font-size:12px}
-.pv{border:1px solid var(--ln);border-radius:12px;padding:20px;margin-bottom:12px;background:#0a0b0e;color:#f3f5f8;overflow:hidden}
-.pv small{display:block;font:12px var(--mono);opacity:.6;margin-bottom:6px}
-.bars{display:flex;flex-direction:column;gap:8px}.bar{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut)}.bar i{display:block;height:10px;background:var(--w);border-radius:5px}
-.sw{display:flex;gap:16px;flex-wrap:wrap}.sw div{width:96px;height:96px;background:var(--s2);border:1px solid var(--ln);display:grid;place-items:center;font-size:12px;color:var(--mut)}
-</style></head><body><main>
-<h1>a</h1>
-<p class="meta">brainchild.studio | 2026-12-07 | 폭 390·1440px | 요소 776개</p>
-<p class="note">실측 값을 군집해 단계로 묶은 참고 자료입니다. 구조와 비율만 참고해 재해석하세요.</p>
+.tbl{overflow-x:auto;border:1px solid var(--ln);border-radius:14px;background:var(--s1)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--ln)}
+tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:500;font-size:12.5px}
+/* 글자 단계 미리보기는 측정한 사이트의 바탕과 글자색 그대로 보여 준다 */
+.pv{border:1px solid var(--ln);border-radius:14px;padding:20px;margin-bottom:12px;background:#0a0b0e;color:#f3f5f8;overflow:hidden}
+.pv small{display:block;font:12px var(--mono);color:#a6adb9;margin-bottom:6px}
+.pv>div{white-space:nowrap}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bar i{display:block;height:10px;background:var(--w);border-radius:5px}
+.sw{display:flex;gap:16px;flex-wrap:wrap}
+.sw div{width:96px;height:96px;background:var(--s2);border:1px solid var(--ln2);display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.sw-paper{background:#fff;padding:24px;border-radius:14px;border:1px solid var(--ln)}
+@media (max-width:899px){
+  :root{--pad:18px}
+  .rep h2{margin-top:48px;font-size:20px}
+  .pv{padding:16px}
+}
+</style>
+<link rel="stylesheet" href="/tools/shell.css">
+</head>
+<body>
+<script src="/tools/shell.js"></script>
 
-<h2>색 역할</h2><div class="chips">
-<div class="chip"><i style="background:#0a0b0e"></i><div><b>바탕</b><code>#0a0b0e</code></div></div>
-<div class="chip"><i style="background:#111318"></i><div><b>면 1</b><code>#111318</code></div></div>
-<div class="chip"><i style="background:#181b22"></i><div><b>면 2</b><code>#181b22</code></div></div>
-<div class="chip"><i style="background:#f3f5f8"></i><div><b>글자</b><code>#f3f5f8</code></div></div>
-<div class="chip"><i style="background:#a6adb9"></i><div><b>보조 글자</b><code>#a6adb9</code></div></div>
-<div class="chip"><i style="background:#171717"></i><div><b>선</b><code>#171717</code></div></div>
-<div class="chip"><i style="background:#de5320"></i><div><b>강조</b><code>#de5320</code></div></div>
-<div class="chip"><i style="background:#9a85ff"></i><div><b>강조 2</b><code>#9a85ff</code></div></div>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><b>Measure</b> <span data-en="/ Small tool" data-ko="/ 작은 도구">/ Small tool</span></p>
+      <h1><em data-en="Sample result." data-ko="측정 결과 예시">Sample result.</em><br>BrainChild Studio</h1>
+      <p class="lead" data-en="Measured values from the live site, clustered into steps. A reference for structure and proportion, to reinterpret rather than copy." data-ko="실제 사이트에서 잰 값을 군집해 단계로 묶은 참고 자료. 구조와 비율만 참고해 재해석하기.">Measured values from the live site, clustered into steps. A reference for structure and proportion, to reinterpret rather than copy.</p>
+      <ul class="facts">
+        <li>brainchild.studio</li>
+        <li>2026-12-07</li>
+        <li data-en="390 and 1440 px wide" data-ko="폭 390, 1440px">390 and 1440 px wide</li>
+        <li data-en="776 elements" data-ko="요소 776개">776 elements</li>
+      </ul>
+      <a class="back" href="/#tools" data-en="← Small tools" data-ko="← 작은 도구">← Small tools</a>
+    </div>
+  </section>
+
+  <div class="wrap rep">
+<h2 data-en="Color roles" data-ko="색 역할">Color roles</h2><div class="chips">
+<div class="chip"><i style="background:#0a0b0e"></i><div><b data-en="Canvas" data-ko="바탕">Canvas</b><code>#0a0b0e</code></div></div>
+<div class="chip"><i style="background:#111318"></i><div><b data-en="Surface 1" data-ko="면 1">Surface 1</b><code>#111318</code></div></div>
+<div class="chip"><i style="background:#181b22"></i><div><b data-en="Surface 2" data-ko="면 2">Surface 2</b><code>#181b22</code></div></div>
+<div class="chip"><i style="background:#f3f5f8"></i><div><b data-en="Text" data-ko="글자">Text</b><code>#f3f5f8</code></div></div>
+<div class="chip"><i style="background:#a6adb9"></i><div><b data-en="Muted text" data-ko="보조 글자">Muted text</b><code>#a6adb9</code></div></div>
+<div class="chip"><i style="background:#171717"></i><div><b data-en="Line" data-ko="선">Line</b><code>#171717</code></div></div>
+<div class="chip"><i style="background:#de5320"></i><div><b data-en="Accent" data-ko="강조">Accent</b><code>#de5320</code></div></div>
+<div class="chip"><i style="background:#9a85ff"></i><div><b data-en="Accent 2" data-ko="강조 2">Accent 2</b><code>#9a85ff</code></div></div>
 </div>
-<h2>색 군집 (15)</h2><div class="chips">
-<div class="chip"><i style="background:#0a0b0e"></i><div><b>바탕</b><code>#0a0b0e | 80.6%</code></div></div>
-<div class="chip"><i style="background:#111318"></i><div><b>면 1</b><code>#111318 | 11.4%</code></div></div>
-<div class="chip"><i style="background:#a6adb9"></i><div><b>보조 글자</b><code>#a6adb9 | 3.1%</code></div></div>
-<div class="chip"><i style="background:#171717"></i><div><b>선</b><code>#171717 | 2.2%</code></div></div>
-<div class="chip"><i style="background:#181b22"></i><div><b>면 2</b><code>#181b22 | 0.9%</code></div></div>
-<div class="chip"><i style="background:#f3f5f8"></i><div><b>글자</b><code>#f3f5f8 | 0.6%</code></div></div>
-<div class="chip"><i style="background:#727987"></i><div><b>-</b><code>#727987 | 0.4%</code></div></div>
-<div class="chip"><i style="background:#292929"></i><div><b>-</b><code>#292929 | 0.2%</code></div></div>
-<div class="chip"><i style="background:#de5320"></i><div><b>강조</b><code>#de5320 | 0.2%</code></div></div>
-<div class="chip"><i style="background:#9a85ff"></i><div><b>강조 2</b><code>#9a85ff | 0.1%</code></div></div>
-<div class="chip"><i style="background:#e45d0e"></i><div><b>-</b><code>#e45d0e | 0.1%</code></div></div>
-<div class="chip"><i style="background:#20242d"></i><div><b>-</b><code>#20242d | 0.1%</code></div></div>
-<div class="chip"><i style="background:#7488ff"></i><div><b>-</b><code>#7488ff | 0.1%</code></div></div>
-<div class="chip"><i style="background:#3fd0dd"></i><div><b>-</b><code>#3fd0dd | 0.1%</code></div></div>
-<div class="chip"><i style="background:#ffffff"></i><div><b>-</b><code>#ffffff | 0.0%</code></div></div>
+<h2 data-en="Color clusters (15)" data-ko="색 군집 (15)">Color clusters (15)</h2><div class="chips">
+<div class="chip"><i style="background:#0a0b0e"></i><div><b data-en="Canvas" data-ko="바탕">Canvas</b><code>#0a0b0e | 80.6%</code></div></div>
+<div class="chip"><i style="background:#111318"></i><div><b data-en="Surface 1" data-ko="면 1">Surface 1</b><code>#111318 | 11.4%</code></div></div>
+<div class="chip"><i style="background:#a6adb9"></i><div><b data-en="Muted text" data-ko="보조 글자">Muted text</b><code>#a6adb9 | 3.1%</code></div></div>
+<div class="chip"><i style="background:#171717"></i><div><b data-en="Line" data-ko="선">Line</b><code>#171717 | 2.2%</code></div></div>
+<div class="chip"><i style="background:#181b22"></i><div><b data-en="Surface 2" data-ko="면 2">Surface 2</b><code>#181b22 | 0.9%</code></div></div>
+<div class="chip"><i style="background:#f3f5f8"></i><div><b data-en="Text" data-ko="글자">Text</b><code>#f3f5f8 | 0.6%</code></div></div>
+<div class="chip"><i style="background:#727987"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#727987 | 0.4%</code></div></div>
+<div class="chip"><i style="background:#292929"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#292929 | 0.2%</code></div></div>
+<div class="chip"><i style="background:#de5320"></i><div><b data-en="Accent" data-ko="강조">Accent</b><code>#de5320 | 0.2%</code></div></div>
+<div class="chip"><i style="background:#9a85ff"></i><div><b data-en="Accent 2" data-ko="강조 2">Accent 2</b><code>#9a85ff | 0.1%</code></div></div>
+<div class="chip"><i style="background:#e45d0e"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#e45d0e | 0.1%</code></div></div>
+<div class="chip"><i style="background:#20242d"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#20242d | 0.1%</code></div></div>
+<div class="chip"><i style="background:#7488ff"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#7488ff | 0.1%</code></div></div>
+<div class="chip"><i style="background:#3fd0dd"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#3fd0dd | 0.1%</code></div></div>
+<div class="chip"><i style="background:#ffffff"></i><div><b data-en="Unnamed" data-ko="이름 없음">Unnamed</b><code>#ffffff | 0.0%</code></div></div>
 </div>
 
-<h2>글꼴</h2><table><tr><th>역할</th><th>패밀리</th><th>비중</th></tr>
+<h2 data-en="Fonts" data-ko="글꼴">Fonts</h2><div class="tbl"><table><tr><th data-en="Role" data-ko="역할">Role</th><th data-en="Family" data-ko="패밀리">Family</th><th data-en="Share" data-ko="비중">Share</th></tr>
 <tr><td>body</td><td style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif">Pretendard Variable</td><td>89%</td></tr>
 <tr><td>heading</td><td style="font-family:&quot;Plus Jakarta Sans&quot;, &quot;Pretendard Variable&quot;, Pretendard, -apple-system, sans-serif">Plus Jakarta Sans</td><td>8%</td></tr>
-<tr><td>mono</td><td style="font-family:ui-monospace, &quot;SF Mono&quot;, SFMono-Regular, Menlo, Consolas, monospace">ui-monospace</td><td>4%</td></tr></table>
+<tr><td>mono</td><td style="font-family:ui-monospace, &quot;SF Mono&quot;, SFMono-Regular, Menlo, Consolas, monospace">ui-monospace</td><td>4%</td></tr></table></div>
 
-<h2>글자 크기 단계 (9)</h2>
-<div class="pv"><small>hero2 | 92px | 800 | 줄 1.05 | 자간 -0.03em | 폰 0 / PC 51</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:92px;line-height:1.05;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>hero | 62px | 800 | 줄 1.1 | 자간 -0.04em | 폰 0 / PC 39</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:62px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>display | 46px | 800 | 줄 1.1 | 자간 -0.04em | 폰 0 / PC 36</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:46px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>h1 | 40px | 800 | 줄 1.05 | 자간 -0.03em | 폰 47 / PC 0</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:40px;line-height:1.05;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>h2 | 30px | 800 | 줄 1.1 | 자간 -0.04em | 폰 58 / PC 19</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:30px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>h3 | 28px | 800 | 줄 1.1 | 자간 -0.03em | 폰 40 / PC 22</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:28px;line-height:1.1;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>h4 | 17px | 700 | 줄 1.6 | 자간 -0.02em | 폰 579 / PC 622</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:17px;line-height:1.6;letter-spacing:-0.02em;font-weight:700">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>lead | 15.5px | 400 | 줄 1.6 | 자간 0em | 폰 970 / PC 859</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:15.5px;line-height:1.6;letter-spacing:0em;font-weight:400">디자인 토큰 Design Tokens 0123</div></div>
-<div class="pv"><small>body | 13px | 400 | 줄 1.6 | 자간 0em | 폰 1707 / PC 1577</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:13px;line-height:1.6;letter-spacing:0em;font-weight:400">디자인 토큰 Design Tokens 0123</div></div>
+<h2 data-en="Type scale (9 steps)" data-ko="글자 크기 단계 (9)">Type scale (9 steps)</h2>
+<div class="pv"><small data-en="hero2 | 92px | 800 | line 1.05 | tracking -0.03em | phone 0 / desktop 51" data-ko="hero2 | 92px | 800 | 줄 1.05 | 자간 -0.03em | 폰 0 / PC 51">hero2 | 92px | 800 | line 1.05 | tracking -0.03em | phone 0 / desktop 51</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:92px;line-height:1.05;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="hero | 62px | 800 | line 1.1 | tracking -0.04em | phone 0 / desktop 39" data-ko="hero | 62px | 800 | 줄 1.1 | 자간 -0.04em | 폰 0 / PC 39">hero | 62px | 800 | line 1.1 | tracking -0.04em | phone 0 / desktop 39</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:62px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="display | 46px | 800 | line 1.1 | tracking -0.04em | phone 0 / desktop 36" data-ko="display | 46px | 800 | 줄 1.1 | 자간 -0.04em | 폰 0 / PC 36">display | 46px | 800 | line 1.1 | tracking -0.04em | phone 0 / desktop 36</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:46px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="h1 | 40px | 800 | line 1.05 | tracking -0.03em | phone 47 / desktop 0" data-ko="h1 | 40px | 800 | 줄 1.05 | 자간 -0.03em | 폰 47 / PC 0">h1 | 40px | 800 | line 1.05 | tracking -0.03em | phone 47 / desktop 0</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:40px;line-height:1.05;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="h2 | 30px | 800 | line 1.1 | tracking -0.04em | phone 58 / desktop 19" data-ko="h2 | 30px | 800 | 줄 1.1 | 자간 -0.04em | 폰 58 / PC 19">h2 | 30px | 800 | line 1.1 | tracking -0.04em | phone 58 / desktop 19</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:30px;line-height:1.1;letter-spacing:-0.04em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="h3 | 28px | 800 | line 1.1 | tracking -0.03em | phone 40 / desktop 22" data-ko="h3 | 28px | 800 | 줄 1.1 | 자간 -0.03em | 폰 40 / PC 22">h3 | 28px | 800 | line 1.1 | tracking -0.03em | phone 40 / desktop 22</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:28px;line-height:1.1;letter-spacing:-0.03em;font-weight:800">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="h4 | 17px | 700 | line 1.6 | tracking -0.02em | phone 579 / desktop 622" data-ko="h4 | 17px | 700 | 줄 1.6 | 자간 -0.02em | 폰 579 / PC 622">h4 | 17px | 700 | line 1.6 | tracking -0.02em | phone 579 / desktop 622</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:17px;line-height:1.6;letter-spacing:-0.02em;font-weight:700">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="lead | 15.5px | 400 | line 1.6 | tracking 0em | phone 970 / desktop 859" data-ko="lead | 15.5px | 400 | 줄 1.6 | 자간 0em | 폰 970 / PC 859">lead | 15.5px | 400 | line 1.6 | tracking 0em | phone 970 / desktop 859</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:15.5px;line-height:1.6;letter-spacing:0em;font-weight:400">디자인 토큰 Design Tokens 0123</div></div>
+<div class="pv"><small data-en="body | 13px | 400 | line 1.6 | tracking 0em | phone 1707 / desktop 1577" data-ko="body | 13px | 400 | 줄 1.6 | 자간 0em | 폰 1707 / PC 1577">body | 13px | 400 | line 1.6 | tracking 0em | phone 1707 / desktop 1577</small><div style="font-family:&quot;Pretendard Variable&quot;, Pretendard, -apple-system, &quot;system-ui&quot;, &quot;Apple SD Gothic Neo&quot;, sans-serif;font-size:13px;line-height:1.6;letter-spacing:0em;font-weight:400">디자인 토큰 Design Tokens 0123</div></div>
 
-<h2>간격 (기준 없음)</h2><div class="bars">
+<h2 data-en="Spacing (no base unit)" data-ko="간격 (기준 없음)">Spacing (no base unit)</h2><div class="bars">
 <div class="bar"><span style="width:56px">s1 3</span><i style="width:9px"></i><span>63</span></div>
 <div class="bar"><span style="width:56px">s2 6</span><i style="width:18px"></i><span>81</span></div>
 <div class="bar"><span style="width:56px">s3 8</span><i style="width:24px"></i><span>32</span></div>
@@ -78,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="bar"><span style="width:56px">s9 36</span><i style="width:108px"></i><span>8</span></div>
 <div class="bar"><span style="width:56px">s10 68</span><i style="width:204px"></i><span>14</span></div></div>
 
-<h2>모서리 반경</h2><div class="sw">
+<h2 data-en="Corner radius" data-ko="모서리 반경">Corner radius</h2><div class="sw">
 <div style="border-radius:2px">r1 2px</div>
 <div style="border-radius:6px">r2 6px</div>
 <div style="border-radius:10px">r3 10px</div>
@@ -86,9 +155,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div style="border-radius:20px">r5 20px</div>
 <div style="border-radius:9999px">pill pill</div></div>
 
-<h2>그림자</h2><div class="sw" style="background:#fff;padding:24px;border-radius:12px">
+<h2 data-en="Shadows" data-ko="그림자">Shadows</h2><div class="sw sw-paper">
 <div style="background:#fff;border:0;color:#555;box-shadow:rgba(255, 255, 255, 0.16) 0px 0px 0px 1px">shadow1</div>
 <div style="background:#fff;border:0;color:#555;box-shadow:rgba(255, 255, 255, 0.16) 0px 0px 0px 1px inset">shadow2</div>
 <div style="background:#fff;border:0;color:#555;box-shadow:rgba(0, 0, 0, 0.23) 0px 5.83px 13.25px -4.24px, rgba(0, 0, 0, 0.16) 0px 1.59px 4.77px -1.59px">shadow3</div>
 <div style="background:#fff;border:0;color:#555;box-shadow:rgba(0, 0, 0, 0.37) 0px 11.40px 26.31px -7.89px, rgba(0, 0, 0, 0.26) 0px 2.63px 7.89px -2.63px">shadow4</div></div>
-</main></body></html>
+
+  </div>
+</main>
+</body>
+</html>

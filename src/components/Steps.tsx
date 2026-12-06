@@ -42,7 +42,7 @@ function BlockView({ b, work, pan }: { b: Block; work: Work; pan: boolean }) {
     case 'copy':
       return <CopyBox label={t(b.label)} text={t(b.text)} mono={b.mono} />;
     case 'live':
-      return <Live url={b.url} poster={b.poster} w={b.w} h={b.h} phoneNote />;
+      return <Live url={b.url} poster={b.poster} w={b.w} h={b.h} embed={b.embed} phoneNote />;
     case 'rules':
       return (
         <div className="rules">

@@ -6,7 +6,8 @@ export type Status = 'live' | 'building' | 'private';
 export type Block =
   | { t: 'shot'; src: string; w: number; h: number; alt: L }
   | { t: 'copy'; label: L; text: L; mono?: boolean }
-  | { t: 'live'; url: string; poster: string; w: number; h: number }
+  /* embed: false 면 그 앱이 다른 사이트 안에 넣는 것을 막은 것. 캡처와 새 탭 열기로 보여 준다 */
+  | { t: 'live'; url: string; poster: string; w: number; h: number; embed?: boolean }
   | { t: 'rules'; label: L; items: [string, L][] }
   | { t: 'flow'; at: number; out: string }
   | { t: 'status'; kind: Status; text: L };

@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ROOT, readDocFiles } from './read-docs.ts';
 import { buildDocs } from '../src/content/docs/parse.ts';
-import { KO_DIR, applyMeta, buildLlms, buildRobots, buildRoutes, buildRss, buildSitemap } from './site.ts';
+import { KO_DIR, applyMeta, buildLlms, buildRobots, buildRoutes, buildRss, buildSitemap, notFoundRoute, pageUrl } from './site.ts';
 
 const dist = join(ROOT, 'dist');
 const write = (file: string, text: string) => {
@@ -20,8 +20,15 @@ const en = buildRoutes('en', docs.en);
 const ko = buildRoutes('ko', docs.ko);
 
 for (const [lang, list, base] of [['en', en, dist], ['ko', ko, join(dist, KO_DIR)]] as const) {
-  for (const m of list) write(join(base, m.path === '/' ? '' : m.path, 'index.html'), applyMeta(template, m, lang));
+  for (const m of list) {
+    const html = applyMeta(template, m, lang);
+    /* 구운 파일의 canonical 이 자기 주소가 아니면 빌드를 멈춘다 */
+    if (!html.includes(`<link rel="canonical" href="${pageUrl(m.path, lang)}" />`)) throw new Error('prerender: canonical 이 어긋났다 ' + m.path);
+    write(join(base, m.path === '/' ? '' : m.path, 'index.html'), html);
+  }
 }
+/* 없는 주소: 호스트가 404 상태로 내보내는 화면. 검색에 올리지 않는다 */
+write(join(dist, '404.html'), applyMeta(template, notFoundRoute('en'), 'en'));
 
 /* 문서 원본: /docs/<묶음>/<slug>.md 와 .ko.md. 한국어 짝이 없으면 영어 원본을 그대로 둔다 */
 for (const [i, d] of docs.en.entries()) {

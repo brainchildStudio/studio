@@ -226,14 +226,14 @@ export function fitOnColor(hex: string, white: string, ink: string): { bg: strin
   return { bg, on: ci > cw ? ink : white, moved: true };
 }
 
-// 메타 글자(text.subtle)는 큰 글자 기준 3:1 로 본다. 시안의 값이 이 기준으로 맞춰져 있다
+// 메타 글자(text.subtle)도 12px 안팎으로 쓰여 본문 기준 4.5:1 을 지킨다. 3 은 장식·큰 글자의 바닥값으로 남긴다
 export const AA_META = 3;
 
 // 스튜디오 바탕. 어두운 쪽은 시안 A, 밝은 쪽은 시안 B 값이고 중립 온도는 색조와 채도만 옮긴다.
 // 밝은 테마의 카드(raised)는 늘 흰색이다. 선은 바탕 위에 얹은 색을 hex 로 풀어 둔다.
 export type StudioBase = { bg: string; s1: string; s2: string; s3: string; ink: string; mut: string; faint: string; ln: string; ln2: string };
-const BASE_DARK: StudioBase = { bg: "#0a0b0e", s1: "#111318", s2: "#181b22", s3: "#20242d", ink: "#f3f5f8", mut: "#a6adb9", faint: "#727987", ln: "#202124", ln2: "#313235" };
-const BASE_LIGHT: StudioBase = { bg: "#ffffff", s1: "#ffffff", s2: "#f4f5f7", s3: "#eceef2", ink: "#101216", mut: "#565e6b", faint: "#8a919d", ln: "#e7e9ed", ln2: "#d3d7de" };
+const BASE_DARK: StudioBase = { bg: "#0a0b0e", s1: "#111318", s2: "#181b22", s3: "#20242d", ink: "#f3f5f8", mut: "#a6adb9", faint: "#7d8492", ln: "#202124", ln2: "#313235" };
+const BASE_LIGHT: StudioBase = { bg: "#ffffff", s1: "#ffffff", s2: "#f4f5f7", s3: "#eceef2", ink: "#101216", mut: "#565e6b", faint: "#686f7b", ln: "#e7e9ed", ln2: "#d3d7de" };
 const BASE_TINT: StudioBase = { ...BASE_LIGHT, bg: "#f5f6f8", s2: "#eceef2", s3: "#e3e6eb" };
 const WARM_HUE = 80;
 
@@ -252,7 +252,7 @@ export function studioBase(dials: Pick<Dials, "theme" | "paper" | "neutral">): S
     return nudgeForContrast(o.h, o.l, o.c, dir, against, min);
   };
   out.mut = keep(out.mut, [out.bg, out.s1, out.s2], AA_TEXT);
-  out.faint = keep(out.faint, [out.bg, out.s1], AA_META);
+  out.faint = keep(out.faint, [out.bg, out.s1, out.s2], AA_TEXT);
   return out;
 }
 
@@ -278,9 +278,9 @@ export function buildSemantic(dials: Dials, accent: string[], _neutral: string[]
   };
   const text = {
     default: textDefault,
-    // muted 는 세 바탕 모두, subtle 은 canvas 위 메타 글자 기준
+    // muted 와 subtle 모두 세 바탕에서 본문 기준
     muted: pick("text.muted", base.mut, [surface.canvas, surface.raised, surface.sunken], AA_TEXT),
-    subtle: pick("text.subtle", base.faint, [surface.canvas, surface.raised], AA_META),
+    subtle: pick("text.subtle", base.faint, [surface.canvas, surface.raised, surface.sunken], AA_TEXT),
     inverse: textInverse,
   };
 

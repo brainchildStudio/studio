@@ -12,7 +12,7 @@ const work: Work = {
   color: { w: '#9a85ff', on: '#150c3a' },
   meta: {
     icon: '/works/harness/icon.webp',
-    og: '/works/harness/og.png',
+    og: '/works/harness/og.jpg',
     fav32: '/works/harness/fav-32.png',
     fav16: '/works/harness/fav-16.png',
     fav32svg: '/works/harness/fav-32.svg',

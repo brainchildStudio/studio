@@ -3,7 +3,7 @@ html.pg-docs{
 &{
   --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;
   --ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);
-  --ink:#f3f5f8;--mut:#a6adb9;--faint:#727987;
+  --ink:#f3f5f8;--mut:#a6adb9;--faint:#7d8492;
   --w:#f3f5f8;--w-on:#0a0b0e;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
@@ -97,9 +97,10 @@ code{font-family:var(--mono)}
 .d-toc a:hover{color:var(--ink)}
 .d-toc a.is-on{color:var(--ink);border-left-color:var(--ink)}
 
-.foot{border-top:1px solid var(--ln);padding:calc(36px*var(--dn,1)) 0 calc(56px*var(--dn,1));font-size:14px;color:var(--faint)}
+.foot{border-top:1px solid var(--ln);padding:calc(25px*var(--dn,1)) 0 calc(45px*var(--dn,1));font-size:14px;color:var(--faint)}
 .foot .wrap{display:flex;gap:calc(28px*var(--dn,1));flex-wrap:wrap;align-items:center}
 .foot b{color:var(--ink);font-weight:650}
+.foot a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 .foot a:hover{color:var(--ink)}
 .foot .r{margin-left:auto;display:flex;gap:calc(22px*var(--dn,1));flex-wrap:wrap}
 

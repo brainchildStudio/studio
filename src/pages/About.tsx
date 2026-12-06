@@ -4,6 +4,7 @@ import { Arrow, CopyButton, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { MAIL, SITE_NAME, WORKS, workPath } from '../content/index.ts';
 import type { L } from '../content/types.ts';
+import { ABOUT_META } from '../content/meta.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { pad, usePage } from '../lib/page.ts';
@@ -59,17 +60,18 @@ const KIT: [L, L][] = [
   [{ en: 'Headless browser', ko: '헤드리스 브라우저' }, { en: 'Captures and checks', ko: '캡처와 확인' }]
 ];
 
-const LINKS: [L, string][] = [
+/* 세 번째 칸이 true 면 화면에서 뺀다. v8 주소는 아직 연결 전이라 숨겨 두고, 붙으면 true 를 지운다 */
+const LINKS: [L, string, boolean?][] = [
   [{ en: 'Apps', ko: '앱 모음' }, 'apps.brainchild.studio'],
   [{ en: 'Past work', ko: '지난 작업' }, 'work.brainchild.kr'],
-  [{ en: 'Previous site', ko: '이전 사이트' }, 'v8.brainchild.studio']
+  [{ en: 'Previous site', ko: '이전 사이트' }, 'v8.brainchild.studio', true]
 ];
 
 export default function About() {
   const { lang, t, href } = useLang();
   const nav = useNavigate();
   const [say, setSay] = useState('');
-  usePage('about', t(UI.about) + ' | ' + SITE_NAME);
+  usePage('about', t(ABOUT_META.title) + ' | ' + SITE_NAME, { description: t(ABOUT_META.desc) });
   const [name, domain] = MAIL.split('@');
 
   return (
@@ -85,7 +87,7 @@ export default function About() {
                 {lang === 'ko' ? 'AI 와 함께 만드는 디자인 도구.' : 'Design tools, made with AI.'}
               </h1>
               <p className="lead">
-                {lang === 'ko' ? 'AI 와 함께 도구를 만들고 여기에 모아 둡니다.' : 'I build tools with AI and keep them here.'}
+                {lang === 'ko' ? 'AI 와 함께 만든 도구를 모아 두는 곳.' : 'I build tools with AI and keep them here.'}
               </p>
             </div>
             <div className="bench">
@@ -95,7 +97,7 @@ export default function About() {
               </p>
               <div id="tiles">
                 {WORKS.map((x) => (
-                  <button key={x.id} type="button" className="tile" data-w={x.id} onClick={() => nav(href(workPath(x)))}>
+                  <button key={x.id} type="button" className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} onClick={() => nav(href(workPath(x)))}>
                     <span className="tile-ic">
                       <WorkIcon work={x} />
                     </span>
@@ -123,7 +125,7 @@ export default function About() {
                   {lang === 'ko' ? '다듬기, 공개' : 'refine, ship.'}
                 </h2>
                 <p className="sub">
-                  {lang === 'ko' ? '작업마다 같은 네 단계를 거칩니다.' : 'Every work goes through the same four steps.'}
+                  {lang === 'ko' ? '작업마다 같은 네 단계.' : 'Every work goes through the same four steps.'}
                 </p>
               </div>
               <div>
@@ -175,7 +177,7 @@ export default function About() {
                 <h2 id="else-h">{lang === 'ko' ? '다른 곳의 작업' : 'Other places'}</h2>
               </div>
               <div className="links">
-                {LINKS.map(([b, u]) => (
+                {LINKS.filter(([, , hidden]) => !hidden).map(([b, u]) => (
                   <a key={u} className="lk" href={'https://' + u} target="_blank" rel="noopener">
                     <b>{t(b)}</b>
                     <span className="lk-u">{u}</span>

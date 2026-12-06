@@ -18,10 +18,11 @@
       files: (n, kb) => `<b>파일 ${n}개</b>, zip 약 ${kb}`, copied: '복사됨', failed: '이 파일은 읽을 수 없음',
       small: (n) => `${n}px, 512 미만: 큰 크기는 흐릿할 수 있음`, notSquare: '정사각 아님: 정사각 안에 맞춰 넣음',
       remove: '지우기', replace: '바꾸기', add: '추가', flatOn: '16~48px 파비콘에 사용',
-      zip: 'zip 받기', cp: 'head 코드 복사', title: 'Stamp | BrainChild Studio',
+      zip: 'zip 받기', cp: 'head 코드 복사', title: 'Stamp 파비콘 묶음 | BrainChild Studio',
     },
   };
-  let lang = new URLSearchParams(location.search).get('lang') === 'ko' ? 'ko' : 'en';
+  /* 언어는 공용 틀(/tools/shell.js)이 정한 값: 주소 > 저장값 > 영어 */
+  let lang = window.STUDIO ? window.STUDIO.lang : new URLSearchParams(location.search).get('lang') === 'ko' ? 'ko' : 'en';
   const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 
   function applyLang(l, push) {
@@ -38,7 +39,7 @@
   /* ---------- 상태 ---------- */
   const S = { icon: null, flat: null, iconName: '', accentAuto: true, bgAuto: true, files: [], token: 0, pending: Promise.resolve() };
   const val = (id) => $(id).value;
-  const accent = () => normHex(val('#accentHex'), '#ff5d73');
+  const accent = () => normHex(val('#accentHex'), '#c6e84a');
   const bgc = () => normHex(val('#bgHex'), '#0b0a09');
   const nameV = () => val('#name').trim() || t('app');
   const lineV = () => val('#line').trim() || t('line');
@@ -340,7 +341,7 @@
   /* ---------- 이벤트 ---------- */
   function bind() {
     document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang, true)));
-    const top = $('.top'); const onScroll = () => top.classList.toggle('is-float', scrollY > 8); addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    
 
     const drop = $('#drop'), file = $('#file');
     $('#pick').addEventListener('click', () => file.click());

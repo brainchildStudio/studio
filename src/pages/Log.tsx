@@ -4,6 +4,7 @@ import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
 import type { LogRow } from '../content/types.ts';
+import { LOG_META } from '../content/meta.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { usePage } from '../lib/page.ts';
@@ -18,7 +19,7 @@ const topH = () => parseFloat(getComputedStyle(document.documentElement).getProp
 export default function Log() {
   const { lang, t, href } = useLang();
   const [params, setParams] = useSearchParams();
-  usePage('log', (lang === 'ko' ? '작업 로그' : 'Work log') + ' | ' + SITE_NAME);
+  usePage('log', t(LOG_META.title) + ' | ' + SITE_NAME, { description: t(LOG_META.desc) });
 
   const w = workById(params.get('w'))?.id ?? 'all';
   const g = params.get('g') === 'week' ? 'week' : 'day';

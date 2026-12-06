@@ -1,5 +1,5 @@
 /* 글꼴 둘과 영문 디스플레이 글꼴 규칙. 화면별 스타일은 html.pg-<화면> 아래에 있다 */
-@font-face{font-family:"Pretendard Variable";src:url("/fonts/PretendardVariable.woff2") format("woff2-variations");font-weight:45 920;font-display:swap}
+/* Pretendard 는 /fonts/pretendard.css 가 92조각으로 나눠 싣는다. 화면에 나온 글자의 조각만 받는다 */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans.woff2") format("woff2-variations");font-weight:200 800;font-display:swap}
 html:root{
 --disp:"Plus Jakarta Sans","Pretendard Variable",Pretendard,-apple-system,sans-serif;
@@ -14,6 +14,23 @@ h1,h2,.band h2,.sec-h h2,.head-n,.sp-h{word-spacing:.06em}
   .top{--gn-pv:var(--s2)}
   .top.is-float .top-bar,.top.is-open .top-bar,.gn-menu{box-shadow:0 0 0 1px var(--ln),0 18px 40px -18px rgb(16 18 22/.28)}
 }
+/* 본문 바로가기: 초점이 왔을 때만 보인다 */
+.skip{position:fixed;left:12px;top:-80px;z-index:300;display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:650;transition:top .15s}
+.skip:focus{top:12px}
+main:focus{outline:none}
+/* 써 보기: iframe 을 막은 앱은 캡처 위에 열기 버튼 */
+.live.is-shot .live-view{max-height:none}
+.live-cta{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:120px 20px 36px;background:linear-gradient(to top,rgba(8,9,12,.94) 0,rgba(8,9,12,.78) 38%,rgba(8,9,12,0) 100%);text-align:center}
+.live-cta p{font-size:13.5px;color:#c9ced8}
+.live-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 34px;border-radius:99px;background:var(--w);color:var(--w-on);font-size:17px;font-weight:650;box-shadow:0 18px 50px -14px color-mix(in srgb,var(--w) 70%,transparent);transition:transform .18s ease,box-shadow .18s ease}
+.live-go:hover{transform:translateY(-2px);box-shadow:0 24px 60px -14px color-mix(in srgb,var(--w) 80%,transparent)}
+.live-go svg{width:18px;height:18px}
+@media (max-width:640px){
+  .live-cta{padding:56px 14px 18px;gap:8px}
+  .live-go{min-height:48px;padding:0 22px;font-size:15px}
+  .live-cta p{font-size:12.5px}
+}
+@media (pointer:coarse){.live-x,.live-o{height:44px}}
 /* 모션 다이얼이 꺼짐이면 움직임 없음 */
 &[data-motion="off"] *,&[data-motion="off"] *::before,&[data-motion="off"] *::after{transition:none!important;animation:none!important}
 /* 홈의 토큰 놀이터 자리 */

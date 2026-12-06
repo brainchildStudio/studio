@@ -5,7 +5,7 @@ html.pg-about{
 &{
   --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;
   --ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);
-  --ink:#f3f5f8;--mut:#a6adb9;--faint:#727987;
+  --ink:#f3f5f8;--mut:#a6adb9;--faint:#7d8492;
   --w:#f3f5f8;--w-on:#0a0b0e;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
@@ -107,15 +107,16 @@ a.lk:hover .arr{color:var(--ink)}
 .mail-glow{position:absolute;left:50%;bottom:-150px;display:flex;width:min(1100px,130vw);height:240px;transform:translateX(-50%);filter:blur(80px);opacity:.3;pointer-events:none}
 .mail-glow b{flex:1;background:var(--w)}
 .mail .wrap{position:relative}
-.mail-a{display:inline-block;margin-top:calc(22px*var(--dn,1));font-size:clamp(21px,6vw,84px);line-height:1.1;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
+.mail-a{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(22px*var(--dn,1));font-size:clamp(21px,6vw,84px);line-height:1.1;letter-spacing:-.045em;font-weight:800;white-space:nowrap}
 .mail-a span{color:var(--faint)}
 .mail-a:hover span{color:var(--mut)}
 .mail-b{display:flex;justify-content:center;gap:calc(10px*var(--dn,1));margin-top:calc(40px*var(--dn,1));flex-wrap:wrap}
 .mail-b .btn{min-width:132px}
 
-.foot{border-top:1px solid var(--ln);padding:calc(36px*var(--dn,1)) 0 calc(56px*var(--dn,1));font-size:14px;color:var(--faint)}
+.foot{border-top:1px solid var(--ln);padding:calc(25px*var(--dn,1)) 0 calc(45px*var(--dn,1));font-size:14px;color:var(--faint)}
 .foot .wrap{display:flex;gap:calc(28px*var(--dn,1));flex-wrap:wrap;align-items:center}
 .foot b{color:var(--ink);font-weight:650}
+.foot a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 .foot a:hover{color:var(--ink)}
 .foot .r{margin-left:auto;display:flex;gap:calc(22px*var(--dn,1));flex-wrap:wrap}
 

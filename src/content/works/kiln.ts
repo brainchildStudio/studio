@@ -12,7 +12,7 @@ const work: Work = {
     en: 'A workbench that checks AI drafts against your style guide and sends what\'s off back to be fixed.',
     ko: 'AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려 고치게 하는 작업대'
   },
-  color: { w: '#de5320', on: '#fff' },
+  color: { w: '#de5320', on: '#1f0a02' },
   meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' },
   links: [
     {
@@ -121,14 +121,15 @@ const work: Work = {
     },
     {
       tab: { en: 'Try it', ko: '써 보기' },
-      title: { en: 'The workbench, right here', ko: '여기서 바로 작업대 열기' },
+      title: { en: 'The workbench, one click away', ko: '새 탭에서 작업대 열기' },
       body: {
-        en: 'This is the real app, not a recording. It opens with no login. Checks, auto-fix, and firing all work without a key.',
-        ko: '녹화가 아닌 실제 앱. 로그인 없이 열림. 점검, 자동 고침, 굽기는 키 없이 동작.'
+        en: 'The real app opens in a new tab with no login. Checks, auto-fix, and firing all work without a key.',
+        ko: '실제 앱이 새 탭에서 로그인 없이 열림. 점검, 자동 고침, 굽기는 키 없이 동작.'
       },
       note: { en: 'Keys stay in your browser.', ko: '키는 내 브라우저에만 저장' },
       blocks: [
-        { t: 'live', url: 'https://app.kiln.brainchild.studio', poster: '/works/kiln/screen.webp', w: 1600, h: 1000 }
+        /* 킬른 앱은 frame-ancestors 'none' 이라 iframe 에 안 실린다. 앱이 이 주소를 허용하면 embed 를 지운다 */
+        { t: 'live', url: 'https://app.kiln.brainchild.studio', poster: '/works/kiln/screen.webp', w: 1600, h: 1000, embed: false }
       ]
     }
   ],

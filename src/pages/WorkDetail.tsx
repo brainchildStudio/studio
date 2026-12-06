@@ -46,7 +46,7 @@ function TryLive({ work, step, live }: { work: Work; step: Step; live: LiveBlock
   return (
     <div className="wrap">
       <SecHead k={UI.tryIt} h={step.title} sub={work.detail.trySub ?? step.body} />
-      <Live url={live.url} poster={live.poster} w={live.w} h={live.h} />
+      <Live url={live.url} poster={live.poster} w={live.w} h={live.h} embed={live.embed} />
       <div className={'mtry' + (here ? ' is-open' : '')}>
         <div className="mtry-bar">
           <span className="live-dot" />
@@ -64,7 +64,7 @@ function TryLive({ work, step, live }: { work: Work; step: Step; live: LiveBlock
             {t(UI.open)}
             <Arrow />
           </a>
-          {work.detail.phoneFrame && (
+          {work.detail.phoneFrame && live.embed !== false && (
             <button type="button" className="btn btn-line" onClick={() => setHere(!here)}>
               {t(here ? UI.shrink : UI.openHere)}
             </button>
@@ -165,7 +165,7 @@ function Detail({ work }: { work: Work }) {
   const { lang, t, href } = useLang();
   const nav = useNavigate();
   const [params] = useSearchParams();
-  usePage('work', work.name.en + ' | ' + SITE_NAME);
+  usePage('work', work.name.en + ' | ' + SITE_NAME, { description: t(work.line), image: work.meta.og });
 
   /* 공개 작업의 마지막 「써 보기」 단계는 위쪽으로 올리므로 단계에서는 뺀다 */
   const { steps, tryStep, live } = useMemo(() => {
@@ -285,7 +285,7 @@ function Detail({ work }: { work: Work }) {
                 )}
                 {live && work.links.length > 0 && (
                   <a className="btn btn-line only-wide" href="#try">
-                    {lang === 'ko' ? '여기서 써 보기 ↓' : 'Try it here ↓'}
+                    {live.embed === false ? (lang === 'ko' ? '화면 보기 ↓' : 'See the screen ↓') : lang === 'ko' ? '여기서 써 보기 ↓' : 'Try it here ↓'}
                   </a>
                 )}
                 {headCopy?.t === 'copy' && work.links.length > 0 && (
