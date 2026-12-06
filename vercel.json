@@ -1,0 +1,324 @@
+{
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "hue"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "pri"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "sec"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "neutral"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "paper"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "pairing"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "radius"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "scale"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "density"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "motion"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "theme"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "has": [
+        {
+          "type": "query",
+          "key": "preset"
+        }
+      ],
+      "destination": "https://v8.brainchild.studio/projects",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/tools",
+      "destination": "https://v8.brainchild.studio/tools",
+      "permanent": false
+    },
+    {
+      "source": "/tools/:slug(saju|mbti|tarot|gunghap)",
+      "destination": "https://v8.brainchild.studio/tools/:slug",
+      "permanent": false
+    },
+    {
+      "source": "/widgets",
+      "destination": "https://v8.brainchild.studio/widgets",
+      "permanent": false
+    },
+    {
+      "source": "/system",
+      "destination": "https://v8.brainchild.studio/system",
+      "permanent": false
+    },
+    {
+      "source": "/apps",
+      "destination": "https://apps.brainchild.studio/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/fillo",
+      "destination": "https://apps.brainchild.studio/fillo/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/seoul-subway",
+      "destination": "https://apps.brainchild.studio/subway/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/seoul-boom",
+      "destination": "https://apps.brainchild.studio/seoulboom/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/ttokuoka",
+      "destination": "https://apps.brainchild.studio/ttokuoka/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/hangul-boom",
+      "destination": "https://apps.brainchild.studio/hangulboom/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/menchi-kana",
+      "destination": "https://apps.brainchild.studio/menchikana/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/menchi-voca",
+      "destination": "https://apps.brainchild.studio/menchivoca/",
+      "permanent": false
+    },
+    {
+      "source": "/apps/:slug",
+      "destination": "https://v8.brainchild.studio/apps/:slug",
+      "permanent": false
+    },
+    {
+      "source": "/projects/canon-and-mirrors",
+      "destination": "https://work.brainchild.kr/?work=canon-and-mirrors",
+      "permanent": false
+    },
+    {
+      "source": "/projects/content-studio",
+      "destination": "https://work.brainchild.kr/?work=content-studio",
+      "permanent": false
+    },
+    {
+      "source": "/projects/delivery-operations",
+      "destination": "https://work.brainchild.kr/?work=delivery-operations",
+      "permanent": false
+    },
+    {
+      "source": "/projects/design-system-in-code",
+      "destination": "https://work.brainchild.kr/?work=design-system-in-code",
+      "permanent": false
+    },
+    {
+      "source": "/projects/entry-without-a-wallet",
+      "destination": "https://work.brainchild.kr/?work=entry-without-a-wallet",
+      "permanent": false
+    },
+    {
+      "source": "/projects/exposure-as-a-build",
+      "destination": "https://work.brainchild.kr/?work=exposure-as-a-build",
+      "permanent": false
+    },
+    {
+      "source": "/projects/wording-as-risk",
+      "destination": "https://work.brainchild.kr/?work=wording-as-risk",
+      "permanent": false
+    },
+    {
+      "source": "/projects/seoul-boom",
+      "destination": "https://apps.brainchild.studio/seoulboom/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/runpop",
+      "destination": "https://v8.brainchild.studio/apps/runpop",
+      "permanent": false
+    },
+    {
+      "source": "/projects/all",
+      "destination": "https://work.brainchild.kr/work",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:path+",
+      "destination": "https://work.brainchild.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/cases",
+      "destination": "https://work.brainchild.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/cases/:slug",
+      "destination": "https://work.brainchild.kr/?work=:slug",
+      "permanent": false
+    },
+    {
+      "source": "/case-studies",
+      "destination": "https://work.brainchild.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/writing",
+      "destination": "https://work.brainchild.kr/",
+      "permanent": false
+    },
+    {
+      "source": "/work",
+      "destination": "https://work.brainchild.kr/work",
+      "permanent": false
+    },
+    {
+      "source": "/work/:slug/:rest*",
+      "destination": "https://work.brainchild.kr/?work=:slug",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/docs/:group/:file(.*\\.md)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!tools/|docs/.*\\.md$|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { LOG, WORKS, workById } from '../src/content/index.ts';
+import { TOOLS } from '../src/content/tools.ts';
+import { ROOT } from '../scripts/read-docs.ts';
+
+const pub = (p: string) => existsSync(join(ROOT, 'public', p));
+
+test('작업마다 slug, 번호, 색, 한 줄이 있고 겹치지 않는다', () => {
+  expect(new Set(WORKS.map((w) => w.slug)).size).toBe(WORKS.length);
+  expect(new Set(WORKS.map((w) => w.id)).size).toBe(WORKS.length);
+  for (const w of WORKS) {
+    expect(w.slug).toMatch(/^[a-z0-9-]+$/);
+    expect(w.line.en && w.line.ko).toBeTruthy();
+    expect(w.color.w).toMatch(/^#|^oklch|^rgb/);
+    expect(w.steps.length).toBeGreaterThan(0);
+  }
+});
+
+test('작업마다 아이콘, OG 그림, 파비콘 파일이 public 에 있다', () => {
+  for (const w of WORKS) {
+    for (const f of [w.meta.icon, w.meta.og, w.meta.fav32, w.meta.fav16, w.meta.fav32svg, w.meta.fav16svg, w.meta.touch]) {
+      if (f) expect(pub(f), w.slug + ' ' + f).toBe(true);
+    }
+  }
+});
+
+test('단계에 쓰는 화면 파일이 있다', () => {
+  for (const w of WORKS) {
+    for (const s of w.steps) {
+      for (const b of s.blocks) {
+        if (b.t === 'shot') expect(pub(b.src), b.src).toBe(true);
+        if (b.t === 'live') expect(pub(b.poster), b.poster).toBe(true);
+      }
+    }
+    for (const l of w.log) if (l.img) expect(pub(l.img), l.img).toBe(true);
+  }
+});
+
+test('로그 줄은 모두 있는 작업을 가리키고 날짜 형식이 맞다', () => {
+  expect(LOG.length).toBeGreaterThan(0);
+  for (const l of LOG) {
+    expect(workById(l.w), l.w).toBeTruthy();
+    expect(l.d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(l.en && l.ko).toBeTruthy();
+  }
+});
+
+test('공개 도구는 정적 화면이 있다', () => {
+  for (const t of TOOLS) if (t.status === 'live' && t.href) expect(pub(t.href + 'index.html'), t.href).toBe(true);
+});
