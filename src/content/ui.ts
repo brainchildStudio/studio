@@ -1,0 +1,37 @@
+/* 여러 화면이 같이 쓰는 짧은 문구 */
+import type { L, Status } from './types.ts';
+
+export const STATUS: Record<Status, L> = {
+  live: { en: 'Live', ko: '공개' },
+  building: { en: 'Building', ko: '만드는 중' },
+  private: { en: 'Personal', ko: '개인용' }
+};
+
+export const UI = {
+  copy: { en: 'Copy', ko: '복사' },
+  copied: { en: 'Copied', ko: '복사됨' },
+  prev: { en: 'Back', ko: '이전' },
+  next: { en: 'Next step', ko: '다음 단계' },
+  nextWork: { en: 'Next work', ko: '다음 작업' },
+  step: { en: 'STEP', ko: 'STEP' },
+  liveTag: { en: 'Real app', ko: '실제 화면' },
+  expand: { en: 'Expand', ko: '크게 보기' },
+  shrink: { en: 'Close', ko: '닫기' },
+  open: { en: 'Open in new tab', ko: '새 탭으로 열기' },
+  phone: { en: 'On a phone it opens in a new tab.', ko: '폰에서는 새 탭으로 열림' },
+  out: { en: 'Leaves', ko: '남는 것' },
+  tryIt: { en: 'Try it', ko: '써 보기' },
+  soon: { en: 'Coming soon', ko: '준비 중' },
+  details: { en: 'Details', ko: '자세히' },
+  works: { en: 'Works', ko: '작업' },
+  allWorks: { en: 'All works', ko: '작업 전체' },
+  tools: { en: 'Tools', ko: '도구' },
+  log: { en: 'Log', ko: '로그' },
+  about: { en: 'About', ko: '소개' },
+  docs: { en: 'Docs', ko: 'Docs' },
+  menu: { en: 'Menu', ko: '메뉴' },
+  apps: { en: 'Apps', ko: '앱' },
+  past: { en: 'Past work', ko: '지난 작업' },
+  panHint: { en: 'Capture, enlarged. Swipe sideways to see the rest.', ko: '키운 캡처. 옆으로 밀어 나머지 보기' },
+  openHere: { en: 'Open it here', ko: '이 자리에서 열기' }
+} satisfies Record<string, L>;

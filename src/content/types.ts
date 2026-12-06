@@ -1,0 +1,87 @@
+/* 내용 모델. 작업 하나 = works/<slug>.ts 한 파일 + public/works/<slug>/ 화면 */
+export type Lang = 'en' | 'ko';
+export type L = { en: string; ko: string };
+export type Status = 'live' | 'building' | 'private';
+
+export type Block =
+  | { t: 'shot'; src: string; w: number; h: number; alt: L }
+  | { t: 'copy'; label: L; text: L; mono?: boolean }
+  | { t: 'live'; url: string; poster: string; w: number; h: number }
+  | { t: 'rules'; label: L; items: [string, L][] }
+  | { t: 'flow'; at: number; out: string }
+  | { t: 'status'; kind: Status; text: L };
+
+export interface Step {
+  tab: L;
+  title: L;
+  body: L;
+  chips?: L[];
+  note?: L;
+  blocks: Block[];
+}
+
+export interface LogEntry {
+  d: string;
+  en: string;
+  ko: string;
+  img?: string;
+}
+
+export interface WorkMeta {
+  icon: string;
+  og: string;
+  fav32: string;
+  fav16?: string;
+  fav32svg?: string;
+  fav16svg?: string;
+  touch?: string;
+}
+
+/* 작업 상세에서만 쓰는 덧붙임 */
+export interface WorkDetail {
+  phoneFrame?: boolean;
+  trySub?: L;
+  headCopy?: [number, number];
+  jump?: L;
+  tryK?: L;
+  tryH?: L;
+  shots?: string[];
+  shotAlt?: Record<string, L>;
+}
+
+export interface Work {
+  /* id 는 작업 색(data-w)과 주소의 ?w= 에 쓰는 짧은 이름, slug 는 /works/<slug> */
+  id: string;
+  slug: string;
+  no: string;
+  status: Status;
+  name: L;
+  short: L;
+  line: L;
+  color: { w: string; on: string };
+  meta: WorkMeta;
+  links: { label: L; url: string; main?: boolean }[];
+  linkNote?: L;
+  detail: WorkDetail;
+  /* flow 블록이 그리는 실행 순서 (화면 없는 도구) */
+  flow?: { name: L; sub: L }[];
+  /* 좁은 화면에서 키운 캡처의 처음 가로 위치 (0 왼쪽, 1 오른쪽) */
+  focus?: Record<string, number>;
+  steps: Step[];
+  log: LogEntry[];
+}
+
+export interface Tool {
+  id: string;
+  status: 'live' | 'soon';
+  href?: string;
+  name: L;
+  line: L;
+  cta?: L;
+  /* 32x32 viewBox 안쪽 SVG */
+  icon: string;
+}
+
+export interface LogRow extends LogEntry {
+  w: string;
+}

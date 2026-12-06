@@ -1,0 +1,19 @@
+/* 언어 정하기: 주소 ?lang > 저장된 값 > 영어. react 를 끌어오지 않아 node 스크립트와 테스트에서도 쓴다 */
+import type { Lang } from '../content/types.ts';
+
+export const LANG_KEY = 'studio-lang';
+
+export function resolveLang(query: string | null, stored: string | null): Lang {
+  if (query === 'ko' || query === 'en') return query;
+  return stored === 'ko' ? 'ko' : 'en';
+}
+
+/* 안쪽 주소에 언어를 이어 준다. 영어는 주소를 건드리지 않는다 */
+export function withLang(href: string, lang: Lang): string {
+  if (lang !== 'ko' || !href.startsWith('/')) return href;
+  const [rest, hash] = href.split('#');
+  const [path, query] = rest.split('?');
+  const p = new URLSearchParams(query ?? '');
+  p.set('lang', 'ko');
+  return path + '?' + p.toString() + (hash ? '#' + hash : '');
+}
