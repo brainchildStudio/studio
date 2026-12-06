@@ -60,10 +60,10 @@ const KIT: [L, L][] = [
   [{ en: 'Headless browser', ko: '헤드리스 브라우저' }, { en: 'Captures and checks', ko: '캡처와 확인' }]
 ];
 
-/* 세 번째 칸이 true 면 화면에서 뺀다. v8 주소는 아직 연결 전이라 숨겨 두고, 붙으면 true 를 지운다 */
+/* 세 번째 칸이 true 면 화면에서 뺀다 */
 const LINKS: [L, string, boolean?][] = [
   [{ en: 'Apps', ko: '앱 모음' }, 'apps.brainchild.studio'],
-  [{ en: 'Previous site', ko: '이전 사이트' }, 'v8.brainchild.studio', true]
+  [{ en: 'Previous site', ko: '이전 사이트' }, 'v8.brainchild.studio']
 ];
 
 export default function About() {
