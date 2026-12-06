@@ -1,46 +1,19 @@
-// 토큰 패널. 데스크톱은 오른쪽 아래 도크, 모바일은 바텀 시트. 입력은 전부 네이티브라 키보드로 다룰 수 있다.
-import { useEffect, useId, useRef } from "react";
-import {
-  ACCENT_STEPS,
-  DENSITIES,
-  MOTIONS,
-  NEUTRALS,
-  PAPERS,
-  PAIRINGS,
-  PAIRING_META,
-  PRESETS,
-  SCALE_MAX,
-  SCALE_MIN,
-  THEMES,
-  type Dials,
-} from "../engine.ts";
+// 토큰 패널: 다이얼 전부. 데스크톱은 오른쪽 도크, 폰은 아래 시트. 입력은 전부 네이티브라 키보드로 다룰 수 있다.
+import { useEffect, useRef, type ReactNode } from "react";
+import { DENSITIES, MOTIONS, NEUTRALS, PAPERS, PRESETS, SCALE_MAX, SCALE_MIN, THEMES, activePresetOf } from "../engine.ts";
+import { toCss } from "../export.ts";
 import { useTokens } from "../useTokens.ts";
-import { EXPORTS } from "../export.ts";
-import { download } from "./download.ts";
+import { AccentScale, Close, Field, Files, HUE_TRACK, History, Pairs, Segmented, Slider, useSource } from "./Controls.tsx";
+import { NotesBox } from "./Notes.tsx";
+import { VariantBoard } from "./Variants.tsx";
 import { useLang } from "./useT.ts";
 
-function Segmented<T extends string>({ name, value, options, onChange, labels }: { name: string; value: T; options: readonly T[]; onChange: (v: T) => void; labels: Record<string, string> }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="seg" role="radiogroup" aria-label={name}>
-      {options.map((o) => (
-        <label key={o} className="seg__item" data-on={o === value || undefined}>
-          <input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} />
-          <span>{labels[o] ?? o}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-function Field({ label, value, children }: { label: string; value?: string; children: React.ReactNode }) {
-  return (
-    <div className="field">
-      <div className="field__head">
-        <span className="field__label">{label}</span>
-        {value && <span className="mono field__value">{value}</span>}
-      </div>
+    <section className="tkgroup">
+      <h3 className="tkgroup__t">{title}</h3>
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -49,14 +22,12 @@ export function TokenPanel() {
   const { t } = useLang();
   const L = t.panel;
   const ref = useRef<HTMLElement>(null);
-  const hueId = useId();
-  const radiusId = useId();
-  const scaleId = useId();
+  const source = useSource();
 
   // 열리면 첫 컨트롤로 포커스, Escape 로 닫기
   useEffect(() => {
     if (!panelOpen) return;
-    const first = ref.current?.querySelector<HTMLElement>("input, button");
+    const first = ref.current?.querySelector<HTMLElement>(".tkpanel__body input, .tkpanel__body button");
     first?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPanelOpen(false);
@@ -65,163 +36,125 @@ export function TokenPanel() {
     return () => window.removeEventListener("keydown", onKey);
   }, [panelOpen, setPanelOpen]);
 
-  const activePreset = PRESETS.find((p) => Object.entries(p.dials).every(([k, v]) => dials[k as keyof Dials] === v));
-  const source = isDefault ? L.source : activePreset ? L.preset(activePreset.name) : L.custom;
-  const hueTrack = `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => `oklch(0.72 0.17 ${i * 30})`).join(", ")})`;
+  const activePreset = activePresetOf(dials);
   const fixes = tokens.fixes.length;
+  const scaleText = `×${(dials.scale / 100).toFixed(2)}`;
+  const copyCss = async () => {
+    try {
+      await navigator.clipboard.writeText(toCss(tokens));
+      toast(t.toasts.copied("tokens.css"));
+    } catch {
+      toast(t.toasts.copyFailed);
+    }
+  };
 
   return (
-    <>
-      <aside id="token-panel" ref={ref} className="tkpanel" data-open={panelOpen || undefined} aria-label={L.label} aria-hidden={!panelOpen} data-token="panel.bg panel.line">
-        <div className="tkpanel__grab" aria-hidden="true" />
-        <header className="tkpanel__head">
-          <div>
-            <h2 className="tkpanel__title">{L.title}</h2>
-            <span className="mono tkpanel__source">{source}</span>
-          </div>
-          <button type="button" className="iconbtn" onClick={() => setPanelOpen(false)} aria-label={L.close}>
-            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-              <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
-        </header>
+    <aside id="token-panel" ref={ref} className="tkpanel" data-open={panelOpen || undefined} aria-label={L.label} aria-hidden={!panelOpen} data-token="panel.bg panel.line">
+      <div className="tkpanel__grab" aria-hidden="true" />
+      <header className="tkpanel__head">
+        <h2 className="tkpanel__title">{L.title}</h2>
+        <span className="tkpanel__source" aria-live="polite">
+          {source}
+        </span>
+        <History />
+        <button type="button" className="iconbtn" onClick={() => setPanelOpen(false)} aria-label={L.close}>
+          <Close />
+        </button>
+      </header>
 
-        <div className="tkpanel__body">
+      <div className="tkpanel__body">
+        <Group title={L.groups.color}>
           <Field label={L.theme}>
-            <Segmented name={L.theme} value={dials.theme} options={THEMES} labels={L.themes} onChange={(theme) => set({ theme })} />
+            <Segmented label={L.theme} value={dials.theme} options={THEMES} labels={L.themes} onChange={(theme) => set({ theme })} />
           </Field>
-
           <Field label={L.hue} value={`${dials.hue}°`}>
-            <label htmlFor={hueId} className="sr-only">{L.hue}</label>
-            <input
-              id={hueId}
-              className="range range--hue"
-              type="range"
-              min={0}
-              max={360}
-              step={1}
-              value={dials.hue}
-              style={{ "--track": hueTrack } as React.CSSProperties}
-              onChange={(e) => set({ hue: Number(e.target.value) })}
-            />
-            <div className="scale" aria-hidden="true">
-              {tokens.accent.map((hex, i) => (
-                <span key={ACCENT_STEPS[i]} className="scale__step" style={{ background: hex }} title={`accent.${ACCENT_STEPS[i]} ${hex}`} />
-              ))}
-            </div>
-            <div className="scale__labels mono" aria-hidden="true">
-              <span>50</span>
-              <span>500</span>
-              <span>950</span>
-            </div>
+            <Slider label={L.hue} value={dials.hue} min={0} max={360} step={1} track={HUE_TRACK} onChange={(hue) => set({ hue })} />
+            <AccentScale />
           </Field>
-
           <Field label={L.neutral}>
-            <Segmented name={L.neutral} value={dials.neutral} options={NEUTRALS} labels={L.neutrals} onChange={(neutral) => set({ neutral })} />
+            <Segmented label={L.neutral} value={dials.neutral} options={NEUTRALS} labels={L.neutrals} onChange={(neutral) => set({ neutral })} />
           </Field>
-
           <Field label={L.paper}>
-            <Segmented name={L.paper} value={dials.paper} options={PAPERS} labels={L.papers} onChange={(paper) => set({ paper })} />
+            <Segmented label={L.paper} value={dials.paper} options={PAPERS} labels={L.papers} onChange={(paper) => set({ paper })} />
           </Field>
+        </Group>
 
+        <Group title={L.groups.type}>
           <Field label={L.pairing}>
-            <div className="pairs" role="radiogroup" aria-label={L.pairing}>
-              {PAIRINGS.map((p) => {
-                const m = PAIRING_META[p];
-                return (
-                  <label key={p} className="pair" data-on={p === dials.pairing || undefined}>
-                    <input type="radio" name="pairing" value={p} checked={p === dials.pairing} onChange={() => set({ pairing: p })} />
-                    <span className="pair__aa" style={{ fontFamily: m.heading, fontWeight: m.weight, fontStyle: m.italic ? "italic" : "normal" }} aria-hidden="true">
-                      Aa
-                    </span>
-                    <span className="pair__name">{m.label}</span>
-                  </label>
-                );
-              })}
-            </div>
+            <Pairs label={L.pairing} row preload={panelOpen} />
           </Field>
-
-          <Field label={L.radius} value={`${dials.radius} px`}>
-            <label htmlFor={radiusId} className="sr-only">{L.radius}</label>
-            <div className="range-row">
-              <input id={radiusId} className="range" type="range" min={0} max={24} step={1} value={dials.radius} onChange={(e) => set({ radius: Number(e.target.value) })} />
-              <span className="radius-demo" aria-hidden="true" />
-            </div>
-          </Field>
-
-          <Field label={L.scale} value={`×${(dials.scale / 100).toFixed(2)}`}>
-            <label htmlFor={scaleId} className="sr-only">{L.scale}</label>
-            <input
-              id={scaleId}
-              className="range"
-              type="range"
+          <Field label={L.scale} value={scaleText}>
+            <Slider
+              label={L.scale}
+              value={dials.scale}
               min={SCALE_MIN}
               max={SCALE_MAX}
               step={5}
-              value={dials.scale}
-              aria-valuetext={`×${(dials.scale / 100).toFixed(2)}, 3xl ${tokens.vars["--text-3xl"]}`}
-              onChange={(e) => set({ scale: Number(e.target.value) })}
+              valueText={`${scaleText}, 3xl ${tokens.vars["--text-3xl"]}`}
+              onChange={(scale) => set({ scale })}
             />
           </Field>
+        </Group>
 
-          <Field label={L.density}>
-            <Segmented name={L.density} value={dials.density} options={DENSITIES} labels={L.densities} onChange={(density) => set({ density })} />
-          </Field>
-
-          <Field label={L.motion}>
-            <Segmented name={L.motion} value={dials.motion} options={MOTIONS} labels={L.motions} onChange={(motion) => set({ motion })} />
-          </Field>
-
-          <Field label={L.wear}>
-            <div className="presets">
-              {PRESETS.map((p) => (
-                <button key={p.slug} type="button" className="preset" data-on={activePreset?.slug === p.slug || undefined} onClick={() => applyPreset(p.slug)}>
-                  <span className="preset__dots" aria-hidden="true">
-                    {p.swatches.slice(0, 3).map((s) => (
-                      <i key={s.hex} style={{ background: s.hex }} />
-                    ))}
-                  </span>
-                  {p.name}
-                </button>
-              ))}
+        <Group title={L.groups.shape}>
+          <Field label={L.radius} value={`${dials.radius}px`}>
+            <div className="range-row">
+              <Slider label={L.radius} value={dials.radius} min={0} max={24} step={1} valueText={`${dials.radius} px`} onChange={(radius) => set({ radius })} />
+              <span className="radius-demo" aria-hidden="true" />
             </div>
           </Field>
-        </div>
+          <Field label={L.density}>
+            <Segmented label={L.density} value={dials.density} options={DENSITIES} labels={L.densities} onChange={(density) => set({ density })} />
+          </Field>
+          <Field label={L.motion}>
+            <Segmented label={L.motion} value={dials.motion} options={MOTIONS} labels={L.motions} onChange={(motion) => set({ motion })} />
+          </Field>
+        </Group>
 
-        <footer className="tkpanel__foot">
-          <span className="mono tkpanel__check" data-fixed={fixes > 0 || undefined}>
+        <Group title={L.groups.presets}>
+          <div className="presets">
+            {PRESETS.map((p) => (
+              <button key={p.slug} type="button" className="preset" data-on={activePreset?.slug === p.slug || undefined} aria-pressed={activePreset?.slug === p.slug} onClick={() => applyPreset(p.slug)}>
+                <span className="preset__dots" aria-hidden="true">
+                  {p.swatches.slice(0, 3).map((s) => (
+                    <i key={s.hex} style={{ background: s.hex }} />
+                  ))}
+                </span>
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </Group>
+
+        <details className="tkgroup tkmore">
+          <summary className="tkgroup__t">{L.groups.more}</summary>
+          <VariantBoard />
+          <NotesBox />
+        </details>
+      </div>
+
+      <footer className="tkpanel__foot">
+        <div className="tkpanel__check">
+          <span data-fixed={fixes > 0 || undefined}>
+            <i aria-hidden="true" />
             {fixes === 0 ? L.contrastOk : L.contrastFixed(fixes)}
           </span>
-          <div className="tkpanel__export">
-            <span className="mono tkpanel__export-label">
-              {L.export} <span>· {L.exportHint}</span>
-            </span>
-            <div className="tkpanel__export-files">
-              {EXPORTS.map((x) => (
-                <button
-                  key={x.file}
-                  type="button"
-                  className="btn btn--ghost btn--sm mono"
-                  onClick={() => {
-                    download(x.file, x.build(tokens), x.type);
-                    toast(t.toasts.downloaded(x.file));
-                  }}
-                >
-                  {x.file} ↓
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="tkpanel__actions">
-            <button type="button" className="btn btn--ghost btn--sm" onClick={reset} disabled={isDefault}>
-              {L.reset}
-            </button>
-            <button type="button" className="btn btn--sm" onClick={() => void copyLink()} data-token="button.bg button.fg button.radius">
-              {L.copy}
-            </button>
-          </div>
-        </footer>
-      </aside>
-    </>
+          <button type="button" className="tklink" onClick={() => void copyCss()}>
+            {L.copyCss}
+          </button>
+        </div>
+        <div className="tkpanel__files">
+          <Files small />
+        </div>
+        <div className="tkpanel__actions">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={reset} disabled={isDefault}>
+            {L.reset}
+          </button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => void copyLink()}>
+            {L.copy}
+          </button>
+        </div>
+      </footer>
+    </aside>
   );
 }

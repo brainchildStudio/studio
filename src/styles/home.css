@@ -166,6 +166,10 @@ code{font-family:var(--mono)}
 .nav-n{height:46px;padding:0 calc(22px*var(--dn,1));border-radius:99px;background:var(--w);color:var(--w-on);font-weight:700;font-size:15px}
 
 /* 도구(서브): 로그와 같은 2단 틀, 작업 칸보다 한 단계 가벼움. 준비 중 카드는 점선 */
+.tokens{padding:0 0 calc(104px*var(--dn,1))}
+.tokens-box{display:grid;grid-template-columns:330px minmax(0,1fr);border-top:1px solid var(--ln);padding-top:calc(44px*var(--dn,1))}
+.tokens-box h2{font-size:calc(30px*var(--fs,1));letter-spacing:-.03em;font-weight:800;margin-top:calc(10px*var(--dn,1))}
+.tokens-sub{margin-top:calc(14px*var(--dn,1));max-width:25ch;font-size:14.5px;line-height:1.6;color:var(--mut)}
 .tools{padding:0 0 calc(104px*var(--dn,1))}
 .tools-box{display:grid;grid-template-columns:330px minmax(0,1fr);border-top:1px solid var(--ln);padding-top:calc(44px*var(--dn,1))}
 .tools-box h2{font-size:calc(30px*var(--fs,1));letter-spacing:-.03em;font-weight:800;margin-top:calc(10px*var(--dn,1))}
@@ -205,8 +209,8 @@ a.tool-b:hover{background:#fff}
   .head{grid-template-columns:1fr auto;gap:calc(20px*var(--dn,1)) calc(32px*var(--dn,1))}
   .head-l{grid-column:1/-1;grid-row:2}
   .panel{grid-template-columns:290px minmax(0,1fr)}
-  .tools-box{grid-template-columns:1fr;gap:calc(28px*var(--dn,1))}
-  .tools-sub{max-width:none}
+  .tools-box,.tokens-box{grid-template-columns:1fr;gap:calc(28px*var(--dn,1))}
+  .tools-sub,.tokens-sub{max-width:none}
 }
 @media (max-width:899px){
   &{--pad:20px}
@@ -258,8 +262,8 @@ a.tool-b:hover{background:#fff}
   .status-row{flex-direction:column;gap:6px}
   .nav-c{display:none}
   .nav-n{padding:0 calc(18px*var(--dn,1));font-size:14.5px}
-  .tools{padding-bottom:calc(64px*var(--dn,1))}
-  .tools-box{gap:calc(20px*var(--dn,1));padding-top:calc(32px*var(--dn,1))}
+  .tools,.tokens{padding-bottom:calc(64px*var(--dn,1))}
+  .tools-box,.tokens-box{gap:calc(20px*var(--dn,1));padding-top:calc(32px*var(--dn,1))}
   .tgrid{grid-template-columns:1fr;gap:calc(8px*var(--dn,1))}
   .tool{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:calc(14px*var(--dn,1));min-height:0;padding:calc(16px*var(--dn,1)) calc(16px*var(--dn,1)) calc(16px*var(--dn,1));border-radius:calc(16px*var(--r,1))}
   .tool:not(.is-soon):hover{transform:none}

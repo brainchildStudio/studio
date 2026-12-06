@@ -1,144 +1,132 @@
-// 홈의 놀이터: 견본 화면, 가져가기, 메모, 다이얼 보드, 시안 비교. 머리말은 홈이 그린다
-import { useLang } from "./useT.ts";
+// 첫 화면 토큰 칸. 왼쪽 단(PlayAside)은 지금 값과 패널 여는 버튼, 오른쪽(Playground)은 큰 다이얼 다섯 개와 가져가기.
+// 머리말(제목, 한 줄 설명)은 홈이 그린다. 나머지 다이얼은 토큰 패널에 있다
+import { DENSITIES, PAIRING_META, THEMES } from "../engine.ts";
 import { useTokens } from "../useTokens.ts";
-import { activePresetOf } from "../engine.ts";
-import { EXPORTS } from "../export.ts";
-import { download } from "./download.ts";
-import { Corners } from "./Annot.tsx";
-import { DialBoard } from "./Dials.tsx";
-import { Dither } from "./Dither.tsx";
-import { VariantBoard } from "./Variants.tsx";
-import { NotesBox } from "./Notes.tsx";
-import { Radar, Ring } from "./Charts.tsx";
+import { AccentScale, Files, History, HueRing, Pairs, Segmented, Slider, useSeen, useSource } from "./Controls.tsx";
+import { useLang } from "./useT.ts";
 import "../../styles/tokens.css";
 
-export function Playground() {
+export function PlayAside() {
   const { t } = useLang();
   const F = t.front;
-  const { tokens, dials, isDefault, reset, copyLink, toast, history, undo, redo } = useTokens();
-  const H = F.history;
-  const preset = activePresetOf(dials);
-  const source = isDefault ? t.panel.source : preset ? t.panel.preset(preset.name) : t.panel.custom;
+  const { tokens, dials, isDefault, reset, setPanelOpen } = useTokens();
+  const source = useSource();
+  const fixes = tokens.fixes.length;
   return (
-    <div className="lt play">
-      <div className="play__top">
-        <Dither />
-      </div>
-
-      <div className="play__grid">
-        <div className="play__side">
-          <Sample />
-          <div className="take" data-token="card.bg card.line card.radius">
-            <div className="take__head mono">
-              <span>
-                {F.take.label} <span className="take__hint">· {F.take.hint}</span>
-              </span>
-              <span className="take__source" aria-live="polite">
-                {F.take.source}: {source}
-              </span>
-            </div>
-            <div className="take__files">
-              {EXPORTS.map((x) => (
-                <button
-                  key={x.file}
-                  type="button"
-                  className="btn btn--sm mono"
-                  data-token="button.bg button.fg button.radius"
-                  onClick={() => {
-                    download(x.file, x.build(tokens), x.type);
-                    toast(t.toasts.downloaded(x.file));
-                  }}
-                >
-                  {x.file} ↓
-                </button>
-              ))}
-            </div>
-            <div className="take__row">
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => void copyLink()}>
-                {F.take.link}
-              </button>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={reset} disabled={isDefault}>
-                {F.take.reset}
-              </button>
-            </div>
-            <div className="take__history mono" role="group" aria-label={H.label}>
-              <button type="button" className="iconbtn" onClick={undo} disabled={history.back === 0} aria-label={H.undo} title={`${H.undo} · ⌘Z`}>
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M5.5 3L2.5 6l3 3M3 6h6.5a3.5 3.5 0 010 7H7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <button type="button" className="iconbtn" onClick={redo} disabled={history.fwd === 0} aria-label={H.redo} title={`${H.redo} · ⇧⌘Z`}>
-                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M10.5 3l3 3-3 3M13 6H6.5a3.5 3.5 0 000 7H9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <span aria-live="polite">{H.steps(history.back)}</span>
-            </div>
-          </div>
-          <NotesBox />
+    <div className="lt tk-aside">
+      <dl className="tk-read" aria-live="polite">
+        <div>
+          <dt>{F.read.state}</dt>
+          <dd className="tk-read__plain">{source}</dd>
         </div>
-        <div className="play__board">
-          <DialBoard />
+        <div>
+          <dt>{F.read.accent}</dt>
+          <dd>
+            <i style={{ background: tokens.semantic.accent.default }} aria-hidden="true" />
+            {tokens.semantic.accent.default}
+          </dd>
         </div>
+        <div>
+          <dt>{F.read.radius}</dt>
+          <dd>{dials.radius}px</dd>
+        </div>
+        <div>
+          <dt>{F.read.space}</dt>
+          <dd>{F.read.unit(tokens.vars["--space-unit"])}</dd>
+        </div>
+        <div>
+          <dt>{F.read.heading}</dt>
+          <dd className="tk-read__plain">{PAIRING_META[dials.pairing].label.split(" + ")[0]}</dd>
+        </div>
+        <div>
+          <dt>{F.read.contrast}</dt>
+          <dd className="tk-read__plain" data-fixed={fixes > 0 || undefined}>
+            {fixes === 0 ? F.read.ok : F.read.fixed(fixes)}
+          </dd>
+        </div>
+      </dl>
+      <div className="tk-acts">
+        <button type="button" className="btn" onClick={() => setPanelOpen(true)} aria-controls="token-panel">
+          {F.all}
+          <span aria-hidden="true">→</span>
+        </button>
+        <History />
+        {!isDefault && (
+          <button type="button" className="btn btn--ghost" onClick={reset}>
+            {t.panel.reset}
+          </button>
+        )}
       </div>
-      <VariantBoard />
     </div>
   );
 }
 
-function Sample() {
+export function Playground() {
   const { t } = useLang();
-  const S = t.front.sample;
+  const F = t.front;
+  const L = t.panel;
+  const { dials, tokens, set, copyLink } = useTokens();
+  const [ref, seen] = useSeen<HTMLDivElement>();
   return (
-    <div className="sample" aria-label={S.label}>
-      <div className="sample__phone" data-token="phone.bezel surface.canvas accent.default">
-        <Corners />
-        <div className="sample__bar mono">
-          <span>9:41</span>
-          <span>{S.app}</span>
+    <div className="lt tk-grid" ref={ref}>
+      <section className="tk-card tk-card--hue" data-token="card.bg card.line card.radius">
+        <header className="tk-card__head">
+          <h3 className="tk-card__name">{L.hue}</h3>
+          <span className="tk-card__hint">{F.hueHint}</span>
+        </header>
+        <div className="tk-hue">
+          <HueRing />
+          <AccentScale />
         </div>
-        <p className="sample__greet">{S.greet}</p>
-        <div className="sample__stat" data-token="card.bg card.radius">
-          <div>
-            <span className="mono sample__stat-label">{S.stat}</span>
-            <span className="sample__bars" aria-hidden="true">
-              {[0.5, 0.8, 0.35, 0.95, 0.6, 0.7, 0.45].map((v, i) => (
-                <i key={i} style={{ height: `${v * 100}%` }} data-on={i === 3 || undefined} />
-              ))}
-            </span>
-          </div>
-          <Ring value={72} label={S.stat} size={64} />
+      </section>
+
+      <section className="tk-card">
+        <header className="tk-card__head">
+          <h3 className="tk-card__name">{L.theme}</h3>
+          <span className="tk-card__val">{L.themes[dials.theme]}</span>
+        </header>
+        <Segmented label={L.theme} value={dials.theme} options={THEMES} labels={L.themes} onChange={(theme) => set({ theme })} />
+      </section>
+
+      <section className="tk-card">
+        <header className="tk-card__head">
+          <h3 className="tk-card__name">{L.radius}</h3>
+          <span className="tk-card__val">{dials.radius}px</span>
+        </header>
+        <div className="range-row">
+          <Slider label={L.radius} value={dials.radius} min={0} max={24} step={1} valueText={`${dials.radius} px`} onChange={(radius) => set({ radius })} />
+          <span className="radius-demo" aria-hidden="true" />
         </div>
-        <ul className="sample__rows" role="list">
-          {S.rows.map((r) => (
-            <li key={r}>
-              <i aria-hidden="true" />
-              {r}
-            </li>
-          ))}
-        </ul>
-        <div className="sample__btns">
-          <span className="btn btn--sm">{S.cta}</span>
-          <span className="btn btn--ghost btn--sm">{S.ghost}</span>
+      </section>
+
+      <section className="tk-card">
+        <header className="tk-card__head">
+          <h3 className="tk-card__name">{L.density}</h3>
+          <span className="tk-card__val">{F.read.unit(tokens.vars["--space-unit"])}</span>
+        </header>
+        <Segmented label={L.density} value={dials.density} options={DENSITIES} labels={L.densities} onChange={(density) => set({ density })} />
+      </section>
+
+      <section className="tk-card tk-card--wide">
+        <header className="tk-card__head">
+          <h3 className="tk-card__name">{L.pairing}</h3>
+          <span className="tk-card__hint">{F.pairHint}</span>
+        </header>
+        <Pairs label={L.pairing} preload={seen} />
+      </section>
+
+      <section className="tk-card tk-card--wide tk-take">
+        <div>
+          <h3 className="tk-card__name">{F.take.label}</h3>
+          <p className="tk-take__hint">{F.take.hint}</p>
         </div>
-      </div>
-      <div className="sample__sheet" data-token="surface.raised line.default">
-        <p className="sample__heading h2">{S.heading}</p>
-        <p className="sample__body">{S.body}</p>
-        <div className="sample__row">
-          <span className="btn btn--sm">{S.cta}</span>
-          <span className="btn btn--ghost btn--sm">{S.ghost}</span>
-          <span className="chip">{S.chip}</span>
+        <div className="tk-take__btns">
+          <Files />
+          <button type="button" className="btn btn--ghost" onClick={() => void copyLink()}>
+            {F.take.link}
+          </button>
         </div>
-        <label className="sample__field">
-          <span className="mono">{S.field}</span>
-          <input className="fx-input" type="text" placeholder={S.placeholder} data-token="field.bg field.line radius.2" />
-        </label>
-        <div className="sample__chart">
-          <Radar labels={S.axes} series={[{ values: [0.62, 0.4, 0.86, 0.3, 0.55], color: "b", hatch: true }]} size={200} />
-          <span className="mono">{S.chart}</span>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

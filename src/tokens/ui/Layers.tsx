@@ -3,15 +3,14 @@ import { useState } from "react";
 import { useLang } from "./useT.ts";
 import { ACCENT_STEPS, NEUTRAL_STEPS } from "../engine.ts";
 import { useTokens } from "../useTokens.ts";
-import { EXPORTS } from "../export.ts";
-import { download } from "./download.ts";
+import { Files } from "./Controls.tsx";
 import "../../styles/tokens.css";
 
 type Layer = "primitive" | "semantic" | "component" | "screen";
 const LAYER_IDS: Layer[] = ["primitive", "semantic", "component", "screen"];
 
 export function Layers() {
-  const { tokens, toast, setPanelOpen } = useTokens();
+  const { tokens, setPanelOpen } = useTokens();
   const { t } = useLang();
   const LAYERS = LAYER_IDS.map((id) => ({ id, name: t.layers.names[id], step: t.layers.steps[id] }));
   const [hot, setHot] = useState<Layer | null>(null);
@@ -35,7 +34,7 @@ export function Layers() {
 
   return (
     <div className="lt layers" data-hot={hot ?? undefined}>
-      <p className="layers__aside mono">{t.layers.aside}</p>
+      <p className="layers__aside">{t.layers.aside}</p>
       <div className="layers__grid">
         {LAYERS.map((layer, i) => (
           <div
@@ -49,63 +48,60 @@ export function Layers() {
             onBlur={() => setHot(null)}
             aria-label={t.layers.layerLabel(layer.name, layer.step)}
           >
-            <div className="layer__head mono">
-              <span>
-                <span className="seclabel__index">{String(i + 1).padStart(2, "0")}</span> {layer.name}
-              </span>
-              {i < LAYERS.length - 1 && <span aria-hidden="true">→</span>}
+            <div className="layer__head">
+              <span className="layer__n">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="layer__name">{layer.name}</h3>
+              <p className="layer__cap">{layer.step}</p>
             </div>
 
             <div className="layer__body">
               {layer.id === "primitive" && (
                 <>
                   <div className="prim">
-                    <span className="prim__name mono">accent</span>
+                    <div className="prim__row">
+                      <span className="prim__name">accent</span>
+                      <span className="prim__hex">{tokens.accent[5]}</span>
+                    </div>
                     <div className="scale" aria-hidden="true">
                       {tokens.accent.map((hex, j) => (
                         <span key={ACCENT_STEPS[j]} className="scale__step" style={{ background: hex }} />
                       ))}
                     </div>
-                    <span className="mono prim__hex">
-                      500 {tokens.accent[5]} · 600 {tokens.accent[6]}
-                    </span>
                   </div>
                   <div className="prim">
-                    <span className="prim__name mono">neutral</span>
+                    <div className="prim__row">
+                      <span className="prim__name">neutral</span>
+                      <span className="prim__hex">{tokens.neutral[0]} / {tokens.neutral[12]}</span>
+                    </div>
                     <div className="scale scale--13" aria-hidden="true">
                       {tokens.neutral.map((hex, j) => (
                         <span key={NEUTRAL_STEPS[j]} className="scale__step" style={{ background: hex }} />
                       ))}
                     </div>
-                    <span className="mono prim__hex">
-                      0 {tokens.neutral[0]} · 1000 {tokens.neutral[12]}
-                    </span>
                   </div>
                   <div className="prim">
-                    <span className="prim__name mono">space</span>
+                    <div className="prim__row">
+                      <span className="prim__name">space</span>
+                      <span className="prim__hex">{tokens.vars["--space-unit"]} / {tokens.vars["--radius-2"]}</span>
+                    </div>
                     <div className="spaces" aria-hidden="true">
                       {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                         <i key={n} style={{ width: `var(--space-${n})` }} />
                       ))}
                     </div>
-                    <span className="mono prim__hex">
-                      unit {tokens.vars["--space-unit"]} · radius {tokens.vars["--radius-2"]}
-                    </span>
                   </div>
                 </>
               )}
 
               {layer.id === "semantic" && (
-                <dl className="sem mono">
+                <dl className="sem">
                   {semanticRows.map(([name, hex]) => (
                     <div key={name} className="sem__row">
                       <dt>
                         <i style={{ background: hex }} aria-hidden="true" />
                         {name}
                       </dt>
-                      <dd>
-                        {stepOf(hex)} <span className="sem__hex">{hex}</span>
-                      </dd>
+                      <dd>{stepOf(hex) === "adjusted" ? hex : stepOf(hex)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -130,7 +126,7 @@ export function Layers() {
                     <span className="comps__text" />
                     <span className="comps__text comps__text--short" />
                   </div>
-                  <ul className="mono comps__list">
+                  <ul className="comps__list">
                     <li>button.bg → accent.default</li>
                     <li>card.bg → surface.raised</li>
                     <li>chip.bg → surface.sunken</li>
@@ -140,42 +136,23 @@ export function Layers() {
 
               {layer.id === "screen" && <MiniScreen />}
             </div>
-
-            <p className="layer__cap">{layer.step}</p>
           </div>
         ))}
       </div>
 
-      <div className="layers__check mono" data-token="accent.text">
-        <span className="seclabel__index">05</span> {t.layers.check}{" "}
-        <span className="layers__check-result" data-fixed={tokens.fixes.length > 0 || undefined}>
-          {tokens.fixes.length === 0 ? t.layers.contrastOk : t.layers.contrastFixed(tokens.fixes.length, tokens.fixes.map((f) => f.token).join(", "))}
-        </span>
-      </div>
-
-      {/* 06 가져가기: 토큰 패널의 내보내기를 섹션 안에서도 보인다 */}
-      <div className="layers__take">
-        <p className="layers__take-text mono">
-          <span className="seclabel__index">06</span> <strong>{t.layers.take}.</strong> {t.layers.takeBody}{" "}
-          <button type="button" className="layers__take-dials" onClick={() => setPanelOpen(true)}>
+      {/* 대비 검사 결과와 가져가기를 한 줄에 */}
+      <div className="layers__foot">
+        <div className="layers__foot-l">
+          <span className="layers__check" data-fixed={tokens.fixes.length > 0 || undefined}>
+            <i aria-hidden="true" />
+            {tokens.fixes.length === 0 ? t.layers.contrastOk : t.layers.contrastFixed(tokens.fixes.length, tokens.fixes.map((f) => f.token).join(", "))}
+          </span>
+          <button type="button" className="tklink" onClick={() => setPanelOpen(true)}>
             {t.layers.takeDials} →
           </button>
-        </p>
-        <div className="layers__take-files">
-          {EXPORTS.map((x) => (
-            <button
-              key={x.file}
-              type="button"
-              className={`btn btn--sm mono${x.file === "DESIGN.md" ? "" : " btn--ghost"}`}
-              onClick={() => {
-                download(x.file, x.build(tokens), x.type);
-                toast(t.toasts.downloaded(x.file));
-              }}
-              data-token={x.file === "DESIGN.md" ? "button.bg button.fg button.radius" : "line.strong button.radius"}
-            >
-              {x.file} ↓
-            </button>
-          ))}
+        </div>
+        <div className="layers__files">
+          <Files small />
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import { usePage } from '../lib/page.ts';
 import '../styles/home.css';
 
 const Playground = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.Playground })));
+const PlayAside = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.PlayAside })));
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const KO = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
@@ -255,22 +256,25 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="playsec" id="play">
+        <section className="tokens" id="play">
           <div className="wrap">
-            <div className="sec-h">
+            <div className="tokens-box">
               <div>
-                <p className="eyebrow">{lang === 'ko' ? '토큰 / 직접 돌려 보기' : 'Tokens / Turn them yourself'}</p>
-                <h2>{lang === 'ko' ? '다이얼을 돌리면 사이트 전체가 바뀜' : 'Turn the dials. The whole site follows.'}</h2>
+                <p className="eyebrow">{lang === 'ko' ? '토큰' : 'Tokens'}</p>
+                <h2>{lang === 'ko' ? '살아 있는 토큰' : 'Living tokens'}</h2>
+                <p className="tokens-sub">
+                  {lang === 'ko'
+                    ? '다이얼을 돌리면 사이트 전체가 바로 바뀜. 나머지 다이얼은 토큰 패널에.'
+                    : 'Turn a dial and the whole site changes at once. Every other dial is in the token panel.'}
+                </p>
+                <Suspense fallback={null}>
+                  <PlayAside />
+                </Suspense>
               </div>
-              <p className="sub">
-                {lang === 'ko'
-                  ? '결과는 DESIGN.md, tokens.css, tokens.json 으로 가져가기.'
-                  : 'Take the result as DESIGN.md, tokens.css and tokens.json.'}
-              </p>
+              <Suspense fallback={<div className="play-wait" />}>
+                <Playground />
+              </Suspense>
             </div>
-            <Suspense fallback={<div className="play-wait" />}>
-              <Playground />
-            </Suspense>
           </div>
         </section>
 
