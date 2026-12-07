@@ -30,7 +30,7 @@ Twelve rules live in one file. People, AI, and the checker read the same text, b
 
 ## 2. A screen that breaks them on purpose
 
-A transfer confirmation screen with hard-coded colors, off-scale spacing, and low contrast. The checker finds 42 violations and pins each one.
+A transfer confirmation screen with hard-coded colors, off-scale spacing, and low contrast. Paste it into the [Check with rules](https://app.harness.brainchild.studio/check) path. The checker finds 42 violations and pins each one.
 
 - color/token-only 13
 - space/scale 10
@@ -42,15 +42,15 @@ A transfer confirmation screen with hard-coded colors, off-scale spacing, and lo
 pnpm ds-lint <file>
 ```
 
-![Harness tab, before fixing: 42 violations pinned on a transfer screen](/works/harness/before.webp)
+![Harness check, before fixing: 42 violations pinned on a transfer screen](/works/harness/before.webp)
 
 ## 3. 28 fixed with no one deciding
 
-ds-lint --fix rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.
+`ds-lint --fix` rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.
 
 - 42 → 14
 
-![Harness tab after auto-fix: 28 fixed, 14 left](/works/harness/fix.webp)
+![After auto-fix: 28 fixed, 14 left](/works/harness/fix.webp)
 
 ## 4. The last 14, by hand
 
@@ -58,10 +58,10 @@ Contrast, labels, and tap targets get fixed by hand until the count reaches 0. I
 
 - 14 → 0
 
-![Harness tab after hand fixes: 0 violations](/works/harness/final.webp)
+![After hand fixes: 0 violations](/works/harness/final.webp)
 
 ## 5. Turn the dials yourself
 
-The live site. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps is in its Harness tab.
+Open the [Style with dials](https://app.harness.brainchild.studio/style) path and turn the dials. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps are on the [Check with rules](https://app.harness.brainchild.studio/check) path.
 
-[harness.brainchild.studio](https://harness.brainchild.studio)
+[app.harness.brainchild.studio](https://app.harness.brainchild.studio)

@@ -21,14 +21,18 @@ const work: Work = {
   },
   links: [
     {
-      label: { en: 'Open site', ko: '사이트 열기' },
-      url: 'https://harness.brainchild.studio',
+      label: { en: 'Open app', ko: '앱 열기' },
+      url: 'https://app.harness.brainchild.studio',
       main: true
+    },
+    {
+      label: { en: 'Landing', ko: '랜딩' },
+      url: 'https://harness.brainchild.studio'
     }
   ],
   detail: {
     phoneFrame: true,
-    trySub: { en: 'The live site. Turn a dial and 39 widgets and 75 components change together.', ko: '실제 사이트. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀜.' }
+    trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱. 규칙 12개로 코드 검사, 다이얼 하나로 스타일, 위젯 39개와 컴포넌트 75개 둘러보기.' }
   },
   steps: [
     {
@@ -139,7 +143,7 @@ const work: Work = {
         ko: '실제 사이트. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀜. 앞의 세 단계는 하네스 탭에서 그대로 확인.'
       },
       blocks: [
-        { t: 'live', url: 'https://harness.brainchild.studio', poster: '/works/harness/widgets.webp', w: 1440, h: 960 }
+        { t: 'live', url: 'https://app.harness.brainchild.studio', poster: '/works/harness/widgets.webp', w: 1440, h: 900, embed: false }
       ]
     }
   ],
