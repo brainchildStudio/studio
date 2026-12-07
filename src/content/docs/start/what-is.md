@@ -10,7 +10,7 @@ BrainChild Studio keeps works built with Claude Code and Codex. Each one is laid
 
 ## What is here
 
-- **Works**: five main works. Each has an overview, an install page and a step by step use page.
+- **Works**: six main works. Each has an overview, an install page and a step by step use page.
 - **Tools**: small single-purpose tools. Open and use, no steps.
 - **Studio Skills**: agent skills for designers who build screens with an AI coding agent.
 - **Log**: one line each time a work changes.

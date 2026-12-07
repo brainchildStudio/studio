@@ -5,12 +5,13 @@ import harness from './works/harness.ts';
 import ttm from './works/type-to-make.ts';
 import pinch from './works/pinch.ts';
 import radar from './works/radar.ts';
+import wedge from './works/wedge.ts';
 
 export const SITE = 'https://www.brainchild.studio';
 export const SITE_NAME = 'BrainChild Studio';
 export const MAIL = 'hello@brainchild.works';
 
-export const WORKS: Work[] = [kiln, harness, ttm, pinch, radar];
+export const WORKS: Work[] = [kiln, harness, ttm, pinch, radar, wedge];
 
 export const workById = (id: string | null | undefined) => WORKS.find((w) => w.id === id);
 export const workBySlug = (slug: string | null | undefined) => WORKS.find((w) => w.slug === slug);

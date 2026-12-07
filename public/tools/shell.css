@@ -28,6 +28,7 @@ html[data-tool="measure"][data-theme="light"]{--w:#08737d;--w-on:#ffffff}
 .top [data-w="ttm"]{--w:#e45d0e}
 .top [data-w="pinch"]{--w:#7488ff}
 .top [data-w="radar"]{--w:#3fd0dd}
+.top [data-w="wedge"]{--w:#ffdc4a}
 
 /* 본문 바로가기 */
 .skip{position:fixed;left:12px;top:-80px;z-index:300;display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:650;transition:top .15s}

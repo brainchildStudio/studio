@@ -1,6 +1,6 @@
 ---
 title: Pick a work
-summary: Five works, by what you want to do.
+summary: Six works, by what you want to do.
 order: 2
 ---
 
@@ -13,6 +13,7 @@ order: 2
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
 | Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Personal |
+| Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Building |
 
 ## What the status means
 

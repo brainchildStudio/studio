@@ -15,5 +15,8 @@ export const WALL: [string, string | null][] = [
   ['ttm', '/works/type-to-make/plain.webp'],
   ['kiln', '/works/kiln/screen-ready.webp'],
   ['radar', null],
-  ['pinch', '/works/pinch/03-tint-face.webp']
+  ['pinch', '/works/pinch/03-tint-face.webp'],
+  ['wedge', '/works/wedge/tokens.webp'],
+  ['wedge', null],
+  ['wedge', '/works/wedge/screens.webp']
 ];

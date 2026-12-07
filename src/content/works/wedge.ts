@@ -1,0 +1,153 @@
+/* 웨지. 화면은 public/works/wedge/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
+import type { Work } from '../types.ts';
+
+const work: Work = {
+  id: 'wedge',
+  slug: 'wedge',
+  no: '06',
+  status: 'building',
+  name: { en: 'Wedge', ko: 'Wedge 웨지' },
+  short: { en: 'A design workspace in one command', ko: '명령 한 줄로 세우는 팀 디자인 작업 웹' },
+  line: {
+    en: 'One command scaffolds a design workspace your team shares with AI agents: tokens, components, screens, flows, review and Figma.',
+    ko: '명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 토큰, 컴포넌트, 화면, 흐름도, 리뷰, 피그마'
+  },
+  color: { w: '#ffdc4a', on: '#2a2000' },
+  meta: {
+    icon: '/works/wedge/icon.webp',
+    og: '/works/wedge/og.jpg',
+    fav32: '/works/wedge/fav-32.png',
+    fav16: '/works/wedge/fav-16.png',
+    fav32svg: '/works/wedge/fav-32.svg',
+    fav16svg: '/works/wedge/fav-16.svg',
+    touch: '/works/wedge/touch-180.png'
+  },
+  links: [],
+  linkNote: { en: 'Public release is planned. Needs Node 20+ and pnpm.', ko: '공개 예정. Node 20 이상과 pnpm 필요' },
+  detail: {
+    jump: { en: 'See the screens ↓', ko: '화면 보기 ↓' },
+    tryK: { en: 'Screens', ko: '화면' },
+    tryH: { en: 'Six pages of the generated app', ko: '생성된 앱의 화면 여섯 장' },
+    shots: [
+      '/works/wedge/home.webp',
+      '/works/wedge/tokens.webp',
+      '/works/wedge/components.webp',
+      '/works/wedge/screens.webp',
+      '/works/wedge/review.webp',
+      '/works/wedge/figma.webp'
+    ]
+  },
+  steps: [
+    {
+      tab: { en: 'Set up', ko: '세우기' },
+      title: { en: 'One command, eight pages', ko: '명령 한 줄, 여덟 페이지' },
+      body: {
+        en: 'It asks for a name, a brand color and a language. You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.',
+        ko: '이름, 브랜드 색, 언어를 물음. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마까지 여덟 페이지를 가진 Vite + React + TypeScript 앱이 만들어짐.'
+      },
+      chips: [
+        { en: 'Node 20+', ko: 'Node 20 이상' },
+        { en: 'pnpm', ko: 'pnpm' }
+      ],
+      blocks: [
+        {
+          t: 'copy',
+          label: { en: 'Create command (after release)', ko: '만들기 명령(공개 뒤)' },
+          text: { en: 'npm create wedge my-design', ko: 'npm create wedge my-design' },
+          mono: true
+        },
+        {
+          t: 'shot',
+          src: '/works/wedge/home.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Home page of a generated Wedge app', ko: '웨지로 만든 앱의 홈 페이지' }
+        }
+      ]
+    },
+    {
+      tab: { en: 'Dials', ko: '다이얼' },
+      title: { en: 'A few dials become 75 tokens', ko: '다이얼 몇 개가 토큰 75개로' },
+      body: {
+        en: 'Brand, secondary, neutral temperature, radius, type scale and density live in tokens/tokens.json. They become 75 tokens for light and dark, and 12 basic components follow them.',
+        ko: '브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도는 tokens/tokens.json 에 있음. 밝게·어둡게 토큰 75개가 되고, 기본 컴포넌트 12종이 따라감.'
+      },
+      chips: [
+        { en: '75 tokens', ko: '토큰 75' },
+        { en: '12 components', ko: '컴포넌트 12' }
+      ],
+      blocks: [
+        {
+          t: 'shot',
+          src: '/works/wedge/tokens.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Tokens page with the dials', ko: '다이얼이 있는 토큰 페이지' }
+        },
+        {
+          t: 'shot',
+          src: '/works/wedge/components.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Components page with 12 basic components', ko: '기본 컴포넌트 12종이 보이는 컴포넌트 페이지' }
+        }
+      ]
+    },
+    {
+      tab: { en: 'Screens', ko: '화면 맡기기' },
+      title: { en: 'One file per screen, one agent per screen', ko: '화면당 파일 하나, 에이전트 하나' },
+      body: {
+        en: 'Each screen is a file in src/screens/, and its meta.next draws the flow chart. DESIGN.md, llms.txt, AGENTS.md and six skills tell an AI agent the rules. pnpm lint keeps screens on tokens.',
+        ko: '화면은 src/screens/ 의 파일 하나, 각 화면의 meta.next 로 흐름도를 그림. DESIGN.md, llms.txt, AGENTS.md 와 스킬 여섯 개가 에이전트에게 규칙을 알림. pnpm lint 는 화면이 토큰만 쓰는지 검사.'
+      },
+      blocks: [
+        {
+          t: 'shot',
+          src: '/works/wedge/screens.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Screens page listing the screen files', ko: '화면 파일 목록이 보이는 화면 페이지' }
+        }
+      ]
+    },
+    {
+      tab: { en: 'Review', ko: '리뷰' },
+      title: { en: 'Review in the repo, tokens to Figma', ko: '리뷰는 레포 안에, 토큰은 피그마로' },
+      body: {
+        en: 'Review comments are saved as JSON files in the repo, with no server. pnpm figma push sends tokens to Figma variables, and pull brings them back.',
+        ko: '리뷰 댓글은 레포 안 JSON 파일로 저장. 서버 없음. pnpm figma push 는 토큰을 Figma 변수로 보내고, pull 은 되돌림.'
+      },
+      blocks: [
+        {
+          t: 'shot',
+          src: '/works/wedge/review.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Review page with comments', ko: '댓글이 달린 리뷰 페이지' }
+        },
+        {
+          t: 'shot',
+          src: '/works/wedge/figma.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Figma page with push and pull', ko: 'push 와 pull 이 있는 피그마 페이지' }
+        },
+        {
+          t: 'status',
+          kind: 'building',
+          text: { en: 'Public release is planned. Needs Node 20+ and pnpm.', ko: '공개 예정. Node 20 이상과 pnpm 필요' }
+        }
+      ]
+    }
+  ],
+  log: [
+    {
+      d: '2026-12-07',
+      en: 'Generator and landing page ready. Public release planned',
+      ko: '생성기와 소개 페이지 준비. 공개는 예정',
+      img: '/works/wedge/home.webp'
+    }
+  ]
+};
+
+export default work;

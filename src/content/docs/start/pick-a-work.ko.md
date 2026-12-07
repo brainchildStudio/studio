@@ -1,6 +1,6 @@
 ---
 title: 작업 고르기
-summary: 하고 싶은 일에 맞춰 고르는 작업 다섯
+summary: 하고 싶은 일에 맞춰 고르는 작업 여섯
 order: 2
 ---
 
@@ -13,6 +13,7 @@ order: 2
 | 터미널에서 쓰는 AI 처음 배우기 | [type-to-make](/docs/works/type-to-make-overview) | 공개 |
 | 3D 캐릭터와 아이콘 만들기 | [Pinch 핀치](/docs/works/pinch-overview) | 공개 |
 | 쓸 만한 소식을 아침마다 받아 보기 | [테크 레이더](/docs/works/radar-overview) | 개인용 |
+| 팀 디자인 작업 웹을 명령 한 줄로 세우기 | [Wedge 웨지](/docs/works/wedge-overview) | 만드는 중 |
 
 ## 상태의 뜻
 
