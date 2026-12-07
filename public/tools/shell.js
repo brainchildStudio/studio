@@ -25,7 +25,7 @@
   var html =
     '<a class="skip" href="#main" data-sh="skip"></a>' +
     '<header class="top"><div class="top-bar">' +
-    '<a class="logo" href="/" aria-label="BrainChild Studio"><i aria-hidden="true"><b data-w="kiln"></b><b data-w="harness"></b><b data-w="ttm"></b><b data-w="pinch"></b><b data-w="radar"></b><b data-w="wedge"></b></i>BrainChild <span>Studio</span></a>' +
+    '<a class="logo" href="/" aria-label="BrainChild Studio"><i aria-hidden="true"><b data-w="kiln"></b><b data-w="harness"></b><b data-w="ttm"></b><b data-w="pinch"></b><b data-w="radar"></b><b data-w="wedge"></b><b data-w="livery"></b></i>BrainChild <span>Studio</span></a>' +
     '<nav class="nav" aria-label="Main">' + links() + '</nav>' +
     '<div class="gn-r">' +
     '<div class="lang" role="group" data-sh-label="lang"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ko">KO</button></div>' +

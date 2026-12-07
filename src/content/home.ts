@@ -18,5 +18,8 @@ export const WALL: [string, string | null][] = [
   ['pinch', '/works/pinch/03-tint-face.webp'],
   ['wedge', '/works/wedge/tokens.webp'],
   ['wedge', null],
-  ['wedge', '/works/wedge/screens.webp']
+  ['wedge', '/works/wedge/screens.webp'],
+  ['livery', '/works/livery/icon-3d.webp'],
+  ['livery', null],
+  ['livery', '/works/livery/card.webp']
 ];

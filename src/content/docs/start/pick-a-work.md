@@ -1,6 +1,6 @@
 ---
 title: Pick a work
-summary: Six works, by what you want to do.
+summary: Seven works, by what you want to do.
 order: 2
 ---
 
@@ -14,6 +14,7 @@ order: 2
 | Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Personal |
 | Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Building |
+| Make a brand kit from one line, with your own AI | [Livery](/docs/works/livery-overview) | Building |
 
 ## What the status means
 
