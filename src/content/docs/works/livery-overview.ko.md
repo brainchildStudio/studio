@@ -10,7 +10,7 @@ order: 61
 
 브랜드 킷 서비스. 브랜드를 한 줄로 설명하면 로컬 브리지가 내 Claude Code나 Codex(API 키 없음)를 실행해 심볼 여섯 개를 제안함. 색, 질감, 글꼴을 다듬은 뒤 37개 파일의 킷 zip으로 내보냄.
 
-- 상태: 만드는 중 (공개 예정)
+- 상태: 공개 (앱 https://app.livery.brainchild.studio · 소개 https://livery.brainchild.studio)
 - 시작: 2026-12-07
 - 로그: 2개
 - 작업 페이지: [/works/livery](/works/livery)
@@ -26,7 +26,7 @@ order: 61
 
 ## 상태
 
-공개 예정. 아직 공개 주소 없음.
+공개. 로그인 없이 앱 바로 열림. AI 제안용 로컬 브리지는 아직 공개 전이라, 지금은 예시 브랜드와 AI 없이 쓰기(프롬프트 복사, JSON 붙여 넣기)로 사용.
 
 ## 화면
 

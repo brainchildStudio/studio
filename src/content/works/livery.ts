@@ -5,7 +5,7 @@ const work: Work = {
   id: 'livery',
   slug: 'livery',
   no: '07',
-  status: 'building',
+  status: 'live',
   name: { en: 'Livery', ko: 'Livery 리버리' },
   short: { en: 'Your AI draws the mark, Livery makes the kit', ko: '심볼은 AI가, 브랜드 킷은 Livery가' },
   line: {
@@ -22,10 +22,20 @@ const work: Work = {
     fav16svg: '/works/livery/fav-16.svg',
     touch: '/works/livery/touch-180.png'
   },
-  links: [],
+  links: [
+    {
+      label: { en: 'Open app', ko: '앱 열기' },
+      url: 'https://app.livery.brainchild.studio',
+      main: true
+    },
+    {
+      label: { en: 'Landing', ko: '랜딩' },
+      url: 'https://livery.brainchild.studio'
+    }
+  ],
   linkNote: {
-    en: 'Public release is planned. Everything stays on your device.',
-    ko: '공개 예정. 모든 데이터는 이 기기에만 저장'
+    en: 'No login. Everything stays on your device. AI proposals need the local bridge.',
+    ko: '로그인 없음. 모든 데이터는 이 기기에만 저장. AI 제안은 로컬 브리지 필요'
   },
   detail: {
     jump: { en: 'See the screens ↓', ko: '화면 보기 ↓' },
@@ -135,8 +145,8 @@ const work: Work = {
         },
         {
           t: 'status',
-          kind: 'building',
-          text: { en: 'Public release is planned. Everything stays on your device.', ko: '공개 예정. 모든 데이터는 이 기기에만 저장' }
+          kind: 'live',
+          text: { en: 'Open now, no login. Everything stays on your device.', ko: '지금 열림. 로그인 없음, 모든 데이터는 이 기기에만 저장' }
         }
       ]
     }
@@ -153,6 +163,12 @@ const work: Work = {
       en: 'Logo text tabs, 3D icon upgrade, business cards and solid-shape symbols added',
       ko: '로고 글자 탭, 3D 아이콘 개선, 명함, 채운 도형 심볼 추가',
       img: '/works/livery/card.webp'
+    },
+    {
+      d: '2026-12-08',
+      en: 'App and landing page are live. 3D floor reflections removed',
+      ko: '앱과 소개 페이지 공개. 3D 바닥 반사 뺌',
+      img: '/works/livery/icon-3d.webp'
     }
   ]
 };

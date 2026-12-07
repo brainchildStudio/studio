@@ -2,13 +2,13 @@
 title: Livery install
 nav: Install
 section: Livery
-summary: What you need before the public release
+summary: The app address and what you need
 order: 62
 ---
 
 ## Status
 
-Public release is planned. There is no public address and no install command yet. This page lists what the service needs.
+Live. The app opens at https://app.livery.brainchild.studio with nothing to install. The install command for the local bridge (for AI proposals) is not public yet.
 
 ## What you need
 

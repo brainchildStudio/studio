@@ -34,4 +34,4 @@ Export app icons, logo lockups, favicons (16, 32), a 1200x630 share card, a colo
 
 ![A page of the brand guide](/works/livery/guide.webp)
 
-Public release is planned. Everything stays on your device.
+Open now. Everything stays on your device.

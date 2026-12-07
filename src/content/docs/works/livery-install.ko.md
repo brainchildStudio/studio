@@ -2,13 +2,13 @@
 title: Livery 리버리 설치
 nav: 설치
 section: Livery 리버리
-summary: 공개 전에 알아 둘 준비물
+summary: 앱 주소와 준비물
 order: 62
 ---
 
 ## 상태
 
-공개 예정. 공개 주소와 설치 명령은 아직 없음. 이 페이지는 서비스에 필요한 것의 목록.
+공개. 앱은 https://app.livery.brainchild.studio 에서 설치 없이 열림. AI 제안용 로컬 브리지의 설치 명령은 아직 공개 전.
 
 ## 필요한 것
 

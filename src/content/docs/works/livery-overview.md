@@ -10,7 +10,7 @@ order: 61
 
 Livery is a brand kit service. Describe the brand in one line, and a local bridge runs your own Claude Code or Codex (no API key) to propose six symbols. You refine colors, finish and fonts, then export a kit zip of 37 files.
 
-- Status: Building (public release planned)
+- Status: Live (app https://app.livery.brainchild.studio · landing https://livery.brainchild.studio)
 - Started: 2026-12-07
 - Log entries: 2
 - Work page: [/works/livery](/works/livery)
@@ -26,7 +26,7 @@ Livery is a brand kit service. Describe the brand in one line, and a local bridg
 
 ## Status
 
-Public release is planned. There is no public address yet.
+Live. The app opens with no login. The local bridge for AI proposals is not public yet, so for now use the sample brands or the no-AI path (copy the prompt, paste the JSON).
 
 ## Screen
 
