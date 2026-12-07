@@ -16,7 +16,9 @@ interface Props {
 
 /* 실제 사이트 넣기: 넓은 화면에서만 iframe(1280 폭을 줄여 넣음), 좁으면 캡처와 열기 */
 export function Live({ url, poster, w, h, phoneNote, embed = true }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  /* 넣은 사이트도 페이지 언어로 열리게(?lang 을 읽는 사이트만 반응, 나머지는 무시) */
+  const src = `${url}${url.includes('?') ? '&' : '?'}lang=${lang}`;
   const box = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState(false);
   const [full, setFull] = useState(false);
@@ -91,7 +93,7 @@ export function Live({ url, poster, w, h, phoneNote, embed = true }: Props) {
       </div>
       <div className="live-view">
         <img className="live-poster" src={poster} width={w} height={h} alt="" />
-        <iframe title={host(url)} loading="lazy" referrerPolicy="no-referrer" src={frame ? url : undefined} />
+        <iframe title={host(url)} loading="lazy" referrerPolicy="no-referrer" src={frame ? src : undefined} />
       </div>
       {phoneNote && <p className="live-phone">{t(UI.phone)}</p>}
     </div>

@@ -2,55 +2,37 @@
 title: Tech Radar use
 nav: Use
 section: Tech Radar
-summary: The way it is used, in 4 steps
+summary: How an issue is made, in 4 steps
 order: 43
 ---
 
 ## 1. New posts, once a day
 
-YouTube channels, subreddits, and Hacker News searches. Anything already seen is filtered out.
+At 08:00 every day, new videos from YouTube channels and new posts from Hacker News come in. Anything already seen is filtered out.
 
-Leaves: `data/inbox/<date>.json`
+## 2. Two or three lines each
 
-**Command**
+Every item is summarized once in our own words. Transcripts and article text are never published, only the short summary and a link to the original.
 
-```bash
-npm run collect
-```
+## 3. Only what a builder can try
 
-## 2. Three to five lines each, once
+One fixed reader profile does the picking: a designer or solo builder who makes screens and small services with an AI coding agent. Up to five items go under "To try", and the rest are counted under "Skipped".
 
-A small model summarizes every item once and caches it, so the picking step never reads a full transcript.
+## 4. Out on its own, if it passes
 
-Leaves: `data/summaries/<id>.json`
+Before anything goes out, a leak check scans the day for personal paths, email addresses, and banned words. A day that passes is published automatically, and a day that fails is held back.
 
-**Command**
+## Reading an issue
 
-```bash
-npm run summarize
-```
+- **This issue**: the day's "To try" items and the "Skipped" count.
+- **Past issues** (/archive): every issue by date.
+- **About** (/about): where items come from and how they are picked.
 
-## 3. Only what fits my own work
-
-A Claude Code skill reads the summaries next to my project notes and keeps only what I can use.
-
-Leaves: `data/digest/<date>.md`
-
-**Skill, inside Claude Code**
-
-```bash
-/radar-digest
-```
-
-## 4. A digest at 8, every day
-
-The three steps run in a row on my computer at 08:00 and leave one markdown file per day. Running since 2026-11-21.
-
-A personal tool. No screen and no public address.
+A video claim or a post claim restates what the source says. It is not a result we verified ourselves.
 
 ## Order of runs
 
-1. **Collect** YouTube, Reddit, HN
-2. **Summarize** 3 to 5 lines each
-3. **Pick** Against my notes
-4. **Digest** Every day at 08:00
+1. **Collect** YouTube channels, Hacker News
+2. **Summarize** Two or three lines each
+3. **Pick** One fixed reader profile
+4. **Publish** Only after the leak check

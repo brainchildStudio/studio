@@ -2,22 +2,26 @@
 title: Tech Radar overview
 nav: Overview
 section: Tech Radar
-summary: Every morning, new AI and dev-tool posts, filtered down to what I can use in my own work.
+summary: A public feed that gathers AI and design news every morning and keeps only what a builder can try within the week.
 order: 41
 ---
 
 ## What it is
 
-Every morning, new AI and dev-tool posts, filtered down to what I can use in my own work.
+A public feed that gathers AI and design news every morning and keeps only what a builder can try within the week.
 
-- Status: Personal
+- Status: Live
 - Started: 2026-11-21
-- Log entries: 7
+- Log entries: 5
 - Work page: [/works/radar](/works/radar)
 
 ## Links
 
-No address. It runs on my computer every morning.
+- Feed: https://radar.brainchild.studio (this issue, past issues at /archive, about at /about)
+- RSS, Korean: https://radar.brainchild.studio/rss.xml
+- RSS, English: https://radar.brainchild.studio/rss.en.xml
+
+Open to everyone, no login. Korean and English.
 
 ## Next
 

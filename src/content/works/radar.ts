@@ -5,12 +5,12 @@ const work: Work = {
   id: 'radar',
   slug: 'radar',
   no: '05',
-  status: 'private',
+  status: 'live',
   name: { en: 'Tech Radar', ko: '테크 레이더' },
-  short: { en: 'A morning digest of what I can use', ko: '내 작업에 붙일 것만 고른 아침 소식' },
+  short: { en: 'A daily feed of what to try', ko: '매일 아침, 써 볼 것만 고른 공개 피드' },
   line: {
-    en: 'Every morning, new AI and dev-tool posts, filtered down to what I can use in my own work.',
-    ko: '매일 아침 AI·개발 도구 소식을 모아 내 작업에 붙일 것만 고르는 개인 도구'
+    en: 'A public feed that gathers AI and design news every morning and keeps only what a builder can try within the week.',
+    ko: '매일 아침 AI·디자인 소식을 모아 이번 주 안에 써 볼 것만 골라 싣는 공개 피드'
   },
   color: { w: '#3fd0dd', on: '#04262a' },
   meta: {
@@ -22,29 +22,40 @@ const work: Work = {
     fav16svg: '/works/radar/fav-16.svg',
     touch: '/works/radar/touch-180.png'
   },
-  links: [],
-  linkNote: { en: 'No address. It runs on my computer every morning.', ko: '주소 없음. 내 컴퓨터에서 매일 아침 실행' },
+  links: [
+    {
+      label: { en: 'Open feed', ko: '피드 열기' },
+      url: 'https://radar.brainchild.studio',
+      main: true
+    },
+    {
+      label: { en: 'RSS', ko: 'RSS' },
+      url: 'https://radar.brainchild.studio/rss.xml'
+    }
+  ],
+  linkNote: {
+    en: 'Open to everyone, no login. Korean and English, with an RSS feed for each.',
+    ko: '누구나 로그인 없이 열람. 한국어·영어, RSS 는 언어별로 하나씩'
+  },
   detail: {
-    jump: { en: 'See how it runs ↓', ko: '실행 순서 보기 ↓' },
-    tryK: { en: 'Runs', ko: '실행' },
-    tryH: { en: 'No screen. It runs every morning.', ko: '화면 없이 매일 아침 도는 도구' }
+    jump: { en: 'See how it runs ↓', ko: '실행 순서 보기 ↓' }
   },
   flow: [
     {
       name: { en: 'Collect', ko: '수집' },
-      sub: { en: 'YouTube, Reddit, HN', ko: '유튜브, 레딧, HN' }
+      sub: { en: 'YouTube channels, Hacker News', ko: '유튜브 채널, Hacker News' }
     },
     {
       name: { en: 'Summarize', ko: '요약' },
-      sub: { en: '3 to 5 lines each', ko: '항목마다 3~5줄' }
+      sub: { en: 'Two or three lines each', ko: '항목마다 두세 줄' }
     },
     {
       name: { en: 'Pick', ko: '고르기' },
-      sub: { en: 'Against my notes', ko: '내 메모에 비춰' }
+      sub: { en: 'One fixed reader profile', ko: '독자 상 하나로' }
     },
     {
-      name: { en: 'Digest', ko: '다이제스트' },
-      sub: { en: 'Every day at 08:00', ko: '매일 08:00' }
+      name: { en: 'Publish', ko: '발행' },
+      sub: { en: 'Only after the leak check', ko: '누수 검사를 통과한 날만' }
     }
   ],
   steps: [
@@ -52,78 +63,75 @@ const work: Work = {
       tab: { en: 'Collect', ko: '수집' },
       title: { en: 'New posts, once a day', ko: '하루 한 번, 새 글 수집' },
       body: {
-        en: 'YouTube channels, subreddits, and Hacker News searches. Anything already seen is filtered out.',
-        ko: '유튜브 채널, 서브레딧, Hacker News 검색에서 수집. 이미 본 항목은 걸러 냄.'
+        en: 'At 08:00 every day, new videos from YouTube channels and new posts from Hacker News come in. Anything already seen is filtered out.',
+        ko: '매일 08:00 에 유튜브 채널의 새 영상과 Hacker News 의 새 글 수집. 이미 본 항목은 걸러 냄.'
       },
-      blocks: [
-        { t: 'flow', at: 0, out: 'data/inbox/<date>.json' },
-        {
-          t: 'copy',
-          label: { en: 'Command', ko: '명령' },
-          text: { en: 'npm run collect', ko: 'npm run collect' },
-          mono: true
-        }
-      ]
+      blocks: [{ t: 'flow', at: 0, out: '08:00' }]
     },
     {
       tab: { en: 'Summarize', ko: '요약' },
-      title: { en: 'Three to five lines each, once', ko: '항목마다 3~5줄, 한 번만' },
+      title: { en: 'Two or three lines each', ko: '항목마다 두세 줄' },
       body: {
-        en: 'A small model summarizes every item once and caches it, so the picking step never reads a full transcript.',
-        ko: '작은 모델이 항목마다 한 번 요약해 저장. 고르는 단계는 자막 전문을 읽지 않음.'
+        en: 'Every item is summarized once in our own words. Transcripts and article text are never published, only the short summary and a link to the original.',
+        ko: '항목마다 우리 말로 한 번 요약. 자막과 본문은 싣지 않고, 두세 줄 요약과 원문 링크만 남김.'
       },
-      blocks: [
-        { t: 'flow', at: 1, out: 'data/summaries/<id>.json' },
-        {
-          t: 'copy',
-          label: { en: 'Command', ko: '명령' },
-          text: { en: 'npm run summarize', ko: 'npm run summarize' },
-          mono: true
-        }
-      ]
+      blocks: [{ t: 'flow', at: 1, out: 'summary + link' }]
     },
     {
       tab: { en: 'Pick', ko: '고르기' },
-      title: { en: 'Only what fits my own work', ko: '내 작업에 붙일 것만' },
+      title: { en: 'Only what a builder can try', ko: '만드는 사람이 써 볼 것만' },
       body: {
-        en: 'A Claude Code skill reads the summaries next to my project notes and keeps only what I can use.',
-        ko: 'Claude Code 스킬이 요약을 내 프로젝트 메모와 나란히 읽고 쓸 만한 것만 남김.'
+        en: 'One fixed reader profile does the picking: a designer or solo builder who makes screens and small services with an AI coding agent. Up to five items go under "To try", and the rest are counted under "Skipped".',
+        ko: '독자 상 하나로 고름. AI 코딩 에이전트로 화면과 작은 서비스를 만드는 디자이너·1인 빌더. 「써 볼 것」은 최대 5건, 나머지는 「넘긴 것」으로 개수만 표시.'
       },
+      chips: [
+        { en: 'To try, up to 5', ko: '써 볼 것 최대 5건' },
+        { en: 'Skipped', ko: '넘긴 것' }
+      ],
+      blocks: [{ t: 'flow', at: 2, out: 'To try / Skipped' }]
+    },
+    {
+      tab: { en: 'Publish', ko: '발행' },
+      title: { en: 'Out on its own, if it passes', ko: '통과하면 자동 발행' },
+      body: {
+        en: 'Before anything goes out, a leak check scans the day for personal paths, email addresses, and banned words. A day that passes is published automatically, and a day that fails is held back.',
+        ko: '발행 전에 개인 경로, 메일 주소, 금지어가 섞였는지 누수 검사. 통과한 날만 자동으로 올라가고, 걸리면 그날은 올리지 않음.'
+      },
+      note: { en: 'Each language has its own feed address.', ko: '언어마다 RSS 주소가 따로 있음' },
       blocks: [
-        { t: 'flow', at: 2, out: 'data/digest/<date>.md' },
+        { t: 'flow', at: 3, out: 'radar.brainchild.studio' },
         {
           t: 'copy',
-          label: { en: 'Skill, inside Claude Code', ko: 'Claude Code 안에서 스킬' },
-          text: { en: '/radar-digest', ko: '/radar-digest' },
+          label: { en: 'RSS, English', ko: 'RSS 영어' },
+          text: { en: 'https://radar.brainchild.studio/rss.en.xml', ko: 'https://radar.brainchild.studio/rss.en.xml' },
+          mono: true
+        },
+        {
+          t: 'copy',
+          label: { en: 'RSS, Korean', ko: 'RSS 한국어' },
+          text: { en: 'https://radar.brainchild.studio/rss.xml', ko: 'https://radar.brainchild.studio/rss.xml' },
           mono: true
         }
       ]
     },
     {
-      tab: { en: 'Morning', ko: '아침' },
-      title: { en: 'A digest at 8, every day', ko: '매일 아침 8시 다이제스트' },
+      tab: { en: 'Try it', ko: '써 보기' },
+      title: { en: 'Open this issue', ko: '이번 호 열기' },
       body: {
-        en: 'The three steps run in a row on my computer at 08:00 and leave one markdown file per day. Running since 2026-11-21.',
-        ko: '세 단계가 내 컴퓨터에서 08:00 에 이어서 실행, 하루에 마크다운 파일 하나. 2026-11-21 부터 실행 중.'
+        en: 'Three screens: this issue, past issues at /archive, and an about page at /about that lays out how items are picked. Open it here or in a new tab.',
+        ko: '화면은 셋. 이번 호, /archive 의 지난 호, 고르는 기준을 밝힌 /about 소개. 여기서 바로 열거나 새 탭에서 열기.'
       },
       blocks: [
-        { t: 'flow', at: 3, out: '08:00' },
-        {
-          t: 'status',
-          kind: 'private',
-          text: { en: 'A personal tool. No screen and no public address.', ko: '개인 도구. 화면과 공개 주소 없음' }
-        }
+        { t: 'live', url: 'https://radar.brainchild.studio', poster: '/works/radar/live.webp', w: 1440, h: 900 }
       ]
     }
   ],
   log: [
     { d: '2026-11-21', en: 'First version: feed collector and a picking skill', ko: '첫 판, 피드 수집기와 고르기 스킬' },
     { d: '2026-11-21', en: 'Runs every morning at 8', ko: '매일 아침 8시 자동 실행' },
-    { d: '2026-11-21', en: 'A team version that reads only team documents', ko: '팀 문서만 읽는 팀판' },
     { d: '2026-11-21', en: 'Summary step on a small model, picker reads only summaries', ko: '작은 모델 요약 단계, 고르기는 요약만' },
-    { d: '2026-11-21', en: 'Team version published automatically each day', ko: '팀판 매일 자동 올리기' },
-    { d: '2026-11-22', en: 'Publishing fixed for shallow copies', ko: '얕은 사본에서도 올리기' },
-    { d: '2026-12-06', en: 'Still running: a digest for every morning it was on', ko: '여전히 매일 다이제스트 생성 중' }
+    { d: '2026-12-06', en: 'Still running: a digest for every morning it was on', ko: '여전히 매일 다이제스트 생성 중' },
+    { d: '2026-12-07', en: 'Opens as a public feed, radar.brainchild.studio', ko: '공개 피드로 열림, radar.brainchild.studio' }
   ]
 };
 
