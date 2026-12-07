@@ -9,7 +9,7 @@ const work: Work = {
   name: { en: 'AI Design Harness', ko: 'AI 디자인 하네스' },
   short: { en: 'Design rules a system enforces', ko: '시스템이 지키는 디자인 규칙' },
   line: { en: 'Design rules a system enforces, so AI builds screens inside them.', ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI 도 그 안에서 화면을 만들게 하는 하네스' },
-  color: { w: '#9a85ff', on: '#150c3a' },
+  color: { w: '#62e8b0', on: '#04140c' },
   meta: {
     icon: '/works/harness/icon.webp',
     og: '/works/harness/og.jpg',
