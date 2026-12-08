@@ -4,7 +4,7 @@ nav: 위젯 만들기
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 파일 하나로 위젯을 만들고 분야 목록에 올리기
-order: 17
+order: 7
 ---
 
 ## 1. 파일 만들기

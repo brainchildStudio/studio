@@ -3,7 +3,7 @@ title: AI 디자인 하네스 쓰는 법
 nav: 쓰는 법
 section: AI 디자인 하네스
 summary: 쓰는 순서 5단계
-order: 13
+order: 3
 ---
 
 ## 1. 규칙 정본 한 곳

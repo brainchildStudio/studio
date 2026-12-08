@@ -3,7 +3,7 @@ title: AI Design Harness install
 nav: Install
 section: AI Design Harness
 summary: Open it in a browser, or add it to your project in 2 steps.
-order: 12
+order: 2
 ---
 
 ## Open in a browser

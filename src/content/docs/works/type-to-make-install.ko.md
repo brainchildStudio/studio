@@ -3,7 +3,7 @@ title: type-to-make 설치
 nav: 설치
 section: type-to-make
 summary: 브라우저에서 열기. 도구 세 개의 설치 명령
-order: 22
+order: 72
 ---
 
 ## 준비물

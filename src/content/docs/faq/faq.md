@@ -34,4 +34,4 @@ Read the [log](/log) or subscribe to [/rss.xml](/rss.xml).
 
 ## Is the source on GitHub?
 
-A public link is coming soon.
+Yes. Each work's source is at [github.com/brainchildStudio](https://github.com/brainchildStudio), under the MIT license. Livery and type-to-make are still private.

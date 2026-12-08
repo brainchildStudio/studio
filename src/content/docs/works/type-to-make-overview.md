@@ -3,7 +3,7 @@ title: type-to-make overview
 nav: Overview
 section: type-to-make
 summary: A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.
-order: 21
+order: 71
 ---
 
 ## What it is

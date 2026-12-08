@@ -3,7 +3,7 @@ title: Tech Radar install
 nav: Install
 section: Tech Radar
 summary: Nothing to install. Open it or subscribe by RSS.
-order: 42
+order: 62
 ---
 
 ## Open in a browser

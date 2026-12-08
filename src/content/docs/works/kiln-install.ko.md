@@ -3,7 +3,7 @@ title: Kiln 킬른 설치
 nav: 설치
 section: Kiln 킬른
 summary: 설치할 것 없음. 브라우저에서 열기
-order: 2
+order: 22
 ---
 
 ## 브라우저에서 열기

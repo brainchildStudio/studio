@@ -3,7 +3,7 @@ title: type-to-make install
 nav: Install
 section: type-to-make
 summary: Open it in a browser. Install commands for the three tools.
-order: 22
+order: 72
 ---
 
 ## Before you start

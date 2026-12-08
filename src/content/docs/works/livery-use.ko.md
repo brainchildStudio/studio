@@ -3,7 +3,7 @@ title: Livery 리버리 쓰는 법
 nav: 쓰는 법
 section: Livery 리버리
 summary: 쓰는 순서 4단계
-order: 63
+order: 43
 ---
 
 ## 1. 한 줄 설명, 심볼 여섯

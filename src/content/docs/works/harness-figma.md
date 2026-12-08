@@ -4,7 +4,7 @@ nav: Figma connection
 section: AI Design Harness · Chapters
 kind: reference
 summary: Push dial tokens to Figma variables and pull them back
-order: 20
+order: 10
 ---
 
 ## Overview

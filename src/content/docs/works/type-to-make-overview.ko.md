@@ -3,7 +3,7 @@ title: type-to-make 개요
 nav: 개요
 section: type-to-make
 summary: 터미널에서 AI 를 처음 쓰는 사람을 위한 입문 가이드. Claude Code, Codex, Gemini CLI
-order: 21
+order: 71
 ---
 
 ## 무엇인가

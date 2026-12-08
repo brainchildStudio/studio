@@ -4,7 +4,7 @@ nav: Make a widget
 section: AI Design Harness · Chapters
 kind: reference
 summary: Build a widget in one file and list it under its domain
-order: 17
+order: 7
 ---
 
 ## 1. Create the file

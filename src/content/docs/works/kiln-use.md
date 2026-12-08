@@ -3,7 +3,7 @@ title: Kiln use
 nav: Use
 section: Kiln
 summary: How to use it, in 5 steps.
-order: 3
+order: 23
 ---
 
 ## 1. One line, and an agent

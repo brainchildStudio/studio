@@ -71,7 +71,7 @@ export interface Work {
   features: Feature[];
   color: { w: string; on: string };
   meta: WorkMeta;
-  links: { label: L; url: string; main?: boolean }[];
+  links: { label: L; url: string; urlKo?: string; main?: boolean }[];
   linkNote?: L;
   detail: WorkDetail;
   /* flow 블록이 그리는 실행 순서 (화면 없는 도구) */

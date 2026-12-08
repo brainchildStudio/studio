@@ -4,13 +4,13 @@ import type { Work } from '../types.ts';
 const work: Work = {
   id: 'ttm',
   slug: 'type-to-make',
-  no: '03',
+  no: '07',
   status: 'live',
   name: { en: 'type-to-make', ko: 'type-to-make' },
-  short: { en: 'A first guide to AI in the terminal', ko: '터미널 AI 입문 가이드' },
+  short: { en: 'Practice AI in the terminal on a mock desktop', ko: '모의 터미널로 연습하는 터미널 AI 입문' },
   line: {
-    en: 'A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.',
-    ko: '터미널에서 AI 를 처음 쓰는 사람을 위한 입문 가이드. Claude Code, Codex, Gemini CLI'
+    en: 'A first guide to Claude Code, Codex and Gemini CLI that you practice in a mock terminal and desktop before installing anything.',
+    ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Gemini CLI 입문 가이드'
   },
   about: [
     {
@@ -85,11 +85,12 @@ const work: Work = {
       tab: { en: 'Terminal', ko: '터미널' },
       title: { en: 'Start with the black window', ko: '검은 창부터' },
       body: {
-        en: 'A practice terminal runs inside the page. Type help, then ls, and see what one line does before touching your own computer.',
-        ko: '페이지 안에서 도는 연습 터미널. help, ls 를 차례로 쳐 보며 명령 한 줄이 하는 일 확인. 내 컴퓨터는 그다음.'
+        en: 'The guide rests on one idea: practice the terminal where nothing can break. A mock terminal runs inside the page, with a checklist window beside it. Type help, then ls, and see what one line does before touching your own computer. The six checklist items tick off as you go.',
+        ko: '이 가이드의 바탕은 아무것도 망가지지 않는 곳에서 먼저 연습한다는 것. 페이지 안에서 도는 모의 터미널과 옆의 체크리스트 창. help, ls 를 차례로 쳐 보며 명령 한 줄이 하는 일 확인. 내 컴퓨터는 그다음. 체크리스트 여섯 개는 해 나가는 대로 채워짐.'
       },
       chips: [
-        { en: 'Chapter 1 of 6', ko: '여섯 장 중 1장' }
+        { en: 'Chapter 1 of 6', ko: '여섯 장 중 1장' },
+        { en: 'Checklist of 6', ko: '체크리스트 6개' }
       ],
       blocks: [
         {
@@ -108,11 +109,39 @@ const work: Work = {
       ]
     },
     {
+      tab: { en: 'AI mock', ko: 'AI 맛보기' },
+      title: { en: 'Ask an AI to tidy the desktop', ko: 'AI 에게 바탕화면 정리 맡기기' },
+      body: {
+        en: 'Type claude "tidy the desktop" and the mock plays out what an AI CLI does. It thinks, looks over the desktop icons, splits folders from files, and lines them up on the right. The AI here is a script made for practice, with no real tool, key or login, so you see the shape of the work before installing anything.',
+        ko: 'claude "바탕화면 정리해 줘" 를 치면 모의 터미널이 AI CLI 가 하는 일을 그대로 보여 줌. 생각하고, 바탕화면 아이콘을 살피고, 폴더와 파일을 나누고, 오른쪽 줄에 맞춤. 여기서 AI 는 연습용으로 짠 각본이라 실제 도구도 키도 로그인도 없고, 설치 전에 일이 돌아가는 모양부터 봄.'
+      },
+      chips: [
+        { en: 'Claude Code', ko: 'Claude Code' },
+        { en: 'Codex', ko: 'Codex' },
+        { en: 'Gemini CLI', ko: 'Gemini CLI' }
+      ],
+      blocks: [
+        {
+          t: 'copy',
+          label: { en: 'Request to try', ko: '써 볼 요청문' },
+          text: { en: 'claude "tidy the desktop"', ko: 'claude "바탕화면 정리해 줘"' },
+          mono: true
+        },
+        {
+          t: 'shot',
+          src: '/works/type-to-make/claude-tidy.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'The practice terminal after a tidy request, with the desktop icons lined up on the right', ko: '정리 요청 뒤의 연습 터미널. 바탕화면 아이콘이 오른쪽 줄에 맞춰짐' }
+        }
+      ]
+    },
+    {
       tab: { en: 'Install', ko: '설치' },
       title: { en: 'Three tools, one line each', ko: '도구 셋, 한 줄씩' },
       body: {
-        en: 'Claude Code, Codex, and Gemini CLI. Copy the line for the one you want. When the last line prints a version number, it worked.',
-        ko: 'Claude Code, Codex, Gemini CLI. 쓸 도구의 줄을 복사해 실행. 마지막 줄에 버전 숫자가 나오면 설치 끝.'
+        en: 'Claude Code, Codex, and Gemini CLI. Check Node first if you use the npm lines, copy the line for the one you want, and when the last line prints a version number, it worked. Every command in the Commands tab has a copy button and a one-line reason.',
+        ko: 'Claude Code, Codex, Gemini CLI. npm 줄을 쓸 때는 Node 부터 확인하고, 쓸 도구의 줄을 복사해 실행. 마지막 줄에 버전 숫자가 나오면 설치 끝. 명령 탭의 명령마다 복사 단추와 한 줄 이유가 붙음.'
       },
       note: { en: 'The npm lines need Node.js first.', ko: 'npm 줄은 Node.js 가 먼저 필요' },
       blocks: [
@@ -139,6 +168,13 @@ const work: Work = {
           label: { en: 'Check', ko: '설치 확인' },
           text: { en: 'claude --version', ko: 'claude --version' },
           mono: true
+        },
+        {
+          t: 'shot',
+          src: '/works/type-to-make/install-cmds.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Reading view of chapter 3 with numbered install commands and copy buttons', ko: '3장 일반 화면. 번호 붙은 설치 명령과 복사 단추' }
         }
       ]
     },
@@ -171,11 +207,33 @@ const work: Work = {
       ]
     },
     {
+      tab: { en: 'Compare', ko: '비교' },
+      title: { en: 'Same job, three tools', ko: '같은 일을 세 도구에' },
+      body: {
+        en: 'The three tools do the same kind of work, reading folders and editing files, and differ in feel, commands and the name of the guide file. Claude Code reads CLAUDE.md, Codex reads AGENTS.md, and Gemini CLI reads GEMINI.md. The guide gives no winner and suggests trying one request on all three.',
+        ko: '세 도구는 폴더를 읽고 파일을 고치는 같은 종류의 도구이고, 쓰는 느낌과 명령, 안내 파일 이름이 다름. Claude Code 는 CLAUDE.md, Codex 는 AGENTS.md, Gemini CLI 는 GEMINI.md 를 읽음. 어느 쪽이 낫다고 정하지 않고, 같은 요청을 세 도구에 넣어 보라고 권함.'
+      },
+      chips: [
+        { en: 'CLAUDE.md', ko: 'CLAUDE.md' },
+        { en: 'AGENTS.md', ko: 'AGENTS.md' },
+        { en: 'GEMINI.md', ko: 'GEMINI.md' }
+      ],
+      blocks: [
+        {
+          t: 'shot',
+          src: '/works/type-to-make/compare.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Reading view of chapter 5 comparing the three tools', ko: '5장 일반 화면. 세 도구 비교' }
+        }
+      ]
+    },
+    {
       tab: { en: 'Try it', ko: '써 보기' },
       title: { en: 'Open the guide here', ko: '여기서 가이드 열기' },
       body: {
-        en: 'Six chapters in two views, one to play in and one to read. It installs as a web app and opens offline.',
-        ko: '여섯 장, 놀이 화면과 일반 화면 두 가지. 웹앱으로 설치되고 오프라인에서도 열림.'
+        en: 'Six chapters in two views, one to play in and one to read. Switch with the toggle, the ⌥V key, or the ui and play commands, and the chosen chapter and checks stay in sync. It installs as a web app and opens offline.',
+        ko: '여섯 장, 놀이 화면과 일반 화면 두 가지. 토글, ⌥V 키, ui 와 play 명령으로 오가도 고른 장과 확인 상태는 그대로. 웹앱으로 설치되고 오프라인에서도 열림.'
       },
       blocks: [
         { t: 'live', url: 'https://type-to-make.brainchild.studio', poster: '/works/type-to-make/live.webp', w: 1440, h: 900 }
@@ -190,7 +248,8 @@ const work: Work = {
     { d: '2026-12-05', en: 'Goes live', ko: '공개 배포' },
     { d: '2026-12-05', en: 'Full text for every chapter, with a reason for each command', ko: '장별 본문, 명령마다 이유' },
     { d: '2026-12-05', en: 'Phones open the reading view', ko: '폰은 일반 화면으로', img: '/works/type-to-make/plain.webp' },
-    { d: '2026-12-05', en: 'Window layout survives switching views', ko: '화면을 오가도 창 배치 유지' }
+    { d: '2026-12-05', en: 'Window layout survives switching views', ko: '화면을 오가도 창 배치 유지' },
+    { d: '2026-12-06', en: 'New icon, a lit-up key, with a share image', ko: '새 아이콘(켜진 키)과 공유 그림' }
   ]
 };
 

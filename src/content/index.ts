@@ -12,7 +12,7 @@ export const SITE = 'https://www.brainchild.studio';
 export const SITE_NAME = 'BrainChild Studio';
 export const MAIL = 'hello@brainchild.works';
 
-export const WORKS: Work[] = [kiln, harness, ttm, pinch, radar, wedge, livery];
+export const WORKS: Work[] = [harness, kiln, pinch, livery, wedge, radar, ttm];
 
 export const workById = (id: string | null | undefined) => WORKS.find((w) => w.id === id);
 export const workBySlug = (slug: string | null | undefined) => WORKS.find((w) => w.slug === slug);

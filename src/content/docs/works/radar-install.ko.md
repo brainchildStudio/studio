@@ -3,7 +3,7 @@ title: 테크 레이더 설치
 nav: 설치
 section: 테크 레이더
 summary: 설치할 것 없음. 열어 보거나 RSS 로 받기
-order: 42
+order: 62
 ---
 
 ## 브라우저에서 열기

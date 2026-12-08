@@ -3,7 +3,7 @@ title: type-to-make use
 nav: Use
 section: type-to-make
 summary: How to use it, in 4 steps.
-order: 23
+order: 73
 ---
 
 ## 1. Start with the black window

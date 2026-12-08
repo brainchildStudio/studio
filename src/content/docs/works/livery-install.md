@@ -3,7 +3,7 @@ title: Livery install
 nav: Install
 section: Livery
 summary: Open the app in a browser. The local bridge is not public yet.
-order: 62
+order: 42
 ---
 
 ## Status

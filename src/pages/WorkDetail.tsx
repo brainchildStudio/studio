@@ -8,13 +8,14 @@ import { SITE_NAME, WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Block, L, Step, Work } from '../content/types.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { outHref } from '../lib/lang.ts';
 import { host, usePage } from '../lib/page.ts';
 import NotFound from './NotFound.tsx';
 import '../styles/work.css';
 
 type LiveBlock = Extract<Block, { t: 'live' }>;
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
-const KO = ['영', '한', '두', '세', '네', '다섯', '여섯'];
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+const KO = ['영', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'];
 
 function SecHead({ k, h, sub }: { k: L; h: L; sub?: L }) {
   const { t } = useLang();
@@ -272,7 +273,7 @@ function Detail({ work }: { work: Work }) {
               <div className="wh-act">
                 {work.links.length ? (
                   work.links.map((l) => (
-                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={l.url} target="_blank" rel="noopener">
+                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={outHref(l, lang)} target="_blank" rel="noopener">
                       {t(l.label)}
                       <Arrow />
                     </a>

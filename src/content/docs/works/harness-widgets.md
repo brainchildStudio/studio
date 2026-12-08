@@ -4,7 +4,7 @@ nav: Use widgets
 section: AI Design Harness · Chapters
 kind: reference
 summary: Place installed widgets on the grid
-order: 15
+order: 5
 ---
 
 ## Place an installed widget

@@ -3,7 +3,7 @@ title: 테크 레이더 개요
 nav: 개요
 section: 테크 레이더
 summary: 매일 아침 AI·디자인 소식을 모아 이번 주 안에 써 볼 것만 골라 싣는 공개 피드
-order: 41
+order: 61
 ---
 
 ## 무엇인가

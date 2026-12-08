@@ -17,3 +17,13 @@ export function withLang(href: string, lang: Lang): string {
   p.set('lang', 'ko');
   return path + '?' + p.toString() + (hash ? '#' + hash : '');
 }
+
+/* 바깥 서비스 주소. 한국어면 우리 서비스(*.brainchild.studio)에 ?lang=ko 를 붙이고, 언어별 주소가 있으면 그것을 쓴다 */
+export function outHref(l: { url: string; urlKo?: string }, lang: Lang): string {
+  if (lang !== 'ko') return l.url;
+  if (l.urlKo) return l.urlKo;
+  const u = new URL(l.url);
+  if (!u.hostname.endsWith('.brainchild.studio') || /\.(xml|txt|json)$/.test(u.pathname)) return l.url;
+  u.searchParams.set('lang', 'ko');
+  return u.toString();
+}

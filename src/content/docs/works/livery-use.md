@@ -3,7 +3,7 @@ title: Livery use
 nav: Use
 section: Livery
 summary: How to use it, in 4 steps.
-order: 63
+order: 43
 ---
 
 ## 1. One line, six symbols

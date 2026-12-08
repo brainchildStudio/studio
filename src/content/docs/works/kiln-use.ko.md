@@ -3,7 +3,7 @@ title: Kiln 킬른 쓰는 법
 nav: 쓰는 법
 section: Kiln 킬른
 summary: 쓰는 순서 5단계
-order: 3
+order: 23
 ---
 
 ## 1. 한 문장으로 일 맡기기

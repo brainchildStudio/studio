@@ -3,7 +3,7 @@ title: Kiln overview
 nav: Overview
 section: Kiln
 summary: A workbench that checks AI drafts against your style guide and sends what's off back to be fixed.
-order: 1
+order: 21
 ---
 
 ## What it is

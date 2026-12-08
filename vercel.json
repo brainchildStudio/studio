@@ -2,6 +2,8 @@
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
   "redirects": [
+    { "source": "/ko", "destination": "/?lang=ko", "permanent": false },
+    { "source": "/ko/:path*", "destination": "/:path*?lang=ko", "permanent": false },
     {
       "source": "/works/ttm",
       "destination": "/works/type-to-make",

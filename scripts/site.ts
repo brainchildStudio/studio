@@ -165,8 +165,12 @@ export function buildLlmsFull(docs: Doc[]): string {
 /* 로그 구독. 날짜만 있는 기록이라 시각은 그날 정오(한국 시각)로 둔다 */
 export function buildRss(limit = 60): string {
   const e = escapeHtml;
+  const seen = new Map<string, number>();
   const items = LOG.slice(0, limit)
-    .map((l, i) => {
+    .map((l) => {
+      const key = l.d + '-' + l.w;
+      const i = seen.get(key) ?? 0;
+      seen.set(key, i + 1);
       const w = workById(l.w);
       const link = SITE + (w ? workPath(w) : '/log');
       return [

@@ -4,7 +4,7 @@ nav: Props
 section: AI Design Harness · Chapters
 kind: reference
 summary: Values taken by Widget, WidgetHeader, and AnimatedNumber
-order: 16
+order: 6
 ---
 
 ## Widget

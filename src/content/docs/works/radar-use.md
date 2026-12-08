@@ -3,7 +3,7 @@ title: Tech Radar use
 nav: Use
 section: Tech Radar
 summary: How an issue is made, in 4 steps.
-order: 43
+order: 63
 ---
 
 ## 1. New posts, once a day

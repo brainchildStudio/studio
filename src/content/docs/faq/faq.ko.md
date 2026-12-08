@@ -34,4 +34,4 @@ Pinch 핀치는 만드는 중이고 로컬 AI 브리지가 필요. 테크 레이
 
 ## 소스는 GitHub 에 있나
 
-공개 링크는 준비 중.
+[github.com/brainchildStudio](https://github.com/brainchildStudio) 에 작업별 소스 공개, MIT 라이선스. Livery 와 type-to-make 는 아직 비공개.

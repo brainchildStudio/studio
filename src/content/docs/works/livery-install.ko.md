@@ -3,7 +3,7 @@ title: Livery 리버리 설치
 nav: 설치
 section: Livery 리버리
 summary: 브라우저에서 앱 열기. 로컬 브리지는 아직 공개 전
-order: 62
+order: 42
 ---
 
 ## 상태

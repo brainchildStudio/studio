@@ -4,13 +4,13 @@ import type { Work } from '../types.ts';
 const work: Work = {
   id: 'kiln',
   slug: 'kiln',
-  no: '01',
+  no: '02',
   status: 'live',
   name: { en: 'Kiln', ko: 'Kiln 킬른' },
-  short: { en: 'Check AI drafts against your style', ko: 'AI 시안을 내 스타일 기준으로 점검' },
+  short: { en: 'Rule-based check of AI drafts against your style', ko: 'AI 시안을 내 스타일 규칙으로 점검' },
   line: {
-    en: 'A workbench that checks AI drafts against your style guide and sends what\'s off back to be fixed.',
-    ko: 'AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려 고치게 하는 작업대'
+    en: 'A workbench that checks AI drafts against your style by fixed rules, not by asking AI again, auto-fixes the safe ones, and sends the rest back to Claude or GPT.',
+    ko: 'AI 시안을 AI 가 아닌 정해진 규칙으로 내 스타일에 대조하고, 안전한 곳은 자동으로 고치고, 나머지는 Claude, GPT 에게 되돌려 보내는 작업대'
   },
   about: [
     {
@@ -77,35 +77,43 @@ const work: Work = {
     {
       label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://kiln.brainchild.studio'
+    },
+    {
+      label: { en: 'Source', ko: '소스' },
+      url: 'https://github.com/brainchildStudio/kiln'
     }
   ],
   detail: { phoneFrame: false },
-  focus: { '/works/kiln/task-new.webp': 0.12, '/works/kiln/task-fixing.webp': 0.1, '/works/kiln/screen.webp': 0.55, '/works/kiln/screen-ready.webp': 0.55 },
+  focus: { '/works/kiln/fix-value.webp': 0.85, '/works/kiln/screen-pair.webp': 0.5, '/works/kiln/contrast.webp': 0.85, '/works/kiln/style.webp': 0.45, '/works/kiln/site.webp': 0.85, '/works/kiln/task-new.webp': 0.12, '/works/kiln/task-fixing.webp': 0.1, '/works/kiln/screen.webp': 0.55, '/works/kiln/screen-ready.webp': 0.55, '/works/kiln/import.webp': 0.55, '/works/kiln/import-sheet.webp': 0.5 },
   steps: [
     {
-      tab: { en: 'Ask', ko: '맡기기' },
-      title: { en: 'One line, and an agent', ko: '한 문장으로 일 맡기기' },
+      tab: { en: 'Import', ko: '가져오기' },
+      title: { en: 'Bring in the draft you already have', ko: '가진 시안 그대로 가져오기' },
       body: {
-        en: 'Write one line about the screen you need. Choose Claude, GPT, or both, and set a target score. The agents work inside your style guide from the start.',
-        ko: '만들 화면을 한 문장으로 적고 Claude, GPT, 둘 다 중에서 선택. 목표 점수를 정하면 에이전트가 처음부터 내 스타일 기준 안에서 작업.'
+        en: 'Kiln starts from a draft that already exists, not from a blank page. Bring in an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code. It is drawn right away and saved as the original version. For a Figma frame, give a frame URL with a node-id and a personal access token with File content read access. The token stays in the browser and is only sent to Figma.',
+        ko: 'Kiln 은 빈 화면이 아니라 이미 있는 시안에서 시작. 이미지, URL, Figma 프레임, 생성기 결과물(v0 나 Lovable 의 zip), 붙여 넣은 코드를 가져올 수 있음. 가져오는 즉시 그려지고 원본 버전으로 저장. Figma 프레임은 node-id 가 붙은 프레임 주소와 File content read 권한의 개인 액세스 토큰을 넣으면 되고, 토큰은 브라우저에만 있다가 Figma 로만 전달.'
       },
       chips: [
-        { en: 'Claude and GPT', ko: 'Claude 와 GPT' },
-        { en: 'Target 85', ko: '목표 85점' }
+        { en: 'Image', ko: '이미지' },
+        { en: 'URL', ko: 'URL' },
+        { en: 'Figma frame', ko: 'Figma 프레임' },
+        { en: 'Generator output', ko: '생성기 결과물' },
+        { en: 'Paste code', ko: '코드 붙여넣기' }
       ],
-      note: { en: 'Only handing off a task needs your own key.', ko: '내 키가 필요한 곳은 일 맡기기뿐' },
       blocks: [
         {
-          t: 'copy',
-          label: { en: 'Request to try', ko: '써 볼 요청문' },
-          text: { en: 'Weekly pace screen with a goal ring and a save button', ko: '목표 링과 저장 버튼이 있는 주간 페이스 화면' }
+          t: 'shot',
+          src: '/works/kiln/import.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'The Kiln workbench with a run summary draft imported, and the import list of Image, URL, Figma frame, Generator output and Paste code on the left', ko: '러닝 기록 요약 시안을 가져온 킬른 작업대. 왼쪽에 이미지, URL, Figma 프레임, 생성기 결과물, 코드 붙여넣기 목록' }
         },
         {
           t: 'shot',
-          src: '/works/kiln/task-new.webp',
+          src: '/works/kiln/import-sheet.webp',
           w: 1600,
           h: 1000,
-          alt: { en: 'New task card in Kiln with a one-line request, both agents selected, target 85', ko: '킬른 새 작업 카드. 한 문장 요청, 둘 다 선택, 목표 85점' }
+          alt: { en: 'The import dialog on the Figma frame tab, with a frame URL field and an access token field', ko: '가져오기 창의 Figma 프레임 탭. 프레임 주소와 액세스 토큰 입력 칸' }
         }
       ]
     },
@@ -113,8 +121,8 @@ const work: Work = {
       tab: { en: 'Check', ko: '점검' },
       title: { en: '33 issues, pinned on the draft', ko: '어긋남 33곳, 시안 위에 핀' },
       body: {
-        en: 'Kiln compares the draft with your style guide. Each mismatch gets a numbered pin, and the list on the right gives the reason under the same number.',
-        ko: '시안을 스타일 기준과 비교. 기준과 다른 곳마다 번호 핀이 붙고, 오른쪽 목록에 같은 번호로 이유 표시.'
+        en: 'The check is a fixed set of rules, not an AI opinion, so the same draft always gets the same result and it runs without a key. Colors outside the style, font sizes off the scale, spacing off the 4 grid, tap targets under 44px, text under 4.5:1 contrast. Each mismatch gets a numbered pin, and the list on the right gives the reason under the same number.',
+        ko: '점검은 AI 의 의견이 아니라 정해진 규칙이라, 같은 시안은 늘 같은 결과이고 키 없이도 돌아감. 스타일 밖의 색, 글자 크기 척도 밖의 값, 4 단위가 아닌 간격, 44px 미만 터치 영역, 대비 4.5:1 미만의 글자. 기준과 다른 곳마다 번호 핀이 붙고, 오른쪽 목록에 같은 번호로 이유 표시.'
       },
       chips: [
         { en: 'Score 0', ko: '점수 0' },
@@ -128,21 +136,75 @@ const work: Work = {
           w: 1600,
           h: 1000,
           alt: { en: 'A draft covered in numbered pins next to the check list', ko: '번호 핀이 찍힌 시안과 점검 목록' }
+        },
+        {
+          t: 'shot',
+          src: '/works/kiln/style.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'Style tab with five dials, a live sample and export tabs', ko: '다이얼 다섯과 샘플 화면, 내보내기 탭이 있는 Style 탭' }
+        },
+        {
+          t: 'shot',
+          src: '/works/kiln/site.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'A site check showing a 67% match with color, corners, type size and spacing rates', ko: '일치율 67% 와 색, 모서리, 글자 크기, 간격별 비율을 보여 주는 사이트 점검' }
+        },
+        {
+          t: 'shot',
+          src: '/works/kiln/contrast.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'The render contrast panel with an AA and AAA toggle beside the draft', ko: '시안 옆의 렌더 대비 패널. AA, AAA 전환' }
         }
-      ]
+      ],
+      note: {
+        en: 'The yardstick is one style guide per project: five dials (hue, corners, type, spacing, motion), exported as DESIGN.md, tokens.css, tokens.json, a Tailwind v4 theme and a shadcn theme. A site check shows how close a live site is, by color, corners, type size and spacing. Contrast (AA or AAA) is measured from what is drawn and, with the color vision view, does not count toward the score or firing.',
+        ko: '잣대는 프로젝트마다 하나인 스타일 기준. 색상, 모서리, 글자, 간격, 모션 다이얼 다섯으로 정하고 DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보냄. 사이트 점검은 실제 사이트가 얼마나 가까운지 색, 모서리, 글자 크기, 간격별로 보여 줌. 대비(AA, AAA)는 그려진 화면에서 재고, 색각 보기와 함께 점수와 굽기 조건에는 들어가지 않음.'
+      }
     },
     {
-      tab: { en: 'Send back', ko: '되돌리기' },
-      title: { en: 'What\'s off goes back to the agent', ko: '어긋난 곳은 다시 에이전트에게' },
+      tab: { en: 'Fix', ko: '고치기' },
+      title: { en: 'Four ways to fix, one of them is AI', ko: '고치는 길은 넷, AI 는 그중 하나' },
       body: {
-        en: 'If a draft falls short of the target, Kiln sends the issues back with your original request. Up to two rounds, and it stops when the score stops rising.',
-        ko: '목표 점수에 못 미치면 어긋난 곳을 처음 요청과 함께 되돌려 다시 고치게 함. 최대 두 번, 점수가 더 오르지 않으면 멈춤.'
+        en: 'Open a pin to see the nearest style values, preview each, and apply one to this spot or as the same value everywhere. Auto-fix takes only the safe issues into a new version that sits beside the original. What is left can be edited in the Code tab, kept as an exception with a reason, or handed to AI. Handing off is the only step that uses AI, on your own key: write one line, pick Claude, GPT or both, and set a target score.',
+        ko: '핀을 열면 가장 가까운 스타일 값이 나오고, 하나씩 미리 본 뒤 이 자리에만, 또는 같은 값 전체에 적용. 자동 고침은 안전한 문제만 새 버전으로 만들어 원본 옆에 놓음. 남은 곳은 코드 탭에서 직접 고치거나, 사유를 적어 예외로 두거나, AI 에게 맡길 수 있음. AI 를 쓰는 곳은 맡기기뿐이고 내 키로 돌아감. 한 문장을 적고 Claude, GPT, 둘 다 중에서 고르고 목표 점수를 정함.'
       },
       chips: [
-        { en: 'Fixing 1/2', ko: '고치는 중 1/2' },
-        { en: 'GPT 73 → 100', ko: 'GPT 73 → 100' }
+        { en: 'Auto-fix 21 safe issues', ko: '안전한 문제 21개 자동 고침' },
+        { en: 'Issues 33 → 12', ko: '어긋남 33 → 12' },
+        { en: 'Claude and GPT', ko: 'Claude 와 GPT' },
+        { en: 'Up to 2 more rounds', ko: '최대 2회 더' }
       ],
+      note: { en: 'Only handing off a task needs your own key.', ko: '내 키가 필요한 곳은 일 맡기기뿐' },
       blocks: [
+        {
+          t: 'shot',
+          src: '/works/kiln/fix-value.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'A pin opened to show the nearest style values with Use this and Same value everywhere', ko: '핀을 열어 가장 가까운 스타일 값과 이 자리에만, 같은 값 전체 버튼을 보여 주는 화면' }
+        },
+        {
+          t: 'shot',
+          src: '/works/kiln/screen-pair.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'The auto-fixed version beside the original, issues down from 33 to 12', ko: '자동 고침 버전과 원본을 나란히 놓은 화면. 어긋남 33에서 12로' }
+        },
+        {
+          t: 'copy',
+          label: { en: 'Request to try', ko: '써 볼 요청문' },
+          text: { en: 'Weekly pace screen with a goal ring and a save button', ko: '목표 링과 저장 버튼이 있는 주간 페이스 화면' }
+        },
+        {
+          t: 'shot',
+          src: '/works/kiln/task-new.webp',
+          w: 1600,
+          h: 1000,
+          alt: { en: 'New task card in Kiln with a one-line request, both agents selected, target 85', ko: '킬른 새 작업 카드. 한 문장 요청, 둘 다 선택, 목표 85점' }
+        },
         {
           t: 'shot',
           src: '/works/kiln/task-fixing.webp',
@@ -156,8 +218,8 @@ const work: Work = {
       tab: { en: 'Fire', ko: '굽기' },
       title: { en: 'Zero issues unlocks firing', ko: '어긋남 0, 굽기 열림' },
       body: {
-        en: 'Fix every issue, or keep it as an exception with a reason. At 100 the Fire button turns on, and the code, the style file, and the score report come down as one zip.',
-        ko: '어긋남을 모두 고치거나 사유를 적어 예외로 정리. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받음.'
+        en: 'Fix every issue, or keep it as an exception with a reason. At 100 the Fire button turns on, and the code, the style file, and the score report come down as one zip. That version is then locked.',
+        ko: '어긋남을 모두 고치거나 사유를 적어 예외로 정리. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받음. 그 버전은 잠김.'
       },
       chips: [
         { en: 'Score 100', ko: '점수 100' },
@@ -202,7 +264,10 @@ const work: Work = {
     { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어 기본, 한국어 전환' },
     { d: '2026-12-06', en: 'Style tab: five dials that set the style guide', ko: 'Style 탭, 다이얼 다섯으로 정하는 스타일 기준' },
     { d: '2026-12-06', en: 'Task list, hand-off, and the fix loop', ko: '작업 목록, 일 맡기기, 되먹임 고침', img: '/works/kiln/task-new.webp' },
-    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D·아이콘은 핀치로 분리, 소개 페이지 공개' }
+    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D·아이콘은 핀치로 분리, 소개 페이지 공개' },
+    { d: '2026-12-07', en: 'Figma frames come in, and the Figma plugin fixes values in place', ko: 'Figma 프레임 가져오기, Figma 플러그인에서 바로 값 고침' },
+    { d: '2026-12-07', en: 'Steps renamed to Import, Check, Fix and Fire', ko: '단계를 가져오기, 점검, 고치기, 굽기 넷으로' },
+    { d: '2026-12-08', en: 'Main color moves to a bright orange', ko: '주색을 밝은 주황으로' }
   ]
 };
 

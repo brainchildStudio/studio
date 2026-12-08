@@ -4,7 +4,7 @@ nav: 위젯 쓰기
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 설치한 위젯을 격자 안에 놓기
-order: 15
+order: 5
 ---
 
 ## 설치한 위젯 놓기

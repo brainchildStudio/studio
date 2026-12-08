@@ -3,7 +3,7 @@ title: AI 디자인 하네스 개요
 nav: 개요
 section: AI 디자인 하네스
 summary: 디자인 규칙을 사람 대신 시스템이 지키고, AI 도 그 안에서 화면을 만들게 하는 하네스
-order: 11
+order: 1
 ---
 
 ## 무엇인가

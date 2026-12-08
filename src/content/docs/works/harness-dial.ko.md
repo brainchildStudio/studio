@@ -4,7 +4,7 @@ nav: 다이얼과 테마
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 다이얼 열두 개로 사이트 전체의 색과 모양 바꾸기
-order: 18
+order: 8
 ---
 
 ## 다이얼

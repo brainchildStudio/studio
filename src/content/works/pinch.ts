@@ -4,7 +4,7 @@ import type { Work } from '../types.ts';
 const work: Work = {
   id: 'pinch',
   slug: 'pinch',
-  no: '04',
+  no: '03',
   status: 'live',
   name: { en: 'Pinch', ko: 'Pinch 핀치' },
   short: { en: 'AI and Blender in a 3D bench for characters and icons', ko: 'AI 와 Blender 를 잇는 캐릭터·아이콘 3D 작업대' },
@@ -81,6 +81,10 @@ const work: Work = {
       label: { en: 'Open site', ko: '사이트 열기' },
       url: 'https://pinch.brainchild.studio',
       main: true
+    },
+    {
+      label: { en: 'Source', ko: '소스' },
+      url: 'https://github.com/brainchildStudio/pinch'
     }
   ],
   linkNote: { en: 'The app runs with a local AI bridge. Blender features need Blender installed.', ko: '앱은 로컬 AI 브리지 필요. Blender 기능은 Blender 설치 필요' },

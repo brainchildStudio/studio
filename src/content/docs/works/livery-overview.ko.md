@@ -3,7 +3,7 @@ title: Livery 리버리 개요
 nav: 개요
 section: Livery 리버리
 summary: 심볼은 AI 가, 브랜드 킷은 Livery 가
-order: 61
+order: 41
 ---
 
 ## 무엇인가

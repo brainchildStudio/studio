@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
@@ -9,6 +9,7 @@ import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { outHref } from '../lib/lang.ts';
 import { usePage } from '../lib/page.ts';
 import '../styles/home.css';
 
@@ -51,7 +52,6 @@ function Count({ to }: { to: number }) {
 
 export default function Home() {
   const { lang, t, href } = useLang();
-  const nav = useNavigate();
   const [params] = useSearchParams();
   usePage('home', SITE_NAME, { description: t(HOME_DESC) });
 
@@ -101,7 +101,7 @@ export default function Home() {
             </div>
             <div className="tiles" id="tiles">
               {WORKS.map((x) => (
-                <button key={x.id} type="button" className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} onClick={() => nav(href(workPath(x)))}>
+                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} to={href(workPath(x))}>
                   <span className="tile-ic">
                     <WorkIcon work={x} />
                   </span>
@@ -111,7 +111,7 @@ export default function Home() {
                     <span className="tile-l">{t(x.short)}</span>
                   </span>
                   <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>
-                </button>
+                </Link>
               ))}
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function Home() {
               <div className="head-links">
                 {w.links.length ? (
                   w.links.map((l) => (
-                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={l.url} target="_blank" rel="noopener">
+                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={outHref(l, lang)} target="_blank" rel="noopener">
                       {t(l.label)}
                       <Arrow />
                     </a>

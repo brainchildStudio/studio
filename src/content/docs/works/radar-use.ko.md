@@ -3,7 +3,7 @@ title: 테크 레이더 쓰는 법
 nav: 쓰는 법
 section: 테크 레이더
 summary: 한 호가 만들어지는 순서 4단계
-order: 43
+order: 63
 ---
 
 ## 1. 하루 한 번, 새 글 수집

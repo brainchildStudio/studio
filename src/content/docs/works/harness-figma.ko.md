@@ -4,7 +4,7 @@ nav: Figma 연결
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 다이얼의 토큰을 Figma 변수로 넣고 다시 가져오기
-order: 20
+order: 10
 ---
 
 ## 개요

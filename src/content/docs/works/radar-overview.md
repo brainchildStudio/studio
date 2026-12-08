@@ -3,7 +3,7 @@ title: Tech Radar overview
 nav: Overview
 section: Tech Radar
 summary: A public feed that gathers AI and design news every morning and keeps only what a builder can try within the week.
-order: 41
+order: 61
 ---
 
 ## What it is

@@ -4,7 +4,7 @@ nav: 격자와 크기
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 위젯은 네 가지 크기 중 하나 고르기
-order: 14
+order: 4
 ---
 
 ## 크기 네 가지

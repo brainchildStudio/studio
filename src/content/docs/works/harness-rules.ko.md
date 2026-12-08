@@ -4,7 +4,7 @@ nav: 규칙과 검사
 section: AI 디자인 하네스 · 장별
 kind: reference
 summary: 화면이 지켜야 할 열두 가지 규칙과 검사기
-order: 21
+order: 11
 ---
 
 ## 규칙과 검사기

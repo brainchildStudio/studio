@@ -3,7 +3,7 @@ title: Kiln 킬른 개요
 nav: 개요
 section: Kiln 킬른
 summary: AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려 고치게 하는 작업대
-order: 1
+order: 21
 ---
 
 ## 무엇인가

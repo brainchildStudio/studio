@@ -3,7 +3,7 @@ title: Kiln install
 nav: Install
 section: Kiln
 summary: Nothing to install. Open it in a browser.
-order: 2
+order: 22
 ---
 
 ## Open in a browser

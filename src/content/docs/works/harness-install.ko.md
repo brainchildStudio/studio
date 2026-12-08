@@ -3,7 +3,7 @@ title: AI 디자인 하네스 설치
 nav: 설치
 section: AI 디자인 하네스
 summary: 브라우저에서 열기, 또는 내 프로젝트에 넣기 2단계
-order: 12
+order: 2
 ---
 
 ## 브라우저에서 열기

@@ -3,7 +3,7 @@ title: type-to-make 쓰는 법
 nav: 쓰는 법
 section: type-to-make
 summary: 쓰는 순서 4단계
-order: 23
+order: 73
 ---
 
 ## 1. 검은 창부터

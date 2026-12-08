@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Arrow, CopyButton, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { MAIL, SITE_NAME, WORKS, workPath } from '../content/index.ts';
@@ -68,7 +68,6 @@ const LINKS: [L, string, boolean?][] = [
 
 export default function About() {
   const { lang, t, href } = useLang();
-  const nav = useNavigate();
   const [say, setSay] = useState('');
   usePage('about', t(ABOUT_META.title) + ' | ' + SITE_NAME, { description: t(ABOUT_META.desc) });
   const [name, domain] = MAIL.split('@');
@@ -96,7 +95,7 @@ export default function About() {
               </p>
               <div id="tiles">
                 {WORKS.map((x) => (
-                  <button key={x.id} type="button" className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} onClick={() => nav(href(workPath(x)))}>
+                  <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} to={href(workPath(x))}>
                     <span className="tile-ic">
                       <WorkIcon work={x} />
                     </span>
@@ -106,7 +105,7 @@ export default function About() {
                       <span className="tile-l">{t(x.short)}</span>
                     </span>
                     <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -183,10 +182,11 @@ export default function About() {
                     <Arrow />
                   </a>
                 ))}
-                <div className="lk is-off">
+                <a className="lk" href="https://github.com/brainchildStudio" target="_blank" rel="noopener">
                   <b>GitHub</b>
-                  <span className="lk-u">{lang === 'ko' ? '링크 준비 중' : 'Link not added yet'}</span>
-                </div>
+                  <span className="lk-u">github.com/brainchildStudio</span>
+                  <Arrow />
+                </a>
               </div>
             </div>
           </div>

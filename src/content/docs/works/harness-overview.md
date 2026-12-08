@@ -3,7 +3,7 @@ title: AI Design Harness overview
 nav: Overview
 section: AI Design Harness
 summary: Design rules a system enforces, so AI builds screens inside them.
-order: 11
+order: 1
 ---
 
 ## What it is

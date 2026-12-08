@@ -3,7 +3,7 @@ title: Livery overview
 nav: Overview
 section: Livery
 summary: Your AI draws the mark, Livery makes the brand kit.
-order: 61
+order: 41
 ---
 
 ## What it is
