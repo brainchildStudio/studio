@@ -27,12 +27,12 @@ order: 51
 
 ## 한눈에
 
-- 상태: 만드는 중 (공개 예정)
+- 상태: 공개 (소개 https://wedge.brainchild.studio · npm create-wedge)
 - 시작한 날: 2026-12-07
 - 로그 기록: 1
 - 작업 화면: [/works/wedge](/works/wedge)
 
-공개 예정. 아직 공개 주소 없음.
+공개. `npm create wedge my-design` 한 줄로 세움. 소스는 GitHub brainchildStudio/wedge(MIT).
 
 ## 다음
 

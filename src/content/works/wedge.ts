@@ -5,7 +5,7 @@ const work: Work = {
   id: 'wedge',
   slug: 'wedge',
   no: '05',
-  status: 'building',
+  status: 'live',
   name: { en: 'Wedge', ko: 'Wedge 웨지' },
   short: { en: 'A design workspace agents read and are checked by', ko: '에이전트가 읽고 lint 로 점검받는 팀 디자인 작업 웹' },
   line: {
@@ -18,8 +18,8 @@ const work: Work = {
       ko: 'npm create wedge 가 이름, 브랜드 색, 언어를 묻고 팀이 AI 에이전트와 함께 쓰는 Vite + React + TypeScript 디자인 작업 웹을 세움. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma, 규칙의 아홉 페이지로 구성.'
     },
     {
-      en: 'Dials in tokens/tokens.json become 75 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT. Public release is planned.',
-      ko: 'tokens/tokens.json 의 다이얼이 토큰 75개(밝은 테마, 어두운 테마)가 되고 그 위에 기본 컴포넌트 12개가 올라감. DESIGN.md, llms.txt, AGENTS.md 와 스킬 6개로 에이전트가 같은 규칙을 읽음. Node 20 이상과 pnpm 필요, MIT. 공개는 예정.'
+      en: 'Dials in tokens/tokens.json become 75 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT, open source.',
+      ko: 'tokens/tokens.json 의 다이얼이 토큰 75개(밝은 테마, 어두운 테마)가 되고 그 위에 기본 컴포넌트 12개가 올라감. DESIGN.md, llms.txt, AGENTS.md 와 스킬 6개로 에이전트가 같은 규칙을 읽음. Node 20 이상과 pnpm 필요, MIT 오픈 소스.'
     }
   ],
   features: [
@@ -78,11 +78,20 @@ const work: Work = {
   },
   links: [
     {
-      label: { en: 'Source', ko: '소스' },
+      label: { en: 'Landing', ko: '랜딩' },
+      url: 'https://wedge.brainchild.studio',
+      main: true
+    },
+    {
+      label: { en: 'GitHub', ko: 'GitHub' },
       url: 'https://github.com/brainchildStudio/wedge'
+    },
+    {
+      label: { en: 'npm', ko: 'npm' },
+      url: 'https://www.npmjs.com/package/create-wedge'
     }
   ],
-  linkNote: { en: 'Source is public. Needs Node 20+ and pnpm.', ko: '소스 공개. Node 20 이상과 pnpm 필요' },
+  linkNote: { en: 'Open source, MIT. Needs Node 20+ and pnpm.', ko: '오픈 소스, MIT. Node 20 이상과 pnpm 필요' },
   detail: {
     jump: { en: 'See the screens ↓', ko: '화면 보기 ↓' },
     tryK: { en: 'Screens', ko: '화면' },
@@ -113,7 +122,7 @@ const work: Work = {
       blocks: [
         {
           t: 'copy',
-          label: { en: 'Create command (after release)', ko: '만들기 명령(공개 뒤)' },
+          label: { en: 'Create command', ko: '만들기 명령' },
           text: { en: 'npm create wedge my-design', ko: 'npm create wedge my-design' },
           mono: true
         },
@@ -274,8 +283,8 @@ const work: Work = {
         },
         {
           t: 'status',
-          kind: 'building',
-          text: { en: 'Public release is planned. Needs Node 20+ and pnpm.', ko: '공개 예정. Node 20 이상과 pnpm 필요' }
+          kind: 'live',
+          text: { en: 'Open source, MIT. Needs Node 20+ and pnpm.', ko: '오픈 소스, MIT. Node 20 이상과 pnpm 필요' }
         }
       ]
     }
@@ -286,6 +295,12 @@ const work: Work = {
       en: 'Generator and landing page ready. Public release planned',
       ko: '생성기와 소개 페이지 준비. 공개는 예정',
       img: '/works/wedge/home.webp'
+    },
+    {
+      d: '2026-12-08',
+      en: 'Released as open source. npm create wedge works now',
+      ko: '오픈 소스로 공개. npm create wedge 로 바로 세움',
+      img: '/works/wedge/tokens.webp'
     }
   ]
 };

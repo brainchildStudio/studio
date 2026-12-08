@@ -39,5 +39,5 @@ Review comments are saved as JSON files in the repo, with no server. `pnpm figma
 
 ## Good to know
 
-- Public release is planned.
+- Open source, MIT.
 - Needs Node 20+ and pnpm.

@@ -8,7 +8,7 @@ order: 52
 
 ## 상태
 
-공개 예정. 아래는 공개 뒤의 설치 순서.
+오픈 소스(MIT)로 공개. 아래 순서로 설치. 소스: https://github.com/brainchildStudio/wedge
 
 ## 준비물
 

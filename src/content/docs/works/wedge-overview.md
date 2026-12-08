@@ -27,12 +27,12 @@ You get a Vite + React + TypeScript app with eight pages: home, tokens, componen
 
 ## At a glance
 
-- Status: Building (public release planned)
+- Status: Live (landing https://wedge.brainchild.studio · npm create-wedge)
 - Started: 2026-12-07
 - Log entries: 1
 - Work page: [/works/wedge](/works/wedge)
 
-Public release is planned. There is no public address yet.
+Live. Run `npm create wedge my-design`. Source on GitHub at brainchildStudio/wedge (MIT).
 
 ## Next
 

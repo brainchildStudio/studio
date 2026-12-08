@@ -8,7 +8,7 @@ order: 52
 
 ## Status
 
-Public release is planned. The steps below are what installing will look like once it is out.
+Released as open source (MIT). Install with the steps below. Source: https://github.com/brainchildStudio/wedge
 
 ## Before you start
 

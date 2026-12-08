@@ -13,7 +13,7 @@ order: 2
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
 | Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Personal |
-| Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Building |
+| Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Live |
 | Make a brand kit from one line, with your own AI | [Livery](/docs/works/livery-overview) | Live |
 
 ## What the status means
