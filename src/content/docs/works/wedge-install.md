@@ -2,7 +2,7 @@
 title: Wedge install
 nav: Install
 section: Wedge
-summary: Create a workspace with one command and run it
+summary: One command creates the workspace. Needs Node 20 or newer and pnpm.
 order: 52
 ---
 
@@ -15,7 +15,9 @@ Public release is planned. The steps below are what installing will look like on
 - Node 20 or newer
 - pnpm
 
-## Create and run
+## Install
+
+### Create and run
 
 ```bash
 npm create wedge my-design
@@ -24,9 +26,9 @@ pnpm install
 pnpm dev
 ```
 
-The generator asks for a name, a brand color and a language (Korean or English). `pnpm dev` opens the app with its eight pages.
+The generator asks for a name, a brand color and a language (Korean or English).
 
-## Start from a reference site
+### Start from a reference site
 
 Pass `--from` with a URL, then measure it to fill the first tokens.
 
@@ -39,7 +41,7 @@ pnpm measure --write
 
 `pnpm measure <url> --write` can also be run later with any address. It reads the site with Chrome and writes first tokens.
 
-## Options
+### Options
 
 Skip the questions by passing options.
 
@@ -54,6 +56,10 @@ npm create wedge my-design -- --yes --name "My Design" --color "#4f46e5" --secon
 - `--lang`: `ko` or `en`
 - `--repo`: the GitHub repo as `owner/name`
 - `--from`: a reference site address
+
+## Check
+
+`pnpm dev` opens the app with its eight pages.
 
 ## Troubleshooting
 

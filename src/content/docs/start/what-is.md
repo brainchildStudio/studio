@@ -17,7 +17,7 @@ BrainChild Studio keeps works built with Claude Code and Codex. Each one is laid
 
 ## How the docs are laid out
 
-- Every page is one Markdown file. Use **Copy page as Markdown** at the bottom to paste it into an AI agent.
+- Every page is one Markdown file. Use **Copy for AI** on any page to paste it into an AI agent.
 - The same text is listed in [/llms.txt](/llms.txt).
 - Press `Ctrl K` or `Cmd K` to search titles and body text.
 

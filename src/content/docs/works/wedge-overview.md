@@ -8,14 +8,11 @@ order: 51
 
 ## What it is
 
-Wedge scaffolds a design workspace your team shares with AI agents, in one command. You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.
+One command scaffolds a design workspace your team shares with AI agents.
 
-- Status: Building (public release planned)
-- Started: 2026-12-07
-- Log entries: 1
-- Work page: [/works/wedge](/works/wedge)
+You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.
 
-## What you get
+## What it does
 
 - **Tokens**: a few dials in `tokens/tokens.json` become 75 tokens for light and dark.
 - **Components**: 12 basics that follow the dials. `pnpm lint` keeps screens on tokens.
@@ -24,13 +21,18 @@ Wedge scaffolds a design workspace your team shares with AI agents, in one comma
 - **Rules for agents**: `DESIGN.md`, `llms.txt`, `AGENTS.md` and six skills.
 - **Figma**: `pnpm figma push | pull | read` sends tokens to Figma variables and back.
 
-## Status
-
-Public release is planned. There is no public address yet.
-
 ## Screen
 
 ![Home page of a generated Wedge app](/works/wedge/home.webp)
+
+## At a glance
+
+- Status: Building (public release planned)
+- Started: 2026-12-07
+- Log entries: 1
+- Work page: [/works/wedge](/works/wedge)
+
+Public release is planned. There is no public address yet.
 
 ## Next
 

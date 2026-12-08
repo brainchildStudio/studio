@@ -2,7 +2,7 @@
 title: Kiln install
 nav: Install
 section: Kiln
-summary: What to set up before using Kiln
+summary: Nothing to install. Open it in a browser.
 order: 2
 ---
 
@@ -17,3 +17,7 @@ Nothing to install. It opens in a browser.
 
 - Only handing off a task needs your own key.
 - Keys stay in your browser.
+
+## Next
+
+- [Use](/docs/works/kiln-use)

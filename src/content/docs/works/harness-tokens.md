@@ -2,6 +2,7 @@
 title: Colors and tokens
 nav: Colors and tokens
 section: AI Design Harness · Chapters
+kind: reference
 summary: Three layers of token names instead of raw values
 order: 19
 ---

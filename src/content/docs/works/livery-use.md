@@ -2,7 +2,7 @@
 title: Livery use
 nav: Use
 section: Livery
-summary: The way it is used, in 4 steps
+summary: How to use it, in 4 steps.
 order: 63
 ---
 
@@ -34,4 +34,7 @@ Export app icons, logo lockups, favicons (16, 32), a 1200x630 share card, a colo
 
 ![A page of the brand guide](/works/livery/guide.webp)
 
-Open now. Everything stays on your device.
+## Good to know
+
+- Open now.
+- Everything stays on your device.

@@ -10,10 +10,9 @@ order: 21
 
 터미널에서 AI 를 처음 쓰는 사람을 위한 입문 가이드. Claude Code, Codex, Gemini CLI
 
-- 상태: 공개
-- 시작한 날: 2026-12-04
-- 로그 기록: 8
-- 작업 화면: [/works/type-to-make](/works/type-to-make)
+## 누구에게
+
+터미널에서 AI 를 처음 쓰는 사람
 
 ## 링크
 
@@ -22,6 +21,13 @@ order: 21
 ## 화면
 
 ![type-to-make 놀이 화면의 연습 터미널 창](/works/type-to-make/live.webp)
+
+## 한눈에
+
+- 상태: 공개
+- 시작한 날: 2026-12-04
+- 로그 기록: 8
+- 작업 화면: [/works/type-to-make](/works/type-to-make)
 
 ## 다음
 

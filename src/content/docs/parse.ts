@@ -1,4 +1,5 @@
 /* 문서 md 를 읽는 순수 함수. 브라우저(Vite glob)와 빌드 스크립트(fs)가 같이 쓴다 */
+import { SITE } from '../index.ts';
 import type { L, Lang } from '../types.ts';
 
 export interface Doc {
@@ -11,9 +12,13 @@ export interface Doc {
   nav: string;
   /* 목차에서 묶는 작은 제목 (작업 이름 등) */
   section?: string;
+  /* 작업 문서 중 장별 참고편(frontmatter 의 kind: reference). 목차에서 접어 두고 이전/다음 순서는 본편 뒤 */
+  ref: boolean;
   summary: string;
   body: string;
   raw: string;
+  /* AI 에게 복사와 .md 내보내기에 쓰는 원본: 제목 한 줄과 본문. frontmatter 와 화면 조각 표시는 뺀다 */
+  md: string;
 }
 
 export interface DocGroup {
@@ -32,6 +37,9 @@ export const GROUPS: DocGroup[] = [
   { id: 'faq', name: { en: 'FAQ', ko: 'FAQ' } }
 ];
 
+/* 사이트 안 링크는 문서를 따로 읽는 AI 도 따라갈 수 있게 전체 주소로 */
+const absolute = (md: string) => md.replace(/\]\(\/(?!\/)/g, '](' + SITE + '/');
+
 export function parseDoc(group: string, slug: string, raw: string): Doc {
   const m = /^---\n([\s\S]*?)\n---\n?/.exec(raw);
   const meta: Record<string, string> = {};
@@ -42,6 +50,7 @@ export function parseDoc(group: string, slug: string, raw: string): Doc {
     }
   }
   const title = meta.title ?? slug;
+  const body = (m ? raw.slice(m[0].length) : raw).trim();
   return {
     group,
     slug,
@@ -50,10 +59,12 @@ export function parseDoc(group: string, slug: string, raw: string): Doc {
     title,
     nav: meta.nav ?? title,
     section: meta.section,
+    ref: meta.kind === 'reference',
     summary: meta.summary ?? '',
-    body: (m ? raw.slice(m[0].length) : raw).trim(),
+    body,
     /* 화면에만 끼우는 조각 표시(::이름::)는 원본 내려받기에서 뺀다 */
-    raw: raw.replace(/^::[\w-]+::\n+/gm, '')
+    raw: raw.replace(/^::[\w-]+::\n+/gm, ''),
+    md: `# ${title}\n\n${absolute(body.replace(/^::[\w-]+::\n+/gm, ''))}\n`
   };
 }
 

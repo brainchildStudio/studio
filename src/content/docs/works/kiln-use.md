@@ -2,7 +2,7 @@
 title: Kiln use
 nav: Use
 section: Kiln
-summary: The way it is used, in 5 steps
+summary: How to use it, in 5 steps.
 order: 3
 ---
 

@@ -12,12 +12,7 @@ Design rules a system enforces, so AI builds screens inside them.
 
 When you ask AI to build a screen, it often picks colors and spacing differently each time. The harness fixes the rules in advance. Each time AI edits a file, the harness checks it right away and makes AI fix whatever is off.
 
-- Status: Live
-- Started: 2026-12-02
-- Log entries: 10
-- Work page: [/works/harness](/works/harness)
-
-## Four paths
+## What it does
 
 The app is split into four paths on the entry page. Every path sits under `https://app.harness.brainchild.studio`.
 
@@ -36,6 +31,13 @@ The app is split into four paths on the entry page. Every path sits under `https
 ## Screen
 
 ![Harness check, before fixing: 42 violations pinned on a transfer screen](/works/harness/before.webp)
+
+## At a glance
+
+- Status: Live
+- Started: 2026-12-02
+- Log entries: 10
+- Work page: [/works/harness](/works/harness)
 
 ## Next
 

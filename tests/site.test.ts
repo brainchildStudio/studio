@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 import { SITE, WORKS } from '../src/content/index.ts';
+import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, headings } from '../src/content/docs/parse.ts';
 import { readDocs } from '../scripts/read-docs.ts';
 import { readFileSync } from 'node:fs';
-import { applyMeta, buildLlms, buildRoutes, buildRss, buildSitemap, docText, notFoundRoute, pageUrl } from '../scripts/site.ts';
+import { applyMeta, buildLlms, buildLlmsFull, buildRoutes, buildRss, buildSitemap, docText, notFoundRoute, pageUrl } from '../scripts/site.ts';
 
 const docs = readDocs();
 const TEMPLATE =
@@ -31,6 +32,7 @@ test('문서 안 제목 id 는 한 문서에서 겹치지 않는다', () => {
 test('문서에 개인 경로나 줄표가 없다', () => {
   for (const d of [...docs.en, ...docs.ko]) {
     expect(d.raw, d.path).not.toMatch(/\/Users\/|\u2014|Jiyu|지유/);
+    expect(d.md, d.path).not.toMatch(/\/Users\/|\u2014|Jiyu|지유/);
   }
 });
 
@@ -97,4 +99,54 @@ test('sitemap 과 rss 가 만들어진다', () => {
   expect(buildSitemap(['/', '/log'])).toContain(`<loc>${SITE}/log</loc>`);
   const rss = buildRss(5);
   expect(rss.match(/<item>/g)?.length).toBe(5);
+});
+
+test('작업 문서는 모두 작업에 묶이고, 하네스만 참고 8편이 본편 셋 뒤에 온다', () => {
+  for (const list of [docs.en, docs.ko]) {
+    for (const d of list.filter((x) => x.group === 'works')) expect(workOfDoc(d), d.path).toBeTruthy();
+    const by = docsByWork(list);
+    for (const { work, main, ref } of by) {
+      expect(main.map((d) => d.slug), work.slug).toEqual(['overview', 'install', 'use'].map((p) => work.slug + '-' + p));
+      expect(ref.length, work.slug).toBe(work.slug === 'harness' ? 8 : 0);
+      expect(list.filter((d) => d.ref).length).toBe(8);
+      /* 참고편은 같은 작업의 본편 뒤, 다른 작업 앞 */
+      const at = (d: (typeof list)[number]) => list.indexOf(d);
+      for (const r of ref) {
+        expect(r.ref, r.path).toBe(true);
+        for (const m of main) expect(at(r), r.path).toBeGreaterThan(at(m));
+        const next = by[by.findIndex((x) => x.work === work) + 1];
+        if (next?.main[0]) expect(at(r), r.path).toBeLessThan(at(next.main[0]));
+      }
+      for (const m of main) expect(m.ref, m.path).toBe(false);
+    }
+  }
+});
+
+test('AI 용 원본은 frontmatter 없이 제목과 본문이고 사이트 안 링크는 전체 주소다', () => {
+  for (const d of [...docs.en, ...docs.ko]) {
+    expect(d.md.startsWith('# ' + d.title + '\n\n'), d.path).toBe(true);
+    expect(d.md, d.path).not.toMatch(/^---$/m);
+    expect(d.md, d.path).not.toMatch(/^::[\w-]+::$/m);
+    expect(d.md, d.path).not.toMatch(/\]\(\/(?!\/)/);
+  }
+});
+
+test('llms.txt 는 문서를 작업 이름 아래로 묶고 하네스 참고 8편을 따로 나열한다', () => {
+  const txt = buildLlms(docs.en);
+  for (const w of WORKS) expect(txt).toContain('### ' + w.name.en + '\n');
+  const harness = txt.slice(txt.indexOf('### AI Design Harness'));
+  const block = harness.slice(0, harness.indexOf('\n\n### '));
+  expect(block).toContain('Reference (8):');
+  expect(block.match(/\.md\)/g)?.length).toBe(11);
+  expect(txt).toContain(SITE + '/llms-full.txt');
+  expect(txt).toContain(SITE + '/docs/works/kiln-use.md');
+});
+
+test('llms-full.txt 에 영어 문서 원문이 전부 이어 붙는다', () => {
+  const txt = buildLlmsFull(docs.en);
+  for (const d of docs.en) {
+    expect(txt, d.path).toContain('Source: ' + SITE + d.path + '\n\n# ' + d.title + '\n');
+    expect(txt, d.path).toContain(d.md.trimEnd());
+  }
+  expect(txt).not.toMatch(/undefined|\u2014/);
 });

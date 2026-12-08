@@ -2,7 +2,7 @@
 title: AI Design Harness use
 nav: Use
 section: AI Design Harness
-summary: The way it is used, in 5 steps
+summary: How to use it, in 5 steps.
 order: 13
 ---
 

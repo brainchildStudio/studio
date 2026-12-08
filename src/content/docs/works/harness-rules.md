@@ -2,6 +2,7 @@
 title: Rules and checks
 nav: Rules and checks
 section: AI Design Harness · Chapters
+kind: reference
 summary: The twelve rules screens must follow, and the checker that enforces them
 order: 21
 ---

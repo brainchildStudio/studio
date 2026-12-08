@@ -2,6 +2,7 @@
 title: 속성
 nav: 속성
 section: AI 디자인 하네스 · 장별
+kind: reference
 summary: Widget, WidgetHeader, AnimatedNumber 가 받는 값
 order: 16
 ---

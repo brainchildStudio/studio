@@ -2,7 +2,7 @@
 title: Pinch use
 nav: Use
 section: Pinch
-summary: The way it is used, in 4 steps
+summary: How to use it, in 4 steps.
 order: 33
 ---
 
@@ -39,4 +39,7 @@ Pick 512, 1024, or 2048 and export. Several angles at once come out as one zip.
 
 ![Export panel with size choices and a saved file notice](/works/pinch/05-export-png.webp)
 
-The landing page is public. The app runs with a local AI bridge.
+## Good to know
+
+- The intro page is public.
+- The app runs with a local AI bridge.

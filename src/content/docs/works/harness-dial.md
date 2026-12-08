@@ -2,6 +2,7 @@
 title: Dials and theme
 nav: Dials and theme
 section: AI Design Harness · Chapters
+kind: reference
 summary: Change the colors and shape of the whole site with twelve dials
 order: 18
 ---

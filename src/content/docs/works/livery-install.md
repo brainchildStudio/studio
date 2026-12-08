@@ -2,19 +2,25 @@
 title: Livery install
 nav: Install
 section: Livery
-summary: The app address and what you need
+summary: Open the app in a browser. The local bridge is not public yet.
 order: 62
 ---
 
 ## Status
 
-Live. The app opens at https://app.livery.brainchild.studio with nothing to install. The install command for the local bridge (for AI proposals) is not public yet.
+Live. The install command for the local bridge (for AI proposals) is not public yet.
 
-## What you need
+## Before you start
 
 - A browser for the app. Brands are saved on that device.
 - Claude Code or Codex installed and signed in on your computer. No API key is needed.
 - A small local bridge that runs on your computer and lets the app call Claude Code or Codex. It only accepts requests from your own machine and the Livery app.
+
+## Open in a browser
+
+The app opens with nothing to install.
+
+- [app.livery.brainchild.studio](https://app.livery.brainchild.studio)
 
 ## Without an AI
 

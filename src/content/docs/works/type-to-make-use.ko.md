@@ -2,7 +2,7 @@
 title: type-to-make 쓰는 법
 nav: 쓰는 법
 section: type-to-make
-summary: 쓰는 순서 그대로 4 단계
+summary: 쓰는 순서 4단계
 order: 23
 ---
 

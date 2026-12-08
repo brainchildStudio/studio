@@ -2,7 +2,7 @@
 title: AI Design Harness install
 nav: Install
 section: AI Design Harness
-summary: What to set up before using AI Design Harness
+summary: Open it in a browser, or add it to your project in 2 steps.
 order: 12
 ---
 
@@ -12,7 +12,7 @@ Nothing to install. It opens in a browser.
 
 - [app.harness.brainchild.studio](https://app.harness.brainchild.studio)
 
-## Add it to your project
+## Install
 
 How to add the rules and the checker to your React project. You can also copy the command from the [Install in your project](https://app.harness.brainchild.studio/install) path in the app. To add it by hand, follow these steps.
 
@@ -29,7 +29,7 @@ cp -R harness-starter/. . && rm -r harness-starter
 
 This connects AI to the rules and lets it run the checks. Merge the hooks in `.claude/settings.snippet.json` into `.claude/settings.json`, and append `CLAUDE.md.snippet` to the bottom of `CLAUDE.md`.
 
-### 3. First check
+## Check
 
 If you see violations, the setup worked. Fix what can be fixed automatically with `--fix`.
 
@@ -37,3 +37,7 @@ If you see violations, the setup worked. Fix what can be fixed automatically wit
 node .harness/ds-lint.mjs src
 node .harness/ds-lint.mjs --fix src
 ```
+
+## Next
+
+- [Use](/docs/works/harness-use)

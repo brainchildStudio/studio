@@ -10,10 +10,9 @@ order: 21
 
 A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.
 
-- Status: Live
-- Started: 2026-12-04
-- Log entries: 8
-- Work page: [/works/type-to-make](/works/type-to-make)
+## Who it's for
+
+People using AI in the terminal for the first time.
 
 ## Links
 
@@ -22,6 +21,13 @@ A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.
 ## Screen
 
 ![Play view of type-to-make with a practice terminal window](/works/type-to-make/live.webp)
+
+## At a glance
+
+- Status: Live
+- Started: 2026-12-04
+- Log entries: 8
+- Work page: [/works/type-to-make](/works/type-to-make)
 
 ## Next
 

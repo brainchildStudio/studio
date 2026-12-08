@@ -8,14 +8,11 @@ order: 61
 
 ## What it is
 
+Your AI draws the mark, Livery makes the brand kit.
+
 Livery is a brand kit service. Describe the brand in one line, and a local bridge runs your own Claude Code or Codex (no API key) to propose six symbols. You refine colors, finish and fonts, then export a kit zip of 37 files.
 
-- Status: Live (app https://app.livery.brainchild.studio · landing https://livery.brainchild.studio)
-- Started: 2026-12-07
-- Log entries: 2
-- Work page: [/works/livery](/works/livery)
-
-## What you get
+## What it does
 
 - **Symbols**: six proposals as stroke JSON or solid shapes. Letters (monogram, emblem, wordmark) and SVG upload are also available as logo tabs.
 - **App icons**: flat and 3D, in four finishes: clay, glass, glaze and satin.
@@ -24,13 +21,23 @@ Livery is a brand kit service. Describe the brand in one line, and a local bridg
 - **Business cards**: front and back PNG, and a print PDF with 3mm bleed.
 - **On your device**: brands are kept in IndexedDB. Nothing is uploaded.
 
-## Status
+## Links
 
-Live. The app opens with no login. The local bridge for AI proposals is not public yet, so for now use the sample brands or the no-AI path (copy the prompt, paste the JSON).
+- [Open app](https://app.livery.brainchild.studio)
+- [Intro page](https://livery.brainchild.studio)
 
 ## Screen
 
 ![Editor with six proposed symbols](/works/livery/proposals.webp)
+
+## At a glance
+
+- Status: Live
+- Started: 2026-12-07
+- Log entries: 3
+- Work page: [/works/livery](/works/livery)
+
+The app opens with no login. The local bridge for AI proposals is not public yet, so for now use the sample brands or the no-AI path (copy the prompt, paste the JSON).
 
 ## Next
 

@@ -13,6 +13,13 @@ export const ABOUT_META = {
   title: { en: 'About', ko: '소개' },
   desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild. AI 와 함께 만드는 디자인 도구.' }
 } satisfies Record<string, L>;
+export const DOCS_META = {
+  title: { en: 'Docs', ko: 'Docs' },
+  desc: {
+    en: 'Overview, install and use pages for every work, plus tools, skills and recipes. Every page is plain Markdown.',
+    ko: '작업별 개요·설치·쓰는 법과 도구, 스킬, 레시피. 문서마다 마크다운 원본 제공.'
+  }
+} satisfies Record<string, L>;
 export const NOT_FOUND_META = {
   title: { en: 'Page not found', ko: '없는 주소' },
   desc: { en: 'This address does not exist on BrainChild Studio.', ko: 'BrainChild Studio 에 없는 주소.' }

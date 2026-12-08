@@ -2,9 +2,13 @@
 title: type-to-make install
 nav: Install
 section: type-to-make
-summary: What to set up before using type-to-make
+summary: Open it in a browser. Install commands for the three tools.
 order: 22
 ---
+
+## Before you start
+
+- Node.js, needed first for the npm lines (Codex and Gemini CLI)
 
 ## Open in a browser
 
@@ -12,7 +16,7 @@ Nothing to install. It opens in a browser.
 
 - [type-to-make.brainchild.studio](https://type-to-make.brainchild.studio)
 
-## Tool install commands
+## Install
 
 Install commands for the tools the guide covers. Paste one into a terminal.
 
@@ -34,7 +38,9 @@ npm i -g @openai/codex
 npm install -g @google/gemini-cli
 ```
 
-**Check**
+## Check
+
+**Check install**
 
 ```bash
 claude --version
@@ -46,6 +52,6 @@ claude --version
 claude
 ```
 
-## Good to know
+## Next
 
-- The npm lines need Node.js first.
+- [Use](/docs/works/type-to-make-use)

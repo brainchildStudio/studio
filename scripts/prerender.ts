@@ -1,11 +1,11 @@
 /* 빌드 뒤 단계. dist/index.html 을 경로별로 복제해 head 의 메타만 그 경로 값으로 바꾸고,
-   sitemap.xml, robots.txt, llms.txt, rss.xml, 문서 마크다운 원본을 dist 에 쓴다.
+   sitemap.xml, robots.txt, llms.txt, llms-full.txt, rss.xml, 문서 마크다운 원본을 dist 에 쓴다.
    한국어판은 dist/__ko/<경로>/index.html. ?lang=ko 요청은 middleware.ts 가 그 파일로 돌린다 */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ROOT, readDocFiles } from './read-docs.ts';
 import { buildDocs } from '../src/content/docs/parse.ts';
-import { KO_DIR, applyMeta, buildLlms, buildRobots, buildRoutes, buildRss, buildSitemap, notFoundRoute, pageUrl } from './site.ts';
+import { KO_DIR, applyMeta, buildLlms, buildLlmsFull, buildRobots, buildRoutes, buildRss, buildSitemap, notFoundRoute, pageUrl } from './site.ts';
 
 const dist = join(ROOT, 'dist');
 const write = (file: string, text: string) => {
@@ -32,12 +32,13 @@ write(join(dist, '404.html'), applyMeta(template, notFoundRoute('en'), 'en'));
 
 /* 문서 원본: /docs/<묶음>/<slug>.md 와 .ko.md. 한국어 짝이 없으면 영어 원본을 그대로 둔다 */
 for (const [i, d] of docs.en.entries()) {
-  write(join(dist, d.path + '.md'), d.raw);
-  write(join(dist, d.path + '.ko.md'), docs.ko[i].raw);
+  write(join(dist, d.path + '.md'), d.md);
+  write(join(dist, d.path + '.ko.md'), docs.ko[i].md);
 }
 
 write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools/stamp/', '/tools/tone/', '/tools/measure/sample/']));
 write(join(dist, 'robots.txt'), buildRobots());
 write(join(dist, 'llms.txt'), buildLlms(docs.en));
+write(join(dist, 'llms-full.txt'), buildLlmsFull(docs.en));
 write(join(dist, 'rss.xml'), buildRss());
-console.log(`prerender: ${en.length} routes, ${ko.length} ko routes, ${docs.en.length} docs, sitemap, robots, llms, rss`);
+console.log(`prerender: ${en.length} routes, ${ko.length} ko routes, ${docs.en.length} docs, sitemap, robots, llms, llms-full, rss`);

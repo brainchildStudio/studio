@@ -1,8 +1,9 @@
 /* 빌드 뒤에 굽는 것들의 순수 함수: 경로별 메타, sitemap, robots, llms.txt, rss.
    브라우저 전용 글롭을 쓰지 않아 node 와 테스트에서 그대로 부른다 */
 import { COUNTS, LOG, SITE, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
+import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, plain, type Doc } from '../src/content/docs/parse.ts';
-import { ABOUT_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
+import { ABOUT_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
 
@@ -33,7 +34,7 @@ export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
     ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og)),
     page('/log', LOG_META.title[lang], LOG_META.desc[lang]),
     page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang]),
-    ...(docs[0] ? [page('/docs', 'Docs', docs[0].summary)] : []),
+    ...(docs[0] ? [page('/docs', DOCS_META.title[lang], DOCS_META.desc[lang])] : []),
     ...docs.map((d) => page(d.path, d.title + ' | Docs', d.summary))
   ];
 }
@@ -131,16 +132,34 @@ export function buildLlms(docs: Doc[]): string {
   }
   out.push('', '## Tools', '');
   for (const t of TOOLS) out.push(`- [${t.name.en}](${SITE + (t.href ?? '/')}): ${t.line.en}`);
-  out.push('', '## Docs', '');
+  out.push('', '## Docs', '', `Every doc is a plain Markdown file. All English docs in one file: [llms-full.txt](${SITE}/llms-full.txt)`, '');
+  const link = (d: Doc) => `- [${d.title}](${SITE + d.path}.md)${d.summary ? ': ' + d.summary : ''}`;
+  const start = docs.filter((d) => d.group === 'start');
+  if (start.length) out.push('### ' + GROUPS.find((g) => g.id === 'start')!.name.en, '', ...start.map(link), '');
+  /* 작업 문서는 작업 이름 아래 본편 셋, 그 뒤에 참고편 */
+  for (const { work, main, ref } of docsByWork(docs)) {
+    if (!main.length && !ref.length) continue;
+    out.push('### ' + work.name.en, '', ...main.map(link));
+    if (ref.length) out.push('', `Reference (${ref.length}):`, '', ...ref.map(link));
+    out.push('');
+  }
+  const orphan = docs.filter((d) => d.group === 'works' && !workOfDoc(d));
+  if (orphan.length) out.push('### More works docs', '', ...orphan.map(link), '');
   for (const g of GROUPS) {
+    if (g.id === 'start' || g.id === 'works') continue;
     const list = docs.filter((d) => d.group === g.id);
     if (!list.length) continue;
-    out.push('### ' + g.name.en, '');
-    for (const d of list) out.push(`- [${d.title}](${SITE + d.path}.md)${d.summary ? ': ' + d.summary : ''}`);
-    out.push('');
+    out.push('### ' + g.name.en, '', ...list.map(link), '');
   }
   out.push('## More', '', `- [Work log](${SITE}/log): ${LOG_META.desc.en}`, `- [RSS](${SITE}/rss.xml)`, `- [About](${SITE}/about)`, '');
   return out.join('\n');
+}
+
+/* 영어 문서 전부를 한 파일로. AI 에게 사이트 문서를 통째로 줄 때 쓴다 */
+export function buildLlmsFull(docs: Doc[]): string {
+  const head = ['# ' + SITE_NAME + ' docs (full text)', '', '> ' + HOME_DESC.en, '', `Index: ${SITE}/llms.txt`, ''].join('\n');
+  const parts = docs.map((d) => `Source: ${SITE + d.path}\n\n${d.md.trimEnd()}\n`);
+  return [head, ...parts].join('\n---\n\n');
 }
 
 /* 로그 구독. 날짜만 있는 기록이라 시각은 그날 정오(한국 시각)로 둔다 */

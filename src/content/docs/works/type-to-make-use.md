@@ -2,7 +2,7 @@
 title: type-to-make use
 nav: Use
 section: type-to-make
-summary: The way it is used, in 4 steps
+summary: How to use it, in 4 steps.
 order: 23
 ---
 
@@ -42,7 +42,7 @@ npm i -g @openai/codex
 npm install -g @google/gemini-cli
 ```
 
-**Check**
+**Check install**
 
 ```bash
 claude --version

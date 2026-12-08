@@ -2,12 +2,20 @@
 title: Pinch install
 nav: Install
 section: Pinch
-summary: What to set up before using Pinch
+summary: The intro page is open. Install steps are coming soon.
 order: 32
 ---
 
 ## Status
 
-The landing page is public: [pinch.brainchild.studio](https://pinch.brainchild.studio). The app runs with a local AI bridge.
+Install steps are coming soon. The app runs with a local AI bridge.
 
-Install steps are coming soon.
+## Open in a browser
+
+The intro page is public.
+
+- [pinch.brainchild.studio](https://pinch.brainchild.studio)
+
+## Next
+
+- [Use](/docs/works/pinch-use)

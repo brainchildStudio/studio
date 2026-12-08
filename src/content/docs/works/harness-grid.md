@@ -2,6 +2,7 @@
 title: Grid and sizes
 nav: Grid and sizes
 section: AI Design Harness · Chapters
+kind: reference
 summary: Widgets pick one of four sizes
 order: 14
 ---

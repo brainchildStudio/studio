@@ -2,6 +2,7 @@
 title: 색과 토큰
 nav: 색과 토큰
 section: AI 디자인 하네스 · 장별
+kind: reference
 summary: 값 대신 토큰 이름을 쓰는 세 층 구조
 order: 19
 ---

@@ -2,7 +2,7 @@
 title: Wedge use
 nav: Use
 section: Wedge
-summary: The way it is used, in 4 steps
+summary: How to use it, in 4 steps.
 order: 53
 ---
 
@@ -37,4 +37,7 @@ Review comments are saved as JSON files in the repo, with no server. `pnpm figma
 
 ![Figma page with push and pull](/works/wedge/figma.webp)
 
-Public release is planned. Needs Node 20+ and pnpm.
+## Good to know
+
+- Public release is planned.
+- Needs Node 20+ and pnpm.

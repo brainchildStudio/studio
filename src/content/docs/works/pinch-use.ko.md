@@ -2,7 +2,7 @@
 title: Pinch 핀치 쓰는 법
 nav: 쓰는 법
 section: Pinch 핀치
-summary: 쓰는 순서 그대로 4 단계
+summary: 쓰는 순서 4단계
 order: 33
 ---
 
@@ -39,4 +39,7 @@ order: 33
 
 ![크기 선택과 저장 알림이 보이는 내보내기 패널](/works/pinch/05-export-png.webp)
 
-소개 페이지 공개. 앱은 로컬 AI 브리지 필요
+## 알아 둘 것
+
+- 소개 페이지 공개
+- 앱은 로컬 AI 브리지 필요

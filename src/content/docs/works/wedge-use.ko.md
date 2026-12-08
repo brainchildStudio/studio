@@ -2,7 +2,7 @@
 title: Wedge 웨지 쓰는 법
 nav: 쓰는 법
 section: Wedge 웨지
-summary: 쓰는 순서 그대로 4 단계
+summary: 쓰는 순서 4단계
 order: 53
 ---
 
@@ -37,4 +37,7 @@ order: 53
 
 ![push 와 pull 이 있는 Figma 페이지](/works/wedge/figma.webp)
 
-공개 예정. Node 20 이상과 pnpm 필요
+## 알아 둘 것
+
+- 공개 예정
+- Node 20 이상과 pnpm 필요
