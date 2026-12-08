@@ -26,9 +26,9 @@ Fill in a name, title and contact lines to see the front and back. Sizes are 90x
 
 ![Card tab with the front and back preview](/works/livery/card.webp)
 
-## 4. A kit zip of 37 files
+## 4. A kit zip of up to 36 files
 
-Export app icons, logo lockups, favicons (16, 32), a 1200x630 share card, a color palette, a brand guide in HTML and PDF, and the cards. The card PDF has 3mm bleed.
+Export app icons, logo lockups, favicons (16, 32), a 1200x630 share card, a color palette, an HTML brand guide (print it to PDF from the guide screen), and the cards. That is 33 files, 36 with a card. The card PDF has 3mm bleed.
 
 ![Export sheet listing the kit pieces](/works/livery/export.webp)
 

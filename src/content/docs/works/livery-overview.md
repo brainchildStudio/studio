@@ -10,14 +10,14 @@ order: 41
 
 Your AI draws the mark, Livery makes the brand kit.
 
-Livery is a brand kit service. Describe the brand in one line, and a local bridge runs your own Claude Code or Codex (no API key) to propose six symbols. You refine colors, finish and fonts, then export a kit zip of 37 files.
+Livery is a brand kit service. Describe the brand in one line, and a local bridge runs your own Claude Code or Codex (no API key) to propose six symbols. You refine colors, finish and fonts, then export a kit zip of up to 36 files.
 
 ## What it does
 
 - **Symbols**: six proposals as stroke JSON or solid shapes. Letters (monogram, emblem, wordmark) and SVG upload are also available as logo tabs.
 - **App icons**: flat and 3D, in four finishes: clay, glass, glaze and satin.
 - **Logo and web**: logo lockups, favicons (16, 32) and a 1200x630 share card.
-- **Color and guide**: a color palette and a brand guide in HTML and PDF.
+- **Color and guide**: a color palette and an HTML brand guide you can print to PDF.
 - **Business cards**: front and back PNG, and a print PDF with 3mm bleed.
 - **On your device**: brands are kept in IndexedDB. Nothing is uploaded.
 
