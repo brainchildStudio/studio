@@ -39,7 +39,7 @@ const work: Work = {
       title: { en: 'Start with the black window', ko: '검은 창부터' },
       body: {
         en: 'A practice terminal runs inside the page. Type help, then ls, and see what one line does before touching your own computer.',
-        ko: '페이지 안에서 도는 연습 터미널. help, ls 를 차례로 쳐 보며 명령 한 줄이 하는 일 확인. 내 컴퓨터는 그 다음.'
+        ko: '페이지 안에서 도는 연습 터미널. help, ls 를 차례로 쳐 보며 명령 한 줄이 하는 일 확인. 내 컴퓨터는 그다음.'
       },
       chips: [
         { en: 'Chapter 1 of 6', ko: '여섯 장 중 1장' }

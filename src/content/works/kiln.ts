@@ -21,7 +21,7 @@ const work: Work = {
       main: true
     },
     {
-      label: { en: 'Landing', ko: '랜딩' },
+      label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://kiln.brainchild.studio'
     }
   ],
@@ -138,7 +138,7 @@ const work: Work = {
     {
       d: '2026-12-04',
       en: 'Paste a draft, see pins on every mismatch, auto-fix the safe ones',
-      ko: '시안 붙여넣기, 어긋난 곳마다 핀, 안전한 곳 자동 고침',
+      ko: '시안 붙여 넣기, 어긋난 곳마다 핀, 안전한 곳 자동 고침',
       img: '/works/kiln/screen.webp'
     },
     { d: '2026-12-04', en: 'Exceptions with reasons, firing to a zip', ko: '사유 있는 예외, zip 으로 굽기' },
@@ -148,7 +148,7 @@ const work: Work = {
     { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어 기본, 한국어 전환' },
     { d: '2026-12-06', en: 'Style tab: five dials that set the style guide', ko: 'Style 탭, 다이얼 다섯으로 정하는 스타일 기준' },
     { d: '2026-12-06', en: 'Task list, hand-off, and the fix loop', ko: '작업 목록, 일 맡기기, 되먹임 고침', img: '/works/kiln/task-new.webp' },
-    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D·아이콘은 핀치로 분리, 랜딩 공개' }
+    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D·아이콘은 핀치로 분리, 소개 페이지 공개' }
   ]
 };
 

@@ -18,7 +18,7 @@ AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려
 ## 링크
 
 - [앱 열기](https://app.kiln.brainchild.studio)
-- [랜딩](https://kiln.brainchild.studio)
+- [소개 페이지](https://kiln.brainchild.studio)
 
 ## 화면
 

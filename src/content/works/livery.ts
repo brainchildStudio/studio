@@ -7,10 +7,10 @@ const work: Work = {
   no: '07',
   status: 'live',
   name: { en: 'Livery', ko: 'Livery 리버리' },
-  short: { en: 'Your AI draws the mark, Livery makes the kit', ko: '심볼은 AI가, 브랜드 킷은 Livery가' },
+  short: { en: 'Your AI draws the mark, Livery makes the kit', ko: '심볼은 AI 가, 브랜드 킷은 Livery 가' },
   line: {
     en: 'Describe the brand in one line. Your own Claude Code or Codex proposes the symbols, and Livery exports a 37-file brand kit.',
-    ko: '브랜드를 한 줄로 설명하면 내 Claude Code나 Codex가 심볼을 제안하고, Livery가 37개 파일의 브랜드 킷으로 내보냄'
+    ko: '브랜드를 한 줄로 설명하면 내 Claude Code 나 Codex 가 심볼을 제안하고, Livery 가 37개 파일의 브랜드 킷으로 내보냄'
   },
   color: { w: '#e4489b', on: '#2a0718' },
   meta: {
@@ -29,7 +29,7 @@ const work: Work = {
       main: true
     },
     {
-      label: { en: 'Landing', ko: '랜딩' },
+      label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://livery.brainchild.studio'
     }
   ],
@@ -56,7 +56,7 @@ const work: Work = {
       title: { en: 'One line, six symbols', ko: '한 줄 설명, 심볼 여섯' },
       body: {
         en: 'A local bridge runs your own Claude Code or Codex, with no API key. It proposes six symbols as stroke JSON or solid shapes, and each one is checked before it shows up.',
-        ko: '로컬 브리지가 내 Claude Code나 Codex를 실행. API 키 없음. 획 JSON이나 채운 도형으로 심볼 여섯 개를 제안하고, 검사를 통과한 안만 보여 줌.'
+        ko: '로컬 브리지가 내 Claude Code 나 Codex 를 실행. API 키 없음. 획 JSON 이나 채운 도형으로 심볼 여섯 개를 제안하고, 검사를 통과한 안만 보여 줌.'
       },
       chips: [
         { en: 'No API key', ko: 'API 키 없음' },
@@ -105,7 +105,7 @@ const work: Work = {
       title: { en: 'Business cards with print bleed', ko: '재단 여백이 있는 명함' },
       body: {
         en: 'Fill in a sample name, title and contact lines to see the front and back. The kit gets PNGs and a print PDF with 3mm bleed. Card details stay on this device.',
-        ko: '이름, 직함, 연락처를 채우면 앞면과 뒷면이 보임. 킷에는 앞·뒷면 PNG와 재단 여백 3mm의 인쇄용 PDF가 들어감. 명함 정보는 이 기기에만 저장.'
+        ko: '이름, 직함, 연락처를 채우면 앞면과 뒷면이 보임. 킷에는 앞·뒷면 PNG 와 재단 여백 3mm의 인쇄용 PDF 가 들어감. 명함 정보는 이 기기에만 저장.'
       },
       blocks: [
         {
@@ -122,7 +122,7 @@ const work: Work = {
       title: { en: 'A kit zip of 37 files', ko: '37개 파일의 킷 zip' },
       body: {
         en: 'App icons, logo lockups, favicons (16, 32), a 1200x630 share card, a color palette, a brand guide in HTML and PDF, and the business cards. Brands live in IndexedDB on your device.',
-        ko: '앱 아이콘, 로고 조합, 파비콘(16, 32), 1200x630 공유 카드, 색 팔레트, HTML·PDF 브랜드 가이드, 명함까지. 브랜드는 이 기기의 IndexedDB에 저장.'
+        ko: '앱 아이콘, 로고 조합, 파비콘(16, 32), 1200x630 공유 카드, 색 팔레트, HTML·PDF 브랜드 가이드, 명함까지. 브랜드는 이 기기의 IndexedDB 에 저장.'
       },
       chips: [
         { en: '37 files', ko: '파일 37' },

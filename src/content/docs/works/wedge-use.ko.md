@@ -8,7 +8,7 @@ order: 53
 
 ## 1. 명령 한 줄, 여덟 페이지
 
-`npm create wedge my-design` 실행 뒤 `pnpm install`, `pnpm dev`. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마까지 여덟 페이지가 열림.
+`npm create wedge my-design` 실행 뒤 `pnpm install`, `pnpm dev`. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma 까지 여덟 페이지가 열림.
 
 ![웨지로 만든 앱의 홈 페이지](/works/wedge/home.webp)
 
@@ -29,12 +29,12 @@ order: 53
 
 ![화면 파일 목록이 보이는 화면 페이지](/works/wedge/screens.webp)
 
-## 4. 리뷰는 레포 안에, 토큰은 피그마로
+## 4. 리뷰는 레포 안에, 토큰은 Figma 로
 
 리뷰 댓글은 레포 안 JSON 파일로 저장. 서버 없음. `pnpm figma push` 는 토큰을 Figma 변수로 보내고, `pull` 은 되돌리고, `read` 는 읽음.
 
 ![댓글이 달린 리뷰 페이지](/works/wedge/review.webp)
 
-![push 와 pull 이 있는 피그마 페이지](/works/wedge/figma.webp)
+![push 와 pull 이 있는 Figma 페이지](/works/wedge/figma.webp)
 
 공개 예정. Node 20 이상과 pnpm 필요

@@ -51,9 +51,9 @@ order: 3
 
 ![점수 100, 어긋남 0, 굽기 버튼 켜짐](/works/kiln/screen-ready.webp)
 
-## 5. 여기서 바로 작업대 열기
+## 5. 새 탭에서 작업대 열기
 
-녹화가 아닌 실제 앱. 로그인 없이 열림. 점검, 자동 고침, 굽기는 키 없이 동작.
+실제 앱이 새 탭에서 로그인 없이 열림. 점검, 자동 고침, 굽기는 키 없이 동작.
 
 [app.kiln.brainchild.studio](https://app.kiln.brainchild.studio)
 

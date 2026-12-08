@@ -2,7 +2,7 @@
 title: Kiln 킬른 설치
 nav: 설치
 section: Kiln 킬른
-summary: Kiln 킬른 를 쓰기 전에 준비할 것
+summary: Kiln 킬른을 쓰기 전에 준비할 것
 order: 2
 ---
 

@@ -51,9 +51,9 @@ Fix every issue, or keep it as an exception with a reason. At 100 the Fire butto
 
 ![Score 100, zero issues, Fire button turned on](/works/kiln/screen-ready.webp)
 
-## 5. The workbench, right here
+## 5. The workbench, one click away
 
-This is the real app, not a recording. It opens with no login. Checks, auto-fix, and firing all work without a key.
+The real app opens in a new tab with no login. Checks, auto-fix, and firing all work without a key.
 
 [app.kiln.brainchild.studio](https://app.kiln.brainchild.studio)
 

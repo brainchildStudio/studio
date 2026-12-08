@@ -32,7 +32,7 @@ export async function copyText(text: string) {
   }
 }
 
-/* 누르면 잠깐 「복사됨」 으로 바뀌는 버튼 */
+/* 누르면 잠깐 「복사 완료」 으로 바뀌는 버튼 */
 export function CopyButton({
   text,
   className,

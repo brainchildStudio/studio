@@ -210,7 +210,7 @@ export default function About() {
               <CopyButton
                 className="btn btn-solid"
                 text={MAIL}
-                onCopied={() => setSay(lang === 'ko' ? '메일 주소 복사됨' : 'Email address copied')}
+                onCopied={() => setSay(lang === 'ko' ? '메일 주소 복사 완료' : 'Email address copied')}
               />
               <a className="btn btn-line" href={'mailto:' + MAIL}>
                 {lang === 'ko' ? '메일 쓰기' : 'Write an email'}

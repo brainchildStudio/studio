@@ -8,7 +8,7 @@ order: 13
 
 ## 1. 규칙 정본 한 곳
 
-규칙 열두 개가 파일 하나에 있어요. 사람과 AI, 검사기가 같은 글을 DESIGN.md 와 llms.txt 로 읽어요.
+규칙 열두 개가 파일 하나에 있음. 사람과 AI, 검사기가 같은 글을 DESIGN.md 와 llms.txt 로 읽음.
 
 - 규칙 12개
 - rules.ts
@@ -18,7 +18,7 @@ order: 13
 - `color/token-only` 색은 토큰으로만
 - `token/exists` 있는 토큰만
 - `type/scale` 글자 크기는 정해진 단계
-- `space/scale` 간격은 4의 배수
+- `space/scale` 간격은 4 의 배수
 - `touch/min-44` 누르는 곳은 44px 이상
 - `contrast/aa` 글자 대비 4.5:1 이상
 - `number/tabular` 바뀌는 숫자는 고정폭
@@ -30,7 +30,7 @@ order: 13
 
 ## 2. 일부러 규칙을 어긴 화면
 
-색을 직접 적고 간격과 대비를 어긴 송금 확인 화면이에요. [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에 붙여 넣으면 검사기가 위반 42건을 찾아 번호 핀으로 표시해요.
+색을 직접 적고 간격과 대비를 어긴 송금 확인 화면. [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에 붙여 넣으면 검사기가 위반 42건을 찾아 번호 핀으로 표시.
 
 - color/token-only 13
 - space/scale 10
@@ -46,7 +46,7 @@ pnpm ds-lint <file>
 
 ## 3. 판단 없이 고쳐지는 28건
 
-`ds-lint --fix` 가 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 판단이 필요한 14건이 남아요.
+`ds-lint --fix` 가 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고침. 판단이 필요한 14건이 남음.
 
 - 42 → 14
 
@@ -54,7 +54,7 @@ pnpm ds-lint <file>
 
 ## 4. 남은 14건은 손으로
 
-대비, 이름표, 누르는 영역은 직접 고쳐서 0건으로 만들어요. Claude Code 에서는 훅이 편집 직후마다 같은 검사를 실행해요.
+대비, 이름표, 누르는 영역은 직접 고쳐 0건으로 만듦. Claude Code 에서는 훅이 편집 직후마다 같은 검사를 실행함.
 
 - 14 → 0
 
@@ -62,6 +62,6 @@ pnpm ds-lint <file>
 
 ## 5. 다이얼 직접 돌려 보기
 
-[다이얼로 스타일](https://app.harness.brainchild.studio/style) 길에서 다이얼을 돌려 봐요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에서 그대로 확인해요.
+[다이얼로 스타일](https://app.harness.brainchild.studio/style) 길에서 다이얼 돌려 보기. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀜. 앞의 세 단계는 [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에서 그대로 확인.
 
 [app.harness.brainchild.studio](https://app.harness.brainchild.studio)

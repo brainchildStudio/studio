@@ -11,7 +11,7 @@ export const LOG_META = {
 } satisfies Record<string, L>;
 export const ABOUT_META = {
   title: { en: 'About', ko: '소개' },
-  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild. AI와 함께 만드는 디자인 도구.' }
+  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild. AI 와 함께 만드는 디자인 도구.' }
 } satisfies Record<string, L>;
 export const NOT_FOUND_META = {
   title: { en: 'Page not found', ko: '없는 주소' },

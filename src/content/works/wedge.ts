@@ -10,7 +10,7 @@ const work: Work = {
   short: { en: 'A design workspace in one command', ko: '명령 한 줄로 세우는 팀 디자인 작업 웹' },
   line: {
     en: 'One command scaffolds a design workspace your team shares with AI agents: tokens, components, screens, flows, review and Figma.',
-    ko: '명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 토큰, 컴포넌트, 화면, 흐름도, 리뷰, 피그마'
+    ko: '명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 토큰, 컴포넌트, 화면, 흐름도, 리뷰, Figma'
   },
   color: { w: '#ffdc4a', on: '#2a2000' },
   meta: {
@@ -43,7 +43,7 @@ const work: Work = {
       title: { en: 'One command, eight pages', ko: '명령 한 줄, 여덟 페이지' },
       body: {
         en: 'It asks for a name, a brand color and a language. You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.',
-        ko: '이름, 브랜드 색, 언어를 물음. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마까지 여덟 페이지를 가진 Vite + React + TypeScript 앱이 만들어짐.'
+        ko: '이름, 브랜드 색, 언어를 물음. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma 까지 여덟 페이지를 가진 Vite + React + TypeScript 앱이 만들어짐.'
       },
       chips: [
         { en: 'Node 20+', ko: 'Node 20 이상' },
@@ -112,7 +112,7 @@ const work: Work = {
     },
     {
       tab: { en: 'Review', ko: '리뷰' },
-      title: { en: 'Review in the repo, tokens to Figma', ko: '리뷰는 레포 안에, 토큰은 피그마로' },
+      title: { en: 'Review in the repo, tokens to Figma', ko: '리뷰는 레포 안에, 토큰은 Figma 로' },
       body: {
         en: 'Review comments are saved as JSON files in the repo, with no server. pnpm figma push sends tokens to Figma variables, and pull brings them back.',
         ko: '리뷰 댓글은 레포 안 JSON 파일로 저장. 서버 없음. pnpm figma push 는 토큰을 Figma 변수로 보내고, pull 은 되돌림.'
@@ -130,7 +130,7 @@ const work: Work = {
           src: '/works/wedge/figma.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Figma page with push and pull', ko: 'push 와 pull 이 있는 피그마 페이지' }
+          alt: { en: 'Figma page with push and pull', ko: 'push 와 pull 이 있는 Figma 페이지' }
         },
         {
           t: 'status',

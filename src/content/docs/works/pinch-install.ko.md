@@ -2,7 +2,7 @@
 title: Pinch 핀치 설치
 nav: 설치
 section: Pinch 핀치
-summary: Pinch 핀치 를 쓰기 전에 준비할 것
+summary: Pinch 핀치를 쓰기 전에 준비할 것
 order: 32
 ---
 

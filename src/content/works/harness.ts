@@ -26,7 +26,7 @@ const work: Work = {
       main: true
     },
     {
-      label: { en: 'Landing', ko: '랜딩' },
+      label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://harness.brainchild.studio'
     }
   ],
@@ -149,7 +149,7 @@ const work: Work = {
   ],
   log: [
     { d: '2026-12-02', en: 'Plan and a token engine with live dials', ko: '계획과 다이얼로 움직이는 토큰 엔진' },
-    { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 원천, llms.txt, DESIGN.md' },
+    { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 정본, llms.txt, DESIGN.md' },
     { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로', img: '/works/harness/final.webp' },
     { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬, 편집 직후 검사' },
     { d: '2026-12-02', en: 'MCP server and pull-request checks', ko: 'MCP 서버와 PR 디자인 검사' },

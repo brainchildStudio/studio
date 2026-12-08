@@ -176,7 +176,7 @@ export default function Home() {
           <div className="wrap">
             <div className="sec-h">
               <div>
-                <p className="eyebrow">{lang === 'ko' ? '작업 / 따라하기' : 'Works / Follow along'}</p>
+                <p className="eyebrow">{lang === 'ko' ? '작업 / 따라가기' : 'Works / Follow along'}</p>
                 <h2>{lang === 'ko' ? '작업 고르고, 단계대로 따라가기' : 'Pick a work. Follow it step by step.'}</h2>
               </div>
               <p className="sub">

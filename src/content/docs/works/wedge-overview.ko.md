@@ -8,12 +8,12 @@ order: 51
 
 ## 무엇인가
 
-명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, 피그마까지 여덟 페이지를 가진 Vite + React + TypeScript 앱이 만들어짐.
+명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma 까지 여덟 페이지를 가진 Vite + React + TypeScript 앱이 만들어짐.
 
 - 상태: 만드는 중 (공개 예정)
-- 시작: 2026-12-07
-- 로그: 1개
-- 작업 페이지: [/works/wedge](/works/wedge)
+- 시작한 날: 2026-12-07
+- 로그 기록: 1
+- 작업 화면: [/works/wedge](/works/wedge)
 
 ## 만들어지는 것
 
@@ -22,7 +22,7 @@ order: 51
 - **화면과 흐름도**: `src/screens/` 에 화면당 파일 하나, 각 화면의 `meta.next` 로 흐름도를 그림.
 - **변경 기록과 리뷰**: 변경 기록은 `git log` 에서, 리뷰 댓글은 레포 안 JSON 파일로 저장. 서버 없음.
 - **에이전트용 규칙**: `DESIGN.md`, `llms.txt`, `AGENTS.md` 와 스킬 여섯 개.
-- **피그마**: `pnpm figma push | pull | read` 로 토큰을 Figma 변수로 보냈다가 되돌림.
+- **Figma**: `pnpm figma push | pull | read` 로 토큰을 Figma 변수로 보냈다가 되돌림.
 
 ## 상태
 

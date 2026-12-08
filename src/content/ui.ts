@@ -9,7 +9,7 @@ export const STATUS: Record<Status, L> = {
 
 export const UI = {
   copy: { en: 'Copy', ko: '복사' },
-  copied: { en: 'Copied', ko: '복사됨' },
+  copied: { en: 'Copied', ko: '복사 완료' },
   prev: { en: 'Back', ko: '이전' },
   next: { en: 'Next step', ko: '다음 단계' },
   nextWork: { en: 'Next work', ko: '다음 작업' },
