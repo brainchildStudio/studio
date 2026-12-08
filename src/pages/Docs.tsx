@@ -239,7 +239,7 @@ function Index({ docs }: { docs: Doc[] }) {
             <p className="di-eyebrow">Docs</p>
             <h1>{ko ? '읽거나, AI 에게 넘기거나' : 'Read it, or hand it to your AI'}</h1>
             <p className="di-lead">
-              {ko ? '문서 한 편이 마크다운 한 파일. 여기서 읽거나, 복사해서 AI 에게 그대로 전달' : 'Every page is one Markdown file. Read it here, or copy it into your AI as it is.'}
+              {ko ? '문서 한 편이 마크다운 파일 하나예요. 여기서 읽거나, 복사해서 AI에게 그대로 전달해도 돼요.' : 'Every page is one Markdown file. Read it here, or copy it into your AI as it is.'}
             </p>
             <button type="button" className="d-search di-search" onClick={() => openPalette()}>
               <svg viewBox="0 0 16 16" aria-hidden="true">

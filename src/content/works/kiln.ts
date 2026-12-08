@@ -7,19 +7,19 @@ const work: Work = {
   no: '02',
   status: 'live',
   name: { en: 'Kiln', ko: 'Kiln 킬른' },
-  short: { en: 'Rule-based check of AI drafts against your style', ko: 'AI 시안을 내 스타일 규칙으로 점검' },
+  short: { en: 'Rule-based check of AI drafts against your style', ko: 'AI 시안을 내 스타일 규칙으로 점검해요' },
   line: {
     en: 'A workbench that checks AI drafts against your style by fixed rules, not by asking AI again, auto-fixes the safe ones, and sends the rest back to Claude or GPT.',
-    ko: 'AI 시안을 AI 가 아닌 정해진 규칙으로 내 스타일에 대조하고, 안전한 곳은 자동으로 고치고, 나머지는 Claude, GPT 에게 되돌려 보내는 작업대'
+    ko: 'AI 시안을 AI가 아닌 정해진 규칙으로 내 스타일에 대조하고, 안전한 곳은 자동으로 고치고, 나머지는 Claude, GPT에게 되돌려 보내는 작업대예요'
   },
   about: [
     {
       en: 'Kiln is a browser workbench for designers who work with AI. It brings in a draft from an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code, and checks it against your own style guide.',
-      ko: 'AI 와 함께 일하는 디자이너를 위한 브라우저 작업대. 이미지, URL, Figma 프레임, 생성기 결과물(v0 나 Lovable 의 zip), 붙여 넣은 코드로 시안을 가져와 내 스타일 기준과 맞춰 봄.'
+      ko: 'AI와 함께 일하는 디자이너를 위한 브라우저 작업대예요. 이미지, URL, Figma 프레임, 생성기 결과물(v0나 Lovable의 zip), 붙여 넣은 코드로 시안을 가져와 내 스타일 기준과 맞춰 봐요.'
     },
     {
       en: 'Every deviation becomes a numbered pin with a reason. Safe issues are fixed in one click into a new version, and the rest are edited in the Code tab or kept as exceptions with a reason. There is no login, keys stay in the browser, and data stays on the device.',
-      ko: '어긋난 곳마다 이유가 붙은 번호 핀이 생김. 안전한 문제는 버튼 한 번에 새 버전으로 고치고, 나머지는 코드 탭에서 직접 고치거나 이유를 적어 예외로 남김. 로그인 없음, 키는 브라우저에만 저장, 데이터는 기기 안에 보관.'
+      ko: '어긋난 곳마다 이유가 붙은 번호 핀이 생겨요. 안전한 문제는 버튼 한 번에 새 버전으로 고치고, 나머지는 코드 탭에서 직접 고치거나 이유를 적어 예외로 남겨요. 로그인은 필요 없고, 키는 브라우저에만 저장하고, 데이터는 기기 안에 보관해요.'
     }
   ],
   features: [
@@ -27,42 +27,42 @@ const work: Work = {
       title: { en: 'Pins with reasons', ko: '이유가 붙은 핀' },
       body: {
         en: 'Each deviation is a numbered pin, with its reason in a list. The nearest value can be previewed, then applied to one spot or as the same value everywhere.',
-        ko: '어긋난 곳마다 번호 핀과 이유가 목록으로 붙음. 가장 가까운 값을 미리 보고 이 자리에만, 또는 같은 값 전체에 적용.'
+        ko: '어긋난 곳마다 번호 핀과 이유가 목록으로 붙어요. 가장 가까운 값을 미리 보고 이 자리에만, 또는 같은 값 전체에 적용해요.'
       }
     },
     {
       title: { en: 'Fix and compare', ko: '고치고 비교' },
       body: {
         en: 'One button fixes the safe issues into a new version, which can be compared with the original.',
-        ko: '안전한 문제는 버튼 한 번에 새 버전으로 고치고 원본과 비교.'
+        ko: '안전한 문제는 버튼 한 번에 새 버전으로 고치고 원본과 비교해요.'
       }
     },
     {
       title: { en: 'Contrast and color vision', ko: '대비와 색각' },
       body: {
         en: 'Contrast (AA and AAA) is measured from what is drawn, and a color vision view is included. Neither counts toward the score or firing.',
-        ko: '대비(AA, AAA)를 실제로 그려진 화면에서 측정하고 색각 보기도 제공. 둘 다 점수와 굽기 조건에는 들어가지 않음.'
+        ko: '대비(AA, AAA)를 실제로 그려진 화면에서 측정하고 색각 보기도 제공해요. 둘 다 점수와 굽기 조건에는 들어가지 않아요.'
       }
     },
     {
       title: { en: 'Fire and export', ko: '굽기와 내보내기' },
       body: {
         en: 'At a score of 100 with no issues, Fire opens. The code file, style file and score report export as a zip, and the version is locked.',
-        ko: '점수 100에 어긋남 0이 되면 굽기가 열림. 코드 파일, 스타일 파일, 점수 보고서를 zip 으로 내보내고 그 버전은 잠김.'
+        ko: '점수 100에 어긋남 0이 되면 굽기가 열려요. 코드 파일, 스타일 파일, 점수 보고서를 zip으로 내보내고 그 버전은 잠겨요.'
       }
     },
     {
       title: { en: 'Your own style guide', ko: '내 스타일 기준' },
       body: {
         en: 'Dials for color, corners, type and spacing, starting from an image, a DESIGN.md or a reference site. Exports DESIGN.md, tokens.css, tokens.json, a Tailwind v4 theme and a shadcn theme. A site check shows the match rate by color, corners, font size and spacing.',
-        ko: '색, 모서리, 글자, 간격 다이얼. 이미지, DESIGN.md, 참고 사이트에서 시작 가능. DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보냄. 사이트 점검은 색, 모서리, 글자 크기, 간격별 일치율을 보여 줌.'
+        ko: '색, 모서리, 글자, 간격 다이얼이 있어요. 이미지, DESIGN.md, 참고 사이트에서 시작할 수 있어요. DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보내요. 사이트 점검은 색, 모서리, 글자 크기, 간격별 일치율을 보여 줘요.'
       }
     },
     {
-      title: { en: 'Delegate to Claude or GPT', ko: 'Claude, GPT 에 맡기기' },
+      title: { en: 'Delegate to Claude or GPT', ko: 'Claude, GPT에 맡기기' },
       body: {
         en: 'Pick Claude, GPT or both. Each result is checked, fixed automatically and sent back for up to 2 more rounds. Needs a key.',
-        ko: 'Claude, GPT, 둘 다 중에서 선택. 결과마다 점검하고 자동으로 고친 뒤 최대 2회 더 되돌려 보냄. 키 필요.'
+        ko: 'Claude, GPT, 둘 다 중에서 고를 수 있어요. 결과마다 점검하고 자동으로 고친 뒤 최대 2회 더 되돌려 보내요. 키가 필요해요.'
       }
     }
   ],
@@ -91,7 +91,7 @@ const work: Work = {
       title: { en: 'Bring in the draft you already have', ko: '가진 시안 그대로 가져오기' },
       body: {
         en: 'Kiln starts from a draft that already exists, not from a blank page. Bring in an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code. It is drawn right away and saved as the original version. For a Figma frame, give a frame URL with a node-id and a personal access token with File content read access. The token stays in the browser and is only sent to Figma.',
-        ko: 'Kiln 은 빈 화면이 아니라 이미 있는 시안에서 시작. 이미지, URL, Figma 프레임, 생성기 결과물(v0 나 Lovable 의 zip), 붙여 넣은 코드를 가져올 수 있음. 가져오는 즉시 그려지고 원본 버전으로 저장. Figma 프레임은 node-id 가 붙은 프레임 주소와 File content read 권한의 개인 액세스 토큰을 넣으면 되고, 토큰은 브라우저에만 있다가 Figma 로만 전달.'
+        ko: 'Kiln은 빈 화면이 아니라 이미 있는 시안에서 시작해요. 이미지, URL, Figma 프레임, 생성기 결과물(v0나 Lovable의 zip), 붙여 넣은 코드를 가져올 수 있어요. 가져오는 즉시 그려지고 원본 버전으로 저장돼요. Figma 프레임은 node-id가 붙은 프레임 주소와 File content read 권한의 개인 액세스 토큰을 넣으면 되고, 토큰은 브라우저에만 있다가 Figma로만 전달돼요.'
       },
       chips: [
         { en: 'Image', ko: '이미지' },
@@ -122,7 +122,7 @@ const work: Work = {
       title: { en: '33 issues, pinned on the draft', ko: '어긋남 33곳, 시안 위에 핀' },
       body: {
         en: 'The check is a fixed set of rules, not an AI opinion, so the same draft always gets the same result and it runs without a key. Colors outside the style, font sizes off the scale, spacing off the 4 grid, tap targets under 44px, text under 4.5:1 contrast. Each mismatch gets a numbered pin, and the list on the right gives the reason under the same number.',
-        ko: '점검은 AI 의 의견이 아니라 정해진 규칙이라, 같은 시안은 늘 같은 결과이고 키 없이도 돌아감. 스타일 밖의 색, 글자 크기 척도 밖의 값, 4 단위가 아닌 간격, 44px 미만 터치 영역, 대비 4.5:1 미만의 글자. 기준과 다른 곳마다 번호 핀이 붙고, 오른쪽 목록에 같은 번호로 이유 표시.'
+        ko: '점검은 AI의 의견이 아니라 정해진 규칙이라, 같은 시안은 늘 같은 결과가 나오고 키 없이도 돌아가요. 짚어 내는 건 스타일 밖의 색, 글자 크기 척도 밖의 값, 4 단위가 아닌 간격, 44px 미만 터치 영역, 대비 4.5:1 미만의 글자예요. 기준과 다른 곳마다 번호 핀이 붙고, 오른쪽 목록에 같은 번호로 이유가 나와요.'
       },
       chips: [
         { en: 'Score 0', ko: '점수 0' },
@@ -161,7 +161,7 @@ const work: Work = {
       ],
       note: {
         en: 'The yardstick is one style guide per project: five dials (hue, corners, type, spacing, motion), exported as DESIGN.md, tokens.css, tokens.json, a Tailwind v4 theme and a shadcn theme. A site check shows how close a live site is, by color, corners, type size and spacing. Contrast (AA or AAA) is measured from what is drawn and, with the color vision view, does not count toward the score or firing.',
-        ko: '잣대는 프로젝트마다 하나인 스타일 기준. 색상, 모서리, 글자, 간격, 모션 다이얼 다섯으로 정하고 DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보냄. 사이트 점검은 실제 사이트가 얼마나 가까운지 색, 모서리, 글자 크기, 간격별로 보여 줌. 대비(AA, AAA)는 그려진 화면에서 재고, 색각 보기와 함께 점수와 굽기 조건에는 들어가지 않음.'
+        ko: '잣대는 프로젝트마다 하나인 스타일 기준이에요. 색상, 모서리, 글자, 간격, 모션 다이얼 다섯으로 정하고 DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보내요. 사이트 점검은 실제 사이트가 얼마나 가까운지 색, 모서리, 글자 크기, 간격별로 보여 줘요. 대비(AA, AAA)는 그려진 화면에서 재고, 색각 보기와 함께 점수와 굽기 조건에는 들어가지 않아요.'
       }
     },
     {
@@ -169,7 +169,7 @@ const work: Work = {
       title: { en: 'Four ways to fix, one of them is AI', ko: '고치는 길은 넷, AI 는 그중 하나' },
       body: {
         en: 'Open a pin to see the nearest style values, preview each, and apply one to this spot or as the same value everywhere. Auto-fix takes only the safe issues into a new version that sits beside the original. What is left can be edited in the Code tab, kept as an exception with a reason, or handed to AI. Handing off is the only step that uses AI, on your own key: write one line, pick Claude, GPT or both, and set a target score.',
-        ko: '핀을 열면 가장 가까운 스타일 값이 나오고, 하나씩 미리 본 뒤 이 자리에만, 또는 같은 값 전체에 적용. 자동 고침은 안전한 문제만 새 버전으로 만들어 원본 옆에 놓음. 남은 곳은 코드 탭에서 직접 고치거나, 사유를 적어 예외로 두거나, AI 에게 맡길 수 있음. AI 를 쓰는 곳은 맡기기뿐이고 내 키로 돌아감. 한 문장을 적고 Claude, GPT, 둘 다 중에서 고르고 목표 점수를 정함.'
+        ko: '핀을 열면 가장 가까운 스타일 값이 나오고, 하나씩 미리 본 뒤 이 자리에만, 또는 같은 값 전체에 적용해요. 자동 고침은 안전한 문제만 새 버전으로 만들어 원본 옆에 놓아요. 남은 곳은 코드 탭에서 직접 고치거나, 사유를 적어 예외로 두거나, AI에게 맡길 수 있어요. AI를 쓰는 곳은 맡기기뿐이고 내 키로 돌아가요. 한 문장을 적고 Claude, GPT, 둘 다 중에서 고른 다음 목표 점수를 정해요.'
       },
       chips: [
         { en: 'Auto-fix 21 safe issues', ko: '안전한 문제 21개 자동 고침' },
@@ -177,7 +177,7 @@ const work: Work = {
         { en: 'Claude and GPT', ko: 'Claude 와 GPT' },
         { en: 'Up to 2 more rounds', ko: '최대 2회 더' }
       ],
-      note: { en: 'Only handing off a task needs your own key.', ko: '내 키가 필요한 곳은 일 맡기기뿐' },
+      note: { en: 'Only handing off a task needs your own key.', ko: '내 키가 필요한 곳은 일 맡기기뿐이에요' },
       blocks: [
         {
           t: 'shot',
@@ -219,7 +219,7 @@ const work: Work = {
       title: { en: 'Zero issues unlocks firing', ko: '어긋남 0, 굽기 열림' },
       body: {
         en: 'Fix every issue, or keep it as an exception with a reason. At 100 the Fire button turns on, and the code, the style file, and the score report come down as one zip. That version is then locked.',
-        ko: '어긋남을 모두 고치거나 사유를 적어 예외로 정리. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받음. 그 버전은 잠김.'
+        ko: '어긋남을 모두 고치거나 사유를 적어 예외로 정리해요. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받아요. 그 버전은 잠겨요.'
       },
       chips: [
         { en: 'Score 100', ko: '점수 100' },
@@ -240,9 +240,9 @@ const work: Work = {
       title: { en: 'The workbench, one click away', ko: '새 탭에서 작업대 열기' },
       body: {
         en: 'The real app opens in a new tab with no login. Checks, auto-fix, and firing all work without a key.',
-        ko: '실제 앱이 새 탭에서 로그인 없이 열림. 점검, 자동 고침, 굽기는 키 없이 동작.'
+        ko: '실제 앱이 새 탭에서 로그인 없이 열려요. 점검, 자동 고침, 굽기는 키 없이 쓸 수 있어요.'
       },
-      note: { en: 'Keys stay in your browser.', ko: '키는 내 브라우저에만 저장' },
+      note: { en: 'Keys stay in your browser.', ko: '키는 내 브라우저에만 저장돼요' },
       blocks: [
         /* 킬른 앱은 frame-ancestors 'none' 이라 iframe 에 안 실린다. 앱이 이 주소를 허용하면 embed 를 지운다 */
         { t: 'live', url: 'https://app.kiln.brainchild.studio', poster: '/works/kiln/screen.webp', w: 1600, h: 1000, embed: false }
@@ -254,20 +254,20 @@ const work: Work = {
     {
       d: '2026-12-04',
       en: 'Paste a draft, see pins on every mismatch, auto-fix the safe ones',
-      ko: '시안 붙여 넣기, 어긋난 곳마다 핀, 안전한 곳 자동 고침',
+      ko: '시안을 붙여 넣으면 어긋난 곳마다 핀이 생기고, 안전한 곳은 자동으로 고쳐요',
       img: '/works/kiln/screen.webp'
     },
-    { d: '2026-12-04', en: 'Exceptions with reasons, firing to a zip', ko: '사유 있는 예외, zip 으로 굽기' },
-    { d: '2026-12-04', en: 'Claude and GPT lanes on your own keys', ko: '내 키로 돌리는 Claude·GPT 레인' },
-    { d: '2026-12-05', en: 'Dark workbench look applied to every screen', ko: '어두운 작업대 화면으로 전면 교체' },
-    { d: '2026-12-05', en: 'Projects, each with one style guide', ko: '프로젝트마다 스타일 기준 한 벌' },
-    { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어 기본, 한국어 전환' },
-    { d: '2026-12-06', en: 'Style tab: five dials that set the style guide', ko: 'Style 탭, 다이얼 다섯으로 정하는 스타일 기준' },
-    { d: '2026-12-06', en: 'Task list, hand-off, and the fix loop', ko: '작업 목록, 일 맡기기, 되먹임 고침', img: '/works/kiln/task-new.webp' },
-    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D·아이콘은 핀치로 분리, 소개 페이지 공개' },
-    { d: '2026-12-07', en: 'Figma frames come in, and the Figma plugin fixes values in place', ko: 'Figma 프레임 가져오기, Figma 플러그인에서 바로 값 고침' },
-    { d: '2026-12-07', en: 'Steps renamed to Import, Check, Fix and Fire', ko: '단계를 가져오기, 점검, 고치기, 굽기 넷으로' },
-    { d: '2026-12-08', en: 'Main color moves to a bright orange', ko: '주색을 밝은 주황으로' }
+    { d: '2026-12-04', en: 'Exceptions with reasons, firing to a zip', ko: '사유를 적은 예외와 zip으로 굽기를 더했어요' },
+    { d: '2026-12-04', en: 'Claude and GPT lanes on your own keys', ko: '내 키로 돌리는 Claude·GPT 레인을 더했어요' },
+    { d: '2026-12-05', en: 'Dark workbench look applied to every screen', ko: '모든 화면을 어두운 작업대 화면으로 바꿨어요' },
+    { d: '2026-12-05', en: 'Projects, each with one style guide', ko: '프로젝트마다 스타일 기준을 한 벌씩 둬요' },
+    { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어가 기본이고 한국어로 바꿀 수 있어요' },
+    { d: '2026-12-06', en: 'Style tab: five dials that set the style guide', ko: '다이얼 다섯으로 스타일 기준을 정하는 Style 탭을 더했어요' },
+    { d: '2026-12-06', en: 'Task list, hand-off, and the fix loop', ko: '작업 목록, 일 맡기기, 되먹임 고침을 더했어요', img: '/works/kiln/task-new.webp' },
+    { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D와 아이콘은 핀치로 나눴고, 소개 페이지를 공개했어요' },
+    { d: '2026-12-07', en: 'Figma frames come in, and the Figma plugin fixes values in place', ko: 'Figma 프레임을 가져오고, Figma 플러그인에서 바로 값을 고쳐요' },
+    { d: '2026-12-07', en: 'Steps renamed to Import, Check, Fix and Fire', ko: '단계를 가져오기, 점검, 고치기, 굽기 넷으로 바꿨어요' },
+    { d: '2026-12-08', en: 'Main color moves to a bright orange', ko: '주색을 밝은 주황으로 바꿨어요' }
   ]
 };
 

@@ -80,7 +80,7 @@ export default function Home() {
               <h1>
                 <em>AI 작업 스튜디오.</em>
                 <br />
-                설명보다 먼저, 직접 써 보는 곳.
+                설명보다 먼저, 직접 써 보는 곳이에요.
               </h1>
             ) : (
               <h1>
@@ -91,7 +91,7 @@ export default function Home() {
             )}
             <p className="lead">
               {lang === 'ko'
-                ? 'Claude Code, Codex 와 함께 만든 작업을 모아 두는 곳. 하나를 골라 첫 요청부터 완성 화면까지 단계대로 따라가 보기.'
+                ? 'Claude Code, Codex와 함께 만든 작업을 모아 두는 곳이에요. 하나를 골라 첫 요청부터 완성 화면까지 단계대로 따라가 보세요.'
                 : 'Built with Claude Code and Codex, kept here. Pick one and follow its steps, from the first request to the finished screen.'}
             </p>
             <div className="cta">
@@ -143,7 +143,7 @@ export default function Home() {
               <h2 id="band-h">
                 지금까지 작업 {KO[n] ?? n},
                 <br />
-                그중 {KO[live] ?? live}은 바로 열림
+                그중 {KO[live] ?? live}은 바로 열려요
               </h2>
             ) : (
               <h2 id="band-h">
@@ -174,7 +174,7 @@ export default function Home() {
               </div>
               <p className="sub">
                 {lang === 'ko'
-                  ? '작업마다 실제로 쓰는 순서 그대로. 공개된 작업은 마지막 단계에서 실제 화면이 열림.'
+                  ? '작업마다 실제로 쓰는 순서 그대로예요. 공개된 작업은 마지막 단계에서 실제 화면이 열려요.'
                   : 'Each work is laid out in the order it is actually used. The last step of a live one opens the real thing.'}
               </p>
             </div>
@@ -258,7 +258,7 @@ export default function Home() {
                 <h2>{lang === 'ko' ? '살아 있는 토큰' : 'Living tokens'}</h2>
                 <p className="tokens-sub">
                   {lang === 'ko'
-                    ? '다이얼을 돌리면 사이트 전체가 바로 바뀜. 나머지 다이얼은 토큰 패널에.'
+                    ? '다이얼을 돌리면 사이트 전체가 바로 바뀌어요. 나머지 다이얼은 토큰 패널에 있어요.'
                     : 'Turn a dial and the whole site changes at once. Every other dial is in the token panel.'}
                 </p>
                 <Suspense fallback={null}>
@@ -280,7 +280,7 @@ export default function Home() {
                 <h2>{lang === 'ko' ? '작은 도구' : 'Small tools'}</h2>
                 <p className="tools-sub">
                   {lang === 'ko'
-                    ? '작업하다 만든 한 가지 용도의 도구. 따라갈 단계 없이 열어서 바로 쓰기.'
+                    ? '작업하다 만든 한 가지 용도의 도구예요. 따라갈 단계 없이 열어서 바로 쓸 수 있어요.'
                     : 'Single-purpose tools from the same bench. No steps to follow, just open and use.'}
                 </p>
               </div>

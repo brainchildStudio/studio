@@ -14,7 +14,7 @@ const STEPS: { g: string[]; b: L; s: L; tags: L[] }[] = [
   {
     g: ['M5 8h24v14H16l-6 5v-5H5z', 'M11 15h9'],
     b: { en: 'Ask', ko: '요청' },
-    s: { en: 'One screen, one request to an agent', ko: '화면 하나에 요청 하나' },
+    s: { en: 'One screen, one request to an agent', ko: '화면 하나마다 요청 하나를 보내요' },
     tags: [
       { en: 'Design agents', ko: '디자인 에이전트' },
       { en: 'Parallel worktrees', ko: '워크트리 병렬' }
@@ -23,7 +23,7 @@ const STEPS: { g: string[]; b: L; s: L; tags: L[] }[] = [
   {
     g: ['M22 22l7 7M11 15l3 3 5-6'],
     b: { en: 'Check', ko: '점검' },
-    s: { en: 'Rules and captures first, then my own eyes', ko: '규칙 검사와 캡처 먼저, 눈은 그다음' },
+    s: { en: 'Rules and captures first, then my own eyes', ko: '규칙 검사와 캡처를 먼저 하고, 눈으로 보는 건 그다음이에요' },
     tags: [
       { en: '12 lint rules', ko: '규칙 12개' },
       { en: 'Headless captures', ko: '헤드리스 캡처' },
@@ -33,7 +33,7 @@ const STEPS: { g: string[]; b: L; s: L; tags: L[] }[] = [
   {
     g: ['M6 28l3-9L24 4l6 6-15 15z', 'M20 8l6 6'],
     b: { en: 'Refine', ko: '다듬기' },
-    s: { en: 'Fix by hand, or send it back to the agent', ko: '직접 고치거나 에이전트에게 되돌림' },
+    s: { en: 'Fix by hand, or send it back to the agent', ko: '직접 고치거나 에이전트에게 되돌려요' },
     tags: [
       { en: 'Hook after every edit', ko: '편집 직후 훅' },
       { en: 'Auto-fix', ko: '자동 고침' }
@@ -42,7 +42,7 @@ const STEPS: { g: string[]; b: L; s: L; tags: L[] }[] = [
   {
     g: ['M5 9h24v18H5z', 'M5 14h24M13 23l8-6M15 17h6v6'],
     b: { en: 'Ship', ko: '공개' },
-    s: { en: 'Open to try, with a log of what changed', ko: '바로 써 볼 수 있게 열고 기록 남김' },
+    s: { en: 'Open to try, with a log of what changed', ko: '바로 써 볼 수 있게 열고 기록을 남겨요' },
     tags: [
       { en: 'Live link', ko: '실제 주소' },
       { en: 'Decision log', ko: '결정 기록' },
@@ -53,7 +53,7 @@ const STEPS: { g: string[]; b: L; s: L; tags: L[] }[] = [
 
 const KIT: [L, L][] = [
   [{ en: 'Claude Code', ko: 'Claude Code' }, { en: 'Building, hooks, skills', ko: '만들기, 훅, 스킬' }],
-  [{ en: 'Codex', ko: 'Codex' }, { en: 'Building, alongside Claude', ko: '만들기, Claude 와 나란히' }],
+  [{ en: 'Codex', ko: 'Codex' }, { en: 'Building, alongside Claude', ko: '만들기, Claude와 나란히' }],
   [{ en: 'MCP', ko: 'MCP' }, { en: 'Rules and tokens for agents', ko: '에이전트가 찾아보는 규칙과 토큰' }],
   [{ en: 'Figma', ko: 'Figma' }, { en: 'Tokens as variables, both ways', ko: '토큰과 변수 양방향' }],
   [{ en: 'Blender', ko: 'Blender' }, { en: '3D builds and renders', ko: '3D 제작과 렌더' }],
@@ -82,10 +82,10 @@ export default function About() {
               <h1>
                 <em>BrainChild.</em>
                 <br />
-                {lang === 'ko' ? 'AI 와 함께 만드는 디자인 도구.' : 'Design tools, made with AI.'}
+                {lang === 'ko' ? 'AI와 함께 만드는 디자인 도구예요.' : 'Design tools, made with AI.'}
               </h1>
               <p className="lead">
-                {lang === 'ko' ? 'AI 와 함께 만든 도구를 모아 두는 곳.' : 'I build tools with AI and keep them here.'}
+                {lang === 'ko' ? 'AI와 함께 만든 도구를 모아 두는 곳이에요.' : 'I build tools with AI and keep them here.'}
               </p>
             </div>
             <div className="bench">
@@ -123,7 +123,7 @@ export default function About() {
                   {lang === 'ko' ? '다듬기, 공개' : 'refine, ship.'}
                 </h2>
                 <p className="sub">
-                  {lang === 'ko' ? '작업마다 같은 네 단계.' : 'Every work goes through the same four steps.'}
+                  {lang === 'ko' ? '작업마다 같은 네 단계예요.' : 'Every work goes through the same four steps.'}
                 </p>
               </div>
               <div>
@@ -148,7 +148,7 @@ export default function About() {
                   ))}
                   <li className="loop">
                     <i aria-hidden="true" />
-                    <span>{lang === 'ko' ? '어긋난 곳은 다시 점검으로' : "What's off goes back to Check"}</span>
+                    <span>{lang === 'ko' ? '어긋난 곳은 다시 점검으로 돌아가요' : "What's off goes back to Check"}</span>
                   </li>
                 </ol>
                 <div className="kit">
@@ -210,7 +210,7 @@ export default function About() {
               <CopyButton
                 className="btn btn-solid"
                 text={MAIL}
-                onCopied={() => setSay(lang === 'ko' ? '메일 주소 복사 완료' : 'Email address copied')}
+                onCopied={() => setSay(lang === 'ko' ? '메일 주소를 복사했어요' : 'Email address copied')}
               />
               <a className="btn btn-line" href={'mailto:' + MAIL}>
                 {lang === 'ko' ? '메일 쓰기' : 'Write an email'}

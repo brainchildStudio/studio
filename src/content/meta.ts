@@ -3,24 +3,24 @@ import type { L } from './types.ts';
 
 export const HOME_DESC: L = {
   en: 'An AI work studio. Skip the pitch, try the work.',
-  ko: 'AI 작업 스튜디오. 설명보다 먼저 직접 써 보는 곳.'
+  ko: 'AI 작업 스튜디오예요. 설명보다 먼저 직접 써 보는 곳이에요.'
 };
 export const LOG_META = {
   title: { en: 'Work log', ko: '작업 로그' },
-  desc: { en: 'One line each time a work changes. Newest on top.', ko: '작업이 바뀔 때마다 한 줄씩. 최신 기록이 맨 위.' }
+  desc: { en: 'One line each time a work changes. Newest on top.', ko: '작업이 바뀔 때마다 한 줄씩 남겨요. 최신 기록이 맨 위에 있어요.' }
 } satisfies Record<string, L>;
 export const ABOUT_META = {
   title: { en: 'About', ko: '소개' },
-  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild. AI 와 함께 만드는 디자인 도구.' }
+  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild예요. AI와 함께 만드는 디자인 도구예요.' }
 } satisfies Record<string, L>;
 export const DOCS_META = {
   title: { en: 'Docs', ko: 'Docs' },
   desc: {
     en: 'Overview, install and use pages for every work, plus tools, skills and recipes. Every page is plain Markdown.',
-    ko: '작업별 개요·설치·쓰는 법과 도구, 스킬, 레시피. 문서마다 마크다운 원본 제공.'
+    ko: '작업별 개요, 설치, 쓰는 법과 도구, 스킬, 레시피를 담았어요. 문서마다 마크다운 원본을 볼 수 있어요.'
   }
 } satisfies Record<string, L>;
 export const NOT_FOUND_META = {
   title: { en: 'Page not found', ko: '없는 주소' },
-  desc: { en: 'This address does not exist on BrainChild Studio.', ko: 'BrainChild Studio 에 없는 주소.' }
+  desc: { en: 'This address does not exist on BrainChild Studio.', ko: 'BrainChild Studio에 없는 주소예요.' }
 } satisfies Record<string, L>;

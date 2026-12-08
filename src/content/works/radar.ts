@@ -7,19 +7,19 @@ const work: Work = {
   no: '06',
   status: 'live',
   name: { en: 'Tech Radar', ko: '테크 레이더' },
-  short: { en: 'A feed Claude picks for one reader profile', ko: '독자 한 명 기준으로 AI 가 고른 매일의 써 볼 것' },
+  short: { en: 'A feed Claude picks for one reader profile', ko: '독자 한 명 기준으로 AI가 매일 고른 써 볼 것이에요' },
   line: {
     en: 'A public feed where Claude reads the day\'s summaries of 17 YouTube channels and Hacker News through one fixed reader profile, keeps at most 5 things to try this week, and publishes only after a leak check.',
-    ko: '유튜브 채널 17곳과 Hacker News 의 하루치 요약을 Claude 가 독자 프로필 하나로 읽고, 이번 주 안에 써 볼 것을 최대 5건만 골라 유출 검사 뒤에 싣는 공개 피드'
+    ko: '유튜브 채널 17곳과 Hacker News의 하루치 요약을 Claude가 독자 프로필 하나로 읽고, 이번 주 안에 써 볼 것을 최대 5건만 골라 유출 검사 뒤에 싣는 공개 피드예요'
   },
   about: [
     {
       en: 'A public feed of what a builder can try within the week. Every day it collects videos from YouTube channels (the last 3 days, with transcripts for new ones) and posts from Hacker News.',
-      ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드. 매일 YouTube 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모음.'
+      ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드예요. 매일 YouTube 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모아요.'
     },
     {
       en: 'A haiku model summarizes each item. A Claude Code skill, run through claude -p with a fixed reader profile, picks at most 5 a day. If the leak guard passes, the feed is committed, pushed and deployed to Vercel automatically. Collection runs from a scheduled computer, not a server.',
-      ko: '항목마다 haiku 모델이 요약. 독자 프로필을 고정하고 claude -p 로 도는 Claude Code 스킬이 하루 최대 5개를 고름. 유출 검사를 통과하면 자동으로 커밋, 푸시하고 Vercel 로 배포. 수집은 서버가 아니라 예약된 컴퓨터에서 실행.'
+      ko: '항목마다 haiku 모델이 요약해요. 독자 프로필을 고정하고 claude -p로 도는 Claude Code 스킬이 하루 최대 5개를 골라요. 유출 검사를 통과하면 자동으로 커밋, 푸시하고 Vercel로 배포해요. 수집은 서버가 아니라 예약된 컴퓨터에서 실행해요.'
     }
   ],
   features: [
@@ -27,42 +27,42 @@ const work: Work = {
       title: { en: 'What gets picked', ko: '고르는 기준' },
       body: {
         en: 'Skips general news, funding and hiring news, unfounded rankings, promo posts, company-internal items and stacks far from the reader.',
-        ko: '일반 뉴스, 투자와 채용 소식, 근거 없는 순위, 홍보글, 회사 내부 사안, 독자와 먼 스택은 거름.'
+        ko: '일반 뉴스, 투자와 채용 소식, 근거 없는 순위, 홍보글, 회사 내부 사안, 독자와 먼 스택은 걸러요.'
       }
     },
     {
       title: { en: 'Card labels', ko: '카드 표시' },
       body: {
         en: 'Effort (small, medium, large), key needed, video claim or post claim, and 1 to 3 of 9 topic tags.',
-        ko: '노력(작음, 보통, 큼), 키 필요 여부, 영상 주장인지 글 주장인지, 주제 태그 9개 중 1~3개.'
+        ko: '노력(작음, 보통, 큼), 키 필요 여부, 영상 주장인지 글 주장인지, 주제 태그 9개 중 1~3개를 달아요.'
       }
     },
     {
       title: { en: 'Leak guard', ko: '유출 검사' },
       body: {
         en: 'Blocks publishing if it finds app or repo names, mail, accounts or paths.',
-        ko: '앱이나 레포 이름, 메일, 계정, 경로가 보이면 발행을 막음.'
+        ko: '앱이나 레포 이름, 메일, 계정, 경로가 보이면 발행을 막아요.'
       }
     },
     {
       title: { en: 'Three screens', ko: '화면 셋' },
       body: {
         en: 'This issue, Past issues and About.',
-        ko: '이번 호, 지난 호, 소개.'
+        ko: '이번 호, 지난 호, 소개 화면이 있어요.'
       }
     },
     {
       title: { en: 'RSS in two languages', ko: '언어별 RSS' },
       body: {
         en: 'Korean and English RSS feeds, one address each, with no login.',
-        ko: '한국어, 영어 RSS 피드를 주소 하나씩 발행. 로그인 없음.'
+        ko: '한국어, 영어 RSS 피드를 주소 하나씩 발행해요. 로그인은 필요 없어요.'
       }
     },
     {
       title: { en: 'No source text', ko: '원문은 싣지 않음' },
       body: {
         en: 'Only a 2 to 3 line summary and a link are published, never transcripts or body text.',
-        ko: '자막이나 본문은 싣지 않고 2~3줄 요약과 링크만 발행.'
+        ko: '자막이나 본문은 싣지 않고 2~3줄 요약과 링크만 발행해요.'
       }
     }
   ],
@@ -94,7 +94,7 @@ const work: Work = {
   ],
   linkNote: {
     en: 'Open to everyone, no login. Korean and English, with an RSS feed for each.',
-    ko: '누구나 로그인 없이 열람. 한국어·영어, RSS 는 언어별로 하나씩'
+    ko: '누구나 로그인 없이 볼 수 있어요. 한국어·영어이고, RSS는 언어별로 하나씩 있어요'
   },
   detail: {
     jump: { en: 'See how it runs ↓', ko: '실행 순서 보기 ↓' }
@@ -124,7 +124,7 @@ const work: Work = {
       title: { en: 'Sources in one list, once a day', ko: '소스 목록 하나, 하루 한 번 수집' },
       body: {
         en: 'No AI is involved here. At 08:00 a script reads a single sources list: 17 YouTube channels, taking only videos from the last 3 days, and Hacker News searches for Claude, Anthropic, LLM, AI agent, MCP and Codex from the last 24 hours. Subtitles are fetched for new videos only, and anything already seen is filtered out.',
-        ko: '여기에는 AI 가 없음. 매일 08:00 에 스크립트가 소스 목록 하나를 읽음. 유튜브 채널 17곳은 최근 3일 안에 올라온 영상만, Hacker News 는 Claude, Anthropic, LLM, AI agent, MCP, Codex 검색어로 최근 24시간 글을 가져옴. 자막은 새 영상만 받고, 이미 본 항목은 걸러 냄.'
+        ko: '여기에는 AI가 없어요. 매일 08:00에 스크립트가 소스 목록 하나를 읽어요. 유튜브 채널 17곳은 최근 3일 안에 올라온 영상만, Hacker News는 Claude, Anthropic, LLM, AI agent, MCP, Codex 검색어로 최근 24시간 글을 가져와요. 자막은 새 영상만 받고, 이미 본 항목은 걸러 내요.'
       },
       chips: [
         { en: '17 YouTube channels', ko: '유튜브 채널 17곳' },
@@ -138,7 +138,7 @@ const work: Work = {
       title: { en: 'A small model reads the long text once', ko: '긴 글은 작은 모델이 한 번만 읽기' },
       body: {
         en: 'Each item is summarized once by a haiku model, with transcripts capped at 12,000 characters, and the result is cached. The picking step then reads only these summaries, never full transcripts. Transcripts and article text are not published either, only a short summary and a link to the original.',
-        ko: '항목마다 haiku 모델이 한 번만 요약하고 결과를 저장. 자막은 12,000자까지만 읽음. 고르기 단계는 자막 전문이 아니라 이 요약만 읽음. 발행에도 자막과 본문은 싣지 않고, 두세 줄 요약과 원문 링크만 남김.'
+        ko: '항목마다 haiku 모델이 한 번만 요약하고 결과를 저장해요. 자막은 12,000자까지만 읽어요. 고르기 단계는 자막 전문이 아니라 이 요약만 읽어요. 발행할 때도 자막과 본문은 싣지 않고, 두세 줄 요약과 원문 링크만 남겨요.'
       },
       chips: [
         { en: 'haiku', ko: 'haiku' },
@@ -151,7 +151,7 @@ const work: Work = {
       title: { en: 'One reader profile does the choosing', ko: '독자 프로필 하나가 고르는 기준' },
       body: {
         en: 'This is where AI is used. A Claude Code skill, started with claude -p, holds one fixed reader profile: a designer or solo builder who makes screens and small services with an AI coding agent. It keeps what can be tried by hand this week and described in one sentence, up to 5 a day in order of importance, and counts the rest under "Skipped". Its writing rules also ban hype words and figures that are not in the source.',
-        ko: 'AI 를 쓰는 곳은 여기. claude -p 로 시작하는 Claude Code 스킬이 독자 프로필 하나를 고정해 쥠. AI 코딩 에이전트로 화면과 작은 서비스를 만드는 디자이너와 1인 빌더. 이번 주 안에 손으로 해 볼 수 있고 한 문장으로 말할 수 있는 것을 하루 최대 5건, 중요한 순서로 남기고 나머지는 「넘긴 것」으로 개수만 셈. 과장하는 말과 출처에 없는 수치는 쓰지 못하게 규칙으로 막아 둠.'
+        ko: 'AI를 쓰는 곳은 여기예요. claude -p로 시작하는 Claude Code 스킬이 독자 프로필 하나를 고정해 쥐고 있어요. 독자는 AI 코딩 에이전트로 화면과 작은 서비스를 만드는 디자이너와 1인 빌더예요. 이번 주 안에 손으로 해 볼 수 있고 한 문장으로 말할 수 있는 것을 하루 최대 5건, 중요한 순서로 남기고 나머지는 「넘긴 것」으로 개수만 세요. 과장하는 말과 출처에 없는 수치는 쓰지 못하게 규칙으로 막아 두었어요.'
       },
       chips: [
         { en: 'To try, up to 5', ko: '써 볼 것 최대 5건' },
@@ -174,10 +174,10 @@ const work: Work = {
     },
     {
       tab: { en: 'Cards', ko: '카드' },
-      title: { en: 'Each pick says what it is and how hard', ko: '카드마다 쓰임과 부담을 표시' },
+      title: { en: 'Each pick says what it is and how hard', ko: '카드마다 쓰임과 부담을 보여 줘요' },
       body: {
         en: 'Each card has a one-line use ("where to use it"), an effort level of small, medium or large, and 1 to 3 of 9 topic tags. If a key, a server or a login is needed first, the card says key needed and its effort is set to large. When a feature in a video or post could not be confirmed in official docs or release notes, a video claim or post claim label is added. The picker decides all of these.',
-        ko: '카드마다 「어디에 쓰나」 한 줄, 노력(작음, 보통, 큼), 주제 태그 9개 중 1~3개가 붙음. 키, 서버, 로그인이 먼저 필요하면 「키 필요」가 붙고 노력은 큼. 영상이나 글이 말하는 기능을 공식 문서나 릴리스 노트로 확인하지 못했으면 「영상 주장」 또는 「글 주장」이 붙음. 모두 고르는 쪽이 판단해서 달음.'
+        ko: '카드마다 「어디에 쓰나」 한 줄, 노력(작음, 보통, 큼), 주제 태그 9개 중 1~3개가 붙어요. 키, 서버, 로그인이 먼저 필요하면 「키 필요」가 붙고 노력은 큼이에요. 영상이나 글이 말하는 기능을 공식 문서나 릴리스 노트로 확인하지 못했으면 「영상 주장」 또는 「글 주장」이 붙어요. 모두 고르는 쪽이 판단해서 달아요.'
       },
       chips: [
         { en: 'Effort', ko: '노력' },
@@ -199,16 +199,16 @@ const work: Work = {
     },
     {
       tab: { en: 'Publish', ko: '발행' },
-      title: { en: 'A script checks, then publishes by itself', ko: '스크립트가 검사하고 통과하면 자동 발행' },
+      title: { en: 'A script checks, then publishes by itself', ko: '스크립트가 검사하고, 통과하면 자동으로 발행해요' },
       body: {
         en: 'Publishing is a plain script, not AI. It checks the day\'s JSON against a banned-word list kept outside the repo, plus file paths, email addresses, first-person wording and em-dashes. Only a day that passes is committed to the site repo and deployed to Vercel, and a day that fails is held back. Each day stays in Past issues.',
-        ko: '발행은 AI 가 아니라 평범한 스크립트. 그날의 JSON 을 레포 밖에 둔 금지어 목록, 파일 경로, 메일 주소, 1인칭 표현, 긴 줄표와 대조. 통과한 날만 사이트 레포에 커밋하고 Vercel 로 배포하며, 걸리면 그날은 올리지 않음. 올라간 호는 「지난 호」에 쌓임.'
+        ko: '발행은 AI가 아니라 평범한 스크립트가 해요. 그날의 JSON을 레포 밖에 둔 금지어 목록, 파일 경로, 메일 주소, 1인칭 표현, 긴 줄표와 대조해요. 통과한 날만 사이트 레포에 커밋하고 Vercel로 배포하며, 걸리면 그날은 올리지 않아요. 올라간 호는 「지난 호」에 쌓여요.'
       },
       chips: [
         { en: 'Leak check', ko: '유출 검사' },
         { en: 'Auto deploy', ko: '자동 배포' }
       ],
-      note: { en: 'Each language has its own feed address.', ko: '언어마다 RSS 주소가 따로 있음' },
+      note: { en: 'Each language has its own feed address.', ko: '언어마다 RSS 주소가 따로 있어요' },
       blocks: [
         { t: 'flow', at: 3, out: 'radar.brainchild.studio' },
         {
@@ -240,7 +240,7 @@ const work: Work = {
       title: { en: 'Open this issue', ko: '이번 호 열기' },
       body: {
         en: 'Three screens: this issue, past issues at /archive, and an about page at /about that lays out how items are picked. Open it here or in a new tab.',
-        ko: '화면은 셋. 이번 호, /archive 의 지난 호, 고르는 기준을 밝힌 /about 소개. 여기서 바로 열거나 새 탭에서 열기.'
+        ko: '화면은 셋이에요. 이번 호, /archive의 지난 호, 고르는 기준을 밝힌 /about 소개예요. 여기서 바로 열거나 새 탭에서 열 수 있어요.'
       },
       blocks: [
         { t: 'live', url: 'https://radar.brainchild.studio', poster: '/works/radar/live.webp', w: 1440, h: 900 }
@@ -248,12 +248,12 @@ const work: Work = {
     }
   ],
   log: [
-    { d: '2026-11-21', en: 'First version: feed collector and a picking skill', ko: '첫 판, 피드 수집기와 고르기 스킬' },
-    { d: '2026-11-21', en: 'Runs every morning at 8', ko: '매일 아침 8시 자동 실행' },
-    { d: '2026-11-21', en: 'Summary step on a small model, picker reads only summaries', ko: '작은 모델 요약 단계, 고르기는 요약만' },
-    { d: '2026-12-06', en: 'Still running: a digest for every morning it was on', ko: '여전히 매일 다이제스트 생성 중' },
-    { d: '2026-12-07', en: 'Opens as a public feed, radar.brainchild.studio', ko: '공개 피드로 열림, radar.brainchild.studio' },
-    { d: '2026-12-08', en: 'Engine for collecting, summarizing and publishing moved into the public repo', ko: '수집, 요약, 발행 엔진을 공개 레포로 옮김' }
+    { d: '2026-11-21', en: 'First version: feed collector and a picking skill', ko: '첫 판을 만들었어요. 피드 수집기와 고르기 스킬이 들어 있어요' },
+    { d: '2026-11-21', en: 'Runs every morning at 8', ko: '매일 아침 8시에 자동으로 실행해요' },
+    { d: '2026-11-21', en: 'Summary step on a small model, picker reads only summaries', ko: '작은 모델이 요약하는 단계를 넣었고, 고르기는 요약만 읽어요' },
+    { d: '2026-12-06', en: 'Still running: a digest for every morning it was on', ko: '여전히 매일 다이제스트를 만들고 있어요' },
+    { d: '2026-12-07', en: 'Opens as a public feed, radar.brainchild.studio', ko: '공개 피드로 열었어요, radar.brainchild.studio' },
+    { d: '2026-12-08', en: 'Engine for collecting, summarizing and publishing moved into the public repo', ko: '수집, 요약, 발행 엔진을 공개 레포로 옮겼어요' }
   ]
 };
 

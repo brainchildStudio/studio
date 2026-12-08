@@ -2,23 +2,23 @@
 title: type-to-make 설치
 nav: 설치
 section: type-to-make
-summary: 브라우저에서 열기. 도구 세 개의 설치 명령
+summary: 브라우저에서 열고, 도구 세 개의 설치 명령을 알려 줘요
 order: 72
 ---
 
 ## 준비물
 
-- Node.js. npm 줄(Codex, Gemini CLI)에 먼저 필요
+- Node.js가 필요해요. npm 줄(Codex, Gemini CLI)을 쓰려면 먼저 설치하세요
 
 ## 브라우저에서 열기
 
-설치할 것 없음. 브라우저에서 바로 열림.
+설치할 것이 없어요. 브라우저에서 바로 열려요.
 
 - [type-to-make.brainchild.studio](https://type-to-make.brainchild.studio)
 
 ## 설치하기
 
-사이트가 안내하는 세 도구의 설치 명령. 터미널에 붙여 넣기.
+사이트가 안내하는 세 도구의 설치 명령이에요. 터미널에 붙여 넣으세요.
 
 **Claude Code**
 

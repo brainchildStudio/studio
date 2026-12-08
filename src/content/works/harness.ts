@@ -7,16 +7,16 @@ const work: Work = {
   no: '01',
   status: 'live',
   name: { en: 'AI Design Harness', ko: 'AI 디자인 하네스' },
-  short: { en: 'A checker that holds AI to your design rules', ko: 'AI 가 만든 화면을 규칙으로 잡는 검사기' },
-  line: { en: 'One rule file builds the checker, the AI\'s instructions and the docs, and a hook hands violations back to the AI right after each edit.', ko: '규칙 파일 하나가 검사기와 AI 안내문과 문서를 만들고, 훅이 편집 직후 위반을 AI 에게 되돌려 주는 하네스' },
+  short: { en: 'A checker that holds AI to your design rules', ko: 'AI가 만든 화면을 규칙으로 잡아내는 검사기예요' },
+  line: { en: 'One rule file builds the checker, the AI\'s instructions and the docs, and a hook hands violations back to the AI right after each edit.', ko: '규칙 파일 하나가 검사기와 AI 안내문과 문서를 만들고, 훅이 편집 직후 위반을 AI에게 되돌려 주는 하네스예요' },
   about: [
     {
       en: 'A system, not people, keeps the design rules, and AI builds screens inside them. Tokens are written once as JSON in two layers, raw and then semantic, and turned into CSS variables for light and dark.',
-      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI 도 그 안에서 화면을 만들게 하는 하네스. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 밝은 테마와 어두운 테마의 CSS 변수로 바꿈.'
+      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 하는 하네스예요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 밝은 테마와 어두운 테마의 CSS 변수로 바꿔요.'
     },
     {
       en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code skill and a hook run the same check when a file is edited.',
-      ko: '위젯 39개와 컴포넌트 데모 75개를 모은 갤러리 포함. 검사기 ds-lint 가 규칙 위반을 찾고 --fix 로 고치며 Node 와 브라우저 양쪽에서 동작. Claude Code 스킬과 훅이 파일을 고칠 때 같은 검사를 실행.'
+      ko: '위젯 39개와 컴포넌트 데모 75개를 모은 갤러리도 있어요. 검사기 ds-lint가 규칙 위반을 찾고 --fix로 고치며, Node와 브라우저 양쪽에서 동작해요. Claude Code 스킬과 훅이 파일을 고칠 때 같은 검사를 실행해요.'
     }
   ],
   features: [
@@ -24,35 +24,35 @@ const work: Work = {
       title: { en: 'Live tokens', ko: '살아 있는 토큰' },
       body: {
         en: 'Dials for brand hue, neutral temperature, font pair, radius, density, motion and light or dark change the whole gallery at once. Two theme presets are included.',
-        ko: '브랜드 색상, 중립색 온도, 글꼴 짝, 모서리, 밀도, 모션, 밝기 다이얼이 갤러리 전체에 한꺼번에 반영. 테마 프리셋 둘 포함.'
+        ko: '브랜드 색상, 중립색 온도, 글꼴 짝, 모서리, 밀도, 모션, 밝기 다이얼이 갤러리 전체에 한꺼번에 반영돼요. 테마 프리셋도 둘 있어요.'
       }
     },
     {
       title: { en: 'Inspect mode', ko: '점검 모드' },
       body: {
         en: 'Shows the token chain behind any element. Contrast is corrected automatically.',
-        ko: '요소 뒤에 이어진 토큰 연결을 보여 줌. 대비는 자동 보정.'
+        ko: '요소 뒤에 이어진 토큰 연결을 보여 줘요. 대비는 자동으로 보정해요.'
       }
     },
     {
       title: { en: 'Rules and ds-lint', ko: '규칙과 ds-lint' },
       body: {
         en: '12 rules, 11 of them active per app. ds-lint reports violations and can fix them with --fix.',
-        ko: '규칙 12개, 앱마다 11개 적용. ds-lint 가 위반을 알리고 --fix 로 고침.'
+        ko: '규칙은 12개이고, 앱마다 11개를 적용해요. ds-lint가 위반을 알리고 --fix로 고쳐요.'
       }
     },
     {
       title: { en: 'Exports', ko: '내보내기' },
       body: {
         en: 'tokens.css, tokens.json (DTCG) and DESIGN.md.',
-        ko: 'tokens.css, tokens.json(DTCG), DESIGN.md.'
+        ko: 'tokens.css, tokens.json(DTCG), DESIGN.md로 내보내요.'
       }
     },
     {
       title: { en: 'Downloads and Figma', ko: '내려받기와 Figma' },
       body: {
         en: 'A starter zip and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
-        ko: '스타터 zip, 위젯별 shadcn registry 설치 명령. 토큰을 Figma 변수로 보내고 가져올 수 있음. 에이전트용 llms.txt 포함.'
+        ko: '스타터 zip과 위젯별 shadcn registry 설치 명령이 있어요. 토큰을 Figma 변수로 보내고 가져올 수 있어요. 에이전트용 llms.txt도 들어 있어요.'
       }
     }
   ],
@@ -83,7 +83,7 @@ const work: Work = {
   ],
   detail: {
     phoneFrame: true,
-    trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱. 규칙 12개로 코드 검사, 다이얼 하나로 스타일, 위젯 39개와 컴포넌트 75개 둘러보기.' }
+    trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱이에요. 규칙 12개로 코드를 검사하고, 다이얼 하나로 스타일을 정하고, 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.' }
   },
   steps: [
     {
@@ -91,7 +91,7 @@ const work: Work = {
       title: { en: 'One source for every rule', ko: '규칙 정본 한 곳' },
       body: {
         en: 'Twelve rules live in one file, rules.ts. The checker, the DESIGN.md that people read and the llms.txt that AI reads are all built from it, so they can never drift apart. AI does not judge the design here. The rules do.',
-        ko: '규칙 열두 개가 rules.ts 파일 하나에 있음. 검사기, 사람이 읽는 DESIGN.md, AI 가 읽는 llms.txt 가 모두 이 파일에서 만들어져서 서로 어긋날 수 없음. 여기서 디자인을 판단하는 것은 AI 가 아니라 규칙.'
+        ko: '규칙 열두 개가 rules.ts 파일 하나에 있어요. 검사기, 사람이 읽는 DESIGN.md, AI가 읽는 llms.txt가 모두 이 파일에서 만들어져서 서로 어긋날 수 없어요. 여기서 디자인을 판단하는 건 AI가 아니라 규칙이에요.'
       },
       chips: [
         { en: '12 rules', ko: '규칙 12개' },
@@ -125,7 +125,7 @@ const work: Work = {
       title: { en: 'A screen that breaks them on purpose', ko: '일부러 규칙을 어긴 화면' },
       body: {
         en: 'ds-lint parses the code into a syntax tree with oxc-parser, so it reads real values, not text patterns. On a transfer confirmation screen with hard-coded colors, off-scale spacing and low contrast it finds 42 violations and pins each one.',
-        ko: 'ds-lint 는 코드를 oxc-parser 로 문법 트리로 읽어서, 글자 패턴이 아니라 실제 값을 검사. 색을 직접 적고 간격과 대비를 어긴 송금 확인 화면에서 위반 42건을 찾아 번호 핀으로 표시.'
+        ko: 'ds-lint는 코드를 oxc-parser로 문법 트리로 읽어서, 글자 패턴이 아니라 실제 값을 검사해요. 색을 직접 적고 간격과 대비를 어긴 송금 확인 화면에서 위반 42건을 찾아 번호 핀으로 표시해요.'
       },
       chips: [
         { en: 'color/token-only 13', ko: 'color/token-only 13' },
@@ -153,7 +153,7 @@ const work: Work = {
       title: { en: '28 fixed with no one deciding', ko: '판단 없이 고쳐지는 28건' },
       body: {
         en: 'ds-lint --fix rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.',
-        ko: 'ds-lint --fix 가 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고침. 판단이 필요한 14건이 남음.'
+        ko: 'ds-lint --fix가 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 판단이 필요한 14건이 남아요.'
       },
       chips: [
         { en: '42 → 14', ko: '42 → 14' }
@@ -173,7 +173,7 @@ const work: Work = {
       title: { en: 'The last 14, by hand', ko: '남은 14건은 손으로' },
       body: {
         en: 'Contrast, labels, and tap targets get fixed by hand until the count reaches 0. When AI writes the screen, the same loop runs on its own: a Claude Code hook checks the file right after every edit and hands the violations back to the AI.',
-        ko: '대비, 이름표, 누르는 영역은 직접 고쳐 0건. AI 가 화면을 쓸 때는 같은 순환이 저절로 돎. Claude Code 훅이 편집 직후마다 그 파일을 검사해 위반을 AI 에게 되돌려 줌.'
+        ko: '대비, 이름표, 누르는 영역은 직접 고쳐서 0건이 돼요. AI가 화면을 쓸 때는 같은 순환이 저절로 돌아요. Claude Code 훅이 편집 직후마다 그 파일을 검사해서 위반을 AI에게 되돌려 줘요.'
       },
       chips: [
         { en: '14 → 0', ko: '14 → 0' }
@@ -193,7 +193,7 @@ const work: Work = {
       title: { en: 'Rules, hook and checker in one zip', ko: '규칙, 훅, 검사기를 한 묶음으로' },
       body: {
         en: 'The starter has 10 files. DESIGN.md and llms.txt for the AI to read, a CLAUDE.md snippet and a settings snippet, a hook that checks each edited file, a skill that reads the rules before building a screen and checks it afterward, the ds-lint checker that needs only Node, and the base tokens. An MCP server answers rule, component and token questions, and a pull-request action runs the same check.',
-        ko: '스타터는 파일 10개. AI 가 읽는 DESIGN.md 와 llms.txt, CLAUDE.md 문구와 설정 조각, 고친 파일마다 검사하는 훅, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하게 하는 스킬, Node 만 있으면 도는 검사기 ds-lint, 기본 토큰. MCP 서버가 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR 에서는 액션이 같은 검사를 실행.'
+        ko: '스타터는 파일 10개예요. AI가 읽는 DESIGN.md와 llms.txt, CLAUDE.md 문구와 설정 조각, 고친 파일마다 검사하는 훅, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하게 하는 스킬, Node만 있으면 도는 검사기 ds-lint, 기본 토큰이 들어 있어요. MCP 서버는 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR에서는 액션이 같은 검사를 실행해요.'
       },
       chips: [
         { en: '10 files', ko: '파일 10개' },
@@ -216,7 +216,7 @@ const work: Work = {
       title: { en: 'Set the style with dials', ko: '다이얼로 스타일 정하기' },
       body: {
         en: 'Brand hue, corners, number size, font, neutral temperature, surface, density and motion are dials. Tokens are written once in two layers, raw values then meaning values, and a dial change flows through them into every widget. Text color that falls under 4.5:1 against its background is corrected automatically.',
-        ko: '브랜드 색, 모서리, 숫자 크기, 글꼴, 중립색 온도, 면의 결, 밀도, 모션이 다이얼. 토큰은 원시 값과 의미 값 두 층으로 한 번만 적고, 다이얼을 돌리면 그 층을 따라 모든 위젯에 반영. 배경과의 대비가 4.5:1 에 못 미치는 글자 색은 자동으로 고쳐짐.'
+        ko: '브랜드 색, 모서리, 숫자 크기, 글꼴, 중립색 온도, 면의 결, 밀도, 모션이 다이얼이에요. 토큰은 원시 값과 의미 값 두 층으로 한 번만 적고, 다이얼을 돌리면 그 층을 따라 모든 위젯에 반영돼요. 배경과의 대비가 4.5:1에 못 미치는 글자 색은 자동으로 고쳐져요.'
       },
       chips: [
         { en: 'Light and dark', ko: '밝게, 어둡게' },
@@ -237,7 +237,7 @@ const work: Work = {
       title: { en: 'See the token chain behind a widget', ko: '위젯 뒤의 토큰 연결 보기' },
       body: {
         en: 'Every widget lists the tokens it uses and the chain behind each one, such as widget.surface to surface.raised to neutral.950. Next to it, a Check tab scores that widget against all 12 rules. 39 widgets and 75 components are browsable.',
-        ko: '위젯마다 쓰는 토큰과 그 뒤로 이어진 연결이 보임. widget.surface 에서 surface.raised, neutral.950 으로 이어지는 식. 옆의 검사 탭은 그 위젯을 규칙 12개로 채점. 위젯 39개와 컴포넌트 75개를 둘러볼 수 있음.'
+        ko: '위젯마다 쓰는 토큰과 그 뒤로 이어진 연결이 보여요. widget.surface에서 surface.raised, neutral.950으로 이어지는 식이에요. 옆의 검사 탭은 그 위젯을 규칙 12개로 채점해요. 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.'
       },
       chips: [
         { en: '39 widgets', ko: '위젯 39' },
@@ -256,10 +256,10 @@ const work: Work = {
     },
     {
       tab: { en: 'Export', ko: '내보내기' },
-      title: { en: 'Tokens out to CSS, JSON, DESIGN.md and Figma', ko: '토큰을 파일과 Figma 로' },
+      title: { en: 'Tokens out to CSS, JSON, DESIGN.md and Figma', ko: '토큰을 파일과 Figma로' },
       body: {
         en: 'The dial result exports as tokens.css, tokens.json (DTCG) and DESIGN.md. A command pushes the tokens into Figma variables, two collections and 79 variables, and pulling reads a value changed in Figma back into the dials. Widgets also install one by one with shadcn registry commands.',
-        ko: '다이얼 결과를 tokens.css, tokens.json(DTCG), DESIGN.md 로 내보냄. 명령 하나로 토큰을 Figma 변수(컬렉션 2개, 변수 79개)로 보내고, Figma 에서 바꾼 값은 다시 읽어 다이얼에 되돌림. 위젯은 shadcn registry 명령으로 하나씩 설치도 가능.'
+        ko: '다이얼 결과를 tokens.css, tokens.json(DTCG), DESIGN.md로 내보내요. 명령 하나로 토큰을 Figma 변수(컬렉션 2개, 변수 79개)로 보내고, Figma에서 바꾼 값은 다시 읽어서 다이얼에 되돌려요. 위젯은 shadcn registry 명령으로 하나씩 설치할 수도 있어요.'
       },
       chips: [
         { en: 'DTCG tokens.json', ko: 'DTCG tokens.json' },
@@ -286,7 +286,7 @@ const work: Work = {
       title: { en: 'Turn the dials yourself', ko: '다이얼 직접 돌려 보기' },
       body: {
         en: 'The live site. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps is in its Harness tab.',
-        ko: '실제 사이트. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀜. 앞의 세 단계는 하네스 탭에서 그대로 확인.'
+        ko: '실제 사이트예요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 하네스 탭에서 그대로 확인할 수 있어요.'
       },
       blocks: [
         { t: 'live', url: 'https://app.harness.brainchild.studio', poster: '/works/harness/widgets.webp', w: 1440, h: 900, embed: false }
@@ -294,18 +294,18 @@ const work: Work = {
     }
   ],
   log: [
-    { d: '2026-12-02', en: 'Plan and a token engine with live dials', ko: '계획과 다이얼로 움직이는 토큰 엔진' },
-    { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 정본, llms.txt, DESIGN.md' },
-    { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로', img: '/works/harness/final.webp' },
-    { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬, 편집 직후 검사' },
-    { d: '2026-12-02', en: 'MCP server and pull-request checks', ko: 'MCP 서버와 PR 디자인 검사' },
-    { d: '2026-12-03', en: '39 widgets in five categories, site goes public', ko: '다섯 분야 위젯 39개, 사이트 공개', img: '/works/harness/widgets.webp' },
-    { d: '2026-12-03', en: 'Tokens to Figma variables and back', ko: '토큰과 Figma 변수 왕복' },
-    { d: '2026-12-03', en: 'Component tab grows to 75, charts in plain SVG', ko: '컴포넌트 75개, 차트는 라이브러리 없이 SVG' },
-    { d: '2026-12-04', en: '80-second demo video in the docs', ko: '문서 탭에 80초 시연 영상' },
-    { d: '2026-12-04', en: 'Checker split out to run in the browser', ko: '검사기를 브라우저에서도 돌게 분리' },
-    { d: '2026-12-07', en: 'Rebuilt around a check workbench in the browser, new landing in English and Korean', ko: '브라우저 검사 작업대 중심으로 개편, 한영 소개 페이지' },
-    { d: '2026-12-07', en: 'Brand color moves from purple to mint', ko: '브랜드 색을 보라에서 민트로' }
+    { d: '2026-12-02', en: 'Plan and a token engine with live dials', ko: '계획을 세우고, 다이얼로 움직이는 토큰 엔진을 만들었어요' },
+    { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 정본, llms.txt, DESIGN.md를 만들었어요' },
+    { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로 줄였어요', img: '/works/harness/final.webp' },
+    { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬로 편집 직후에 검사해요' },
+    { d: '2026-12-02', en: 'MCP server and pull-request checks', ko: 'MCP 서버와 PR 디자인 검사를 더했어요' },
+    { d: '2026-12-03', en: '39 widgets in five categories, site goes public', ko: '다섯 분야의 위젯 39개를 만들고 사이트를 공개했어요', img: '/works/harness/widgets.webp' },
+    { d: '2026-12-03', en: 'Tokens to Figma variables and back', ko: '토큰과 Figma 변수를 오갈 수 있게 했어요' },
+    { d: '2026-12-03', en: 'Component tab grows to 75, charts in plain SVG', ko: '컴포넌트를 75개로 늘렸고, 차트는 라이브러리 없이 SVG로 그려요' },
+    { d: '2026-12-04', en: '80-second demo video in the docs', ko: '문서 탭에 80초 시연 영상을 넣었어요' },
+    { d: '2026-12-04', en: 'Checker split out to run in the browser', ko: '검사기를 브라우저에서도 돌 수 있게 나눴어요' },
+    { d: '2026-12-07', en: 'Rebuilt around a check workbench in the browser, new landing in English and Korean', ko: '브라우저 검사 작업대 중심으로 개편했고, 한영 소개 페이지를 만들었어요' },
+    { d: '2026-12-07', en: 'Brand color moves from purple to mint', ko: '브랜드 색을 보라에서 민트로 바꿨어요' }
   ]
 };
 

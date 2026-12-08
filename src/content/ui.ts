@@ -16,12 +16,12 @@ export const UI = {
   step: { en: 'STEP', ko: 'STEP' },
   liveTag: { en: 'Real app', ko: '실제 화면' },
   shotTag: { en: 'Capture', ko: '화면 캡처' },
-  noEmbed: { en: 'This app runs in its own tab only.', ko: '이 앱은 새 탭에서만 실행' },
+  noEmbed: { en: 'This app runs in its own tab only.', ko: '이 앱은 새 탭에서만 실행돼요' },
   skip: { en: 'Skip to content', ko: '본문 바로가기' },
   expand: { en: 'Expand', ko: '크게 보기' },
   shrink: { en: 'Close', ko: '닫기' },
   open: { en: 'Open in new tab', ko: '새 탭으로 열기' },
-  phone: { en: 'On a phone it opens in a new tab.', ko: '폰에서는 새 탭으로 열림' },
+  phone: { en: 'On a phone it opens in a new tab.', ko: '폰에서는 새 탭으로 열려요' },
   out: { en: 'Leaves', ko: '남는 것' },
   tryIt: { en: 'Try it', ko: '써 보기' },
   soon: { en: 'Coming soon', ko: '준비 중' },
@@ -35,6 +35,6 @@ export const UI = {
   menu: { en: 'Menu', ko: '메뉴' },
   apps: { en: 'Apps', ko: '앱' },
   past: { en: 'Past work', ko: '지난 작업' },
-  panHint: { en: 'Capture, enlarged. Swipe sideways to see the rest.', ko: '키운 캡처. 옆으로 밀어 나머지 보기' },
+  panHint: { en: 'Capture, enlarged. Swipe sideways to see the rest.', ko: '키운 캡처예요. 옆으로 밀면 나머지를 볼 수 있어요' },
   openHere: { en: 'Open it here', ko: '이 자리에서 열기' }
 } satisfies Record<string, L>;

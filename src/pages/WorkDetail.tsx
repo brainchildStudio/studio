@@ -346,7 +346,7 @@ function Detail({ work }: { work: Work }) {
                 <p className="eyebrow">{lang === 'ko' ? '단계 따라가기' : 'Follow along'}</p>
                 <h2 id="steps-h">
                   {lang === 'ko'
-                    ? `쓰는 순서 그대로 ${KO[steps.length] ?? steps.length} 단계`
+                    ? `쓰는 순서 그대로, ${KO[steps.length] ?? steps.length}단계예요`
                     : `The way it is used, in ${WORDS[steps.length] ?? steps.length} steps`}
                 </h2>
               </div>

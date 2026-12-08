@@ -109,7 +109,7 @@ export default function Log() {
             <h1>{lang === 'ko' ? '작업 로그' : 'Work log'}</h1>
             <p className="lead">
               {lang === 'ko'
-                ? '작업이 바뀔 때마다 한 줄씩. 최신 기록이 맨 위.'
+                ? '작업이 바뀔 때마다 한 줄씩 남겨요. 최신 기록이 맨 위에 있어요.'
                 : 'One line each time a work changes. Newest on top.'}
             </p>
             <div className="stats">
