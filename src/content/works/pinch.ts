@@ -197,6 +197,20 @@ const work: Work = {
           label: { en: 'Blender folder to watch', ko: '지켜보는 Blender 폴더' },
           text: { en: '~/Pinch/inbox', ko: '~/Pinch/inbox' },
           mono: true
+        },
+        {
+          t: 'shot',
+          src: '/works/pinch/06-blender-folder.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'A model saved from Blender, shown in Pinch with the Blender folder watching', ko: 'Blender 에서 저장한 모델이 핀치에 뜬 화면. 왼쪽 아래 Blender 폴더 연결' }
+        },
+        {
+          t: 'shot',
+          src: '/works/pinch/07-hq-render.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Web PNG next to the Blender Cycles render, 9.6 s on Metal GPU', ko: '웹 PNG 와 Blender Cycles 고퀄 렌더 비교. Metal GPU 9.6초' }
         }
       ]
     },
