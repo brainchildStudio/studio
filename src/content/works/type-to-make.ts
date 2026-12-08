@@ -74,6 +74,10 @@ const work: Work = {
       label: { en: 'Open guide', ko: '가이드 열기' },
       url: 'https://type-to-make.brainchild.studio',
       main: true
+    },
+    {
+      label: { en: 'Source', ko: '소스' },
+      url: 'https://github.com/brainchildStudio/type-to-make'
     }
   ],
   detail: {

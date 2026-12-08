@@ -85,6 +85,10 @@ const work: Work = {
     {
       label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://livery.brainchild.studio'
+    },
+    {
+      label: { en: 'Source', ko: '소스' },
+      url: 'https://github.com/brainchildStudio/livery'
     }
   ],
   linkNote: {
