@@ -18,6 +18,19 @@ test('작업마다 slug, 번호, 색, 한 줄이 있고 겹치지 않는다', ()
   }
 });
 
+test('작업마다 소개 문단과 기능 3~6개가 두 언어로 있고 em-dash 가 없다', () => {
+  for (const w of WORKS) {
+    expect(w.about.length, w.slug).toBeGreaterThan(0);
+    expect(w.features.length, w.slug).toBeGreaterThanOrEqual(3);
+    expect(w.features.length, w.slug).toBeLessThanOrEqual(6);
+    const texts = [...w.about, ...w.features.flatMap((f) => [f.title, f.body])];
+    for (const x of texts) {
+      expect(x.en && x.ko, w.slug).toBeTruthy();
+      expect(x.en + x.ko).not.toContain('\u2014');
+    }
+  }
+});
+
 test('작업마다 아이콘, OG 그림, 파비콘 파일이 public 에 있다', () => {
   for (const w of WORKS) {
     for (const f of [w.meta.icon, w.meta.og, w.meta.fav32, w.meta.fav16, w.meta.fav32svg, w.meta.fav16svg, w.meta.touch]) {

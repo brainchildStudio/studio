@@ -4,7 +4,7 @@ import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
 import { WALL } from '../content/home.ts';
-import { COUNTS, LATEST, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
+import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
 import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
 import { STATUS, UI } from '../content/ui.ts';
@@ -98,9 +98,6 @@ export default function Home() {
               <a className="btn btn-solid" href="#works">
                 {lang === 'ko' ? '작업 따라가기 ↓' : 'Follow a work ↓'}
               </a>
-              <Link className="btn btn-line" to={href('/log')}>
-                {lang === 'ko' ? '작업 로그' : 'Work log'}
-              </Link>
             </div>
             <div className="tiles" id="tiles">
               {WORKS.map((x) => (
@@ -163,10 +160,6 @@ export default function Home() {
               <div>
                 <Count to={live} />
                 <span>{lang === 'ko' ? '바로 열리는 작업' : 'Open to try'}</span>
-              </div>
-              <div>
-                <Count to={COUNTS.entries} />
-                <span>{lang === 'ko' ? '로그 기록' : 'Log entries'}</span>
               </div>
             </div>
           </div>
@@ -323,30 +316,24 @@ export default function Home() {
 
         <section className="log" id="log">
           <div className="wrap">
-            <div className="log-box">
-              <div>
-                <p className="eyebrow">{t(UI.log)}</p>
-                <h2>{lang === 'ko' ? '작업 로그' : 'Work log'}</h2>
-                <Link className="log-more" to={href('/log')}>
-                  {lang === 'ko' ? `기록 ${COUNTS.entries}개 전체 →` : `All ${COUNTS.entries} entries →`}
-                </Link>
-              </div>
-              <ul id="log-list">
-                {LATEST.map((l, i) => {
-                  const x = workById(l.w)!;
-                  return (
-                    <li key={i} data-w={x.id}>
-                      <time>{l.d}</time>
-                      <span className="log-w">
-                        <i />
-                        {t(x.name)}
-                      </span>
-                      <span className="log-t">{t(l)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
+            <div className="log-hd">
+              <h2>{t(UI.log)}</h2>
+              <Link className="log-more" to={href('/log')}>
+                {lang === 'ko' ? '전체 로그 →' : 'Full log →'}
+              </Link>
             </div>
+            <ul id="log-list">
+              {LOG.slice(0, 3).map((l, i) => {
+                const x = workById(l.w)!;
+                return (
+                  <li key={i} data-w={x.id}>
+                    <time>{l.d}</time>
+                    <span className="log-w">{t(x.name)}</span>
+                    <span className="log-t">{t(l)}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
       </main>

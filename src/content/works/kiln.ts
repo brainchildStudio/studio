@@ -12,6 +12,60 @@ const work: Work = {
     en: 'A workbench that checks AI drafts against your style guide and sends what\'s off back to be fixed.',
     ko: 'AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려 고치게 하는 작업대'
   },
+  about: [
+    {
+      en: 'Kiln is a browser workbench for designers who work with AI. It brings in a draft from an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code, and checks it against your own style guide.',
+      ko: 'AI 와 함께 일하는 디자이너를 위한 브라우저 작업대. 이미지, URL, Figma 프레임, 생성기 결과물(v0 나 Lovable 의 zip), 붙여 넣은 코드로 시안을 가져와 내 스타일 기준과 맞춰 봄.'
+    },
+    {
+      en: 'Every deviation becomes a numbered pin with a reason. Safe issues are fixed in one click into a new version, and the rest are edited in the Code tab or kept as exceptions with a reason. There is no login, keys stay in the browser, and data stays on the device.',
+      ko: '어긋난 곳마다 이유가 붙은 번호 핀이 생김. 안전한 문제는 버튼 한 번에 새 버전으로 고치고, 나머지는 코드 탭에서 직접 고치거나 이유를 적어 예외로 남김. 로그인 없음, 키는 브라우저에만 저장, 데이터는 기기 안에 보관.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Pins with reasons', ko: '이유가 붙은 핀' },
+      body: {
+        en: 'Each deviation is a numbered pin, with its reason in a list. The nearest value can be previewed, then applied to one spot or as the same value everywhere.',
+        ko: '어긋난 곳마다 번호 핀과 이유가 목록으로 붙음. 가장 가까운 값을 미리 보고 이 자리에만, 또는 같은 값 전체에 적용.'
+      }
+    },
+    {
+      title: { en: 'Fix and compare', ko: '고치고 비교' },
+      body: {
+        en: 'One button fixes the safe issues into a new version, which can be compared with the original.',
+        ko: '안전한 문제는 버튼 한 번에 새 버전으로 고치고 원본과 비교.'
+      }
+    },
+    {
+      title: { en: 'Contrast and color vision', ko: '대비와 색각' },
+      body: {
+        en: 'Contrast (AA and AAA) is measured from what is drawn, and a color vision view is included. Neither counts toward the score or firing.',
+        ko: '대비(AA, AAA)를 실제로 그려진 화면에서 측정하고 색각 보기도 제공. 둘 다 점수와 굽기 조건에는 들어가지 않음.'
+      }
+    },
+    {
+      title: { en: 'Fire and export', ko: '굽기와 내보내기' },
+      body: {
+        en: 'At a score of 100 with no issues, Fire opens. The code file, style file and score report export as a zip, and the version is locked.',
+        ko: '점수 100에 어긋남 0이 되면 굽기가 열림. 코드 파일, 스타일 파일, 점수 보고서를 zip 으로 내보내고 그 버전은 잠김.'
+      }
+    },
+    {
+      title: { en: 'Your own style guide', ko: '내 스타일 기준' },
+      body: {
+        en: 'Dials for color, corners, type and spacing, starting from an image, a DESIGN.md or a reference site. Exports DESIGN.md, tokens.css, tokens.json, a Tailwind v4 theme and a shadcn theme. A site check shows the match rate by color, corners, font size and spacing.',
+        ko: '색, 모서리, 글자, 간격 다이얼. 이미지, DESIGN.md, 참고 사이트에서 시작 가능. DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로 내보냄. 사이트 점검은 색, 모서리, 글자 크기, 간격별 일치율을 보여 줌.'
+      }
+    },
+    {
+      title: { en: 'Delegate to Claude or GPT', ko: 'Claude, GPT 에 맡기기' },
+      body: {
+        en: 'Pick Claude, GPT or both. Each result is checked, fixed automatically and sent back for up to 2 more rounds. Needs a key.',
+        ko: 'Claude, GPT, 둘 다 중에서 선택. 결과마다 점검하고 자동으로 고친 뒤 최대 2회 더 되돌려 보냄. 키 필요.'
+      }
+    }
+  ],
   color: { w: '#ff7a2f', on: '#1f0a02' },
   meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' },
   links: [

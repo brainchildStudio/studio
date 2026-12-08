@@ -12,6 +12,60 @@ const work: Work = {
     en: 'One command scaffolds a design workspace your team shares with AI agents: tokens, components, screens, flows, review and Figma.',
     ko: '명령 한 줄로 팀이 AI 에이전트와 함께 쓰는 디자인 작업 웹을 세움. 토큰, 컴포넌트, 화면, 흐름도, 리뷰, Figma'
   },
+  about: [
+    {
+      en: 'npm create wedge asks for a name, brand color and language, then scaffolds a Vite + React + TypeScript design workspace that a team shares with AI agents. It has 8 pages: home, tokens, components, screens, flows, changes, review and Figma.',
+      ko: 'npm create wedge 가 이름, 브랜드 색, 언어를 묻고 팀이 AI 에이전트와 함께 쓰는 Vite + React + TypeScript 디자인 작업 웹을 세움. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma 의 여덟 페이지로 구성.'
+    },
+    {
+      en: 'Dials in tokens/tokens.json become 75 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT. Public release is planned.',
+      ko: 'tokens/tokens.json 의 다이얼이 토큰 75개(밝은 테마, 어두운 테마)가 되고 그 위에 기본 컴포넌트 12개가 올라감. DESIGN.md, llms.txt, AGENTS.md 와 스킬 6개로 에이전트가 같은 규칙을 읽음. Node 20 이상과 pnpm 필요, MIT. 공개는 예정.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Tokens on a lint', ko: '토큰을 지키는 lint' },
+      body: {
+        en: 'pnpm lint keeps screens on tokens instead of raw values.',
+        ko: 'pnpm lint 가 화면이 낱개 값이 아닌 토큰을 쓰도록 지킴.'
+      }
+    },
+    {
+      title: { en: 'Screens and flows', ko: '화면과 흐름도' },
+      body: {
+        en: 'One file per screen in src/screens/. Flows are drawn from each screen\'s meta.next.',
+        ko: '화면은 src/screens/ 에 파일 하나씩. 흐름도는 화면마다 적은 meta.next 로 그림.'
+      }
+    },
+    {
+      title: { en: 'Changes and review', ko: '변경 기록과 리뷰' },
+      body: {
+        en: 'Changes come from git log. Review comments are JSON files in the repo.',
+        ko: '변경 기록은 git log 에서 가져옴. 리뷰 코멘트는 레포 안 JSON 파일로 저장.'
+      }
+    },
+    {
+      title: { en: 'Made for agents', ko: '에이전트용 준비' },
+      body: {
+        en: 'DESIGN.md, llms.txt, AGENTS.md and 6 skills in .claude/skills/ and .agents/skills/.',
+        ko: 'DESIGN.md, llms.txt, AGENTS.md 와 .claude/skills/, .agents/skills/ 의 스킬 6개.'
+      }
+    },
+    {
+      title: { en: 'Measure and capture', ko: '측정과 캡처' },
+      body: {
+        en: 'pnpm measure takes values from a site URL (needs Chrome) and writes them with --write. pnpm shots captures phone (390) and PC (1440) screens and flags overflow, small touch targets and low contrast.',
+        ko: 'pnpm measure 가 사이트 주소에서 값을 읽고(Chrome 필요) --write 로 반영. pnpm shots 는 폰(390)과 PC(1440) 화면을 찍고 넘침, 작은 터치 영역, 낮은 대비를 표시.'
+      }
+    },
+    {
+      title: { en: 'Figma', ko: 'Figma' },
+      body: {
+        en: 'pnpm figma push, pull and read move tokens between the workspace and Figma.',
+        ko: 'pnpm figma 의 push, pull, read 로 작업 웹과 Figma 사이에서 토큰을 주고받음.'
+      }
+    }
+  ],
   color: { w: '#ffdc4a', on: '#2a2000' },
   meta: {
     icon: '/works/wedge/icon.webp',

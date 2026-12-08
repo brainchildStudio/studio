@@ -12,6 +12,60 @@ const work: Work = {
     en: 'A public feed that gathers AI and design news every morning and keeps only what a builder can try within the week.',
     ko: '매일 아침 AI·디자인 소식을 모아 이번 주 안에 써 볼 것만 골라 싣는 공개 피드'
   },
+  about: [
+    {
+      en: 'A public feed of what a builder can try within the week. Every day it collects videos from YouTube channels (the last 3 days, with transcripts for new ones) and posts from Hacker News.',
+      ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드. 매일 YouTube 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모음.'
+    },
+    {
+      en: 'A haiku model summarizes each item. A Claude Code skill, run through claude -p with a fixed reader profile, picks at most 5 a day. If the leak guard passes, the feed is committed, pushed and deployed to Vercel automatically. Collection runs from a scheduled computer, not a server.',
+      ko: '항목마다 haiku 모델이 요약. 독자 프로필을 고정하고 claude -p 로 도는 Claude Code 스킬이 하루 최대 5개를 고름. 유출 검사를 통과하면 자동으로 커밋, 푸시하고 Vercel 로 배포. 수집은 서버가 아니라 예약된 컴퓨터에서 실행.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'What gets picked', ko: '고르는 기준' },
+      body: {
+        en: 'Skips general news, funding and hiring news, unfounded rankings, promo posts, company-internal items and stacks far from the reader.',
+        ko: '일반 뉴스, 투자와 채용 소식, 근거 없는 순위, 홍보글, 회사 내부 사안, 독자와 먼 스택은 거름.'
+      }
+    },
+    {
+      title: { en: 'Card labels', ko: '카드 표시' },
+      body: {
+        en: 'Effort (small, medium, large), key needed, video claim or post claim, and 1 to 3 of 9 topic tags.',
+        ko: '노력(작음, 보통, 큼), 키 필요 여부, 영상 주장인지 글 주장인지, 주제 태그 9개 중 1~3개.'
+      }
+    },
+    {
+      title: { en: 'Leak guard', ko: '유출 검사' },
+      body: {
+        en: 'Blocks publishing if it finds app or repo names, mail, accounts or paths.',
+        ko: '앱이나 레포 이름, 메일, 계정, 경로가 보이면 발행을 막음.'
+      }
+    },
+    {
+      title: { en: 'Three screens', ko: '화면 셋' },
+      body: {
+        en: 'This issue, Past issues and About.',
+        ko: '이번 호, 지난 호, 소개.'
+      }
+    },
+    {
+      title: { en: 'RSS and llms.txt', ko: 'RSS 와 llms.txt' },
+      body: {
+        en: 'Ko and en RSS feeds and llms.txt are published.',
+        ko: '한국어, 영어 RSS 피드와 llms.txt 를 함께 발행.'
+      }
+    },
+    {
+      title: { en: 'No source text', ko: '원문은 싣지 않음' },
+      body: {
+        en: 'Only a 2 to 3 line summary and a link are published, never transcripts or body text.',
+        ko: '자막이나 본문은 싣지 않고 2~3줄 요약과 링크만 발행.'
+      }
+    }
+  ],
   color: { w: '#3fd0dd', on: '#04262a' },
   meta: {
     icon: '/works/radar/icon.webp',

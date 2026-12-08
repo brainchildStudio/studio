@@ -21,6 +21,12 @@ export interface Step {
   blocks: Block[];
 }
 
+/* 작업 소개의 기능 한 줄 */
+export interface Feature {
+  title: L;
+  body: L;
+}
+
 export interface LogEntry {
   d: string;
   en: string;
@@ -59,6 +65,10 @@ export interface Work {
   name: L;
   short: L;
   line: L;
+  /* 작업 상세 첫머리 소개 문단. 무엇이고 누구를 위한 것이며 어떻게 도는지 */
+  about: L[];
+  /* 기능 3~6개 */
+  features: Feature[];
   color: { w: string; on: string };
   meta: WorkMeta;
   links: { label: L; url: string; main?: boolean }[];

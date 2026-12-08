@@ -12,6 +12,60 @@ const work: Work = {
     en: 'Describe the brand in one line. Your own Claude Code or Codex proposes the symbols, and Livery exports a 37-file brand kit.',
     ko: '브랜드를 한 줄로 설명하면 내 Claude Code 나 Codex 가 심볼을 제안하고, Livery 가 37개 파일의 브랜드 킷으로 내보냄'
   },
+  about: [
+    {
+      en: 'Describe the brand in one line, and your own Claude Code or Codex, through a local bridge with no login or API key, proposes 6 symbols as stroke JSON. Each is checked for grid, stroke count, self-intersection and smudging at 32px, and a failure shows its reason.',
+      ko: '브랜드를 한 줄로 설명하면 내 Claude Code 나 Codex 가 로컬 브리지(로그인과 API 키 없음)를 통해 심볼 6개를 획 JSON 으로 제안. 격자, 획 수, 자기 교차, 32px 에서 뭉개짐을 검증하고, 실패하면 이유를 보여 줌.'
+    },
+    {
+      en: 'Symbols are code, so the flat SVG and the 3D finishes come from one definition. It is a static site, and data stays in IndexedDB on the device.',
+      ko: '심볼이 코드라서 평면 SVG 와 3D 가 한 정의에서 나옴. 정적 사이트이고 데이터는 기기의 IndexedDB 에 보관.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Variants', ko: '변형' },
+      body: {
+        en: '4 variants of a picked symbol: weight, end shape, slant and closing.',
+        ko: '고른 심볼의 변형 4가지. 굵기, 끝 모양, 기울기, 닫힘.'
+      }
+    },
+    {
+      title: { en: 'AI self-review', ko: 'AI 자기 검토' },
+      body: {
+        en: 'The agent looks at a 1024px render and a 32px enlargement, and fixes flaws for up to 2 rounds.',
+        ko: '에이전트가 1024px 렌더와 32px 확대본을 보고 흠을 고침. 최대 2회.'
+      }
+    },
+    {
+      title: { en: 'Color and type', ko: '색과 글꼴' },
+      body: {
+        en: 'Color recommendations with a contrast check, and font pairs.',
+        ko: '대비를 확인한 색 추천과 글꼴 짝.'
+      }
+    },
+    {
+      title: { en: 'Four 3D finishes', ko: '3D 마감 넷' },
+      body: {
+        en: 'Glass, glaze, satin and clay, built from the same symbol definition.',
+        ko: '유리, 유약, 새틴, 클레이. 같은 심볼 정의에서 만듦.'
+      }
+    },
+    {
+      title: { en: 'Other ways in', ko: '다른 시작 방법' },
+      body: {
+        en: 'Letter logos and SVG upload tabs. A path without AI: copy the prompt, paste the JSON back.',
+        ko: '글자 로고와 SVG 업로드 탭. AI 없이 쓰는 길도 있음. 프롬프트를 복사하고 JSON 을 붙여 넣음.'
+      }
+    },
+    {
+      title: { en: 'Brand kit zip', ko: '브랜드 킷 zip' },
+      body: {
+        en: 'Symbol, logo, app icon (iOS, Android, 3D), web icons (favicon, apple-touch, OG), color palette files, type info, a guide that prints to PDF, and brand.json.',
+        ko: '심볼, 로고, 앱 아이콘(iOS, Android, 3D), 웹 아이콘(favicon, apple-touch, OG), 색 팔레트 파일, 글꼴 정보, PDF 로 인쇄할 수 있는 가이드, brand.json.'
+      }
+    }
+  ],
   color: { w: '#e4489b', on: '#2a0718' },
   meta: {
     icon: '/works/livery/icon.webp',

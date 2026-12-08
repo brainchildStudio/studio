@@ -7,11 +7,65 @@ const work: Work = {
   no: '04',
   status: 'live',
   name: { en: 'Pinch', ko: 'Pinch 핀치' },
-  short: { en: 'A 3D bench for characters and icons', ko: '캐릭터와 아이콘 3D 작업대' },
+  short: { en: 'AI and Blender in a 3D bench for characters and icons', ko: 'AI 와 Blender 를 잇는 캐릭터·아이콘 3D 작업대' },
   line: {
-    en: 'A 3D bench for characters and clay icons: set the angle, export clean PNGs, and ask AI to make new icons.',
-    ko: '캐릭터와 클레이 아이콘을 돌려 투명 PNG 로 받고, AI 에게 새 아이콘을 맡기는 3D 작업대'
+    en: 'A 3D bench where AI makes new icons, Blender renders them at high quality, and you export clean transparent PNGs.',
+    ko: 'AI 가 새 아이콘을 만들고, Blender 와 이어 고퀄 렌더하고, 투명 PNG 로 내보내는 3D 작업대'
   },
+  about: [
+    {
+      en: 'A 3D bench for characters and clay icons. Pick one of 5 characters or 12 icons, set the angle and finish, and export a transparent PNG at 512, 1024 or 2048.',
+      ko: '캐릭터와 클레이 아이콘을 위한 3D 작업대. 캐릭터 5개와 아이콘 12개 중에서 골라 각도와 재질을 맞추고 512, 1024, 2048 크기의 투명 PNG 로 내보냄.'
+    },
+    {
+      en: 'AI and Blender are at its center. A local bridge runs your own claude -p or codex exec with no API key, and a change asked in words is checked as action JSON before it is applied. New icons are written by AI and built by headless Blender, files saved to a Blender folder show up on screen, and one click sends the scene to Blender for a high-quality render.',
+      ko: '핵심은 AI 와 Blender. 로컬 브리지가 내 컴퓨터의 claude -p 나 codex exec 를 실행하고(API 키 없음), 말로 요청한 변경은 동작 JSON 으로 검증한 뒤 적용. 새 아이콘은 AI 가 쓰고 headless Blender 가 만들며, Blender 폴더에 저장한 파일은 화면에 바로 반영되고, 버튼 한 번으로 장면을 Blender 에 보내 고퀄 렌더도 가능.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Change the scene in words', ko: '말로 장면 바꾸기' },
+      body: {
+        en: 'Describe the change and the bridge asks your own AI. The answer is validated as action JSON, then applied.',
+        ko: '바꿀 내용을 말로 적으면 브리지가 내 AI 에게 물어봄. 답은 동작 JSON 으로 검증한 뒤 적용.'
+      }
+    },
+    {
+      title: { en: 'New icons by AI', ko: 'AI 로 새 아이콘' },
+      body: {
+        en: 'AI writes an icon definition and headless Blender builds a .glb. 1 to 3 candidates appear side by side, in clay or puffy style, and you pick one.',
+        ko: 'AI 가 아이콘 정의를 쓰면 headless Blender 가 .glb 로 만듦. 후보 1~3개가 나란히 뜨고 스타일은 클레이 또는 풍선. 하나를 고름.'
+      }
+    },
+    {
+      title: { en: 'Self-review', ko: '자기 검토' },
+      body: {
+        en: 'Blender renders a front, 3/4 and side sheet. The agent looks at it and fixes flaws, up to 2 rounds.',
+        ko: 'Blender 가 정면, 3/4, 옆 시트를 그리면 에이전트가 보고 흠을 고침. 최대 2회.'
+      }
+    },
+    {
+      title: { en: 'Blender folder', ko: 'Blender 폴더' },
+      body: {
+        en: 'The bridge watches ~/Pinch/inbox. Saving a .glb or .blend there updates the screen. A .blend is converted by headless Blender with its animation and materials kept.',
+        ko: '브리지가 ~/Pinch/inbox 를 지켜봄. .glb 나 .blend 를 저장하면 화면이 바뀜. .blend 는 headless Blender 가 애니메이션과 재질을 살려 변환.'
+      }
+    },
+    {
+      title: { en: 'High-quality render', ko: '고퀄 렌더' },
+      body: {
+        en: 'One click sends the scene to Blender Cycles (Metal GPU). Fast is 48 spp and final is 128 spp, about 10 seconds at 1024px, shown against the web PNG.',
+        ko: '버튼 한 번으로 장면을 Blender Cycles(Metal GPU)로 보냄. 빠른 렌더 48 spp, 최종 128 spp, 1024px 에서 약 10초. 웹 PNG 와 나란히 비교.'
+      }
+    },
+    {
+      title: { en: 'Angle, finish, export', ko: '각도, 재질, 내보내기' },
+      body: {
+        en: '5 angle presets with sliders, 4 character finishes, tint, 7 expressions and 9 poses. Export with a batch zip, undo and redo, and a version list that can restore the state before an AI edit.',
+        ko: '각도 프리셋 5개와 슬라이더, 캐릭터 재질 4가지, 색 입히기, 표정 7개, 포즈 9개. 일괄 zip 내보내기, 되돌리기와 다시 하기, AI 수정 전 상태로 복원하는 버전 목록.'
+      }
+    }
+  ],
   color: { w: '#7488ff', on: '#06133a' },
   meta: {
     icon: '/works/pinch/icon.webp',
@@ -29,7 +83,7 @@ const work: Work = {
       main: true
     }
   ],
-  linkNote: { en: 'The app runs with a local AI bridge.', ko: '앱은 로컬 AI 브리지 필요' },
+  linkNote: { en: 'The app runs with a local AI bridge. Blender features need Blender installed.', ko: '앱은 로컬 AI 브리지 필요. Blender 기능은 Blender 설치 필요' },
   detail: {
     jump: { en: 'See the screens ↓', ko: '화면 보기 ↓' },
     tryK: { en: 'Screens', ko: '화면' },
@@ -86,8 +140,8 @@ const work: Work = {
       tab: { en: 'Ask AI', ko: 'AI 에게 말로' },
       title: { en: 'Say it in words', ko: '말로 장면 바꾸기' },
       body: {
-        en: 'A local bridge runs Claude or Codex on your own computer, with no API key. Describe the change, or ask for a new icon.',
-        ko: '로컬 브리지가 내 컴퓨터의 Claude 나 Codex 를 실행. API 키 없음. 바꿀 내용을 말로 적거나 새 아이콘 요청.'
+        en: 'A local bridge runs your own claude -p or codex exec, with no API key. Describe the change in words. It is checked as action JSON and then applied to the scene.',
+        ko: '로컬 브리지가 내 컴퓨터의 claude -p 나 codex exec 를 실행. API 키 없음. 바꿀 내용을 말로 적으면 동작 JSON 으로 검증한 뒤 장면에 적용.'
       },
       blocks: [
         {
@@ -101,6 +155,48 @@ const work: Work = {
           w: 1440,
           h: 900,
           alt: { en: 'AI tab in Pinch with Claude and Codex choices', ko: '핀치 AI 탭. Claude 와 Codex 선택' }
+        }
+      ]
+    },
+    {
+      tab: { en: 'New icon', ko: 'AI 아이콘' },
+      title: { en: 'Ask AI for a new icon', ko: '새 아이콘을 AI 에게 맡기기' },
+      body: {
+        en: 'Describe the icon. AI writes an icon definition and headless Blender builds a .glb. One to three candidates appear side by side, and you pick one. Blender then renders a front, 3/4 and side sheet, and the agent looks at it and fixes flaws, up to 2 rounds.',
+        ko: '만들 아이콘을 말로 적음. AI 가 아이콘 정의를 쓰면 headless Blender 가 .glb 로 만들고, 후보 1~3개가 나란히 떠서 하나를 고름. 이어서 Blender 가 정면, 3/4, 옆 시트를 그리면 에이전트가 보고 흠을 고침. 최대 2회.'
+      },
+      chips: [
+        { en: '1 to 3 candidates', ko: '후보 1~3개' },
+        { en: 'Clay or puffy', ko: '클레이 또는 풍선' },
+        { en: 'Self-review, 2 rounds', ko: '자기 검토 2회' }
+      ],
+      blocks: [
+        {
+          t: 'shot',
+          src: '/works/pinch/02-icons.webp',
+          w: 1440,
+          h: 900,
+          alt: { en: 'Clay icons in the Pinch asset list', ko: '핀치 자산 목록의 클레이 아이콘' }
+        }
+      ]
+    },
+    {
+      tab: { en: 'Blender', ko: 'Blender 연결' },
+      title: { en: 'Connect Blender', ko: 'Blender 와 잇기' },
+      body: {
+        en: 'Save a .glb or .blend into the Blender folder and the screen updates. A .blend is converted by headless Blender, with its animation and materials kept. For a high-quality render, one click sends the current scene to Blender Cycles (Metal GPU). Fast is 48 spp and final is 128 spp, about 10 seconds at 1024px, shown against the web PNG.',
+        ko: 'Blender 폴더에 .glb 나 .blend 를 저장하면 화면이 바뀜. .blend 는 headless Blender 가 애니메이션과 재질을 살려 변환. 고퀄 렌더는 버튼 한 번으로 현재 장면을 Blender Cycles(Metal GPU)로 보냄. 빠른 렌더 48 spp, 최종 128 spp, 1024px 에서 약 10초이며 웹 PNG 와 나란히 비교.'
+      },
+      chips: [
+        { en: 'Blender folder', ko: 'Blender 폴더' },
+        { en: 'High-quality render', ko: '고퀄 렌더' }
+      ],
+      blocks: [
+        {
+          t: 'copy',
+          label: { en: 'Blender folder to watch', ko: '지켜보는 Blender 폴더' },
+          text: { en: '~/Pinch/inbox', ko: '~/Pinch/inbox' },
+          mono: true
         }
       ]
     },

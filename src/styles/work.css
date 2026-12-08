@@ -61,12 +61,22 @@ code{font-family:var(--mono)}
 .wh-l{font-size:clamp(18px,1.7vw,23px);line-height:1.5;color:var(--mut);max-width:34em;letter-spacing:-.01em}
 .wh-act{display:flex;gap:calc(8px*var(--dn,1));flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:520px}
 .wh-act .copy{flex:1 0 100%}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ln)}
 .facts div{display:flex;flex-direction:column-reverse;gap:6px;padding:calc(22px*var(--dn,1)) calc(24px*var(--dn,1)) calc(24px*var(--dn,1)) 0}
 .facts div+div{padding-left:calc(24px*var(--dn,1));border-left:1px solid var(--ln)}
 .facts dt{font-size:13.5px;color:var(--faint)}
 .facts dd{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .facts dd.is-date{font-family:var(--mono);font-size:19px;font-weight:500;letter-spacing:0;line-height:37px;color:var(--mut)}
+
+/* 작업 소개 */
+.about{padding:calc(88px*var(--dn,1)) 0 0}
+.ab{display:grid;gap:calc(14px*var(--dn,1));max-width:46em}
+.ab p{font-size:calc(18px*var(--fs,1));line-height:1.65;color:var(--mut);letter-spacing:-.01em}
+.ab p:first-child{color:var(--ink)}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 calc(32px*var(--dn,1));margin-top:calc(44px*var(--dn,1));border-top:1px solid var(--ln)}
+.feat li{display:flex;flex-direction:column;gap:calc(8px*var(--dn,1));padding:calc(22px*var(--dn,1)) 0 calc(26px*var(--dn,1));border-bottom:1px solid var(--ln)}
+.feat b{font-size:calc(17px*var(--fs,1));line-height:1.35;letter-spacing:-.02em;font-weight:700}
+.feat p{font-size:15px;line-height:1.6;color:var(--mut)}
 
 /* 구역 제목 */
 .sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(20px*var(--dn,1)) calc(40px*var(--dn,1));flex-wrap:wrap;margin-bottom:calc(28px*var(--dn,1))}
@@ -177,11 +187,17 @@ code{font-family:var(--mono)}
 .nav-n{height:46px;padding:0 calc(22px*var(--dn,1));border-radius:99px;background:var(--w);color:var(--w-on);font-weight:700;font-size:15px}
 
 /* 이 작업의 로그 */
-.wlog-sec{padding:calc(112px*var(--dn,1)) 0 0}
-.log-box{display:grid;grid-template-columns:350px minmax(0,1fr);border-top:1px solid var(--ln);padding-top:calc(44px*var(--dn,1))}
-.log-box h2{font-size:calc(30px*var(--fs,1));letter-spacing:-.03em;font-weight:800;margin-top:calc(10px*var(--dn,1))}
-.log-c{margin-top:calc(8px*var(--dn,1));font-size:14.5px;color:var(--faint)}
-.log-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:calc(18px*var(--dn,1));font-size:14.5px;color:var(--mut);font-weight:600}
+.wlog-sec{padding:0 0 calc(120px*var(--dn,1))}
+.wlog-d{border-top:1px solid var(--ln);padding-top:calc(8px*var(--dn,1))}
+.wlog-d summary{display:flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font-size:14.5px;color:var(--faint)}
+.wlog-d summary::-webkit-details-marker{display:none}
+.wlog-d summary::before{content:"+";font-family:var(--mono);width:14px;text-align:center}
+.wlog-d[open] summary::before{content:"-"}
+.wlog-d summary:hover{color:var(--mut)}
+.wlog-d .wlog{margin-top:calc(16px*var(--dn,1))}
+.wlog-d .wlog time,.wlog-d .wlog ul li{color:var(--mut)}
+.wlog-d .wlog ul li{font-size:15px}
+.log-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:calc(12px*var(--dn,1));font-size:14.5px;color:var(--faint);font-weight:600}
 .log-more:hover{color:var(--ink)}
 .wlog>li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:calc(16px*var(--dn,1));padding:6px 0 calc(22px*var(--dn,1))}
 .wlog>li+li{border-top:1px solid var(--ln);padding-top:calc(22px*var(--dn,1))}
@@ -191,7 +207,7 @@ code{font-family:var(--mono)}
 .wlog ul li:last-child{padding-bottom:0}
 
 /* 이전 / 다음 작업 */
-.pn-sec{padding:calc(112px*var(--dn,1)) 0 calc(120px*var(--dn,1))}
+.pn-sec{padding:calc(112px*var(--dn,1)) 0 calc(64px*var(--dn,1))}
 .pn{display:grid;grid-template-columns:1fr 1fr;gap:calc(12px*var(--dn,1))}
 .pn-c{position:relative;display:flex;flex-direction:column;gap:calc(26px*var(--dn,1));padding:calc(26px*var(--dn,1)) calc(28px*var(--dn,1)) calc(30px*var(--dn,1));border-radius:calc(22px*var(--r,1));border:1px solid var(--ln);background:var(--s1);overflow:hidden;transition:border-color .2s,transform .2s}
 .pn-c::before{content:"";position:absolute;width:320px;height:220px;left:-60px;bottom:-140px;background:var(--w);filter:blur(70px);opacity:.16;transition:opacity .2s}
@@ -213,7 +229,7 @@ code{font-family:var(--mono)}
 
 
 @media (max-width:1080px){
-  .panel,.log-box{grid-template-columns:290px minmax(0,1fr)}
+  .panel{grid-template-columns:290px minmax(0,1fr)}
   .wh{grid-template-columns:1fr}
   .wh-act{justify-content:flex-start}
   .gal{grid-template-columns:minmax(0,1fr) 116px}
@@ -247,6 +263,9 @@ code{font-family:var(--mono)}
   .facts dd{font-size:28px}
   .facts dd.is-date{font-size:15.5px;line-height:31px}
   .sec-h{margin-bottom:calc(20px*var(--dn,1))}
+  .about{padding-top:calc(56px*var(--dn,1))}
+  .ab p{font-size:16.5px}
+  .feat{grid-template-columns:1fr;margin-top:calc(32px*var(--dn,1))}
   .try{padding-top:calc(48px*var(--dn,1))}
 
   /* 폰: 넣은 화면 대신 키운 캡처를 옆으로 밀어 보기 */
@@ -302,13 +321,12 @@ code{font-family:var(--mono)}
   .nav-c{display:none}
   .nav-n{padding:0 calc(18px*var(--dn,1));font-size:14.5px}
 
-  .wlog-sec{padding-top:calc(72px*var(--dn,1))}
-  .log-box{grid-template-columns:1fr;gap:calc(24px*var(--dn,1));padding-top:calc(32px*var(--dn,1))}
+  .wlog-sec{padding-bottom:calc(80px*var(--dn,1))}
   .wlog>li{grid-template-columns:1fr;gap:calc(8px*var(--dn,1));padding-bottom:calc(18px*var(--dn,1))}
   .wlog>li+li{padding-top:calc(18px*var(--dn,1))}
   .wlog time{position:static}
   .wlog ul li{font-size:15.5px;padding-bottom:calc(10px*var(--dn,1))}
-  .pn-sec{padding:calc(72px*var(--dn,1)) 0 calc(80px*var(--dn,1))}
+  .pn-sec{padding:calc(72px*var(--dn,1)) 0 calc(48px*var(--dn,1))}
   .pn{grid-template-columns:1fr}
   .pn-c{gap:calc(16px*var(--dn,1));padding:calc(20px*var(--dn,1)) calc(20px*var(--dn,1)) calc(22px*var(--dn,1));border-radius:calc(18px*var(--r,1))}
   .pn-ic{width:52px;height:52px}

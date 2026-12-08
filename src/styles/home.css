@@ -192,16 +192,15 @@ a.tool-b:hover{background:#fff}
 .tool-b:disabled{padding:0 calc(14px*var(--dn,1));background:none;border:1px solid var(--ln);color:var(--faint);font-weight:600;cursor:default}
 
 /* 로그와 바닥 */
-.log{padding:0 0 calc(120px*var(--dn,1))}
-.log-box{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0;border-top:1px solid var(--ln);padding-top:calc(44px*var(--dn,1))}
-.log-box h2{font-size:calc(30px*var(--fs,1));letter-spacing:-.03em;font-weight:800;margin-top:calc(10px*var(--dn,1))}
-.log-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:calc(16px*var(--dn,1));font-size:14.5px;color:var(--mut);font-weight:600}
-.log-more:hover{color:var(--ink)}
-.log ul li{display:grid;grid-template-columns:110px 170px minmax(0,1fr);gap:calc(16px*var(--dn,1));align-items:baseline;padding:calc(17px*var(--dn,1)) 0;border-bottom:1px solid var(--ln);font-size:15.5px}
-.log time{font-family:var(--mono);font-size:12.5px;color:var(--faint)}
-.log-w{display:flex;align-items:center;gap:calc(9px*var(--dn,1));font-weight:650}
-.log-w i{width:8px;height:8px;border-radius:50%;background:var(--w);flex:none}
-.log-t{color:var(--mut)}
+.log{padding:0 0 calc(96px*var(--dn,1))}
+.log-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--ln);padding-top:calc(20px*var(--dn,1))}
+.log-hd h2{font-size:14px;font-weight:600;letter-spacing:0;color:var(--faint)}
+.log-more{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;color:var(--faint);font-weight:500}
+.log-more:hover{color:var(--mut)}
+.log ul li{display:grid;grid-template-columns:110px 150px minmax(0,1fr);gap:calc(16px*var(--dn,1));align-items:baseline;padding:calc(9px*var(--dn,1)) 0;font-size:14px}
+.log time{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.log-w{color:var(--faint);font-weight:500}
+.log-t{color:var(--faint)}
 
 @media (max-width:1080px){
   .head{grid-template-columns:1fr auto;gap:calc(20px*var(--dn,1)) calc(32px*var(--dn,1))}
@@ -270,9 +269,8 @@ a.tool-b:hover{background:#fff}
   .tool-n{font-size:18px}
   .tool-l{margin-top:3px;font-size:14px}
   .tool-b{grid-column:2;justify-self:start;margin-top:0;height:36px}
-  .log{padding-bottom:calc(72px*var(--dn,1))}
-  .log-box{grid-template-columns:1fr;gap:calc(20px*var(--dn,1));padding-top:calc(32px*var(--dn,1))}
-  .log ul li{grid-template-columns:1fr;gap:4px;padding:calc(14px*var(--dn,1)) 0}
+  .log{padding-bottom:calc(64px*var(--dn,1))}
+  .log ul li{grid-template-columns:1fr;gap:2px;padding:calc(10px*var(--dn,1)) 0}
 }
 @media (prefers-reduced-motion:reduce){
   &{scroll-behavior:auto}

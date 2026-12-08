@@ -206,7 +206,6 @@ function Detail({ work }: { work: Work }) {
   const headCopy = d.headCopy ? work.steps[d.headCopy[0]]?.blocks[d.headCopy[1]] : undefined;
   const facts: [string | number, L][] = [
     [steps.length, { en: 'Steps to follow', ko: '따라갈 단계' }],
-    [work.log.length, { en: 'Log entries', ko: '로그 기록' }],
     [work.log[0]?.d ?? '', { en: 'Started', ko: '시작한 날' }],
     [work.log[work.log.length - 1]?.d ?? '', { en: 'Last entry', ko: '최근 기록' }]
   ];
@@ -308,6 +307,25 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
 
+        <section className="about" id="w-about">
+          <div className="wrap">
+            <SecHead k={{ en: 'About', ko: '소개' }} h={{ en: 'What it does', ko: '하는 일' }} />
+            <div className="ab">
+              {work.about.map((p) => (
+                <p key={p.en}>{t(p)}</p>
+              ))}
+            </div>
+            <ul className="feat">
+              {work.features.map((f) => (
+                <li key={f.title.en}>
+                  <b>{t(f.title)}</b>
+                  <p>{t(f.body)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="try" id="try">
           <div id="w-try">
             {tryStep && live ? (
@@ -344,19 +362,21 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
 
+        <section className="pn-sec" id="w-next">
+          <div className="wrap">
+            <nav className="pn" aria-label="Previous and next work">
+              {card(prev, { en: '← Previous work', ko: '← 이전 작업' }, 'is-prev')}
+              {card(next, { en: 'Next work →', ko: '다음 작업 →' }, 'is-next')}
+            </nav>
+          </div>
+        </section>
+
         <section className="wlog-sec" id="w-log">
           <div className="wrap">
-            <div className="log-box">
-              <div>
-                <p className="eyebrow">{t(UI.log)}</p>
-                <h2>{lang === 'ko' ? '이 작업의 로그' : 'Log for this work'}</h2>
-                <p className="log-c">
-                  {lang === 'ko' ? `기록 ${work.log.length}개, 최근 순` : `${work.log.length} entries, newest first`}
-                </p>
-                <Link className="log-more" to={href('/log')}>
-                  {lang === 'ko' ? '전체 로그 →' : 'Full log →'}
-                </Link>
-              </div>
+            <details className="wlog-d">
+              <summary>
+                {lang === 'ko' ? `작업 기록 ${work.log.length}개` : `${work.log.length} log entries`}
+              </summary>
               <ol className="wlog">
                 {days.map((day) => (
                   <li key={day}>
@@ -372,16 +392,10 @@ function Detail({ work }: { work: Work }) {
                   </li>
                 ))}
               </ol>
-            </div>
-          </div>
-        </section>
-
-        <section className="pn-sec" id="w-next">
-          <div className="wrap">
-            <nav className="pn" aria-label="Previous and next work">
-              {card(prev, { en: '← Previous work', ko: '← 이전 작업' }, 'is-prev')}
-              {card(next, { en: 'Next work →', ko: '다음 작업 →' }, 'is-next')}
-            </nav>
+              <Link className="log-more" to={href('/log')}>
+                {lang === 'ko' ? '전체 로그 →' : 'Full log →'}
+              </Link>
+            </details>
           </div>
         </section>
       </main>

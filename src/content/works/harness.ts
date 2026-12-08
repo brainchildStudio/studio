@@ -9,6 +9,53 @@ const work: Work = {
   name: { en: 'AI Design Harness', ko: 'AI 디자인 하네스' },
   short: { en: 'Design rules a system enforces', ko: '시스템이 지키는 디자인 규칙' },
   line: { en: 'Design rules a system enforces, so AI builds screens inside them.', ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI 도 그 안에서 화면을 만들게 하는 하네스' },
+  about: [
+    {
+      en: 'A system, not people, keeps the design rules, and AI builds screens inside them. Tokens are written once as JSON in two layers, raw and then semantic, and turned into CSS variables for light and dark.',
+      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI 도 그 안에서 화면을 만들게 하는 하네스. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 밝은 테마와 어두운 테마의 CSS 변수로 바꿈.'
+    },
+    {
+      en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code skill and a hook run the same check when a file is edited.',
+      ko: '위젯 39개와 컴포넌트 데모 75개를 모은 갤러리 포함. 검사기 ds-lint 가 규칙 위반을 찾고 --fix 로 고치며 Node 와 브라우저 양쪽에서 동작. Claude Code 스킬과 훅이 파일을 고칠 때 같은 검사를 실행.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Live tokens', ko: '살아 있는 토큰' },
+      body: {
+        en: 'Dials for brand hue, neutral temperature, font pair, radius, density, motion and light or dark change the whole gallery at once. Two theme presets are included.',
+        ko: '브랜드 색상, 중립색 온도, 글꼴 짝, 모서리, 밀도, 모션, 밝기 다이얼이 갤러리 전체에 한꺼번에 반영. 테마 프리셋 둘 포함.'
+      }
+    },
+    {
+      title: { en: 'Inspect mode', ko: '점검 모드' },
+      body: {
+        en: 'Shows the token chain behind any element. Contrast is corrected automatically.',
+        ko: '요소 뒤에 이어진 토큰 연결을 보여 줌. 대비는 자동 보정.'
+      }
+    },
+    {
+      title: { en: 'Rules and ds-lint', ko: '규칙과 ds-lint' },
+      body: {
+        en: '12 rules, 11 of them active per app. ds-lint reports violations and can fix them with --fix.',
+        ko: '규칙 12개, 앱마다 11개 적용. ds-lint 가 위반을 알리고 --fix 로 고침.'
+      }
+    },
+    {
+      title: { en: 'Exports', ko: '내보내기' },
+      body: {
+        en: 'tokens.css, tokens.json (DTCG) and DESIGN.md.',
+        ko: 'tokens.css, tokens.json(DTCG), DESIGN.md.'
+      }
+    },
+    {
+      title: { en: 'Downloads and Figma', ko: '내려받기와 Figma' },
+      body: {
+        en: 'A starter zip and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
+        ko: '스타터 zip, 위젯별 shadcn registry 설치 명령. 토큰을 Figma 변수로 보내고 가져올 수 있음. 에이전트용 llms.txt 포함.'
+      }
+    }
+  ],
   color: { w: '#62e8b0', on: '#04140c' },
   meta: {
     icon: '/works/harness/icon.webp',

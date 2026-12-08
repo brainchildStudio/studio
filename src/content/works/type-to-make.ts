@@ -12,6 +12,53 @@ const work: Work = {
     en: 'A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.',
     ko: '터미널에서 AI 를 처음 쓰는 사람을 위한 입문 가이드. Claude Code, Codex, Gemini CLI'
   },
+  about: [
+    {
+      en: 'A first guide to Claude Code, Codex and Gemini CLI for people who have never used AI in a terminal. Six chapters: getting to know the terminal, getting to know AI CLIs, install and login, the first chat, comparing the three tools, and ways of working.',
+      ko: '터미널에서 AI 를 처음 쓰는 사람을 위한 Claude Code, Codex, Gemini CLI 입문 가이드. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다룸.'
+    },
+    {
+      en: 'Read it as a document, or practice in a play screen that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and optionally Node 22 or later.',
+      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이고 Node 22 이상은 선택.'
+    }
+  ],
+  features: [
+    {
+      title: { en: 'Concept, command, check', ko: '개념, 명령, 확인' },
+      body: {
+        en: 'Every chapter has three tabs: what it is, the command to type, and a check that it worked.',
+        ko: '장마다 탭 셋. 무엇인지 설명하는 개념, 입력할 명령, 제대로 됐는지 보는 확인.'
+      }
+    },
+    {
+      title: { en: 'Play screen', ko: '놀이 화면' },
+      body: {
+        en: 'Desktop-like windows and a mock terminal to practice in. It is not the real tool.',
+        ko: '데스크톱 같은 창과 모의 터미널에서 연습. 실제 도구는 아님.'
+      }
+    },
+    {
+      title: { en: 'Plain screen', ko: '일반 화면' },
+      body: {
+        en: 'A document-style view where commands can be copied.',
+        ko: '명령을 복사할 수 있는 문서형 화면.'
+      }
+    },
+    {
+      title: { en: 'Switch between them', ko: '두 화면 오가기' },
+      body: {
+        en: 'Switch with the toggle, the ⌥V key, or the ui and play commands. The chosen chapter and checks stay in sync.',
+        ko: '토글, ⌥V 키, ui 와 play 명령으로 전환. 고른 장과 확인 상태는 함께 유지.'
+      }
+    },
+    {
+      title: { en: 'Checklist', ko: '체크리스트' },
+      body: {
+        en: 'A 6-item checklist to confirm each step before moving on.',
+        ko: '다음으로 넘어가기 전에 단계를 확인하는 6개 항목.'
+      }
+    }
+  ],
   color: { w: '#e45d0e', on: '#220c01' },
   meta: {
     icon: '/works/type-to-make/icon.webp',
