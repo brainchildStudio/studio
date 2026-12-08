@@ -12,7 +12,7 @@ const work: Work = {
     en: 'A workbench that checks AI drafts against your style guide and sends what\'s off back to be fixed.',
     ko: 'AI 시안을 내 스타일 기준으로 점검하고, 어긋난 곳을 되돌려 고치게 하는 작업대'
   },
-  color: { w: '#de5320', on: '#1f0a02' },
+  color: { w: '#ff7a2f', on: '#1f0a02' },
   meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' },
   links: [
     {
