@@ -103,6 +103,7 @@ function workBody(w: Work, lang: Lang): string {
   const out = [`<h1>${e(w.name[lang])}</h1>`, `<p>${e(w.line[lang])}</p>`, ...w.about.map((p) => `<p>${e(p[lang])}</p>`)];
   const links = w.links.map((l) => `<li><a href="${e((lang === 'ko' && l.urlKo) || l.url)}">${e(l.label[lang])}</a></li>`);
   if (links.length) out.push(`<ul>${links.join('')}</ul>`);
+  out.push(`<pre><code>${e(w.quick.line)}</code></pre>`, `<p>${e(w.quick.ask[lang])}</p>`);
   out.push(`<h2>${lang === 'ko' ? '기능' : 'Features'}</h2>`);
   for (const f of w.features) out.push(`<h3>${e(f.title[lang])}</h3>`, `<p>${e(f.body[lang])}</p>`);
   for (const s of w.steps) {

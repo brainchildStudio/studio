@@ -63,8 +63,7 @@ const work: Work = {
     }
   ],
   detail: {
-    phoneFrame: true,
-    headCopy: [1, 0]
+    phoneFrame: true
   },
   quick: {
     line: 'https://type-to-make.brainchild.studio',
