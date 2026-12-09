@@ -12,7 +12,7 @@ order: 2
 | Keep design rules enforced by a system | [AI Design Harness](/docs/works/harness-overview) | Live |
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
 | Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
-| Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Personal |
+| Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Live |
 | Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Live |
 | Make a brand kit from one line, with your own AI | [Livery](/docs/works/livery-overview) | Live |
 
@@ -20,7 +20,6 @@ order: 2
 
 - **Live**: open at a public address. Try it now.
 - **Building**: screens exist, no public address yet.
-- **Personal**: runs privately. The steps are shown, the tool is not open.
 
 ## Small tools
 

@@ -59,7 +59,7 @@ npm create wedge my-design -- --yes --name "My Design" --color "#4f46e5" --secon
 
 ## 확인
 
-`pnpm dev`를 실행하면 여덟 페이지가 있는 앱이 열려요.
+`pnpm dev`를 실행하면 아홉 페이지가 있는 앱이 열려요.
 
 ## 막히면
 

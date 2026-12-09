@@ -10,7 +10,7 @@ order: 51
 
 One command scaffolds a design workspace your team shares with AI agents.
 
-You get a Vite + React + TypeScript app with eight pages: home, tokens, components, screens, flows, changes, review and Figma.
+You get a Vite + React + TypeScript app with nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules.
 
 ## What it does
 

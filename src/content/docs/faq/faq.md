@@ -16,9 +16,9 @@ Not to try them. In Kiln, checks, auto-fix and firing work without a key. Only h
 
 Stamp and Tone run inside the browser. Files and text do not leave the page.
 
-## Why do some works have no link?
+## Do any works need something on my computer?
 
-Pinch is still being built and needs a local AI bridge. Tech Radar is a personal tool with no public address.
+Pinch and Livery use a small local AI bridge for their AI features. Everything else opens in the browser.
 
 ## Can I read the docs from an AI agent?
 

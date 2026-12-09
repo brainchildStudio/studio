@@ -6,9 +6,9 @@ summary: How to use it, in 4 steps.
 order: 53
 ---
 
-## 1. One command, eight pages
+## 1. One command, nine pages
 
-Run `npm create wedge my-design`, then `pnpm install` and `pnpm dev`. You get eight pages: home, tokens, components, screens, flows, changes, review and Figma.
+Run `npm create wedge my-design`, then `pnpm install` and `pnpm dev`. You get nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules.
 
 ![Home page of a generated Wedge app](/works/wedge/home.webp)
 

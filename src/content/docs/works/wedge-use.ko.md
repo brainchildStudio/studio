@@ -6,9 +6,9 @@ summary: 쓰는 순서는 4단계예요
 order: 53
 ---
 
-## 1. 명령 한 줄, 여덟 페이지
+## 1. 명령 한 줄, 아홉 페이지
 
-`npm create wedge my-design`을 실행한 뒤 `pnpm install`, `pnpm dev`를 실행하세요. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma까지 여덟 페이지가 열려요.
+`npm create wedge my-design`을 실행한 뒤 `pnpm install`, `pnpm dev`를 실행하세요. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma, 규칙까지 아홉 페이지가 열려요.
 
 ![웨지로 만든 앱의 홈 페이지](/works/wedge/home.webp)
 

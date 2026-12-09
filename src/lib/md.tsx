@@ -47,7 +47,7 @@ const cells = (line: string) =>
     .map((c) => c.trim());
 
 export function Markdown({ body, href, embeds }: { body: string; href: Href; embeds?: Record<string, ReactNode> }) {
-  const lines = body.split('\n');
+  const lines = body.replace(/\r\n?/g, '\n').split('\n');
   const out: ReactNode[] = [];
   let i = 0;
   let k = 0;
@@ -87,7 +87,7 @@ export function Markdown({ body, href, embeds }: { body: string; href: Href; emb
         </H>
       );
       i++;
-    } else if (line.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? '')) {
+    } else if (line.startsWith('|') && /^\|[\s:|-]+\|?\s*$/.test(lines[i + 1] ?? '')) {
       const head = cells(line);
       const rows: string[][] = [];
       i += 2;
@@ -140,6 +140,8 @@ export function Markdown({ body, href, embeds }: { body: string; href: Href; emb
     } else {
       const buf: string[] = [];
       while (i < lines.length && lines[i].trim() && !/^(```|#{2,3} |- |\d+\. |> |\||::)/.test(lines[i])) buf.push(lines[i++]);
+      // 어느 블록에도 안 맞는 줄(표가 아닌 | 줄, 이름 꼴이 아닌 :: 줄)은 문단으로 받고 넘어간다. 안 그러면 i 가 멈춘다
+      if (!buf.length) buf.push(lines[i++]);
       out.push(<p key={key}>{inline(buf.join(' '), href)}</p>);
     }
   }

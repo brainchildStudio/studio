@@ -59,7 +59,7 @@ npm create wedge my-design -- --yes --name "My Design" --color "#4f46e5" --secon
 
 ## Check
 
-`pnpm dev` opens the app with its eight pages.
+`pnpm dev` opens the app with its nine pages.
 
 ## Troubleshooting
 

@@ -12,7 +12,7 @@ order: 2
 | 디자인 규칙을 시스템이 지키게 | [AI 디자인 하네스](/docs/works/harness-overview) | 공개 |
 | 터미널에서 쓰는 AI 처음 배우기 | [type-to-make](/docs/works/type-to-make-overview) | 공개 |
 | 3D 캐릭터와 아이콘 만들기 | [Pinch 핀치](/docs/works/pinch-overview) | 공개 |
-| 쓸 만한 소식을 아침마다 받아 보기 | [테크 레이더](/docs/works/radar-overview) | 개인용 |
+| 쓸 만한 소식을 아침마다 받아 보기 | [테크 레이더](/docs/works/radar-overview) | 공개 |
 | 팀 디자인 작업 웹을 명령 한 줄로 세우기 | [Wedge 웨지](/docs/works/wedge-overview) | 공개 |
 | 한 줄 설명으로 브랜드 킷 만들기 | [Livery 리버리](/docs/works/livery-overview) | 공개 |
 
@@ -20,7 +20,6 @@ order: 2
 
 - **공개**: 공개 주소에서 열려요. 바로 사용할 수 있어요.
 - **만드는 중**: 화면은 있고 공개 주소는 아직 없어요.
-- **개인용**: 비공개로 실행해요. 순서만 공개해요.
 
 ## 작은 도구
 
