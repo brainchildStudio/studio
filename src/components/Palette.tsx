@@ -17,6 +17,32 @@ export interface Cmd {
 }
 
 const MAX = 24;
+const USE_KEY = 'studio.palette.use';
+
+/* 명령을 얼마나 썼는지. 빈 검색어의 명령 줄을 많이 쓴 순으로 세운다 */
+function readUse(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(USE_KEY) || '{}') as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function bumpUse(id: string) {
+  try {
+    const u = readUse();
+    u[id] = (u[id] ?? 0) + 1;
+    localStorage.setItem(USE_KEY, JSON.stringify(u));
+  } catch {
+    /* 저장이 막혀도 명령은 돈다 */
+  }
+}
+
+type Hit = { c: Cmd; sub: string };
+type Group = { id: string; title: string; items: { hit: Hit; i: number }[] };
+
+const isCommand = (c: Cmd) => c.id.startsWith('tk-') || c.id === 'cmd-lang';
+/* 쓴 적 없을 때의 순서: 테마, 언어, 토큰 패널 */
+const CMD_ORDER = ['tk-theme', 'cmd-lang', 'tk-open'];
 
 /* 검색어 주변 글 한 줄 */
 function snippet(text: string, q: string) {
@@ -27,7 +53,7 @@ function snippet(text: string, q: string) {
 }
 
 export default function Palette({ onClose, extra = [] }: { onClose: () => void; extra?: Cmd[] }) {
-  const { lang, t, href } = useLang();
+  const { lang, setLang, t, href } = useLang();
   const go = useNavigate();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
@@ -51,21 +77,43 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
       nav('p-log', t(UI.log), '/log'),
       nav('p-docs', t(UI.docs), '/docs'),
       nav('p-about', t(UI.about), '/about'),
+      {
+        id: 'cmd-lang',
+        kind: extra[0]?.kind ?? (lang === 'ko' ? '명령' : 'Command'),
+        label: lang === 'ko' ? '영어로 바꾸기' : 'Switch to Korean',
+        run: () => setLang(lang === 'ko' ? 'en' : 'ko')
+      },
       ...extra
     ];
-  }, [lang, t, href, go, extra]);
+  }, [lang, setLang, t, href, go, extra]);
 
-  const hits = useMemo(() => {
+  /* 빈 검색어: 작업 3, 명령 3(많이 쓴 순), 문서 3 */
+  const groups = useMemo<Group[] | null>(() => {
+    if (q.trim()) return null;
+    const use = readUse();
+    const rank = (c: Cmd) => (use[c.id] ?? 0) * 100 - (CMD_ORDER.indexOf(c.id) < 0 ? 50 : CMD_ORDER.indexOf(c.id));
+    const sets: [string, string, Cmd[]][] = [
+      ['works', t(UI.works), all.filter((c) => c.id.startsWith('w-')).slice(0, 3)],
+      ['cmds', lang === 'ko' ? '명령' : 'Commands', all.filter(isCommand).sort((a, b) => rank(b) - rank(a)).slice(0, 3)],
+      ['docs', t(UI.docs), all.filter((c) => !c.id.startsWith('w-') && !c.id.startsWith('p-') && !isCommand(c)).slice(0, 3)]
+    ];
+    let n = 0;
+    return sets
+      .filter(([, , cs]) => cs.length)
+      .map(([id, title, cs]) => ({ id, title, items: cs.map((c) => ({ hit: { c, sub: c.hint ?? '' }, i: n++ })) }));
+  }, [all, q, lang, t]);
+
+  const hits = useMemo<Hit[]>(() => {
     const s = q.trim().toLowerCase();
-    if (!s) return all.slice(0, MAX).map((c) => ({ c, sub: c.hint ?? '' }));
-    const top: { c: Cmd; sub: string }[] = [];
-    const rest: { c: Cmd; sub: string }[] = [];
+    if (!s) return (groups ?? []).flatMap((g) => g.items.map((x) => x.hit));
+    const top: Hit[] = [];
+    const rest: Hit[] = [];
     for (const c of all) {
       if ((c.label + ' ' + (c.hint ?? '')).toLowerCase().includes(s)) top.push({ c, sub: c.hint ?? '' });
       else if (c.text && c.text.toLowerCase().includes(s)) rest.push({ c, sub: snippet(c.text, s) });
     }
     return [...top, ...rest].slice(0, MAX);
-  }, [all, q]);
+  }, [all, q, groups]);
 
   useEffect(() => setAt(0), [q]);
   useEffect(() => {
@@ -82,8 +130,20 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
     };
   }, [from]);
 
+  /* 폰에서 화면 키보드가 올라오면 보이는 높이만큼만 상자를 잡는다. 입력칸은 위에 그대로 */
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = box.current;
+    if (!vv || !el) return;
+    const fit = () => el.style.setProperty('--pal-vh', vv.height + 'px');
+    fit();
+    vv.addEventListener('resize', fit);
+    return () => vv.removeEventListener('resize', fit);
+  }, []);
+
   const run = (c: Cmd | undefined) => {
     if (!c) return;
+    if (isCommand(c)) bumpUse(c.id);
     onClose();
     c.run();
   };
@@ -108,6 +168,26 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
       }
     }
   };
+
+  const row = ({ c, sub }: Hit, i: number, bare = false) => (
+    <button
+      type="button"
+      role="option"
+      id={'pal-o-' + i}
+      tabIndex={-1}
+      aria-selected={i === at}
+      key={c.id}
+      className={'pal-it' + (bare ? ' pal-it--bare' : '')}
+      onMouseMove={() => setAt(i)}
+      onClick={() => run(c)}
+    >
+      {!bare && <span className="pal-k">{c.kind}</span>}
+      <span className="pal-t">
+        <b>{c.label}</b>
+        {sub && <small>{sub}</small>}
+      </span>
+    </button>
+  );
 
   return (
     <div
@@ -157,25 +237,16 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
         </p>
         <div className="pal-list" id="pal-list" role="listbox" ref={list}>
           {hits.length === 0 && <p className="pal-none">{t(UI.noResults)}</p>}
-          {hits.map(({ c, sub }, i) => (
-            <button
-              type="button"
-              role="option"
-              id={'pal-o-' + i}
-              tabIndex={-1}
-              aria-selected={i === at}
-              key={c.id}
-              className="pal-it"
-              onMouseMove={() => setAt(i)}
-              onClick={() => run(c)}
-            >
-              <span className="pal-k">{c.kind}</span>
-              <span className="pal-t">
-                <b>{c.label}</b>
-                {sub && <small>{sub}</small>}
-              </span>
-            </button>
-          ))}
+          {groups
+            ? groups.map((g) => (
+                <div role="group" aria-labelledby={'pal-g-' + g.id} className="pal-g" key={g.id}>
+                  <div className="pal-h" id={'pal-g-' + g.id}>
+                    {g.title}
+                  </div>
+                  {g.items.map(({ hit, i }) => row(hit, i, true))}
+                </div>
+              ))
+            : hits.map((hit, i) => row(hit, i))}
         </div>
       </div>
     </div>
