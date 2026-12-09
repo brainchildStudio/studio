@@ -68,7 +68,8 @@ export default function Home() {
     if (scroll) sec.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const n = COUNTS.works;
-  const live = COUNTS.live;
+  const first = LOG.reduce((m, l) => (l.d < m ? l.d : m), LOG[0].d);
+  const since = Math.max(1, Math.floor((Date.now() - new Date(first + 'T00:00:00').getTime()) / 86400000) + 1);
 
   return (
     <>
@@ -101,7 +102,7 @@ export default function Home() {
             </div>
             <div className="tiles" id="tiles">
               {WORKS.map((x) => (
-                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + t(STATUS[x.status])} to={href(workPath(x))}>
+                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
                   <span className="tile-ic">
                     <WorkIcon work={x} />
                   </span>
@@ -110,7 +111,11 @@ export default function Home() {
                     <b className="tile-n">{t(x.name)}</b>
                     <span className="tile-l">{t(x.short)}</span>
                   </span>
-                  <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>
+                  {x.status !== 'live' && <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>}
+                  <span className="tile-go" aria-hidden="true">
+                    <span>{lang === 'ko' ? '열기' : 'Open'}</span>
+                    <i>→</i>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -143,13 +148,13 @@ export default function Home() {
               <h2 id="band-h">
                 지금까지 작업 {KO[n] ?? n},
                 <br />
-                그중 {KO[live] ?? live}은 바로 열려요
+                모든 단계가 기록으로 남아요
               </h2>
             ) : (
               <h2 id="band-h">
                 {WORDS[n] ?? n} works so far.
                 <br />
-                {WORDS[live] ?? live} open right now.
+                Every step on the record.
               </h2>
             )}
             <div className="nums">
@@ -158,8 +163,12 @@ export default function Home() {
                 <span>{t(UI.works)}</span>
               </div>
               <div>
-                <Count to={live} />
-                <span>{lang === 'ko' ? '바로 열리는 작업' : 'Open to try'}</span>
+                <Count to={COUNTS.entries} />
+                <span>{lang === 'ko' ? '쌓인 기록' : 'Log entries'}</span>
+              </div>
+              <div>
+                <Count to={since} />
+                <span>{lang === 'ko' ? '첫 기록 뒤 지난 날' : 'Days since the first log'}</span>
               </div>
             </div>
           </div>

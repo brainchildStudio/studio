@@ -28,7 +28,10 @@ code{font-family:var(--mono)}
 .hero{padding:calc(104px*var(--dn,1)) 0 calc(96px*var(--dn,1));text-align:center}
 .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .hero h1{margin-top:calc(22px*var(--dn,1));font-size:calc(clamp(40px,6.6vw,92px)*var(--fs,1));line-height:1.04;letter-spacing:-.045em;font-weight:800}
-.hero h1 em{font-style:normal;color:var(--faint)}
+.hero h1 em{display:block;margin-bottom:.32em;font-style:normal;font-size:.44em;line-height:1.2;letter-spacing:-.02em;font-weight:700;color:var(--mut)}
+.hero h1 br{display:none}
+&:lang(ko) .hero h1{letter-spacing:-.025em;line-height:1.12}
+&:lang(ko) .hero h1 em{letter-spacing:0}
 .hero .lead{max-width:600px;margin:calc(28px*var(--dn,1)) auto 0;font-size:18px;line-height:1.65;color:var(--mut)}
 .cta{display:flex;justify-content:center;gap:calc(10px*var(--dn,1));margin-top:calc(36px*var(--dn,1));flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:calc(8px*var(--dn,1));height:46px;padding:0 calc(20px*var(--dn,1));border-radius:99px;font-weight:650;font-size:15px;white-space:nowrap}
@@ -48,11 +51,13 @@ code{font-family:var(--mono)}
 .tile-tx{display:flex;flex-direction:column;gap:3px}
 .tile-no{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
 .tile-n{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.tile-go{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding:0 12px;height:30px;border-radius:99px;border:1px solid var(--ln2);font-size:12.5px;font-weight:650;color:var(--mut);transition:background .2s,color .2s,border-color .2s}
+.tile-go i{font-style:normal;transition:transform .2s}
+.tile:hover .tile-go,.tile:focus-visible .tile-go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tile:hover .tile-go i{transform:translateX(3px)}
 .tile-l{font-size:13.5px;line-height:1.45;color:var(--mut);max-width:22ch;margin:0 auto}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
-.st-live{color:var(--ink)}
-.st-live::before{background:#34c58a;box-shadow:0 0 0 3px rgba(52,197,138,.2)}
 .st-building::before{background:#ffb347}
 
 /* 숫자 띠 */
@@ -75,7 +80,7 @@ code{font-family:var(--mono)}
 .nums{display:flex;justify-content:center;gap:clamp(28px,6vw,84px);margin-top:calc(44px*var(--dn,1))}
 .nums div{display:flex;flex-direction:column;align-items:center}
 .nums b{font-size:clamp(52px,7vw,88px);line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.nums span{margin-top:calc(10px*var(--dn,1));font-size:14px;color:var(--mut)}
+.nums span{margin-top:calc(10px*var(--dn,1));font-size:14px;color:var(--mut);text-align:center}
 
 /* 작업 따라하기 */
 .works{padding:calc(112px*var(--dn,1)) 0 calc(120px*var(--dn,1))}
@@ -227,8 +232,11 @@ a.tool-b:hover{background:#fff}
   .tile-tx{align-items:flex-start}
   .band{height:520px}
   .wall{width:1500px;columns:6;column-gap:calc(16px*var(--dn,1))}
-  .nums b{font-size:52px}
-  .nums span{font-size:12.5px;max-width:9ch}
+  .nums{gap:clamp(16px,5vw,28px)}
+  .nums b{font-size:clamp(36px,11vw,52px)}
+  .nums span{font-size:12.5px;max-width:10ch}
+  .tile-go{padding:0;width:32px;height:32px;justify-content:center;align-self:center;flex:none;margin:0}
+  .tile-go span{display:none}
   .works{padding:calc(72px*var(--dn,1)) 0 calc(80px*var(--dn,1))}
   /* 오른쪽 끝을 흐려 옆으로 더 있다는 것을 알린다. 끝까지 밀면 마지막 탭이 흐림 밖으로 나온다 */
   .wtabs{margin:calc(32px*var(--dn,1)) calc(var(--pad)*-1) 0;padding:0 calc(var(--pad) + 28px) 0 var(--pad);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent)}
