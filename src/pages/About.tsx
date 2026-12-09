@@ -167,31 +167,6 @@ export default function About() {
           </div>
         </section>
 
-        <section className="else" aria-labelledby="else-h">
-          <div className="wrap">
-            <div className="box">
-              <div>
-                <p className="eyebrow">{lang === 'ko' ? '다른 곳' : 'Elsewhere'}</p>
-                <h2 id="else-h">{lang === 'ko' ? '다른 곳의 작업' : 'Other places'}</h2>
-              </div>
-              <div className="links">
-                {LINKS.filter(([, , hidden]) => !hidden).map(([b, u]) => (
-                  <a key={u} className="lk" href={'https://' + u} target="_blank" rel="noopener">
-                    <b>{t(b)}</b>
-                    <span className="lk-u">{u}</span>
-                    <Arrow />
-                  </a>
-                ))}
-                <a className="lk" href="https://github.com/brainchildStudio" target="_blank" rel="noopener">
-                  <b>GitHub</b>
-                  <span className="lk-u">github.com/brainchildStudio</span>
-                  <Arrow />
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section className="mail" id="contact" aria-labelledby="mail-h">
           <div className="mail-glow" aria-hidden="true">
             {WORKS.map((x) => (
@@ -216,6 +191,21 @@ export default function About() {
                 {lang === 'ko' ? '메일 쓰기' : 'Write an email'}
               </a>
             </div>
+            <nav className="mail-l" aria-label={lang === 'ko' ? '다른 곳' : 'Elsewhere'}>
+              <span>{lang === 'ko' ? '다른 곳' : 'Elsewhere'}</span>
+              {LINKS.filter(([, , hidden]) => !hidden).map(([b, u]) => (
+                <a key={u} href={'https://' + u} target="_blank" rel="noopener">
+                  <b>{t(b)}</b>
+                  <code>{u}</code>
+                  <Arrow />
+                </a>
+              ))}
+              <a href="https://github.com/brainchildStudio" target="_blank" rel="noopener">
+                <b>GitHub</b>
+                <code>brainchildStudio</code>
+                <Arrow />
+              </a>
+            </nav>
             <p
               className="sr"
               role="status"

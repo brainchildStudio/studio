@@ -1,0 +1,17 @@
+/* 404: 홈과 같은 변수를 쓰고, 이 화면만의 줄은 .nf 아래에 둔다 */
+html.pg-home .nf{display:flex;align-items:center;min-height:min(58vh,520px);padding:calc(88px*var(--dn,1)) 0 calc(64px*var(--dn,1))}
+html.pg-home .nf>.wrap{width:100%}
+html.pg-home .nf h1{margin-top:calc(18px*var(--dn,1));font-size:calc(clamp(40px,6vw,76px)*var(--fs,1));line-height:1.06;letter-spacing:-.045em;font-weight:800}
+html.pg-home .nf-path{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10px*var(--dn,1));margin-top:calc(22px*var(--dn,1));font-size:13px;color:var(--faint)}
+html.pg-home .nf-path code{max-width:100%;padding:5px calc(11px*var(--dn,1));border-radius:calc(8px*var(--r,1));border:1px solid var(--ln2);background:var(--s1);font-family:var(--mono);font-size:13px;color:var(--ink);overflow-wrap:anywhere;word-break:break-all}
+html.pg-home .nf .cta{justify-content:flex-start;margin-top:calc(30px*var(--dn,1))}
+html.pg-home .nf-works{margin-top:calc(44px*var(--dn,1));padding-top:calc(22px*var(--dn,1));border-top:1px solid var(--ln)}
+html.pg-home .nf-works p{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+html.pg-home .nf-works ul{display:flex;flex-wrap:wrap;gap:calc(10px*var(--dn,1));margin-top:calc(14px*var(--dn,1))}
+html.pg-home .nf-works a{display:block;width:48px;height:48px;border-radius:calc(13px*var(--r,1));transition:transform .15s}
+html.pg-home .nf-works a:hover{transform:translateY(-2px)}
+html.pg-home .nf-works img{width:100%;height:100%;border-radius:inherit;box-shadow:0 0 0 1px var(--ln2)}
+@media (max-width:899px){
+  html.pg-home .nf{min-height:0;padding:calc(48px*var(--dn,1)) 0 calc(40px*var(--dn,1))}
+  html.pg-home .nf-works a{width:44px;height:44px}
+}

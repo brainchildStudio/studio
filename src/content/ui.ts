@@ -12,6 +12,8 @@ export const UI = {
   copied: { en: 'Copied', ko: '복사 완료' },
   copyFailed: { en: 'Copy failed', ko: '복사 실패' },
   search: { en: 'Search', ko: '검색' },
+  notFoundPath: { en: 'Requested address', ko: '요청한 주소' },
+  notFoundWorks: { en: 'Or jump to a work', ko: '작업으로 바로 가기' },
   noResults: { en: 'No results', ko: '맞는 결과 없음' },
   results: { en: '{n} results', ko: '결과 {n}개' },
   screen: { en: 'Screen', ko: '화면' },
