@@ -95,6 +95,9 @@ const en = {
     contrastFixed: (n: number) => `Contrast check: fixed ${n}`,
     reset: "Reset to default",
     copy: "Copy theme link",
+    done: "Done",
+    resize: "Resize panel",
+    export: "Export",
   },
   inspect: {
     label: "Inspect",
@@ -233,6 +236,9 @@ const ko: TokenStrings = {
     contrastFixed: (n) => `대비 검사: ${n}개 고침`,
     reset: "기본값으로",
     copy: "테마 링크 복사",
+    done: "완료",
+    resize: "패널 크기 조절",
+    export: "내보내기",
   },
   inspect: {
     label: "검사",

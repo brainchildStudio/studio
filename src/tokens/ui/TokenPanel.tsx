@@ -1,5 +1,5 @@
 // 토큰 패널: 다이얼 전부. 데스크톱은 오른쪽 도크, 폰은 아래 시트. 입력은 전부 네이티브라 키보드로 다룰 수 있다.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { DENSITIES, MOTIONS, NEUTRALS, PAPERS, PRESETS, SCALE_MAX, SCALE_MIN, THEMES, activePresetOf } from "../engine.ts";
 import { toCss } from "../export.ts";
 import { useTokens } from "../useTokens.ts";
@@ -8,14 +8,22 @@ import { NotesBox } from "./Notes.tsx";
 import { VariantBoard } from "./Variants.tsx";
 import { useLang } from "./useT.ts";
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+// 접히는 묶음. 접었을 때도 지금 값이 오른쪽에 보인다
+function Group({ title, hint, open, solo, children }: { title: string; hint?: string; open?: boolean; solo?: boolean; children: ReactNode }) {
   return (
-    <section className="tkgroup">
-      <h3 className="tkgroup__t">{title}</h3>
-      {children}
-    </section>
+    <details className="tkgroup" data-solo={solo || undefined} open={open}>
+      <summary className="tkgroup__t">
+        <span>{title}</span>
+        {hint && <span className="tkgroup__hint">{hint}</span>}
+      </summary>
+      <div className="tkgroup__body">{children}</div>
+    </details>
   );
 }
+
+// 폰 시트의 두 높이: 절반(미리보기가 보임)과 키 큰 쪽
+const SNAP = { half: 50, tall: 88 } as const;
+type Snap = keyof typeof SNAP;
 
 export function TokenPanel() {
   const { dials, tokens, set, reset, applyPreset, copyLink, panelOpen, setPanelOpen, isDefault, toast } = useTokens();
@@ -23,6 +31,8 @@ export function TokenPanel() {
   const L = t.panel;
   const ref = useRef<HTMLElement>(null);
   const source = useSource();
+  const [snap, setSnap] = useState<Snap>("half");
+  const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
 
   // 열리면 첫 컨트롤로 포커스, Escape 로 닫기
   useEffect(() => {
@@ -44,6 +54,56 @@ export function TokenPanel() {
     };
   }, [panelOpen, setPanelOpen]);
 
+  // 폰에서는 시트가 가린 만큼 페이지 아래를 비워, 스크롤하면 바뀐 모습이 위쪽에 보인다
+  useEffect(() => {
+    const root = document.documentElement;
+    if (panelOpen) root.style.setProperty("--tk-sheet-h", `${SNAP[snap]}dvh`);
+    else root.style.removeProperty("--tk-sheet-h");
+    return () => {
+      root.style.removeProperty("--tk-sheet-h");
+    };
+  }, [panelOpen, snap]);
+  useEffect(() => {
+    if (!panelOpen) setSnap("half");
+  }, [panelOpen]);
+
+  const onGrabDown = (e: RPointerEvent<HTMLButtonElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { y: e.clientY, h: el.getBoundingClientRect().height, moved: false };
+  };
+  const onGrabMove = (e: RPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d || !el) return;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dy) > 6) d.moved = true;
+    if (!d.moved) return;
+    el.dataset.drag = "";
+    el.style.setProperty("--tk-h", `${Math.max(120, Math.min(window.innerHeight * 0.92, d.h - dy))}px`);
+  };
+  const onGrabUp = (e: RPointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    drag.current = null;
+    if (!d || !el) return;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!d.moved) {
+      setSnap((s) => (s === "half" ? "tall" : "half"));
+      return;
+    }
+    const frac = el.getBoundingClientRect().height / window.innerHeight;
+    delete el.dataset.drag;
+    el.style.removeProperty("--tk-h");
+    if (frac < 0.3) setPanelOpen(false);
+    else setSnap(frac > 0.69 ? "tall" : "half");
+  };
+  const onGrabKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowUp") setSnap("tall");
+    else if (e.key === "ArrowDown") setSnap("half");
+  };
+
   const activePreset = activePresetOf(dials);
   const fixes = tokens.fixes.length;
   const scaleText = `×${(dials.scale / 100).toFixed(2)}`;
@@ -57,8 +117,19 @@ export function TokenPanel() {
   };
 
   return (
-    <aside id="token-panel" ref={ref} className="tkpanel" data-open={panelOpen || undefined} aria-label={L.label} aria-hidden={!panelOpen} data-token="panel.bg panel.line">
-      <div className="tkpanel__grab" aria-hidden="true" />
+    <aside id="token-panel" ref={ref} className="tkpanel" data-open={panelOpen || undefined} data-snap={snap} aria-label={L.label} aria-hidden={!panelOpen} data-token="panel.bg panel.line">
+      <button
+        type="button"
+        className="tkpanel__grab"
+        aria-label={L.resize}
+        onPointerDown={onGrabDown}
+        onPointerMove={onGrabMove}
+        onPointerUp={onGrabUp}
+        onPointerCancel={onGrabUp}
+        onKeyDown={onGrabKey}
+      >
+        <i aria-hidden="true" />
+      </button>
       <header className="tkpanel__head">
         <h2 className="tkpanel__title">{L.title}</h2>
         <span className="tkpanel__source" aria-live="polite">
@@ -71,7 +142,7 @@ export function TokenPanel() {
       </header>
 
       <div className="tkpanel__body">
-        <Group title={L.groups.color}>
+        <Group title={L.groups.color} hint={`${L.themes[dials.theme]} · ${dials.hue}°`} open>
           <Field label={L.theme}>
             <Segmented label={L.theme} value={dials.theme} options={THEMES} labels={L.themes} onChange={(theme) => set({ theme })} />
           </Field>
@@ -87,7 +158,7 @@ export function TokenPanel() {
           </Field>
         </Group>
 
-        <Group title={L.groups.type}>
+        <Group title={L.groups.type} hint={scaleText}>
           <Field label={L.pairing}>
             <Pairs label={L.pairing} row preload={panelOpen} />
           </Field>
@@ -104,22 +175,28 @@ export function TokenPanel() {
           </Field>
         </Group>
 
-        <Group title={L.groups.shape}>
+        <Group title={L.density} hint={L.densities[dials.density]} solo>
+          <Field label={L.density}>
+            <Segmented label={L.density} value={dials.density} options={DENSITIES} labels={L.densities} onChange={(density) => set({ density })} />
+          </Field>
+        </Group>
+
+        <Group title={L.radius} hint={`${dials.radius}px`} solo>
           <Field label={L.radius} value={`${dials.radius}px`}>
             <div className="range-row">
               <Slider label={L.radius} value={dials.radius} min={0} max={24} step={1} valueText={`${dials.radius} px`} onChange={(radius) => set({ radius })} />
               <span className="radius-demo" aria-hidden="true" />
             </div>
           </Field>
-          <Field label={L.density}>
-            <Segmented label={L.density} value={dials.density} options={DENSITIES} labels={L.densities} onChange={(density) => set({ density })} />
-          </Field>
+        </Group>
+
+        <Group title={L.motion} hint={L.motions[dials.motion]} solo>
           <Field label={L.motion}>
             <Segmented label={L.motion} value={dials.motion} options={MOTIONS} labels={L.motions} onChange={(motion) => set({ motion })} />
           </Field>
         </Group>
 
-        <Group title={L.groups.presets}>
+        <Group title={L.groups.presets} hint={activePreset?.name}>
           <div className="presets">
             {PRESETS.map((p) => (
               <button key={p.slug} type="button" className="preset" data-on={activePreset?.slug === p.slug || undefined} aria-pressed={activePreset?.slug === p.slug} onClick={() => applyPreset(p.slug)}>
@@ -134,15 +211,32 @@ export function TokenPanel() {
           </div>
         </Group>
 
-        <details className="tkgroup tkmore">
-          <summary className="tkgroup__t">{L.groups.more}</summary>
+        <Group title={L.groups.more}>
           <VariantBoard />
           <NotesBox />
-        </details>
+        </Group>
+
+        {/* 폰에서는 내보내기가 아래 고정 줄에 못 들어가 이 묶음으로 온다 */}
+        <div className="tkexport">
+          <Group title={L.export}>
+            <div className="tkpanel__check">
+              <span data-fixed={fixes > 0 || undefined}>
+                <i aria-hidden="true" />
+                {fixes === 0 ? L.contrastOk : L.contrastFixed(fixes)}
+              </span>
+              <button type="button" className="tklink" onClick={() => void copyCss()}>
+                {L.copyCss}
+              </button>
+            </div>
+            <div className="tkpanel__files">
+              <Files small />
+            </div>
+          </Group>
+        </div>
       </div>
 
       <footer className="tkpanel__foot">
-        <div className="tkpanel__check">
+        <div className="tkpanel__check tkpanel__check--foot">
           <span data-fixed={fixes > 0 || undefined}>
             <i aria-hidden="true" />
             {fixes === 0 ? L.contrastOk : L.contrastFixed(fixes)}
@@ -160,6 +254,9 @@ export function TokenPanel() {
           </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => void copyLink()}>
             {L.copy}
+          </button>
+          <button type="button" className="btn btn--sm tkpanel__done" onClick={() => setPanelOpen(false)}>
+            {L.done}
           </button>
         </div>
       </footer>
