@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Arrow, CopyBox, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Live } from '../components/Live.tsx';
-import { aimPan, Steps } from '../components/Steps.tsx';
+import { aimPan, Rich, Steps } from '../components/Steps.tsx';
 import { SITE_NAME, WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Block, L, Step, Work } from '../content/types.ts';
 import { STATUS, UI } from '../content/ui.ts';
@@ -71,6 +71,28 @@ function TryLive({ work, step, live }: { work: Work; step: Step; live: LiveBlock
             </button>
           )}
         </div>
+      </div>
+      {step.note && <p className="try-note">{t(step.note)}</p>}
+    </div>
+  );
+}
+
+/* 써 보기 카드가 단계의 캡처와 같은 그림이면 큰 캡처를 되풀이하지 않고 열기 카드만 */
+function TryOpen({ work, step, live }: { work: Work; step: Step; live: LiveBlock }) {
+  const { t } = useLang();
+  return (
+    <div className="wrap">
+      <div className="topen">
+        <span className="live-dot" />
+        <div className="topen-t">
+          <h2>{t(step.title)}</h2>
+          <p>{t(work.detail.trySub ?? step.body)}</p>
+          <code>{host(live.url)}</code>
+        </div>
+        <a className="btn btn-w" href={live.url} target="_blank" rel="noopener">
+          {t(UI.open)}
+          <Arrow />
+        </a>
       </div>
       {step.note && <p className="try-note">{t(step.note)}</p>}
     </div>
@@ -169,7 +191,7 @@ function Detail({ work }: { work: Work }) {
   usePage('work', work.name.en + ' | ' + SITE_NAME, { description: t(work.line), image: work.meta.og });
 
   /* 공개 작업의 마지막 「써 보기」 단계는 위쪽으로 올리므로 단계에서는 뺀다 */
-  const { steps, tryStep, live } = useMemo(() => {
+  const { steps, tryStep, live, dup } = useMemo(() => {
     let tryStep: Step | undefined;
     let live: LiveBlock | undefined;
     const steps = work.steps.filter((s) => {
@@ -179,7 +201,8 @@ function Detail({ work }: { work: Work }) {
       live = lv;
       return false;
     });
-    return { steps, tryStep, live };
+    const dup = !!live && live.embed === false && steps.some((s) => s.blocks.some((b) => b.t === 'shot' && b.src === live!.poster));
+    return { steps, tryStep, live, dup };
   }, [work]);
 
   const [step, setStep] = useState(() =>
@@ -198,6 +221,17 @@ function Detail({ work }: { work: Work }) {
       icon.href = before.href;
     };
   }, [work]);
+
+  const mainLink = work.links.find((l) => l.main);
+  const actRef = useRef<HTMLDivElement>(null);
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const el = actRef.current;
+    if (!el || !mainLink || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mainLink]);
 
   const i = WORKS.indexOf(work);
   const n = WORKS.length;
@@ -269,8 +303,16 @@ function Detail({ work }: { work: Work }) {
                   <h1 className="wh-n">{t(work.name)}</h1>
                 </div>
               </div>
-              <p className="wh-l">{t(work.line)}</p>
-              <div className="wh-act">
+              <div className="wh-lw">
+                <p className="wh-l">{t(work.line)}</p>
+                {live && work.links.length > 0 && !dup && (
+                  <a className="wh-jump only-wide" href="#try">
+                    {live.embed === false ? (lang === 'ko' ? '화면 보기' : 'See the screen') : lang === 'ko' ? '여기서 써 보기' : 'Try it here'}
+                    <span aria-hidden="true">↓</span>
+                  </a>
+                )}
+              </div>
+              <div className="wh-act" ref={actRef}>
                 {work.links.length ? (
                   work.links.map((l) => (
                     <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={outHref(l, lang)} target="_blank" rel="noopener">
@@ -281,11 +323,6 @@ function Detail({ work }: { work: Work }) {
                 ) : (
                   <a className="btn btn-line" href="#try">
                     {t(d.jump)}
-                  </a>
-                )}
-                {live && work.links.length > 0 && (
-                  <a className="btn btn-line only-wide" href="#try">
-                    {live.embed === false ? (lang === 'ko' ? '화면 보기 ↓' : 'See the screen ↓') : lang === 'ko' ? '여기서 써 보기 ↓' : 'Try it here ↓'}
                   </a>
                 )}
                 {headCopy?.t === 'copy' && work.links.length > 0 && (
@@ -319,8 +356,14 @@ function Detail({ work }: { work: Work }) {
             <ul className="feat">
               {work.features.map((f) => (
                 <li key={f.title.en}>
-                  <b>{t(f.title)}</b>
-                  <p>{t(f.body)}</p>
+                  <details>
+                    <summary>
+                      <b>{t(f.title)}</b>
+                      <p>
+                        <Rich text={t(f.body)} />
+                      </p>
+                    </summary>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -329,7 +372,9 @@ function Detail({ work }: { work: Work }) {
 
         <section className="try" id="try">
           <div id="w-try">
-            {tryStep && live ? (
+            {tryStep && live && dup ? (
+              <TryOpen work={work} step={tryStep} live={live} />
+            ) : tryStep && live ? (
               <TryLive work={work} step={tryStep} live={live} />
             ) : work.flow ? (
               <TryRuns work={work} />
@@ -400,6 +445,14 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
       </main>
+      {mainLink && (
+        <div className={'obar' + (bar ? ' is-on' : '')} data-w={work.id} aria-hidden={!bar}>
+          <a className="btn btn-w" href={outHref(mainLink, lang)} target="_blank" rel="noopener" tabIndex={bar ? undefined : -1}>
+            {t(mainLink.label)}
+            <Arrow />
+          </a>
+        </div>
+      )}
       <Footer />
     </>
   );
