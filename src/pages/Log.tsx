@@ -16,6 +16,18 @@ const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864e5);
 const monday = (d: Date) => addDays(d, -((d.getUTCDay() + 6) % 7));
 const topH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top')) || 78;
 
+/* 그림이 실제로 떴을 때만 칸을 보인다. 안 뜨면 칸 자체가 없는 줄로 */
+const shotOk = (e: { currentTarget: HTMLImageElement }) => {
+  const i = e.currentTarget;
+  if (i.naturalWidth) i.parentElement!.hidden = false;
+};
+const shotNo = (e: { currentTarget: HTMLImageElement }) => {
+  e.currentTarget.parentElement!.hidden = true;
+};
+const shotRef = (i: HTMLImageElement | null) => {
+  if (i && i.complete && i.naturalWidth) i.parentElement!.hidden = false;
+};
+
 export default function Log() {
   const { lang, t, href } = useLang();
   const [params, setParams] = useSearchParams();
@@ -55,6 +67,14 @@ export default function Log() {
     io.observe(m);
     return () => io.disconnect();
   }, []);
+
+  /* 고른 칩이 가려져 있으면 줄 안에서만 옮겨 보인다 */
+  useEffect(() => {
+    const on = bar.current?.querySelector<HTMLElement>('.fc[aria-pressed="true"]');
+    const box = on?.parentElement;
+    if (!on || !box || box.scrollWidth <= box.clientWidth) return;
+    box.scrollTo({ left: on.offsetLeft - 20, behavior: 'smooth' });
+  }, [w]);
 
   /* 날짜별 기록 띠: 첫 기록부터 마지막 기록까지 하루 한 칸, 기록 하나가 한 조각 */
   const first = date(LOG[LOG.length - 1].d);
@@ -164,7 +184,7 @@ export default function Log() {
                         items
                           .filter((l) => l.w === o.id)
                           .map((_, i) => (
-                            <i key={o.id + i} data-w={o.id} className={w !== 'all' && w !== o.id ? 'is-off' : undefined} />
+                            <i key={o.id + i} data-w={o.id} data-n={t(o.name)} className={w !== 'all' && w !== o.id ? 'is-off' : undefined} />
                           ))
                       )}
                     </span>
@@ -198,7 +218,7 @@ export default function Log() {
               <span className="fc-c">{count('all')}</span>
             </button>
             {WORKS.map((o) => (
-              <button key={o.id} type="button" className="fc" data-w={o.id} aria-pressed={w === o.id} onClick={() => pickFilter(o.id)}>
+              <button key={o.id} type="button" className="fc" data-w={o.id} aria-label={t(o.name)} aria-pressed={w === o.id} onClick={() => pickFilter(o.id)}>
                 <span className="fc-ic">
                   <WorkIcon work={o} />
                 </span>
@@ -288,8 +308,11 @@ export default function Log() {
                                 </span>
                                 <span className="r-t">{t(l)}</span>
                                 {l.img && (
-                                  <span className="r-shot">
+                                  <span className="r-shot" hidden>
                                     <img
+                                      ref={shotRef}
+                                      onLoad={shotOk}
+                                      onError={shotNo}
                                       src={l.img}
                                       alt={t(o.name) + ' ' + (lang === 'ko' ? '화면' : 'Screen')}
                                       loading="lazy"

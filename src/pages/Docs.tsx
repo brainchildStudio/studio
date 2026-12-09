@@ -10,7 +10,7 @@ import { DOCS_META } from '../content/meta.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { Markdown } from '../lib/md.tsx';
-import { usePage } from '../lib/page.ts';
+import { pad, usePage } from '../lib/page.ts';
 import { openPalette } from '../lib/palette.ts';
 import NotFound from './NotFound.tsx';
 import '../styles/docs.css';
@@ -222,7 +222,10 @@ function Index({ docs }: { docs: Doc[] }) {
   usePage('docs', t(DOCS_META.title) + ' | ' + SITE_NAME, { description: t(DOCS_META.desc) });
   const ko = lang === 'ko';
   const start = docs.filter((d) => d.group === 'start');
-  const rest = GROUPS.filter((g) => g.id !== 'start' && g.id !== 'works').map((g) => ({ g, list: docs.filter((d) => d.group === g.id) })).filter((x) => x.list.length);
+  const all = GROUPS.filter((g) => g.id !== 'start' && g.id !== 'works').map((g) => ({ g, list: docs.filter((d) => d.group === g.id) })).filter((x) => x.list.length);
+  /* 한 편뿐인 묶음은 제목을 따로 세우지 않고 한 곳에 모은다 */
+  const rest = all.filter((x) => x.list.length > 1);
+  const more = all.filter((x) => x.list.length === 1).map((x) => ({ g: x.g, d: x.list[0] }));
   const row = (d: Doc) => (
     <li key={d.path}>
       <Link to={href(d.path)}>
@@ -259,7 +262,20 @@ function Index({ docs }: { docs: Doc[] }) {
           {start.length > 0 && (
             <section className="di-sec" aria-labelledby="di-start">
               <h2 id="di-start">{ko ? '시작하기' : 'Start here'}</h2>
-              <ul className="di-list di-list-2">{start.map(row)}</ul>
+              <ul className="di-start">
+                {start.map((d, i) => (
+                  <li key={d.path}>
+                    <Link to={href(d.path)}>
+                      <span className="di-start-n">{pad(i + 1)}</span>
+                      <b>{d.title}</b>
+                      {d.summary && <span className="di-start-s">{d.summary}</span>}
+                      <svg className="di-start-a" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
@@ -310,6 +326,22 @@ function Index({ docs }: { docs: Doc[] }) {
               </section>
             ))}
           </div>
+          {more.length > 0 && (
+            <section className="di-sec di-more" aria-labelledby="di-more">
+              <h2 id="di-more">{ko ? '더 보기' : 'More'}</h2>
+              <ul className="di-list">
+                {more.map(({ g, d }) => (
+                  <li key={d.path}>
+                    <Link to={href(d.path)}>
+                      <em>{t(g.name)}</em>
+                      <b>{d.title}</b>
+                      {d.summary && <span>{d.summary}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </main>
       <Footer />
