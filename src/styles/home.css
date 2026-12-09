@@ -56,6 +56,8 @@ code{font-family:var(--mono)}
 .tile:hover .tile-go,.tile:focus-visible .tile-go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .tile:hover .tile-go i{transform:translateX(3px)}
 .tile-l{font-size:13.5px;line-height:1.45;color:var(--mut);max-width:22ch;margin:0 auto}
+.tile-fit{margin:calc(6px*var(--dn,1)) auto 0;font-family:var(--mono);font-size:11px;line-height:1.5;letter-spacing:.02em;color:var(--faint);max-width:24ch;overflow-wrap:anywhere;word-break:keep-all}
+.tile-fit i{font-style:normal;opacity:.7}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .st-building::before{background:#ffb347}
@@ -229,6 +231,7 @@ a.tool-b:hover{background:#fff}
   .tile-no{display:none}
   .tile-n{font-size:16.5px}
   .tile-l{margin:0;max-width:none;font-size:13px}
+  .tile-fit{margin:calc(4px*var(--dn,1)) 0 0;max-width:none}
   .tile-tx{align-items:flex-start}
   .band{height:520px}
   .wall{width:1500px;columns:6;column-gap:calc(16px*var(--dn,1))}

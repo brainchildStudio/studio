@@ -102,7 +102,7 @@ export default function Home() {
             </div>
             <div className="tiles" id="tiles">
               {WORKS.map((x) => (
-                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
+                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(' / ') + ', ' + t(x.fit.need) + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
                   <span className="tile-ic">
                     <WorkIcon work={x} />
                   </span>
@@ -110,6 +110,11 @@ export default function Home() {
                     <span className="tile-no">No.{x.no}</span>
                     <b className="tile-n">{t(x.name)}</b>
                     <span className="tile-l">{t(x.short)}</span>
+                    <span className="tile-fit">
+                      {x.fit.form.map(t).join(' / ')}
+                      <i aria-hidden="true"> · </i>
+                      {t(x.fit.need)}
+                    </span>
                   </span>
                   {x.status !== 'live' && <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>}
                   <span className="tile-go" aria-hidden="true">
