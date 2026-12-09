@@ -6,7 +6,7 @@ import { docsByWork, workOfDoc } from '../content/docs/by-work.ts';
 import { loadDoc, loadDocList } from '../content/docs/load.ts';
 import { GROUPS, headings } from '../content/docs/parse.ts';
 import type { Doc, DocMeta } from '../content/docs/parse.ts';
-import { SITE_NAME, workPath } from '../content/lite.ts';
+import { SITE_NAME, WORK_INDEX, workPath } from '../content/lite.ts';
 import { DOCS_META } from '../content/meta.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
@@ -259,6 +259,34 @@ function Index({ docs }: { docs: DocMeta[] }) {
               <a href="/llms-full.txt">llms-full.txt</a>
             </p>
           </header>
+
+          <section className="di-sec" aria-labelledby="di-fit">
+            <h2 id="di-fit">{ko ? '한눈에 보기' : 'At a glance'}</h2>
+            <div className="d-table di-fit" role="region" aria-labelledby="di-fit" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{ko ? '작업' : 'Work'}</th>
+                    <th scope="col">{ko ? '형태' : 'Form'}</th>
+                    <th scope="col">{ko ? '필요한 것' : 'You need'}</th>
+                    <th scope="col">{ko ? '선택 사항' : 'Optional'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {WORK_INDEX.map((w) => (
+                    <tr key={w.id}>
+                      <th scope="row">
+                        <Link to={href(workPath(w))}>{t(w.name)}</Link>
+                      </th>
+                      <td>{w.fit.form.map((f) => t(f)).join(' · ')}</td>
+                      <td>{t(w.fit.need)}</td>
+                      <td>{w.fit.extra ? t(w.fit.extra) : ''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           {start.length > 0 && (
             <section className="di-sec" aria-labelledby="di-start">

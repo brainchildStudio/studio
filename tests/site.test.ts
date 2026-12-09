@@ -165,6 +165,16 @@ test('작업 주소 본문에 제목, 소개, 기능 제목이 구워진다', ()
   }
 });
 
+test('문서 첫 주소에 작업 호환표가 구워진다', () => {
+  for (const lang of ['en', 'ko'] as const) {
+    const r = buildRoutes(lang, docs[lang]).find((x) => x.body?.kind === 'docs')!;
+    const html = pageBody(r.body!, lang);
+    expect(html).toContain('<table>');
+    expect(html.match(/<tr>/g)?.length).toBe(WORKS.length + 1);
+    for (const w of WORKS) expect(html).toContain(w.fit.need[lang]);
+  }
+});
+
 test('모든 주소에 본문이 있고 #root 에 들어간다', () => {
   const t = TEMPLATE.replace('</html>', '<body><div id="root"></div></body></html>');
   for (const lang of ['en', 'ko'] as const) {

@@ -117,7 +117,13 @@ function workBody(w: Work, lang: Lang): string {
 
 function docsIndex(docs: Doc[], lang: Lang): string {
   const link = (d: Doc) => `<li>${a(d.path, d.title, lang)}${d.summary ? ': ' + e(d.summary) : ''}</li>`;
-  const out = [`<h1>${e(DOCS_META.title[lang])}</h1>`, `<p>${e(DOCS_META.desc[lang])}</p>`];
+  const ko = lang === 'ko';
+  const th = (s: string) => `<th scope="col">${s}</th>`;
+  const fit =
+    `<h2>${ko ? '한눈에 보기' : 'At a glance'}</h2>\n<table><thead><tr>${[ko ? '작업' : 'Work', ko ? '형태' : 'Form', ko ? '필요한 것' : 'You need', ko ? '선택 사항' : 'Optional'].map(th).join('')}</tr></thead><tbody>` +
+    WORKS.map((w) => `<tr><th scope="row">${a(workPath(w), w.name[lang], lang)}</th><td>${e(w.fit.form.map((f) => f[lang]).join(' · '))}</td><td>${e(w.fit.need[lang])}</td><td>${w.fit.extra ? e(w.fit.extra[lang]) : ''}</td></tr>`).join('') +
+    '</tbody></table>';
+  const out = [`<h1>${e(DOCS_META.title[lang])}</h1>`, `<p>${e(DOCS_META.desc[lang])}</p>`, fit];
   for (const g of GROUPS) {
     if (g.id === 'works') {
       for (const { work, main, ref } of docsByWork(docs)) {
