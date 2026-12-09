@@ -168,6 +168,15 @@ code{font-family:var(--mono)}
 .di-rest .di-list a{padding-block:calc(9px*var(--dn,1))}
 .di-more .di-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:calc(24px*var(--dn,1))}
 .di-list em{font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.di-fit{margin-top:calc(18px*var(--dn,1))}
+.di-fit table{min-width:640px}
+.di-fit th[scope=row]{font-size:14.5px;font-weight:700;color:var(--ink);background:none;white-space:nowrap}
+.di-fit th[scope=row] a{text-decoration:underline;text-decoration-color:var(--ln2);text-underline-offset:3px}
+.di-fit th[scope=row] a:hover{text-decoration-color:var(--ink)}
+.di-fit td:nth-child(2){color:var(--ink)}
+.di-fit td{line-height:1.5}
+.di-fit tr:last-child th{border-bottom:0}
+.di-fit:focus-visible{outline-offset:2px}
 .di-rest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:calc(48px*var(--dn,1));align-items:start}
 
 @media (max-width:1180px){
@@ -200,6 +209,7 @@ code{font-family:var(--mono)}
   .di-search{max-width:none}
   .di-sec{margin-top:calc(44px*var(--dn,1))}
   .di-start{grid-template-columns:1fr}
+  .di-fit table{min-width:600px}
   .di-start a{padding:calc(18px*var(--dn,1)) calc(48px*var(--dn,1)) calc(18px*var(--dn,1)) calc(18px*var(--dn,1))}
   .di-cards{grid-template-columns:1fr}
   .di-cards>li,.di-cards>li:nth-child(-n+3),.di-cards>li:last-child{grid-column:1}
