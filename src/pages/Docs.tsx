@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { lazy, Suspense, use, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, useParams, useLocation } from 'react-router';
 import { CopyButton, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { docsByWork, workOfDoc } from '../content/docs/by-work.ts';
-import { DOCS, GROUPS, headings } from '../content/docs/index.ts';
-import type { Doc } from '../content/docs/index.ts';
-import { SITE_NAME, workPath } from '../content/index.ts';
+import { loadDoc, loadDocList } from '../content/docs/load.ts';
+import { GROUPS, headings } from '../content/docs/parse.ts';
+import type { Doc, DocMeta } from '../content/docs/parse.ts';
+import { SITE_NAME, workPath } from '../content/lite.ts';
 import { DOCS_META } from '../content/meta.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
@@ -19,8 +20,8 @@ import '../styles/docs.css';
 let openRefs = new Set<string>();
 
 /* 같은 section 이 이어지는 문서를 한 묶음으로. 참고편은 그 작업의 본편 밑으로 모은다 */
-function sections(list: Doc[]) {
-  const out: { key: string; head?: string; main: Doc[]; ref: Doc[] }[] = [];
+function sections(list: DocMeta[]) {
+  const out: { key: string; head?: string; main: DocMeta[]; ref: DocMeta[] }[] = [];
   for (const d of list) {
     const key = workOfDoc(d)?.slug ?? d.group;
     let sec = out.find((x) => x.key === key);
@@ -35,13 +36,13 @@ function sections(list: Doc[]) {
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
+function Page({ doc, docs }: { doc: Doc; docs: DocMeta[] }) {
   const { lang, t, href } = useLang();
   usePage('docs', doc.title + ' | Docs | ' + SITE_NAME, { description: doc.summary });
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState('');
   const heads = useMemo(() => headings(doc.body), [doc]);
-  const i = docs.indexOf(doc);
+  const i = docs.findIndex((d) => d.path === doc.path);
   const prev = docs[i - 1];
   const next = docs[i + 1];
   const group = GROUPS.find((g) => g.id === doc.group);
@@ -59,12 +60,12 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
     openRefs = s;
     setRefOpen(s);
   };
-  const navLink = (d: Doc) => (
+  const navLink = (d: DocMeta) => (
     <Link
       key={d.path}
       className={d.section ? 'is-sub' : undefined}
       to={href(d.path)}
-      aria-current={d === doc ? 'page' : undefined}
+      aria-current={d.path === doc.path ? 'page' : undefined}
       onClick={() => setOpen(false)}
     >
       {d.nav}
@@ -217,7 +218,7 @@ const EMBEDS = {
 };
 
 /* /docs 첫 화면: 시작하기, 작업 카드, 나머지 묶음 */
-function Index({ docs }: { docs: Doc[] }) {
+function Index({ docs }: { docs: DocMeta[] }) {
   const { lang, t, href } = useLang();
   usePage('docs', t(DOCS_META.title) + ' | ' + SITE_NAME, { description: t(DOCS_META.desc) });
   const ko = lang === 'ko';
@@ -226,7 +227,7 @@ function Index({ docs }: { docs: Doc[] }) {
   /* 한 편뿐인 묶음은 제목을 따로 세우지 않고 한 곳에 모은다 */
   const rest = all.filter((x) => x.list.length > 1);
   const more = all.filter((x) => x.list.length === 1).map((x) => ({ g: x.g, d: x.list[0] }));
-  const row = (d: Doc) => (
+  const row = (d: DocMeta) => (
     <li key={d.path}>
       <Link to={href(d.path)}>
         <b>{d.title}</b>
@@ -352,9 +353,22 @@ function Index({ docs }: { docs: Doc[] }) {
 export default function Docs() {
   const { group, slug } = useParams();
   const { lang } = useLang();
-  const docs = DOCS[lang];
+  const docs = use(loadDocList(lang));
   if (!group) return <Index docs={docs} />;
-  const doc = docs.find((d) => d.group === group && d.slug === slug);
-  if (!doc) return <NotFound />;
-  return <Page key={doc.path} doc={doc} docs={docs} />;
+  const meta = docs.find((d) => d.group === group && d.slug === slug);
+  if (!meta) return <NotFound />;
+  return <Opened key={meta.path} meta={meta} docs={docs} />;
+}
+
+/* 문서 하나의 본문은 그 문서를 열 때만 읽는다 */
+function Opened({ meta, docs }: { meta: DocMeta; docs: DocMeta[] }) {
+  const { lang } = useLang();
+  const doc = use(loadDoc(meta, lang));
+  const { hash } = useLocation();
+  /* 본문이 늦게 오므로, 언어를 바꿔 다시 받은 뒤에도 #위치로 돌아간다 */
+  useLayoutEffect(() => {
+    if (!hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+  }, [doc, hash]);
+  return <Page doc={doc} docs={docs} />;
 }

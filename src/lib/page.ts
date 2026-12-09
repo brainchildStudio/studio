@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router';
-import { SITE } from '../content/index.ts';
+import { SITE } from '../content/lite.ts';
 import { useLang } from './i18n.tsx';
 
 export interface PageMeta {

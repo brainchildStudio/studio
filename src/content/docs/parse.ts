@@ -1,5 +1,5 @@
 /* 문서 md 를 읽는 순수 함수. 브라우저(Vite glob)와 빌드 스크립트(fs)가 같이 쓴다 */
-import { SITE } from '../index.ts';
+import { SITE } from '../lite.ts';
 import type { L, Lang } from '../types.ts';
 
 export interface Doc {
@@ -20,6 +20,9 @@ export interface Doc {
   /* AI 에게 복사와 .md 내보내기에 쓰는 원본: 제목 한 줄과 본문. frontmatter 와 화면 조각 표시는 뺀다 */
   md: string;
 }
+
+/* 목록에 쓰는 앞부분. 본문과 원본은 그 문서를 열 때 따로 읽는다 */
+export type DocMeta = Omit<Doc, 'body' | 'raw' | 'md'>;
 
 export interface DocGroup {
   id: string;

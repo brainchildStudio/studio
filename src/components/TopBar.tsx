@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { WORKS, workPath } from '../content/index.ts';
+import { WORK_INDEX as WORKS, workPath } from '../content/lite.ts';
 import { STATUS, UI } from '../content/ui.ts';
-import type { Work } from '../content/types.ts';
+import type { WorkLite as Work } from '../content/types.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { openPalette } from '../lib/palette.ts';
 import { useTokens } from '../tokens/useTokens.ts';

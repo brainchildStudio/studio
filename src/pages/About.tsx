@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Arrow, CopyButton, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
-import { MAIL, SITE_NAME, WORKS, workPath } from '../content/index.ts';
+import { MAIL, SITE_NAME, WORK_INDEX as WORKS, workPath } from '../content/lite.ts';
 import type { L } from '../content/types.ts';
 import { ABOUT_META } from '../content/meta.ts';
 import { STATUS, UI } from '../content/ui.ts';

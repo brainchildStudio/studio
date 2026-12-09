@@ -1,17 +1,9 @@
 /* type-to-make. 화면은 public/works/type-to-make/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
 import type { Work } from '../types.ts';
+import meta from './type-to-make.meta.ts';
 
 const work: Work = {
-  id: 'ttm',
-  slug: 'type-to-make',
-  no: '07',
-  status: 'live',
-  name: { en: 'type-to-make', ko: 'type-to-make' },
-  short: { en: 'Practice AI in the terminal on a mock desktop', ko: '모의 터미널로 연습하는 터미널 AI 입문이에요' },
-  line: {
-    en: 'A first guide to Claude Code, Codex and Gemini CLI that you practice in a mock terminal and desktop before installing anything.',
-    ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Gemini CLI 입문 가이드예요'
-  },
+  ...meta,
   about: [
     {
       en: 'A first guide to Claude Code, Codex and Gemini CLI for people who have never used AI in a terminal. Six chapters: getting to know the terminal, getting to know AI CLIs, install and login, the first chat, comparing the three tools, and ways of working.',
@@ -59,16 +51,6 @@ const work: Work = {
       }
     }
   ],
-  color: { w: '#e45d0e', on: '#220c01' },
-  meta: {
-    icon: '/works/type-to-make/icon.webp',
-    og: '/works/type-to-make/og.jpg',
-    fav32: '/works/type-to-make/fav-32.png',
-    fav16: '/works/type-to-make/fav-16.png',
-    fav32svg: '/works/type-to-make/fav-32.svg',
-    fav16svg: '/works/type-to-make/fav-16.svg',
-    touch: '/works/type-to-make/touch-180.png'
-  },
   links: [
     {
       label: { en: 'Open guide', ko: '가이드 열기' },

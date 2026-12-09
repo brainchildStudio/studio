@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { DOCS, GROUPS, plain } from '../content/docs/index.ts';
-import { WORKS, workPath } from '../content/index.ts';
+import { loadDocList, loadDocTexts } from '../content/docs/load.ts';
+import { GROUPS } from '../content/docs/parse.ts';
+import { WORK_INDEX, workPath } from '../content/lite.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { useTokenCmds } from './tokenCmds.ts';
 import '../styles/palette.css';
 
 export interface Cmd {
@@ -52,8 +54,11 @@ function snippet(text: string, q: string) {
   return (from > 0 ? '…' : '') + text.slice(from, i + q.length + 60).trim() + '…';
 }
 
-export default function Palette({ onClose, extra = [] }: { onClose: () => void; extra?: Cmd[] }) {
+export default function Palette({ onClose }: { onClose: () => void }) {
   const { lang, setLang, t, href } = useLang();
+  const extra = useTokenCmds();
+  const docs = use(loadDocList(lang));
+  const texts = use(loadDocTexts(lang));
   const go = useNavigate();
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
@@ -64,15 +69,15 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
     const page = lang === 'ko' ? '화면' : 'Page';
     const nav = (id: string, label: string, path: string, kind = page): Cmd => ({ id, kind, label, run: () => go(href(path)) });
     return [
-      ...DOCS[lang].map((d) => ({
+      ...docs.map((d) => ({
         id: d.path,
         kind: t(UI.docs),
         label: d.title,
         hint: (GROUPS.find((g) => g.id === d.group)?.name[lang] ?? '') + (d.section ? ' / ' + d.section : ''),
-        text: d.summary + ' ' + plain(d.body),
+        text: texts[d.path],
         run: () => go(href(d.path))
       })),
-      ...WORKS.map((w) => nav('w-' + w.id, t(w.name), workPath(w), t(UI.works))),
+      ...WORK_INDEX.map((w) => nav('w-' + w.id, t(w.name), workPath(w), t(UI.works))),
       nav('p-home', lang === 'ko' ? '첫 화면' : 'Home', '/'),
       nav('p-log', t(UI.log), '/log'),
       nav('p-docs', t(UI.docs), '/docs'),
@@ -85,7 +90,7 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
       },
       ...extra
     ];
-  }, [lang, setLang, t, href, go, extra]);
+  }, [lang, setLang, t, href, go, extra, docs, texts]);
 
   /* 빈 검색어: 작업 3, 명령 3(많이 쓴 순), 문서 3 */
   const groups = useMemo<Group[] | null>(() => {

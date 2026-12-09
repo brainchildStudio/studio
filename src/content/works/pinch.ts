@@ -1,17 +1,9 @@
 /* 핀치. 화면은 public/works/pinch/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
 import type { Work } from '../types.ts';
+import meta from './pinch.meta.ts';
 
 const work: Work = {
-  id: 'pinch',
-  slug: 'pinch',
-  no: '03',
-  status: 'live',
-  name: { en: 'Pinch', ko: 'Pinch 핀치' },
-  short: { en: 'AI and Blender in a 3D bench for characters and icons', ko: 'AI와 Blender를 잇는 캐릭터와 아이콘 3D 작업대예요' },
-  line: {
-    en: 'A 3D bench where AI makes new icons, Blender renders them at high quality, and you export clean transparent PNGs.',
-    ko: 'AI가 새 아이콘을 만들고, Blender와 이어서 고품질 렌더하고, 투명 PNG로 내보내는 3D 작업대예요'
-  },
+  ...meta,
   about: [
     {
       en: 'A 3D bench for characters and clay icons. Pick one of 5 characters or 12 icons, set the angle and finish, and export a transparent PNG at 512, 1024 or 2048.',
@@ -66,16 +58,6 @@ const work: Work = {
       }
     }
   ],
-  color: { w: '#7488ff', on: '#06133a' },
-  meta: {
-    icon: '/works/pinch/icon.webp',
-    og: '/works/pinch/og.jpg',
-    fav32: '/works/pinch/fav-32.png',
-    fav16: '/works/pinch/fav-16.png',
-    fav32svg: '/works/pinch/fav-32.svg',
-    fav16svg: '/works/pinch/fav-16.svg',
-    touch: '/works/pinch/touch-180.png'
-  },
   links: [
     {
       label: { en: 'Open site', ko: '사이트 열기' },

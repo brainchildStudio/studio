@@ -2,6 +2,40 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { readDocFiles } from './scripts/read-docs.ts'
+import { buildDocs, plain } from './src/content/docs/parse.ts'
+
+/* 문서 목록과 검색 글을 빌드 때 만든다. 언어마다 둘씩:
+   virtual:docs/list-<lang> 는 본문 없는 목록, virtual:docs/text-<lang> 는 경로 → 요약과 본문 글.
+   브라우저 쪽은 src/content/docs/load.ts 가 늦게 불러온다 */
+function docsIndex(): Plugin {
+  const PREFIX = 'virtual:docs/'
+  const RESOLVED = '\0' + PREFIX
+  return {
+    name: 'studio-docs-index',
+    resolveId: (id) => (id.startsWith(PREFIX) ? '\0' + id : undefined),
+    load(id) {
+      if (!id.startsWith(RESOLVED)) return undefined
+      const [kind, lang] = id.slice(RESOLVED.length).split('-') as ['list' | 'text', 'en' | 'ko']
+      const docs = buildDocs(readDocFiles())[lang]
+      const data =
+        kind === 'list'
+          ? docs.map(({ body: _b, raw: _r, md: _m, ...meta }) => meta)
+          : Object.fromEntries(docs.map((d) => [d.path, d.summary + ' ' + plain(d.body)]))
+      return `export default ${JSON.stringify(data)}`
+    },
+    configureServer(server) {
+      const stale = (file: string) => {
+        if (!file.endsWith('.md')) return
+        for (const m of server.moduleGraph.idToModuleMap.values()) {
+          if (m.id?.startsWith(RESOLVED)) server.moduleGraph.invalidateModule(m)
+        }
+        server.ws.send({ type: 'full-reload' })
+      }
+      server.watcher.on('add', stale).on('unlink', stale).on('change', stale)
+    },
+  }
+}
 
 /* pnpm preview 가 배포 호스트처럼 굴게 한다: 경로별로 구운 index.html, ?lang=ko 의 한국어판(middleware.ts 와 같은 규칙),
    vercel.json 의 단순 리다이렉트, 없는 주소의 404.html(404 상태) */
@@ -42,5 +76,5 @@ function servePrerendered(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), servePrerendered()],
+  plugins: [react(), docsIndex(), servePrerendered()],
 })

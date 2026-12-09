@@ -6,7 +6,7 @@ import { TokenContext, type ToastItem, type TokenCtx } from "./context.ts";
 import { DEFAULT_DIALS, PRESET_BASE, buildTokens, dialsToQuery, parseDials, presetBySlug, sameDials, type Dials } from "./engine.ts";
 import { record, redo as redoStep, seal, startHistory, undo as undoStep } from "./history.ts";
 import { parseNotes, toAgentBundle, type Note } from "./bundle.ts";
-import { themeLink } from "./export.ts";
+import { themeLink } from "./link.ts";
 import { useLang } from "./ui/useT.ts";
 import { studioVars } from "./studio.ts";
 import { loadPairing } from "./fonts.ts";

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { L, Work } from '../content/types.ts';
+import type { L, WorkLite } from '../content/types.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 
@@ -11,7 +11,7 @@ export function Arrow() {
   );
 }
 
-export function WorkIcon({ work }: { work: Work }) {
+export function WorkIcon({ work }: { work: WorkLite }) {
   return <img src={work.meta.icon} alt="" width="256" height="256" decoding="async" />;
 }
 

@@ -1,4 +1,5 @@
-/* 내용의 한 곳. 작업을 더할 때는 works/<slug>.ts 를 만들고 아래 WORKS 에 한 줄 넣는다 */
+/* 내용의 한 곳(전체). 작업을 더할 때는 works/<slug>.meta.ts 와 works/<slug>.ts 를 만들고
+   아래 WORKS 와 lite.ts 의 WORK_INDEX 에 한 줄씩 넣는다. 첫 화면 묶음에는 lite.ts 만 들어간다 */
 import type { LogRow, Work } from './types.ts';
 import kiln from './works/kiln.ts';
 import harness from './works/harness.ts';
@@ -8,15 +9,12 @@ import radar from './works/radar.ts';
 import wedge from './works/wedge.ts';
 import livery from './works/livery.ts';
 
-export const SITE = 'https://www.brainchild.studio';
-export const SITE_NAME = 'BrainChild Studio';
-export const MAIL = 'hello@brainchild.works';
+export { MAIL, SITE, SITE_NAME, workPath } from './lite.ts';
 
 export const WORKS: Work[] = [harness, kiln, pinch, livery, wedge, radar, ttm];
 
 export const workById = (id: string | null | undefined) => WORKS.find((w) => w.id === id);
 export const workBySlug = (slug: string | null | undefined) => WORKS.find((w) => w.slug === slug);
-export const workPath = (w: Work) => '/works/' + w.slug;
 
 /* 전체 로그: 날짜 최신순, 같은 날은 작업 번호순, 작업 안에서는 나중 것이 위 */
 export const LOG: LogRow[] = (() => {

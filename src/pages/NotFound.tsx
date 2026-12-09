@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router';
 import { Footer } from '../components/Footer.tsx';
 import { WorkIcon } from '../components/bits.tsx';
-import { SITE_NAME, WORKS, workPath } from '../content/index.ts';
+import { SITE_NAME, WORK_INDEX as WORKS, workPath } from '../content/lite.ts';
 import { NOT_FOUND_META } from '../content/meta.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';

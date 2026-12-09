@@ -82,6 +82,9 @@ export interface Work {
   log: LogEntry[];
 }
 
+/* 첫 화면 묶음에 들어가는 가벼운 항목. works/<slug>.meta.ts 에 두고 works/<slug>.ts 가 이어 받는다 */
+export type WorkLite = Pick<Work, 'id' | 'slug' | 'no' | 'status' | 'name' | 'short' | 'line' | 'color' | 'meta'>;
+
 export interface Tool {
   id: string;
   status: 'live' | 'soon';

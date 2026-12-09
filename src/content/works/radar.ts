@@ -1,17 +1,9 @@
 /* 테크 레이더. 화면은 public/works/radar/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
 import type { Work } from '../types.ts';
+import meta from './radar.meta.ts';
 
 const work: Work = {
-  id: 'radar',
-  slug: 'radar',
-  no: '06',
-  status: 'live',
-  name: { en: 'Tech Radar', ko: '테크 레이더' },
-  short: { en: 'A feed Claude picks for one reader profile', ko: '독자 한 명 기준으로 AI가 매일 골라 주는 써 볼 것' },
-  line: {
-    en: 'A public feed where Claude reads the day\'s summaries of 17 YouTube channels and Hacker News through one fixed reader profile, keeps at most 5 things to try this week, and publishes only after a leak check.',
-    ko: '유튜브 채널 17곳과 Hacker News의 하루치 요약을 Claude가 독자 프로필 하나로 읽고, 이번 주 안에 써 볼 것을 최대 5건만 골라 유출 검사 뒤에 싣는 공개 피드예요'
-  },
+  ...meta,
   about: [
     {
       en: 'A public feed of what a builder can try within the week. Every day it collects videos from YouTube channels (the last 3 days, with transcripts for new ones) and posts from Hacker News.',
@@ -66,16 +58,6 @@ const work: Work = {
       }
     }
   ],
-  color: { w: '#3fd0dd', on: '#04262a' },
-  meta: {
-    icon: '/works/radar/icon.webp',
-    og: '/works/radar/og.jpg',
-    fav32: '/works/radar/fav-32.png',
-    fav16: '/works/radar/fav-16.png',
-    fav32svg: '/works/radar/fav-32.svg',
-    fav16svg: '/works/radar/fav-16.svg',
-    touch: '/works/radar/touch-180.png'
-  },
   links: [
     {
       label: { en: 'Open feed', ko: '피드 열기' },

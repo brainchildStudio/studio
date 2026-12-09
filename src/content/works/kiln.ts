@@ -1,17 +1,9 @@
 /* 킬른. 화면은 public/works/kiln/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
 import type { Work } from '../types.ts';
+import meta from './kiln.meta.ts';
 
 const work: Work = {
-  id: 'kiln',
-  slug: 'kiln',
-  no: '02',
-  status: 'live',
-  name: { en: 'Kiln', ko: 'Kiln 킬른' },
-  short: { en: 'Rule-based check of AI drafts against your style', ko: 'AI 시안을 내 스타일 규칙으로 점검해요' },
-  line: {
-    en: 'A workbench that checks AI drafts against your style by fixed rules, not by asking AI again, auto-fixes the safe ones, and sends the rest back to Claude or GPT.',
-    ko: 'AI 시안을 AI가 아닌 정해진 규칙으로 내 스타일에 대조하고, 안전한 곳은 자동으로 고치고, 나머지는 Claude, GPT에게 되돌려 보내는 작업대예요'
-  },
+  ...meta,
   about: [
     {
       en: 'Kiln is a browser workbench for designers who work with AI. It brings in a draft from an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code, and checks it against your own style guide.',
@@ -66,8 +58,6 @@ const work: Work = {
       }
     }
   ],
-  color: { w: '#ff7a2f', on: '#1f0a02' },
-  meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' },
   links: [
     {
       label: { en: 'Open app', ko: '앱 열기' },

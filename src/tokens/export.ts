@@ -1,13 +1,9 @@
 // 지금 다이얼이 만든 토큰을 파일로 내보낸다. CSS 는 :root 변수 그대로, JSON 은 W3C 디자인 토큰(DTCG) 형식.
 // 이름 규칙은 화면과 같다: --card-line-hover 는 card.line-hover, var(--surface-raised) 는 별칭 {surface.raised}
-import { ACCENT_STEPS, NEUTRAL_STEPS, PAIRING_META, SPACE_SCALE, dialsToQuery, type Tokens } from "./engine.ts";
+import { ACCENT_STEPS, NEUTRAL_STEPS, PAIRING_META, SPACE_SCALE, type Tokens } from "./engine.ts";
+import { themeLink } from "./link.ts";
 
-const SITE = "https://www.brainchild.studio/";
-
-export function themeLink(tokens: Tokens): string {
-  const q = dialsToQuery(tokens.dials);
-  return q ? `${SITE}?${q}` : SITE;
-}
+export { themeLink };
 
 const dialLine = (tokens: Tokens) =>
   Object.entries(tokens.dials)

@@ -1,7 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { readdirSync } from 'node:fs';
 import { LOG, WORKS, workById } from '../src/content/index.ts';
+import { WORK_INDEX } from '../src/content/lite.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import { ROOT } from '../scripts/read-docs.ts';
 
@@ -62,4 +64,19 @@ test('로그 줄은 모두 있는 작업을 가리키고 날짜 형식이 맞다
 
 test('공개 도구는 정적 화면이 있다', () => {
   for (const t of TOOLS) if (t.status === 'live' && t.href) expect(pub(t.href + 'index.html'), t.href).toBe(true);
+});
+
+test('가벼운 작업 목록(lite.ts)이 전체 작업과 같은 순서이고 가벼운 항목이 같다', () => {
+  expect(WORK_INDEX.map((w) => w.id)).toEqual(WORKS.map((w) => w.id));
+  for (const [i, lite] of WORK_INDEX.entries()) {
+    const { id, slug, no, status, name, short, line, color, meta } = WORKS[i];
+    expect(lite, lite.slug).toEqual({ id, slug, no, status, name, short, line, color, meta });
+  }
+  /* 작업 파일마다 .meta.ts 짝이 있다 */
+  const dir = join(ROOT, 'src/content/works');
+  const files = readdirSync(dir);
+  for (const f of files.filter((x) => !x.endsWith('.meta.ts'))) {
+    expect(files, f).toContain(f.replace(/\.ts$/, '.meta.ts'));
+  }
+  expect(files.filter((x) => x.endsWith('.meta.ts')).length).toBe(WORKS.length);
 });
