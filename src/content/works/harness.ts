@@ -70,6 +70,13 @@ const work: Work = {
     phoneFrame: true,
     trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱이에요. 규칙 12개로 코드를 검사하고, 다이얼 하나로 스타일을 정하고, 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.' }
   },
+  quick: {
+    line: 'https://app.harness.brainchild.studio',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/harness-install.md and add the AI Design Harness to this repo. When done, run node .harness/ds-lint.mjs src and tell me the result.',
+      ko: 'https://www.brainchild.studio/docs/works/harness-install.ko.md 문서를 읽고 이 레포에 AI 디자인 하네스를 넣어 줘. 끝나면 node .harness/ds-lint.mjs src를 돌려 결과를 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Rules', ko: '규칙' },

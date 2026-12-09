@@ -100,6 +100,13 @@ const work: Work = {
     }
   ],
   focus: { '/works/radar/cards.webp': 0.35, '/works/radar/criteria.webp': 0.3, '/works/radar/archive.webp': 0.3 },
+  quick: {
+    line: 'https://radar.brainchild.studio/rss.xml',
+    ask: {
+      en: 'Read https://radar.brainchild.studio/rss.en.xml and pick the items from this week worth trying in this repo, with a reason for each.',
+      ko: 'https://radar.brainchild.studio/rss.xml 피드를 읽고 이번 주 항목 중 이 레포에 써 볼 만한 것을 골라 이유와 함께 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Collect', ko: '수집' },

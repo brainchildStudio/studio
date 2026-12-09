@@ -86,6 +86,13 @@ const work: Work = {
     }
   },
   focus: { '/works/pinch/04-ai.webp': 1, '/works/pinch/05-export-png.webp': 1 },
+  quick: {
+    line: 'git clone https://github.com/brainchildStudio/pinch.git\ncd pinch && pnpm install\npnpm dev',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/pinch-install.md and set up Pinch on my computer. Tell me the address once the screen is up.',
+      ko: 'https://www.brainchild.studio/docs/works/pinch-install.ko.md 문서를 읽고 Pinch를 내 컴퓨터에 세워 줘. 화면이 뜨면 주소를 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Pick', ko: '고르기' },

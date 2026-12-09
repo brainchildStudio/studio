@@ -90,3 +90,11 @@ test('작업마다 형태와 필요한 것이 빈칸 없이 영한 둘 다 있�
     }
   }
 });
+
+test('작업마다 복사 한 줄과 요청문이 있고, 요청문 주소 뒤에 조사가 붙지 않는다', () => {
+  for (const w of WORKS) {
+    expect(w.quick.line.trim(), w.slug).toBeTruthy();
+    expect(w.quick.ask.en.trim(), w.slug).toBeTruthy();
+    expect(w.quick.ask.ko, w.slug).not.toMatch(/https:\/\/\S+[가-힣]/);
+  }
+});

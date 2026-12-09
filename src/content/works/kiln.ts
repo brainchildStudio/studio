@@ -75,6 +75,13 @@ const work: Work = {
   ],
   detail: { phoneFrame: false },
   focus: { '/works/kiln/fix-value.webp': 0.85, '/works/kiln/screen-pair.webp': 0.5, '/works/kiln/contrast.webp': 0.85, '/works/kiln/style.webp': 0.45, '/works/kiln/site.webp': 0.85, '/works/kiln/task-new.webp': 0.12, '/works/kiln/task-fixing.webp': 0.1, '/works/kiln/screen.webp': 0.55, '/works/kiln/screen-ready.webp': 0.55, '/works/kiln/import.webp': 0.55, '/works/kiln/import-sheet.webp': 0.5 },
+  quick: {
+    line: 'https://app.kiln.brainchild.studio',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/kiln-use.md and tell me the steps to bring this repo\'s screens into Kiln and check them against my style.',
+      ko: 'https://www.brainchild.studio/docs/works/kiln-use.ko.md 문서를 읽고, 이 레포의 화면을 Kiln에 넣어 내 스타일과 대조하는 순서를 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Import', ko: '가져오기' },

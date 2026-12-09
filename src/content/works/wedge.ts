@@ -88,6 +88,13 @@ const work: Work = {
     ]
   },
   focus: { '/works/wedge/rules.webp': 0.4, '/works/wedge/flows.webp': 0.4, '/works/wedge/changes.webp': 0.5 },
+  quick: {
+    line: 'npm create wedge my-design',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/wedge-install.md and set up Wedge in this folder. Run pnpm lint too and tell me the result.',
+      ko: 'https://www.brainchild.studio/docs/works/wedge-install.ko.md 문서를 읽고 이 폴더에 Wedge를 세워 줘. pnpm lint까지 돌려 결과를 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Set up', ko: '세우기' },

@@ -66,6 +66,12 @@ export interface Fit {
   extra?: L;
 }
 
+/* 작업 상세 맨 위의 바로 써 보기: 복사 한 줄(여러 줄이면 줄바꿈)과 에이전트에게 붙여 넣을 요청문 */
+export interface Quick {
+  line: string;
+  ask: L;
+}
+
 export interface Work {
   /* id 는 작업 색(data-w)과 주소의 ?w= 에 쓰는 짧은 이름, slug 는 /works/<slug> */
   id: string;
@@ -89,6 +95,7 @@ export interface Work {
   flow?: { name: L; sub: L }[];
   /* 좁은 화면에서 키운 캡처의 처음 가로 위치 (0 왼쪽, 1 오른쪽) */
   focus?: Record<string, number>;
+  quick: Quick;
   steps: Step[];
   log: LogEntry[];
 }

@@ -90,6 +90,13 @@ const work: Work = {
       '/works/livery/guide.webp'
     ]
   },
+  quick: {
+    line: 'npx livery-bridge',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/livery-install.md and start the Livery local bridge. Tell me the pairing code when it shows up.',
+      ko: 'https://www.brainchild.studio/docs/works/livery-install.ko.md 문서를 읽고 Livery 로컬 브리지를 켜 줘. 연결 코드가 나오면 알려 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Describe', ko: '설명하기' },

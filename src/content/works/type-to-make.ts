@@ -66,6 +66,13 @@ const work: Work = {
     phoneFrame: true,
     headCopy: [1, 0]
   },
+  quick: {
+    line: 'https://type-to-make.brainchild.studio',
+    ask: {
+      en: 'Read https://www.brainchild.studio/docs/works/type-to-make-install.md and walk me through installing Claude Code on my computer, one step at a time.',
+      ko: 'https://www.brainchild.studio/docs/works/type-to-make-install.ko.md 문서를 읽고 내 컴퓨터에 Claude Code를 설치하는 순서를 한 단계씩 같이 해 줘.'
+    }
+  },
   steps: [
     {
       tab: { en: 'Terminal', ko: '터미널' },
