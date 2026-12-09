@@ -13,6 +13,11 @@ const meta: WorkLite = {
     ko: 'AI 시안을 AI가 아닌 정해진 규칙으로 내 스타일에 대조하고, 안전한 곳은 자동으로 고치고, 나머지는 Claude, GPT에게 되돌려 보내는 작업대예요'
   },
   color: { w: '#ff7a2f', on: '#1f0a02' },
+  fit: {
+    form: [{ en: 'Web app', ko: '웹 앱' }],
+    need: { en: 'Browser only', ko: '브라우저만' },
+    extra: { en: 'My API key to hand work to AI', ko: 'AI에게 맡길 때 내 API 키' }
+  },
   meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' }
 };
 

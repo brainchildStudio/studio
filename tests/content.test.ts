@@ -69,8 +69,8 @@ test('공개 도구는 정적 화면이 있다', () => {
 test('가벼운 작업 목록(lite.ts)이 전체 작업과 같은 순서이고 가벼운 항목이 같다', () => {
   expect(WORK_INDEX.map((w) => w.id)).toEqual(WORKS.map((w) => w.id));
   for (const [i, lite] of WORK_INDEX.entries()) {
-    const { id, slug, no, status, name, short, line, color, meta } = WORKS[i];
-    expect(lite, lite.slug).toEqual({ id, slug, no, status, name, short, line, color, meta });
+    const { id, slug, no, status, name, short, line, color, meta, fit } = WORKS[i];
+    expect(lite, lite.slug).toEqual({ id, slug, no, status, name, short, line, color, meta, fit });
   }
   /* 작업 파일마다 .meta.ts 짝이 있다 */
   const dir = join(ROOT, 'src/content/works');
@@ -79,4 +79,14 @@ test('가벼운 작업 목록(lite.ts)이 전체 작업과 같은 순서이고 �
     expect(files, f).toContain(f.replace(/\.ts$/, '.meta.ts'));
   }
   expect(files.filter((x) => x.endsWith('.meta.ts')).length).toBe(WORKS.length);
+});
+
+test('작업마다 형태와 필요한 것이 빈칸 없이 영한 둘 다 있다', () => {
+  for (const w of WORKS) {
+    expect(w.fit.form.length, w.slug).toBeGreaterThan(0);
+    for (const l of [...w.fit.form, w.fit.need, ...(w.fit.extra ? [w.fit.extra] : [])]) {
+      expect(l.en.trim(), w.slug).toBeTruthy();
+      expect(l.ko.trim(), w.slug).toBeTruthy();
+    }
+  }
 });

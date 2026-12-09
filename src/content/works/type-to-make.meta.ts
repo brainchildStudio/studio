@@ -13,6 +13,10 @@ const meta: WorkLite = {
     ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Gemini CLI 입문 가이드예요'
   },
   color: { w: '#e45d0e', on: '#220c01' },
+  fit: {
+    form: [{ en: 'Web guide', ko: '웹 가이드' }],
+    need: { en: 'Browser only', ko: '브라우저만' }
+  },
   meta: {
     icon: '/works/type-to-make/icon.webp',
     og: '/works/type-to-make/og.jpg',

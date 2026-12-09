@@ -56,6 +56,16 @@ export interface WorkDetail {
   shotAlt?: Record<string, L>;
 }
 
+/* 형태와 필요한 것. 홈 타일 칩 한 줄과 문서 호환표가 같이 읽는다 */
+export interface Fit {
+  /* 웹 앱, CLI, 로컬 앱, 구독 피드, 웹 가이드 등. 앞이 주 형태 */
+  form: L[];
+  /* 바로 쓰는 데 필요한 것 */
+  need: L;
+  /* 덧붙은 기능(AI 등)에만 필요한 것 */
+  extra?: L;
+}
+
 export interface Work {
   /* id 는 작업 색(data-w)과 주소의 ?w= 에 쓰는 짧은 이름, slug 는 /works/<slug> */
   id: string;
@@ -71,6 +81,7 @@ export interface Work {
   features: Feature[];
   color: { w: string; on: string };
   meta: WorkMeta;
+  fit: Fit;
   links: { label: L; url: string; urlKo?: string; main?: boolean }[];
   linkNote?: L;
   detail: WorkDetail;
@@ -83,7 +94,7 @@ export interface Work {
 }
 
 /* 첫 화면 묶음에 들어가는 가벼운 항목. works/<slug>.meta.ts 에 두고 works/<slug>.ts 가 이어 받는다 */
-export type WorkLite = Pick<Work, 'id' | 'slug' | 'no' | 'status' | 'name' | 'short' | 'line' | 'color' | 'meta'>;
+export type WorkLite = Pick<Work, 'id' | 'slug' | 'no' | 'status' | 'name' | 'short' | 'line' | 'color' | 'meta' | 'fit'>;
 
 export interface Tool {
   id: string;

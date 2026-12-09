@@ -13,6 +13,10 @@ const meta: WorkLite = {
     ko: 'AI가 새 아이콘을 만들고, Blender와 이어서 고품질 렌더하고, 투명 PNG로 내보내는 3D 작업대예요'
   },
   color: { w: '#7488ff', on: '#06133a' },
+  fit: {
+    form: [{ en: 'Local app', ko: '로컬 앱' }],
+    need: { en: 'Node and pnpm, Blender, Claude Code or Codex', ko: 'Node·pnpm, Blender, Claude Code·Codex' }
+  },
   meta: {
     icon: '/works/pinch/icon.webp',
     og: '/works/pinch/og.jpg',

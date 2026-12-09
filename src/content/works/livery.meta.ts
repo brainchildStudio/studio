@@ -13,6 +13,11 @@ const meta: WorkLite = {
     ko: '브랜드를 한 줄로 설명하면 내 Claude Code나 Codex가 심볼을 제안하고, Livery가 검사한 뒤 최대 36개 파일의 브랜드 킷으로 내보내 줘요'
   },
   color: { w: '#e4489b', on: '#2a0718' },
+  fit: {
+    form: [{ en: 'Web app', ko: '웹 앱' }, { en: 'Local bridge', ko: '로컬 브리지' }],
+    need: { en: 'Browser only', ko: '브라우저만' },
+    extra: { en: 'Node 18+ and Claude Code or Codex for AI ideas', ko: 'AI 제안은 Node 18 이상, Claude Code·Codex' }
+  },
   meta: {
     icon: '/works/livery/icon.webp',
     og: '/works/livery/og.jpg',

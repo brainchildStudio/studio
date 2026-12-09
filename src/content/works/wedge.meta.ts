@@ -13,6 +13,10 @@ const meta: WorkLite = {
     ko: '명령 한 줄로 세우는 팀 디자인 작업 웹이에요. 토큰이 DESIGN.md, llms.txt, 스킬 6개 같은 규칙 파일이 되어 AI 에이전트가 읽고, 에이전트가 그린 화면은 lint가 그 토큰 안에 붙잡아 줘요'
   },
   color: { w: '#ffdc4a', on: '#2a2000' },
+  fit: {
+    form: [{ en: 'CLI', ko: 'CLI' }],
+    need: { en: 'Node 20+, pnpm', ko: 'Node 20 이상, pnpm' }
+  },
   meta: {
     icon: '/works/wedge/icon.webp',
     og: '/works/wedge/og.jpg',
