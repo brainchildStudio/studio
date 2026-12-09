@@ -49,7 +49,8 @@ code{font-family:var(--mono)}
 .tile-ic>*{position:relative;width:100%;height:100%;border-radius:calc(22px*var(--r,1));box-shadow:0 0 0 1px var(--ln2)}
 .is-clay{background:#101a33;padding:10%;object-fit:contain}
 .tile-tx{display:flex;flex-direction:column;gap:3px}
-.tile-no{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.tile-no{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.8em;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.08em}
+.tile-up{letter-spacing:.02em}
 .tile-n{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .tile-go{display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding:0 12px;height:30px;border-radius:99px;border:1px solid var(--ln2);font-size:12.5px;font-weight:650;color:var(--mut);transition:background .2s,color .2s,border-color .2s}
 .tile-go i{font-style:normal;transition:transform .2s}
@@ -228,7 +229,8 @@ a.tool-b:hover{background:#fff}
   .tile-ic::before{display:none}
   .tile-ic>*{border-radius:calc(13px*var(--r,1))}
   .tile-tx{flex:1;min-width:0}
-  .tile-no{display:none}
+  .tile-no{justify-content:flex-start;order:3;margin-top:calc(2px*var(--dn,1))}
+  .tile-num{display:none}
   .tile-n{font-size:16.5px}
   .tile-l{margin:0;max-width:none;font-size:13px}
   .tile-fit{margin:calc(4px*var(--dn,1)) 0 0;max-width:none}

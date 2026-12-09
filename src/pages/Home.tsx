@@ -9,6 +9,7 @@ import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { freshLabel, newest } from '../lib/fresh.ts';
 import { outHref } from '../lib/lang.ts';
 import { usePage } from '../lib/page.ts';
 import '../styles/home.css';
@@ -69,6 +70,7 @@ export default function Home() {
   };
   const n = COUNTS.works;
   const first = LOG.reduce((m, l) => (l.d < m ? l.d : m), LOG[0].d);
+  const [now] = useState(() => new Date());
   const since = Math.max(1, Math.floor((Date.now() - new Date(first + 'T00:00:00').getTime()) / 86400000) + 1);
 
   return (
@@ -101,13 +103,18 @@ export default function Home() {
               </a>
             </div>
             <div className="tiles" id="tiles">
-              {WORKS.map((x) => (
-                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(', ') + ', ' + t(x.fit.need) + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
+              {WORKS.map((x) => {
+                const up = freshLabel(newest(x.log.map((l) => l.d)), now, lang);
+                return (
+                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(', ') + ', ' + t(x.fit.need) + (up ? ', ' + up : '') + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
                   <span className="tile-ic">
                     <WorkIcon work={x} />
                   </span>
                   <span className="tile-tx">
-                    <span className="tile-no">No.{x.no}</span>
+                    <span className="tile-no">
+                      <span className="tile-num">No.{x.no}</span>
+                      {up && <span className="tile-up">{up}</span>}
+                    </span>
                     <b className="tile-n">{t(x.name)}</b>
                     <span className="tile-l">{t(x.short)}</span>
                     <span className="tile-fit">
@@ -122,7 +129,8 @@ export default function Home() {
                     <i>→</i>
                   </span>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
