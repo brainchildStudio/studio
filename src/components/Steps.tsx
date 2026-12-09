@@ -18,6 +18,25 @@ export function aimPan(el: HTMLElement | null, focus: number | undefined) {
   else img.addEventListener('load', go, { once: true });
 }
 
+/* 본문 속 명령어 조각(--옵션, pnpm 명령, 파일 이름, `백틱`)은 코드 모양으로 */
+const CODE = /(`[^`]+`|--[a-z][\w-]*(?:\s<[^>\n]+>)?|\b(?:pnpm|npx|npm)\s+[\w:@./-]+|\b[\w-]+\.(?:md|css|json|zip)\b)/gi;
+export function Rich({ text }: { text: string }) {
+  const parts = text.split(CODE);
+  return (
+    <>
+      {parts.map((x, i) =>
+        i % 2 ? (
+          <code key={i} className="ic">
+            {x.replace(/^`|`$/g, '')}
+          </code>
+        ) : (
+          x
+        )
+      )}
+    </>
+  );
+}
+
 function Shot({ b, work, pan }: { b: Extract<Block, { t: 'shot' }>; work: Work; pan: boolean }) {
   const { t } = useLang();
   const ref = useRef<HTMLElement>(null);
@@ -148,7 +167,9 @@ export function Steps({ work, steps, step, onStep, nextWork, onNextWork, pan = f
             <span> / {pad(steps.length)}</span>
           </p>
           <h4 className="sp-h">{t(s.title)}</h4>
-          <p className="sp-b">{t(s.body)}</p>
+          <p className="sp-b">
+            <Rich text={t(s.body)} />
+          </p>
           {s.chips && (
             <ul className="chips">
               {s.chips.map((c, i) => (
@@ -156,7 +177,9 @@ export function Steps({ work, steps, step, onStep, nextWork, onNextWork, pan = f
               ))}
             </ul>
           )}
-          {s.note && <p className="sp-note">{t(s.note)}</p>}
+          {s.note && <p className="sp-note">
+              <Rich text={t(s.note)} />
+            </p>}
         </aside>
         <div className="sp-main">
           {s.blocks.map((b, i) => (
