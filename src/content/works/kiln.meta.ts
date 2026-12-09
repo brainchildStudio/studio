@@ -16,7 +16,7 @@ const meta: WorkLite = {
   fit: {
     form: [{ en: 'Web app', ko: '웹 앱' }],
     need: { en: 'Browser only', ko: '브라우저만' },
-    extra: { en: 'My API key to hand work to AI', ko: 'AI에게 맡길 때 내 API 키' }
+    extra: { en: 'An Anthropic or OpenAI API key to hand work to AI', ko: 'AI에게 맡길 때 Anthropic 또는 OpenAI API 키' }
   },
   meta: { icon: '/works/kiln/icon.webp', og: '/works/kiln/og.jpg', fav32: '/works/kiln/fav-32.png' }
 };
