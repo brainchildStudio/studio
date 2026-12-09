@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Arrow, CopyBox, WorkIcon } from '../components/bits.tsx';
+import { Arrow, CopyButton, copyText, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Live } from '../components/Live.tsx';
 import { aimPan, Rich, Steps } from '../components/Steps.tsx';
@@ -238,7 +238,6 @@ function Detail({ work }: { work: Work }) {
   const next = WORKS[(i + 1) % n];
   const prev = WORKS[(i - 1 + n) % n];
   const d = work.detail;
-  const headCopy = d.headCopy ? work.steps[d.headCopy[0]]?.blocks[d.headCopy[1]] : undefined;
   const facts: [string | number, L][] = [
     [steps.length, { en: 'Steps to follow', ko: '따라갈 단계' }],
     [work.log[0]?.d ?? '', { en: 'Started', ko: '시작한 날' }],
@@ -325,13 +324,7 @@ function Detail({ work }: { work: Work }) {
                     {t(d.jump)}
                   </a>
                 )}
-                {headCopy?.t === 'copy' && work.links.length > 0 && (
-                  <CopyBox
-                    label={lang === 'ko' ? headCopy.label.ko + ' 설치 명령' : 'Install ' + headCopy.label.en}
-                    text={headCopy.text.en}
-                    mono
-                  />
-                )}
+                <QuickStart quick={work.quick} lang={lang} />
               </div>
             </div>
             <dl className="facts">
@@ -455,6 +448,46 @@ function Detail({ work }: { work: Work }) {
       )}
       <Footer />
     </>
+  );
+}
+
+/* 머리 맨 위 빠른 시작: 한 줄 명령과 에이전트 요청문 복사 */
+function QuickStart({ quick, lang }: { quick: Work['quick']; lang: 'en' | 'ko' }) {
+  const ko = lang === 'ko';
+  const ask = quick.ask[lang];
+  const [ok, setOk] = useState<'' | 'ok' | 'fail'>('');
+  const [say, setSay] = useState('');
+  const timer = useRef(0);
+  const done = (msg: string) => {
+    setSay(msg);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setSay(''), 2400);
+  };
+  return (
+    <div className="quick">
+      <div className="copy">
+        <span className="copy-l">{ko ? '한 줄로 시작' : 'Start in one line'}</span>
+        <code className="copy-t is-mono q-line">{quick.line}</code>
+        <CopyButton className="copy-b" text={quick.line} onCopied={() => done(ko ? '명령을 복사했어요' : 'Command copied')} />
+      </div>
+      <button
+        type="button"
+        className={'q-ask' + (ok === 'ok' ? ' is-ok' : '')}
+        onClick={() => {
+          void copyText(ask).then((r) => {
+            setOk(r ? 'ok' : 'fail');
+            done(r ? (ko ? '에이전트 요청문을 복사했어요' : 'Agent prompt copied') : ko ? '복사하지 못했어요' : 'Copy failed');
+            window.setTimeout(() => setOk(''), 1400);
+          });
+        }}
+      >
+        <span className="q-k">{ok === 'ok' ? (ko ? '복사 완료' : 'Copied') : ok === 'fail' ? (ko ? '복사 실패' : 'Copy failed') : ko ? '에이전트 요청문 복사' : 'Copy agent prompt'}</span>
+        <span className="q-p">{ask}</span>
+      </button>
+      <span className="q-sr" role="status" aria-live="polite">
+        {say}
+      </span>
+    </div>
   );
 }
 

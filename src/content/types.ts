@@ -48,7 +48,6 @@ export interface WorkMeta {
 export interface WorkDetail {
   phoneFrame?: boolean;
   trySub?: L;
-  headCopy?: [number, number];
   jump?: L;
   tryK?: L;
   tryH?: L;
