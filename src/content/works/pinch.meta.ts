@@ -15,7 +15,7 @@ const meta: WorkLite = {
   color: { w: '#7488ff', on: '#06133a' },
   fit: {
     form: [{ en: 'Local app', ko: '로컬 앱' }],
-    need: { en: 'Node and pnpm, Blender, Claude Code or Codex', ko: 'Node·pnpm, Blender, Claude Code·Codex' }
+    need: { en: 'Node, Blender, Claude Code or Codex', ko: 'Node, Blender, Claude Code·Codex' }
   },
   meta: {
     icon: '/works/pinch/icon.webp',
