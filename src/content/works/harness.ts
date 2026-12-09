@@ -12,7 +12,7 @@ const work: Work = {
   about: [
     {
       en: 'A system, not people, keeps the design rules, and AI builds screens inside them. Tokens are written once as JSON in two layers, raw and then semantic, and turned into CSS variables for light and dark.',
-      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 하는 하네스예요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 밝은 테마와 어두운 테마의 CSS 변수로 바꿔요.'
+      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 하는 하네스예요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 라이트 테마와 다크 테마의 CSS 변수로 바꿔요.'
     },
     {
       en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code skill and a hook run the same check when a file is edited.',
@@ -28,10 +28,10 @@ const work: Work = {
       }
     },
     {
-      title: { en: 'Inspect mode', ko: '점검 모드' },
+      title: { en: 'Inspect mode', ko: '검사 모드' },
       body: {
         en: 'Shows the token chain behind any element. Contrast is corrected automatically.',
-        ko: '요소 뒤에 이어진 토큰 연결을 보여 줘요. 대비는 자동으로 보정해요.'
+        ko: '요소 뒤에 이어진 토큰 연결을 보여 줘요. 대비는 자동으로 고쳐요.'
       }
     },
     {
@@ -125,7 +125,7 @@ const work: Work = {
       title: { en: 'A screen that breaks them on purpose', ko: '일부러 규칙을 어긴 화면' },
       body: {
         en: 'ds-lint parses the code into a syntax tree with oxc-parser, so it reads real values, not text patterns. On a transfer confirmation screen with hard-coded colors, off-scale spacing and low contrast it finds 42 violations and pins each one.',
-        ko: 'ds-lint는 코드를 oxc-parser로 문법 트리로 읽어서, 글자 패턴이 아니라 실제 값을 검사해요. 색을 직접 적고 간격과 대비를 어긴 송금 확인 화면에서 위반 42건을 찾아 번호 핀으로 표시해요.'
+        ko: 'ds-lint는 oxc-parser로 코드를 문법 트리로 바꿔 읽어서, 글자 패턴이 아니라 실제 값을 검사해요. 색을 직접 적고 간격과 대비를 어긴 송금 확인 화면에서 위반 42건을 찾아 번호 핀으로 표시해요.'
       },
       chips: [
         { en: 'color/token-only 13', ko: 'color/token-only 13' },
@@ -144,12 +144,12 @@ const work: Work = {
           src: '/works/harness/before.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Harness tab, before fixing: 42 violations pinned on a transfer screen', ko: '하네스 탭 고치기 전. 송금 화면에 위반 42건 핀' }
+          alt: { en: 'Check with rules page, before fixing: 42 violations pinned on a transfer screen', ko: '규칙으로 검사 화면, 고치기 전. 송금 화면에 위반 42건 핀' }
         }
       ]
     },
     {
-      tab: { en: 'Auto-fix', ko: '자동 수정' },
+      tab: { en: 'Auto-fix', ko: '자동 고침' },
       title: { en: '28 fixed with no one deciding', ko: '판단 없이 고쳐지는 28건' },
       body: {
         en: 'ds-lint --fix rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.',
@@ -164,7 +164,7 @@ const work: Work = {
           src: '/works/harness/fix.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Harness tab after auto-fix: 28 fixed, 14 left', ko: '하네스 탭 자동 수정 뒤. 28건 고침, 14건 남음' }
+          alt: { en: 'Check with rules page after auto-fix: 28 fixed, 14 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 28건 고침, 14건 남음' }
         }
       ]
     },
@@ -184,7 +184,7 @@ const work: Work = {
           src: '/works/harness/final.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Harness tab after hand fixes: 0 violations', ko: '하네스 탭 손질 뒤. 위반 0건' }
+          alt: { en: 'Check with rules page after hand fixes: 0 violations', ko: '규칙으로 검사 화면, 손질 뒤. 위반 0건' }
         }
       ]
     },
@@ -219,7 +219,7 @@ const work: Work = {
         ko: '브랜드 색, 모서리, 숫자 크기, 글꼴, 중립색 온도, 면의 결, 밀도, 모션이 다이얼이에요. 토큰은 원시 값과 의미 값 두 층으로 한 번만 적고, 다이얼을 돌리면 그 층을 따라 모든 위젯에 반영돼요. 배경과의 대비가 4.5:1에 못 미치는 글자 색은 자동으로 고쳐져요.'
       },
       chips: [
-        { en: 'Light and dark', ko: '밝게, 어둡게' },
+        { en: 'Light and dark', ko: '라이트, 다크' },
         { en: '390 / 768 / 1280', ko: '390 / 768 / 1280' }
       ],
       blocks: [
@@ -233,15 +233,15 @@ const work: Work = {
       ]
     },
     {
-      tab: { en: 'Inspect', ko: '점검' },
+      tab: { en: 'Inspect', ko: '검사' },
       title: { en: 'See the token chain behind a widget', ko: '위젯 뒤의 토큰 연결 보기' },
       body: {
         en: 'Every widget lists the tokens it uses and the chain behind each one, such as widget.surface to surface.raised to neutral.950. Next to it, a Check tab scores that widget against all 12 rules. 39 widgets and 75 components are browsable.',
         ko: '위젯마다 쓰는 토큰과 그 뒤로 이어진 연결이 보여요. widget.surface에서 surface.raised, neutral.950으로 이어지는 식이에요. 옆의 검사 탭은 그 위젯을 규칙 12개로 채점해요. 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.'
       },
       chips: [
-        { en: '39 widgets', ko: '위젯 39' },
-        { en: '75 components', ko: '컴포넌트 75' },
+        { en: '39 widgets', ko: '위젯 39개' },
+        { en: '75 components', ko: '컴포넌트 75개' },
         { en: 'Score 100', ko: '점수 100' }
       ],
       blocks: [
@@ -268,7 +268,7 @@ const work: Work = {
       blocks: [
         {
           t: 'copy',
-          label: { en: 'Push to Figma', ko: 'Figma 로 보내기' },
+          label: { en: 'Push to Figma', ko: 'Figma로 보내기' },
           text: { en: 'pnpm figma push "?preset=glass"', ko: 'pnpm figma push "?preset=glass"' },
           mono: true
         },
@@ -277,7 +277,7 @@ const work: Work = {
           src: '/works/harness/export-figma.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Export tab showing tokens.css and the Figma variables push command', ko: 'tokens.css 와 Figma 변수 보내기 명령이 있는 내보내기 탭' }
+          alt: { en: 'Export tab showing tokens.css and the Figma variables push command', ko: 'tokens.css와 Figma 변수 보내기 명령이 있는 내보내기 탭' }
         }
       ]
     },
@@ -285,8 +285,8 @@ const work: Work = {
       tab: { en: 'Try it', ko: '써 보기' },
       title: { en: 'Turn the dials yourself', ko: '다이얼 직접 돌려 보기' },
       body: {
-        en: 'The live site. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps is in its Harness tab.',
-        ko: '실제 사이트예요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 하네스 탭에서 그대로 확인할 수 있어요.'
+        en: 'The live site. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps are on the Check with rules page.',
+        ko: '실제 사이트예요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 「규칙으로 검사」에서 그대로 확인할 수 있어요.'
       },
       blocks: [
         { t: 'live', url: 'https://app.harness.brainchild.studio', poster: '/works/harness/widgets.webp', w: 1440, h: 900, embed: false }
@@ -297,11 +297,11 @@ const work: Work = {
     { d: '2026-12-02', en: 'Plan and a token engine with live dials', ko: '계획을 세우고, 다이얼로 움직이는 토큰 엔진을 만들었어요' },
     { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 정본, llms.txt, DESIGN.md를 만들었어요' },
     { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로 줄였어요', img: '/works/harness/final.webp' },
-    { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬로 편집 직후에 검사해요' },
+    { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬로 편집 직후에 검사하게 했어요' },
     { d: '2026-12-02', en: 'MCP server and pull-request checks', ko: 'MCP 서버와 PR 디자인 검사를 더했어요' },
     { d: '2026-12-03', en: '39 widgets in five categories, site goes public', ko: '다섯 분야의 위젯 39개를 만들고 사이트를 공개했어요', img: '/works/harness/widgets.webp' },
     { d: '2026-12-03', en: 'Tokens to Figma variables and back', ko: '토큰과 Figma 변수를 오갈 수 있게 했어요' },
-    { d: '2026-12-03', en: 'Component tab grows to 75, charts in plain SVG', ko: '컴포넌트를 75개로 늘렸고, 차트는 라이브러리 없이 SVG로 그려요' },
+    { d: '2026-12-03', en: 'Component tab grows to 75, charts in plain SVG', ko: '컴포넌트를 75개로 늘렸고, 차트는 라이브러리 없이 SVG로 그렸어요' },
     { d: '2026-12-04', en: '80-second demo video in the docs', ko: '문서 탭에 80초 시연 영상을 넣었어요' },
     { d: '2026-12-04', en: 'Checker split out to run in the browser', ko: '검사기를 브라우저에서도 돌 수 있게 나눴어요' },
     { d: '2026-12-07', en: 'Rebuilt around a check workbench in the browser, new landing in English and Korean', ko: '브라우저 검사 작업대 중심으로 개편했고, 한영 소개 페이지를 만들었어요' },

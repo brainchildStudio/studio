@@ -13,9 +13,9 @@ order: 8
 
 | 다이얼 | 값 |
 |---|---|
-| `hue`, `primary`, `secondary` | 브랜드 색. 프리셋을 고르면 hex 로 들어옴 |
-| `neutral` | 중성색 온도. `cool`, `neutral`, `warm` |
-| `paper` | 밝은 테마의 바탕. `tint`, `white`, `ink` |
+| `hue`, `primary`, `secondary` | 브랜드 색. 프리셋을 고르면 hex로 들어옴 |
+| `neutral` | 중립색 온도. `cool`, `neutral`, `warm` |
+| `paper` | 라이트 테마의 바탕. `tint`, `white`, `ink` |
 | `pairing` | 글꼴 짝. `pretendard`, `geist`, `manrope` |
 | `radius`, `scale` | 모서리 0~20px, 큰 숫자 90~130% |
 | `density`, `motion` | 밀도 `compact`, `regular`, `airy`. 모션 `off`, `calm`, `lively` |

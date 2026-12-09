@@ -23,7 +23,6 @@ A workbench that checks AI drafts against your style guide and sends what's off 
 
 - Status: Live
 - Started: 2026-12-04
-- Log entries: 10
 - Work page: [/works/kiln](/works/kiln)
 
 ## Next

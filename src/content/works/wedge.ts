@@ -7,10 +7,10 @@ const work: Work = {
   no: '05',
   status: 'live',
   name: { en: 'Wedge', ko: 'Wedge 웨지' },
-  short: { en: 'A design workspace agents read and are checked by', ko: '에이전트가 읽고 lint로 점검받는 팀 디자인 작업 웹이에요' },
+  short: { en: 'A design workspace that agents read and get checked against', ko: '에이전트가 읽고 lint로 점검받는 팀 디자인 작업 웹이에요' },
   line: {
-    en: 'One command scaffolds a design workspace whose tokens become rule files (DESIGN.md, llms.txt, 6 skills) that AI agents read, while a lint keeps what they draw on those tokens.',
-    ko: '명령 한 줄로 세우는 팀 디자인 작업 웹이에요. 토큰이 DESIGN.md, llms.txt, 스킬 6개 같은 규칙 파일이 되어 AI 에이전트에게 읽히고, lint가 에이전트가 그린 화면을 그 토큰 안에 붙잡아 줘요'
+    en: 'One command scaffolds a design workspace whose tokens become rule files (DESIGN.md, llms.txt, 6 skills) that AI agents read, and a lint keeps their screens on those tokens.',
+    ko: '명령 한 줄로 세우는 팀 디자인 작업 웹이에요. 토큰이 DESIGN.md, llms.txt, 스킬 6개 같은 규칙 파일이 되어 AI 에이전트가 읽고, 에이전트가 그린 화면은 lint가 그 토큰 안에 붙잡아 줘요'
   },
   about: [
     {
@@ -19,7 +19,7 @@ const work: Work = {
     },
     {
       en: 'Dials in tokens/tokens.json become 75 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT, open source.',
-      ko: 'tokens/tokens.json의 다이얼이 토큰 75개(밝은 테마, 어두운 테마)가 되고 그 위에 기본 컴포넌트 12개가 올라가요. DESIGN.md, llms.txt, AGENTS.md와 스킬 6개로 에이전트가 같은 규칙을 읽어요. Node 20 이상과 pnpm이 필요하고, MIT 오픈 소스예요.'
+      ko: 'tokens/tokens.json의 다이얼이 토큰 75개(라이트, 다크)가 되고 그 위에 기본 컴포넌트 12개가 올라가요. DESIGN.md, llms.txt, AGENTS.md와 스킬 6개로 에이전트가 같은 규칙을 읽어요. Node 20 이상과 pnpm이 필요하고, MIT 오픈 소스예요.'
     }
   ],
   features: [
@@ -41,7 +41,7 @@ const work: Work = {
       title: { en: 'Changes and review', ko: '변경 기록과 리뷰' },
       body: {
         en: 'Changes come from git log. Review comments are JSON files in the repo.',
-        ko: '변경 기록은 git log에서 가져와요. 리뷰 코멘트는 레포 안 JSON 파일로 저장해요.'
+        ko: '변경 기록은 git log에서 가져와요. 리뷰 댓글은 레포 안 JSON 파일로 저장해요.'
       }
     },
     {
@@ -78,7 +78,7 @@ const work: Work = {
   },
   links: [
     {
-      label: { en: 'Landing', ko: '랜딩' },
+      label: { en: 'Landing', ko: '소개 페이지' },
       url: 'https://wedge.brainchild.studio',
       main: true
     },
@@ -140,12 +140,12 @@ const work: Work = {
       title: { en: 'A few dials become 75 tokens', ko: '다이얼 몇 개가 토큰 75개로' },
       body: {
         en: 'Brand, secondary, neutral temperature, radius, type scale and density live in tokens/tokens.json. A build script turns them into 75 tokens for light and dark, and 12 basic components follow them. Change one dial and every screen moves with it, so the agent never needs a raw value.',
-        ko: '브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도는 tokens/tokens.json에 있어요. 빌드 스크립트가 이를 밝게·어둡게 토큰 75개로 바꾸고, 기본 컴포넌트 12종이 따라가요. 다이얼 하나를 바꾸면 모든 화면이 함께 움직여서, 에이전트가 낱개 값을 쓸 일이 없어요.'
+        ko: '브랜드, 보조색, 중립색 온도, 모서리, 글자 크기 단계, 밀도는 tokens/tokens.json에 있어요. 빌드 스크립트가 이를 라이트와 다크 토큰 75개로 바꾸고, 기본 컴포넌트 12개가 따라가요. 다이얼 하나를 바꾸면 모든 화면이 함께 움직여서, 에이전트가 낱개 값을 쓸 일이 없어요.'
       },
       chips: [
-        { en: '75 tokens', ko: '토큰 75' },
-        { en: '12 components', ko: '컴포넌트 12' },
-        { en: 'Light and dark', ko: '밝게, 어둡게' }
+        { en: '75 tokens', ko: '토큰 75개' },
+        { en: '12 components', ko: '컴포넌트 12개' },
+        { en: 'Light and dark', ko: '라이트, 다크' }
       ],
       blocks: [
         {
@@ -160,7 +160,7 @@ const work: Work = {
           src: '/works/wedge/components.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Components page with 12 basic components', ko: '기본 컴포넌트 12종이 보이는 컴포넌트 페이지' }
+          alt: { en: 'Components page with 12 basic components', ko: '기본 컴포넌트 12개가 보이는 컴포넌트 페이지' }
         }
       ]
     },
@@ -184,7 +184,7 @@ const work: Work = {
           h: 900,
           alt: {
             en: 'Rules page showing the lint result by check item, the copy tone check and the rules to give an AI',
-            ko: '규칙 페이지, 검사 항목별 lint 결과와 문구 검사, AI 에게 줄 규칙'
+            ko: '규칙 페이지, 검사 항목별 lint 결과와 문구 검사, AI에게 줄 규칙'
           }
         }
       ]
@@ -215,7 +215,7 @@ const work: Work = {
       title: { en: 'Flows and changes drawn from the repo', ko: '레포에서 그려지는 흐름도와 변경 기록' },
       body: {
         en: 'Nothing is drawn by hand. Each screen file declares meta.next, and the flow chart reads those paths. The changes page reads git log and can filter to only the commits that changed a token, such as a neutral that went from cool to warm.',
-        ko: '손으로 그리는 건 없어요. 화면 파일마다 meta.next를 적으면 흐름도가 그 경로를 읽어서 그려요. 변경 기록은 git log를 읽고, 무채색이 차갑게에서 따뜻하게로 바뀐 것처럼 토큰을 바꾼 커밋만 따로 걸러 볼 수 있어요.'
+        ko: '손으로 그리는 건 없어요. 화면 파일마다 meta.next를 적으면 흐름도가 그 경로를 읽어서 그려요. 변경 기록은 git log를 읽고, 중립색 온도가 차갑게에서 따뜻하게로 바뀐 것처럼 토큰을 바꾼 커밋만 따로 걸러 볼 수 있어요.'
       },
       chips: [
         { en: 'meta.next', ko: 'meta.next' },
@@ -279,7 +279,7 @@ const work: Work = {
           src: '/works/wedge/figma.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Figma page with push and pull', ko: 'push 와 pull 이 있는 Figma 페이지' }
+          alt: { en: 'Figma page with push and pull', ko: 'push와 pull이 있는 Figma 페이지' }
         },
         {
           t: 'status',

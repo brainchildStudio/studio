@@ -8,11 +8,11 @@ order: 62
 
 ## 브라우저에서 열기
 
-설치할 것이 없어요. 테크 레이더는 공개 웹사이트예요. 브라우저에서 https://radar.brainchild.studio 를 열면 되고, 로그인은 필요 없어요.
+설치할 것이 없어요. 테크 레이더는 공개 웹사이트예요. 브라우저에서 https://radar.brainchild.studio를 열면 되고, 로그인은 필요 없어요.
 
 - [radar.brainchild.studio](https://radar.brainchild.studio)
 
-## RSS 로 받기
+## RSS로 받기
 
 피드 리더에 아래 주소 중 하나를 추가하세요.
 

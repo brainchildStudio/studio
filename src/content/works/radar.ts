@@ -7,7 +7,7 @@ const work: Work = {
   no: '06',
   status: 'live',
   name: { en: 'Tech Radar', ko: '테크 레이더' },
-  short: { en: 'A feed Claude picks for one reader profile', ko: '독자 한 명 기준으로 AI가 매일 고른 써 볼 것이에요' },
+  short: { en: 'A feed Claude picks for one reader profile', ko: '독자 한 명 기준으로 AI가 매일 골라 주는 써 볼 것' },
   line: {
     en: 'A public feed where Claude reads the day\'s summaries of 17 YouTube channels and Hacker News through one fixed reader profile, keeps at most 5 things to try this week, and publishes only after a leak check.',
     ko: '유튜브 채널 17곳과 Hacker News의 하루치 요약을 Claude가 독자 프로필 하나로 읽고, 이번 주 안에 써 볼 것을 최대 5건만 골라 유출 검사 뒤에 싣는 공개 피드예요'
@@ -15,7 +15,7 @@ const work: Work = {
   about: [
     {
       en: 'A public feed of what a builder can try within the week. Every day it collects videos from YouTube channels (the last 3 days, with transcripts for new ones) and posts from Hacker News.',
-      ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드예요. 매일 YouTube 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모아요.'
+      ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드예요. 매일 유튜브 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모아요.'
     },
     {
       en: 'A haiku model summarizes each item. A Claude Code skill, run through claude -p with a fixed reader profile, picks at most 5 a day. If the leak guard passes, the feed is committed, pushed and deployed to Vercel automatically. Collection runs from a scheduled computer, not a server.',
@@ -94,7 +94,7 @@ const work: Work = {
   ],
   linkNote: {
     en: 'Open to everyone, no login. Korean and English, with an RSS feed for each.',
-    ko: '누구나 로그인 없이 볼 수 있어요. 한국어·영어이고, RSS는 언어별로 하나씩 있어요'
+    ko: '누구나 로그인 없이 볼 수 있어요. 한국어와 영어이고, RSS는 언어별로 하나씩 있어요'
   },
   detail: {
     jump: { en: 'See how it runs ↓', ko: '실행 순서 보기 ↓' }
@@ -110,11 +110,11 @@ const work: Work = {
     },
     {
       name: { en: 'Pick', ko: '고르기' },
-      sub: { en: 'One fixed reader profile', ko: '독자 상 하나로' }
+      sub: { en: 'One fixed reader profile', ko: '독자 프로필 하나로' }
     },
     {
       name: { en: 'Publish', ko: '발행' },
-      sub: { en: 'Only after the leak check', ko: '누수 검사를 통과한 날만' }
+      sub: { en: 'Only after the leak check', ko: '유출 검사를 통과한 날만' }
     }
   ],
   focus: { '/works/radar/cards.webp': 0.35, '/works/radar/criteria.webp': 0.3, '/works/radar/archive.webp': 0.3 },
@@ -131,7 +131,7 @@ const work: Work = {
         { en: 'Hacker News, 24h', ko: 'Hacker News 24시간' },
         { en: 'Runs on a scheduled computer', ko: '예약된 컴퓨터에서 실행' }
       ],
-      blocks: [{ t: 'flow', at: 0, out: '08:00' }]
+      blocks: [{ t: 'flow', at: 0, out: { en: '08:00', ko: '08:00' } }]
     },
     {
       tab: { en: 'Summarize', ko: '요약' },
@@ -144,14 +144,14 @@ const work: Work = {
         { en: 'haiku', ko: 'haiku' },
         { en: 'Cached per item', ko: '항목별 저장' }
       ],
-      blocks: [{ t: 'flow', at: 1, out: 'summary + link' }]
+      blocks: [{ t: 'flow', at: 1, out: { en: 'summary + link', ko: '요약 + 링크' } }]
     },
     {
       tab: { en: 'Pick', ko: '고르기' },
       title: { en: 'One reader profile does the choosing', ko: '독자 프로필 하나가 고르는 기준' },
       body: {
         en: 'This is where AI is used. A Claude Code skill, started with claude -p, holds one fixed reader profile: a designer or solo builder who makes screens and small services with an AI coding agent. It keeps what can be tried by hand this week and described in one sentence, up to 5 a day in order of importance, and counts the rest under "Skipped". Its writing rules also ban hype words and figures that are not in the source.',
-        ko: 'AI를 쓰는 곳은 여기예요. claude -p로 시작하는 Claude Code 스킬이 독자 프로필 하나를 고정해 쥐고 있어요. 독자는 AI 코딩 에이전트로 화면과 작은 서비스를 만드는 디자이너와 1인 빌더예요. 이번 주 안에 손으로 해 볼 수 있고 한 문장으로 말할 수 있는 것을 하루 최대 5건, 중요한 순서로 남기고 나머지는 「넘긴 것」으로 개수만 세요. 과장하는 말과 출처에 없는 수치는 쓰지 못하게 규칙으로 막아 두었어요.'
+        ko: 'AI를 쓰는 곳은 여기예요. claude -p로 시작하는 Claude Code 스킬이 독자 프로필 하나를 고정해 두었어요. 독자는 AI 코딩 에이전트로 화면과 작은 서비스를 만드는 디자이너와 1인 빌더예요. 이번 주 안에 손으로 해 볼 수 있고 한 문장으로 말할 수 있는 것을 하루 최대 5건, 중요한 순서로 남기고 나머지는 「넘긴 것」으로 개수만 세요. 과장하는 말과 출처에 없는 수치는 쓰지 못하게 규칙으로 막아 두었어요.'
       },
       chips: [
         { en: 'To try, up to 5', ko: '써 볼 것 최대 5건' },
@@ -159,7 +159,7 @@ const work: Work = {
         { en: 'claude -p', ko: 'claude -p' }
       ],
       blocks: [
-        { t: 'flow', at: 2, out: 'To try / Skipped' },
+        { t: 'flow', at: 2, out: { en: 'To try / Skipped', ko: '써 볼 것 / 건너뜀' } },
         {
           t: 'shot',
           src: '/works/radar/criteria.webp',
@@ -174,7 +174,7 @@ const work: Work = {
     },
     {
       tab: { en: 'Cards', ko: '카드' },
-      title: { en: 'Each pick says what it is and how hard', ko: '카드마다 쓰임과 부담을 보여 줘요' },
+      title: { en: 'Each pick says what it is and how hard', ko: '카드마다 쓰임과 부담' },
       body: {
         en: 'Each card has a one-line use ("where to use it"), an effort level of small, medium or large, and 1 to 3 of 9 topic tags. If a key, a server or a login is needed first, the card says key needed and its effort is set to large. When a feature in a video or post could not be confirmed in official docs or release notes, a video claim or post claim label is added. The picker decides all of these.',
         ko: '카드마다 「어디에 쓰나」 한 줄, 노력(작음, 보통, 큼), 주제 태그 9개 중 1~3개가 붙어요. 키, 서버, 로그인이 먼저 필요하면 「키 필요」가 붙고 노력은 큼이에요. 영상이나 글이 말하는 기능을 공식 문서나 릴리스 노트로 확인하지 못했으면 「영상 주장」 또는 「글 주장」이 붙어요. 모두 고르는 쪽이 판단해서 달아요.'
@@ -199,7 +199,7 @@ const work: Work = {
     },
     {
       tab: { en: 'Publish', ko: '발행' },
-      title: { en: 'A script checks, then publishes by itself', ko: '스크립트가 검사하고, 통과하면 자동으로 발행해요' },
+      title: { en: 'A script checks, then publishes by itself', ko: '스크립트 검사, 통과하면 자동 발행' },
       body: {
         en: 'Publishing is a plain script, not AI. It checks the day\'s JSON against a banned-word list kept outside the repo, plus file paths, email addresses, first-person wording and em-dashes. Only a day that passes is committed to the site repo and deployed to Vercel, and a day that fails is held back. Each day stays in Past issues.',
         ko: '발행은 AI가 아니라 평범한 스크립트가 해요. 그날의 JSON을 레포 밖에 둔 금지어 목록, 파일 경로, 메일 주소, 1인칭 표현, 긴 줄표와 대조해요. 통과한 날만 사이트 레포에 커밋하고 Vercel로 배포하며, 걸리면 그날은 올리지 않아요. 올라간 호는 「지난 호」에 쌓여요.'
@@ -210,7 +210,7 @@ const work: Work = {
       ],
       note: { en: 'Each language has its own feed address.', ko: '언어마다 RSS 주소가 따로 있어요' },
       blocks: [
-        { t: 'flow', at: 3, out: 'radar.brainchild.studio' },
+        { t: 'flow', at: 3, out: { en: 'radar.brainchild.studio', ko: 'radar.brainchild.studio' } },
         {
           t: 'shot',
           src: '/works/radar/archive.webp',
@@ -249,9 +249,9 @@ const work: Work = {
   ],
   log: [
     { d: '2026-11-21', en: 'First version: feed collector and a picking skill', ko: '첫 판을 만들었어요. 피드 수집기와 고르기 스킬이 들어 있어요' },
-    { d: '2026-11-21', en: 'Runs every morning at 8', ko: '매일 아침 8시에 자동으로 실행해요' },
+    { d: '2026-11-21', en: 'Runs every morning at 8', ko: '매일 아침 8시에 자동으로 실행하게 했어요' },
     { d: '2026-11-21', en: 'Summary step on a small model, picker reads only summaries', ko: '작은 모델이 요약하는 단계를 넣었고, 고르기는 요약만 읽어요' },
-    { d: '2026-12-06', en: 'Still running: a digest for every morning it was on', ko: '여전히 매일 다이제스트를 만들고 있어요' },
+    { d: '2026-12-06', en: 'Still running, with a digest every morning', ko: '여전히 매일 다이제스트를 만들고 있어요' },
     { d: '2026-12-07', en: 'Opens as a public feed, radar.brainchild.studio', ko: '공개 피드로 열었어요, radar.brainchild.studio' },
     { d: '2026-12-08', en: 'Engine for collecting, summarizing and publishing moved into the public repo', ko: '수집, 요약, 발행 엔진을 공개 레포로 옮겼어요' }
   ]

@@ -11,10 +11,10 @@ export const LOG_META = {
 } satisfies Record<string, L>;
 export const ABOUT_META = {
   title: { en: 'About', ko: '소개' },
-  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild예요. AI와 함께 만드는 디자인 도구예요.' }
+  desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild는 AI와 함께 디자인 도구를 만드는 스튜디오예요.' }
 } satisfies Record<string, L>;
 export const DOCS_META = {
-  title: { en: 'Docs', ko: 'Docs' },
+  title: { en: 'Docs', ko: '문서' },
   desc: {
     en: 'Overview, install and use pages for every work, plus tools, skills and recipes. Every page is plain Markdown.',
     ko: '작업별 개요, 설치, 쓰는 법과 도구, 스킬, 레시피를 담았어요. 문서마다 마크다운 원본을 볼 수 있어요.'

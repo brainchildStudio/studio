@@ -17,6 +17,7 @@ Open **Tokens** in the header and turn a dial. Every page of this site changes a
 | Theme | Light or dark surfaces |
 | Accent hue | Buttons, links, focus rings |
 | Neutral temperature | Cool, neutral or warm grays |
+| Paper | Tinted or white surfaces |
 | Type pairing | Heading and body fonts. Extra fonts load only when picked |
 | Radius | Corners of cards, buttons and chips |
 | Type scale | Heading sizes |

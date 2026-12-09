@@ -16,7 +16,7 @@ order: 11
 | `color/token-only` | 색은 토큰으로만 |
 | `token/exists` | 있는 토큰만 |
 | `type/scale` | 글자 크기는 정해진 단계 |
-| `space/scale` | 간격은 4 의 배수 |
+| `space/scale` | 간격은 4의 배수 |
 | `touch/min-44` | 누르는 곳은 44px 이상 |
 | `contrast/aa` | 글자 대비 4.5:1 이상 |
 | `number/tabular` | 바뀌는 숫자는 고정폭 |
@@ -28,4 +28,4 @@ order: 11
 
 ## 규칙 잠깐 끄기
 
-규칙을 잠깐 꺼야 할 때는 바로 앞 줄에 `// ds-allow 규칙이름: 사유`를 적어요.
+규칙을 잠깐 꺼야 할 때는 바로 앞 줄에 `// ds-allow 규칙이름: 이유`를 적어요.

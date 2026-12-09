@@ -12,7 +12,7 @@ At 08:00 every day, new videos from YouTube channels and new posts from Hacker N
 
 ## 2. Two or three lines each
 
-Every item is summarized once in our own words. Transcripts and article text are never published, only the short summary and a link to the original.
+Each item is summarized once by a small model. Transcripts and article text are never published, only the short summary and a link to the original.
 
 ## 3. Only what a builder can try
 

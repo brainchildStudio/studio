@@ -24,7 +24,6 @@ Designers and solo builders who make screens and small services with an AI codin
 
 - Status: Live
 - Started: 2026-11-21
-- Log entries: 5
 - Work page: [/works/radar](/works/radar)
 
 ## Next

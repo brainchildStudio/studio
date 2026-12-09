@@ -2,30 +2,23 @@
 title: Kiln use
 nav: Use
 section: Kiln
-summary: How to use it, in 5 steps.
+summary: How to use it, in 4 steps.
 order: 23
 ---
 
-## 1. One line, and an agent
+## 1. Import
 
-Write one line about the screen you need. Choose Claude, GPT, or both, and set a target score. The agents work inside your style guide from the start.
+Start from a draft that already exists. Bring in an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code. It is drawn right away and saved as the original version.
 
-- Claude and GPT
-- Target 85
+For a Figma frame, give a frame URL with a node-id and a personal access token with File content read access. The token stays in your browser and is only sent to Figma.
 
-**Request to try**
+![The import dialog on the Figma frame tab, with a frame URL field and an access token field](/works/kiln/import-sheet.webp)
 
-```text
-Weekly pace screen with a goal ring and a save button
-```
+## 2. Check
 
-![New task card in Kiln with a one-line request, both agents selected, target 85](/works/kiln/task-new.webp)
+The check is a fixed set of rules, not an AI opinion. The same draft always gets the same result, and it runs without a key. Kiln does not ask AI to judge AI.
 
-> Only handing off a task needs your own key.
-
-## 2. 33 issues, pinned on the draft
-
-Kiln compares the draft with your style guide. Each mismatch gets a numbered pin, and the list on the right gives the reason under the same number.
+It flags colors outside your style, font sizes off the scale, spacing off the 4 grid, tap targets under 44px and text under 4.5:1 contrast. Each mismatch gets a numbered pin, and the list on the right gives the reason under the same number.
 
 - Score 0
 - Must fix 28
@@ -33,28 +26,25 @@ Kiln compares the draft with your style guide. Each mismatch gets a numbered pin
 
 ![A draft covered in numbered pins next to the check list](/works/kiln/screen.webp)
 
-## 3. What's off goes back to the agent
+## 3. Fix
 
-If a draft falls short of the target, Kiln sends the issues back with your original request. Up to two rounds, and it stops when the score stops rising.
+There are four ways to fix, and only one of them uses AI.
 
-- Fixing 1/2
-- GPT 73 → 100
+- Open a pin, preview the nearest style value, and apply it to this spot or as the same value everywhere.
+- Auto-fix takes only the safe issues into a new version beside the original.
+- Edit the rest in the Code tab, or keep it as an exception with a reason.
+- Hand it to Claude or GPT. This is the only step that uses AI, and it needs your own key.
 
-![Task list showing a task being fixed, round 1 of 2](/works/kiln/task-fixing.webp)
+![The auto-fixed version beside the original, issues down from 33 to 12](/works/kiln/screen-pair.webp)
 
-## 4. Zero issues unlocks firing
+## 4. Fire
 
-Fix every issue, or keep it as an exception with a reason. At 100 the Fire button turns on, and the code, the style file, and the score report come down as one zip.
-
-- Score 100
-- Issues 0
+Fix every issue, or keep it as an exception with a reason. At a score of 100 with no issues, the Fire button turns on. The code, the style file and the score report come down as one zip, and that version is locked.
 
 ![Score 100, zero issues, Fire button turned on](/works/kiln/screen-ready.webp)
 
-## 5. The workbench, one click away
+## Open the app
 
-The real app opens in a new tab with no login. Checks, auto-fix, and firing all work without a key.
+No login. Checking, auto-fix and firing all work without a key. Keys stay in your browser.
 
 [app.kiln.brainchild.studio](https://app.kiln.brainchild.studio)
-
-> Keys stay in your browser.

@@ -22,7 +22,6 @@ A 3D bench for characters and clay icons: set the angle, export clean PNGs, and 
 
 - Status: Live
 - Started: 2026-12-04
-- Log entries: 10
 - Work page: [/works/pinch](/works/pinch)
 
 The app runs with a local AI bridge.

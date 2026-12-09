@@ -71,7 +71,7 @@ function BlockView({ b, work, pan }: { b: Block; work: Work; pan: boolean }) {
           </ol>
           <p className="flow-out">
             <span>{t(UI.out)}</span>
-            <code>{b.out}</code>
+            <code>{t(b.out)}</code>
           </p>
         </div>
       );

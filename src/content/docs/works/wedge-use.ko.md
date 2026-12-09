@@ -14,7 +14,7 @@ order: 53
 
 ## 2. 다이얼 몇 개가 토큰 75개로
 
-브랜드, 보조색, 무채색 온도, 반경, 글자 크기 단계, 밀도는 `tokens/tokens.json`에 있어요. 밝게·어둡게 토큰 75개가 되고, 기본 컴포넌트 12종이 따라가요.
+브랜드, 보조색, 중립색 온도, 모서리, 글자 크기 단계, 밀도는 `tokens/tokens.json`에 있어요. 라이트·다크 토큰 75개가 되고, 기본 컴포넌트 12종이 따라가요.
 
 - 토큰 75
 - 컴포넌트 12
@@ -29,13 +29,13 @@ order: 53
 
 ![화면 파일 목록이 보이는 화면 페이지](/works/wedge/screens.webp)
 
-## 4. 리뷰는 레포 안에, 토큰은 Figma 로
+## 4. 리뷰는 레포 안에, 토큰은 Figma로
 
 리뷰 댓글은 레포 안 JSON 파일로 저장해요. 서버는 없어요. `pnpm figma push`는 토큰을 Figma 변수로 보내고, `pull`은 되돌리고, `read`는 읽어요.
 
 ![댓글이 달린 리뷰 페이지](/works/wedge/review.webp)
 
-![push 와 pull 이 있는 Figma 페이지](/works/wedge/figma.webp)
+![push와 pull이 있는 Figma 페이지](/works/wedge/figma.webp)
 
 ## 알아 둘 것
 

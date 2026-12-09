@@ -10,15 +10,6 @@ order: 3
 
 The web page shows a sample report only. Measuring runs on your own computer as a CLI.
 
-## Use
-
-```bash
-pnpm install            # once
-node measure.mjs <url or file path> [--out folder]
-```
-
-It opens the address at two widths, 390 and 1440, reads computed style and clusters close values into steps. It runs headless only.
-
 ## Output
 
 | File | Content |
@@ -39,6 +30,14 @@ It opens the address at two widths, 390 and 1440, reads computed style and clust
 - Screens behind a login and hover or focus states are not measured.
 - Surface roles are weighted by area, so background and surface can swap. Check the weights in `tokens.json`.
 
-## Download
+## Run the CLI
 
-The CLI download is coming soon.
+The CLI is not public yet.
+
+```bash
+pnpm install            # once
+node measure.mjs <url or file path> [--out folder]
+```
+
+It opens the address at two widths, 390 and 1440, reads computed style and clusters close values into steps. It runs headless only.
+

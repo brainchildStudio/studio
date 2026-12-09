@@ -7,7 +7,7 @@ import { DOCS, GROUPS, headings } from '../content/docs/index.ts';
 import type { Doc } from '../content/docs/index.ts';
 import { SITE_NAME, workPath } from '../content/index.ts';
 import { DOCS_META } from '../content/meta.ts';
-import { STATUS } from '../content/ui.ts';
+import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 import { Markdown } from '../lib/md.tsx';
 import { usePage } from '../lib/page.ts';
@@ -70,7 +70,7 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
       {d.nav}
     </Link>
   );
-  const askAi = { en: 'Copy for AI', ko: 'AI 에게 복사' };
+  const askAi = { en: 'Copy for AI', ko: 'AI에게 복사' };
 
   /* 지금 읽는 제목을 오른쪽 목차에 표시 */
   useEffect(() => {
@@ -107,7 +107,7 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
                 <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            <nav className={'d-nav' + (open ? ' is-open' : '')} aria-label="Docs">
+            <nav className={'d-nav' + (open ? ' is-open' : '')} aria-label={t(UI.docs)}>
               {GROUPS.map((g) => {
                 const list = docs.filter((d) => d.group === g.id);
                 if (!list.length) return null;
@@ -148,7 +148,7 @@ function Page({ doc, docs }: { doc: Doc; docs: Doc[] }) {
           <article className="d-main">
             <div className="d-top">
               <p className="d-crumb">
-                <Link to={href('/docs')}>Docs</Link>
+                <Link to={href('/docs')}>{t(UI.docs)}</Link>
                 <span aria-hidden="true">/</span>
                 <span>{t(group?.name)}</span>
                 {doc.section && (
@@ -237,7 +237,7 @@ function Index({ docs }: { docs: Doc[] }) {
         <div className="wrap di">
           <header className="di-head">
             <p className="di-eyebrow">Docs</p>
-            <h1>{ko ? '읽거나, AI 에게 넘기거나' : 'Read it, or hand it to your AI'}</h1>
+            <h1>{ko ? '읽거나, AI에게 넘기거나' : 'Read it, or hand it to your AI'}</h1>
             <p className="di-lead">
               {ko ? '문서 한 편이 마크다운 파일 하나예요. 여기서 읽거나, 복사해서 AI에게 그대로 전달해도 돼요.' : 'Every page is one Markdown file. Read it here, or copy it into your AI as it is.'}
             </p>
@@ -250,7 +250,7 @@ function Index({ docs }: { docs: Doc[] }) {
               <kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
             <p className="di-ai">
-              <span>{ko ? 'AI 용' : 'For AI'}</span>
+              <span>{ko ? 'AI용' : 'For AI'}</span>
               <a href="/llms.txt">llms.txt</a>
               <a href="/llms-full.txt">llms-full.txt</a>
             </p>

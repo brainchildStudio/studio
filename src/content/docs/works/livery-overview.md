@@ -34,7 +34,6 @@ Livery is a brand kit service. Describe the brand in one line, and a local bridg
 
 - Status: Live
 - Started: 2026-12-07
-- Log entries: 3
 - Work page: [/works/livery](/works/livery)
 
 The app opens with no login. For AI proposals, run `npx livery-bridge` (Node 18 or later) and paste the connection code it prints into the app settings. Without it, use the sample brands or the no-AI path (copy the prompt, paste the JSON).

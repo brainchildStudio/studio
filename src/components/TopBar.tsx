@@ -98,7 +98,7 @@ export function TopBar() {
           </i>
           BrainChild <span>Studio</span>
         </Link>
-        <nav className="nav" aria-label="Main">
+        <nav className="nav" aria-label={t(UI.mainNav)}>
           <Link
             ref={trig}
             to={worksHref}
@@ -136,7 +136,7 @@ export function TopBar() {
           </Link>
         </nav>
         <div className="gn-r">
-          <div className="lang" role="group" aria-label="Language">
+          <div className="lang" role="group" aria-label={t(UI.language)}>
             <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
               EN
             </button>
@@ -152,7 +152,7 @@ export function TopBar() {
             onClick={() => setPanelOpen(!panelOpen)}
           >
             <i aria-hidden="true" />
-            Tokens
+            {t(UI.tokens)}
           </button>
           <button
             ref={burger}

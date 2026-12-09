@@ -26,7 +26,6 @@ order: 71
 
 - 상태: 공개
 - 시작한 날: 2026-12-04
-- 로그 기록: 8
 - 작업 화면: [/works/type-to-make](/works/type-to-make)
 
 ## 다음

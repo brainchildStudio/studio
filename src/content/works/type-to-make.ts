@@ -18,7 +18,7 @@ const work: Work = {
       ko: '터미널에서 AI를 처음 쓰는 사람을 위한 Claude Code, Codex, Gemini CLI 입문 가이드예요. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다뤄요.'
     },
     {
-      en: 'Read it as a document, or practice in a play screen that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and optionally Node 22 or later.',
+      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and optionally Node 22 or later.',
       ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이고 Node 22 이상은 선택이에요.'
     }
   ],
@@ -31,14 +31,14 @@ const work: Work = {
       }
     },
     {
-      title: { en: 'Play screen', ko: '놀이 화면' },
+      title: { en: 'Play view', ko: '놀이 화면' },
       body: {
         en: 'Desktop-like windows and a mock terminal to practice in. It is not the real tool.',
         ko: '데스크톱 같은 창과 모의 터미널에서 연습해요. 실제 도구는 아니에요.'
       }
     },
     {
-      title: { en: 'Plain screen', ko: '일반 화면' },
+      title: { en: 'Reading view', ko: '일반 화면' },
       body: {
         en: 'A document-style view where commands can be copied.',
         ko: '명령을 복사할 수 있는 문서형 화면이에요.'
@@ -247,12 +247,12 @@ const work: Work = {
   log: [
     { d: '2026-12-04', en: 'Project set up', ko: '프로젝트를 세팅했어요' },
     { d: '2026-12-05', en: 'Shared base for both views', ko: '두 화면의 공통 기반을 만들었어요' },
-    { d: '2026-12-05', en: 'Play view and plain view', ko: '놀이 화면과 일반 화면을 만들었어요', img: '/works/type-to-make/live.webp' },
-    { d: '2026-12-05', en: 'Installable web app, works offline', ko: '설치형 웹앱으로 만들었고, 오프라인에서도 열려요' },
+    { d: '2026-12-05', en: 'Play view and Reading view', ko: '놀이 화면과 일반 화면을 만들었어요', img: '/works/type-to-make/live.webp' },
+    { d: '2026-12-05', en: 'Installable web app, works offline', ko: '설치형 웹앱으로 만들었고, 오프라인에서도 열 수 있게 했어요' },
     { d: '2026-12-05', en: 'Goes live', ko: '공개했어요' },
     { d: '2026-12-05', en: 'Full text for every chapter, with a reason for each command', ko: '장마다 본문을 넣고, 명령마다 이유를 달았어요' },
-    { d: '2026-12-05', en: 'Phones open the reading view', ko: '폰에서는 일반 화면으로 열려요', img: '/works/type-to-make/plain.webp' },
-    { d: '2026-12-05', en: 'Window layout survives switching views', ko: '화면을 오가도 창 배치가 유지돼요' },
+    { d: '2026-12-05', en: 'Phones open the reading view', ko: '폰에서는 일반 화면으로 열리게 했어요', img: '/works/type-to-make/plain.webp' },
+    { d: '2026-12-05', en: 'Window layout survives switching views', ko: '화면을 오가도 창 배치가 유지되게 했어요' },
     { d: '2026-12-06', en: 'New icon, a lit-up key, with a share image', ko: '새 아이콘(켜진 키)과 공유 그림을 더했어요' }
   ]
 };

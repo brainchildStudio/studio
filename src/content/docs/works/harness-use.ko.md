@@ -18,7 +18,7 @@ order: 3
 - `color/token-only` 색은 토큰으로만
 - `token/exists` 있는 토큰만
 - `type/scale` 글자 크기는 정해진 단계
-- `space/scale` 간격은 4 의 배수
+- `space/scale` 간격은 4의 배수
 - `touch/min-44` 누르는 곳은 44px 이상
 - `contrast/aa` 글자 대비 4.5:1 이상
 - `number/tabular` 바뀌는 숫자는 고정폭
@@ -50,7 +50,7 @@ pnpm ds-lint <file>
 
 - 42 → 14
 
-![자동 수정 뒤. 28건 고침, 14건 남음](/works/harness/fix.webp)
+![자동 고침 뒤. 28건 고침, 14건 남음](/works/harness/fix.webp)
 
 ## 4. 남은 14건은 손으로
 

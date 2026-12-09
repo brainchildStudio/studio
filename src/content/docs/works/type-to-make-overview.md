@@ -26,7 +26,6 @@ People using AI in the terminal for the first time.
 
 - Status: Live
 - Started: 2026-12-04
-- Log entries: 8
 - Work page: [/works/type-to-make](/works/type-to-make)
 
 ## Next

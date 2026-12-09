@@ -36,7 +36,6 @@ The app is split into four paths on the entry page. Every path sits under `https
 
 - Status: Live
 - Started: 2026-12-02
-- Log entries: 10
 - Work page: [/works/harness](/works/harness)
 
 ## Next

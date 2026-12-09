@@ -9,9 +9,20 @@ order: 1
 
 A pack of six short skills. Each one is a folder with a single `SKILL.md`.
 
+## Skills
+
+| Skill | What it does |
+|---|---|
+| [look-first](/docs/skills/look-first) | Capture a reference yourself before building or delegating |
+| [one-screen-one-agent](/docs/skills/one-screen-one-agent) | Give each screen to its own design agent |
+| [samples-first](/docs/skills/samples-first) | Show samples outside the project first |
+| [copy-measured-values](/docs/skills/copy-measured-values) | "Like this template" means its real values |
+| [headless-check](/docs/skills/headless-check) | Phone-width check with Playwright |
+| [screen-copy-ko](/docs/skills/screen-copy-ko) | Rules for Korean screen copy |
+
 ## Install
 
-Copy the skill folders you want into your project.
+Write the `SKILL.md` yourself from the steps on each skill page, then copy the folder into your project. The skill pack download is not public yet.
 
 ```bash
 # Claude Code (project)
@@ -25,17 +36,3 @@ cp -r */ .agents/skills/
 
 To use them in every project, copy into `~/.claude/skills/` instead. Only folders with a `SKILL.md` matter.
 
-## Skills
-
-| Skill | What it does |
-|---|---|
-| [look-first](/docs/skills/look-first) | Capture a reference yourself before building or delegating |
-| [one-screen-one-agent](/docs/skills/one-screen-one-agent) | Give each screen to its own design agent |
-| [samples-first](/docs/skills/samples-first) | Show samples outside the project first |
-| [copy-measured-values](/docs/skills/copy-measured-values) | "Like this template" means its real values |
-| [headless-check](/docs/skills/headless-check) | Phone-width check with Playwright |
-| [screen-copy-ko](/docs/skills/screen-copy-ko) | Rules for Korean screen copy |
-
-## Download
-
-The pack download is coming soon. Each skill page has the steps, so you can write the `SKILL.md` yourself until then.

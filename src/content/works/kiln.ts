@@ -149,7 +149,7 @@ const work: Work = {
           src: '/works/kiln/site.webp',
           w: 1600,
           h: 1000,
-          alt: { en: 'A site check showing a 67% match with color, corners, type size and spacing rates', ko: '일치율 67% 와 색, 모서리, 글자 크기, 간격별 비율을 보여 주는 사이트 점검' }
+          alt: { en: 'A site check showing a 67% match with color, corners, type size and spacing rates', ko: '일치율 67%와 색, 모서리, 글자 크기, 간격별 비율을 보여 주는 사이트 점검' }
         },
         {
           t: 'shot',
@@ -166,15 +166,15 @@ const work: Work = {
     },
     {
       tab: { en: 'Fix', ko: '고치기' },
-      title: { en: 'Four ways to fix, one of them is AI', ko: '고치는 길은 넷, AI 는 그중 하나' },
+      title: { en: 'Four ways to fix, one of them is AI', ko: '고치는 길은 넷, AI는 그중 하나' },
       body: {
         en: 'Open a pin to see the nearest style values, preview each, and apply one to this spot or as the same value everywhere. Auto-fix takes only the safe issues into a new version that sits beside the original. What is left can be edited in the Code tab, kept as an exception with a reason, or handed to AI. Handing off is the only step that uses AI, on your own key: write one line, pick Claude, GPT or both, and set a target score.',
-        ko: '핀을 열면 가장 가까운 스타일 값이 나오고, 하나씩 미리 본 뒤 이 자리에만, 또는 같은 값 전체에 적용해요. 자동 고침은 안전한 문제만 새 버전으로 만들어 원본 옆에 놓아요. 남은 곳은 코드 탭에서 직접 고치거나, 사유를 적어 예외로 두거나, AI에게 맡길 수 있어요. AI를 쓰는 곳은 맡기기뿐이고 내 키로 돌아가요. 한 문장을 적고 Claude, GPT, 둘 다 중에서 고른 다음 목표 점수를 정해요.'
+        ko: '핀을 열면 가장 가까운 스타일 값이 나오고, 하나씩 미리 본 뒤 이 자리에만, 또는 같은 값 전체에 적용해요. 자동 고침은 안전한 문제만 새 버전으로 만들어 원본 옆에 놓아요. 남은 곳은 코드 탭에서 직접 고치거나, 이유를 적어 예외로 두거나, AI에게 맡길 수 있어요. AI를 쓰는 곳은 맡기기뿐이고 내 키로 돌아가요. 한 문장을 적고 Claude, GPT, 둘 다 중에서 고른 다음 목표 점수를 정해요.'
       },
       chips: [
         { en: 'Auto-fix 21 safe issues', ko: '안전한 문제 21개 자동 고침' },
         { en: 'Issues 33 → 12', ko: '어긋남 33 → 12' },
-        { en: 'Claude and GPT', ko: 'Claude 와 GPT' },
+        { en: 'Claude and GPT', ko: 'Claude와 GPT' },
         { en: 'Up to 2 more rounds', ko: '최대 2회 더' }
       ],
       note: { en: 'Only handing off a task needs your own key.', ko: '내 키가 필요한 곳은 일 맡기기뿐이에요' },
@@ -210,7 +210,7 @@ const work: Work = {
           src: '/works/kiln/task-fixing.webp',
           w: 1600,
           h: 1000,
-          alt: { en: 'Task list showing a task being fixed, round 1 of 2', ko: '고치는 중 1/2 로 표시된 작업 목록' }
+          alt: { en: 'Task list showing a task being fixed, round 1 of 2', ko: '고치는 중 1/2로 표시된 작업 목록' }
         }
       ]
     },
@@ -219,7 +219,7 @@ const work: Work = {
       title: { en: 'Zero issues unlocks firing', ko: '어긋남 0, 굽기 열림' },
       body: {
         en: 'Fix every issue, or keep it as an exception with a reason. At 100 the Fire button turns on, and the code, the style file, and the score report come down as one zip. That version is then locked.',
-        ko: '어긋남을 모두 고치거나 사유를 적어 예외로 정리해요. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받아요. 그 버전은 잠겨요.'
+        ko: '어긋남을 모두 고치거나 이유를 적어 예외로 정리해요. 100점이 되면 굽기 버튼이 켜지고 코드, 스타일 기준 파일, 점수 보고서를 zip 한 묶음으로 받아요. 그 버전은 잠겨요.'
       },
       chips: [
         { en: 'Score 100', ko: '점수 100' },
@@ -250,22 +250,22 @@ const work: Work = {
     }
   ],
   log: [
-    { d: '2026-12-04', en: 'IA and flow boards, wireframes for every state', ko: 'IA 판과 흐름 판, 상태별 와이어프레임' },
+    { d: '2026-12-04', en: 'IA and flow boards, wireframes for every state', ko: 'IA 판, 흐름 판, 상태별 와이어프레임을 만들었어요' },
     {
       d: '2026-12-04',
       en: 'Paste a draft, see pins on every mismatch, auto-fix the safe ones',
-      ko: '시안을 붙여 넣으면 어긋난 곳마다 핀이 생기고, 안전한 곳은 자동으로 고쳐요',
+      ko: '시안을 붙여 넣으면 어긋난 곳마다 핀이 생기고, 안전한 곳은 자동으로 고치게 했어요',
       img: '/works/kiln/screen.webp'
     },
-    { d: '2026-12-04', en: 'Exceptions with reasons, firing to a zip', ko: '사유를 적은 예외와 zip으로 굽기를 더했어요' },
-    { d: '2026-12-04', en: 'Claude and GPT lanes on your own keys', ko: '내 키로 돌리는 Claude·GPT 레인을 더했어요' },
+    { d: '2026-12-04', en: 'Exceptions with reasons, firing to a zip', ko: '이유를 적은 예외와 zip으로 굽기를 더했어요' },
+    { d: '2026-12-04', en: 'Claude and GPT lanes on your own keys', ko: '내 키로 돌리는 Claude와 GPT 레인을 더했어요' },
     { d: '2026-12-05', en: 'Dark workbench look applied to every screen', ko: '모든 화면을 어두운 작업대 화면으로 바꿨어요' },
-    { d: '2026-12-05', en: 'Projects, each with one style guide', ko: '프로젝트마다 스타일 기준을 한 벌씩 둬요' },
-    { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어가 기본이고 한국어로 바꿀 수 있어요' },
+    { d: '2026-12-05', en: 'Projects, each with one style guide', ko: '프로젝트마다 스타일 기준을 한 벌씩 두게 했어요' },
+    { d: '2026-12-06', en: 'English by default, Korean toggle', ko: '영어를 기본으로 하고, 한국어로 바꿀 수 있게 했어요' },
     { d: '2026-12-06', en: 'Style tab: five dials that set the style guide', ko: '다이얼 다섯으로 스타일 기준을 정하는 Style 탭을 더했어요' },
     { d: '2026-12-06', en: 'Task list, hand-off, and the fix loop', ko: '작업 목록, 일 맡기기, 되먹임 고침을 더했어요', img: '/works/kiln/task-new.webp' },
     { d: '2026-12-06', en: '3D and icons moved out to Pinch, landing goes live', ko: '3D와 아이콘은 핀치로 나눴고, 소개 페이지를 공개했어요' },
-    { d: '2026-12-07', en: 'Figma frames come in, and the Figma plugin fixes values in place', ko: 'Figma 프레임을 가져오고, Figma 플러그인에서 바로 값을 고쳐요' },
+    { d: '2026-12-07', en: 'Figma frames come in, and the Figma plugin fixes values in place', ko: 'Figma 프레임을 가져오고, Figma 플러그인에서 바로 값을 고치게 했어요' },
     { d: '2026-12-07', en: 'Steps renamed to Import, Check, Fix and Fire', ko: '단계를 가져오기, 점검, 고치기, 굽기 넷으로 바꿨어요' },
     { d: '2026-12-08', en: 'Main color moves to a bright orange', ko: '주색을 밝은 주황으로 바꿨어요' }
   ]

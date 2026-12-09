@@ -21,15 +21,19 @@ You get a Vite + React + TypeScript app with nine pages: home, tokens, component
 - **Rules for agents**: `DESIGN.md`, `llms.txt`, `AGENTS.md` and six skills.
 - **Figma**: `pnpm figma push | pull | read` sends tokens to Figma variables and back.
 
+## Links
+
+- [Landing](https://wedge.brainchild.studio)
+- [Source](https://github.com/brainchildStudio/wedge)
+
 ## Screen
 
 ![Home page of a generated Wedge app](/works/wedge/home.webp)
 
 ## At a glance
 
-- Status: Live (landing https://wedge.brainchild.studio · npm create-wedge)
+- Status: Live
 - Started: 2026-12-07
-- Log entries: 1
 - Work page: [/works/wedge](/works/wedge)
 
 Live. Run `npm create wedge my-design`. Source on GitHub at brainchildStudio/wedge (MIT).

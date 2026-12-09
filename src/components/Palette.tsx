@@ -39,7 +39,7 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
     return [
       ...DOCS[lang].map((d) => ({
         id: d.path,
-        kind: 'Docs',
+        kind: t(UI.docs),
         label: d.title,
         hint: (GROUPS.find((g) => g.id === d.group)?.name[lang] ?? '') + (d.section ? ' / ' + d.section : ''),
         text: d.summary + ' ' + plain(d.body),
@@ -48,7 +48,7 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
       ...WORKS.map((w) => nav('w-' + w.id, t(w.name), workPath(w), t(UI.works))),
       nav('p-home', lang === 'ko' ? '첫 화면' : 'Home', '/'),
       nav('p-log', t(UI.log), '/log'),
-      nav('p-docs', 'Docs', '/docs'),
+      nav('p-docs', t(UI.docs), '/docs'),
       nav('p-about', t(UI.about), '/about'),
       ...extra
     ];

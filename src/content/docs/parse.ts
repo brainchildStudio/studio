@@ -31,7 +31,7 @@ export const GROUPS: DocGroup[] = [
   { id: 'start', name: { en: 'Start Here', ko: '시작' } },
   { id: 'works', name: { en: 'Works', ko: '작업' } },
   { id: 'tools', name: { en: 'Tools', ko: '도구' } },
-  { id: 'skills', name: { en: 'Studio Skills', ko: 'Studio Skills' } },
+  { id: 'skills', name: { en: 'Studio Skills', ko: '스튜디오 스킬' } },
   { id: 'guides', name: { en: 'Guides', ko: '가이드' } },
   { id: 'recipes', name: { en: 'Recipes', ko: '레시피' } },
   { id: 'faq', name: { en: 'FAQ', ko: 'FAQ' } }

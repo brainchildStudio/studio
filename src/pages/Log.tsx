@@ -240,7 +240,7 @@ export default function Log() {
             <div id="groups">
               {groups.map((grp, gi) => {
                 const d = date(grp.key);
-                const big = g === 'week' ? md(d) + (lang === 'ko' ? ' ~ ' : ' – ') + md(addDays(d, 6)) : md(d);
+                const big = g === 'week' ? md(d) + ' ~ ' + md(addDays(d, 6)) : md(d);
                 const sub = g === 'week' ? String(d.getUTCFullYear()) : fmt(d, { weekday: 'long' });
                 const ids = g === 'week' ? [...new Set(grp.items.map((l) => l.d))] : [grp.key];
                 /* 날 묶음 사이가 사흘 넘게 비면 빈 날 수를 적음 */

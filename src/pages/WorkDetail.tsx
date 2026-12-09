@@ -151,7 +151,7 @@ function TryRuns({ work }: { work: Work }) {
                 <span className="run-a" aria-hidden="true">
                   →
                 </span>
-                <code className="run-o">{out.out}</code>
+                <code className="run-o">{t(out.out)}</code>
               </li>
             );
           })}
