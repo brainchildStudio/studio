@@ -38,7 +38,7 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 
 function Page({ doc, docs }: { doc: Doc; docs: DocMeta[] }) {
   const { lang, t, href } = useLang();
-  usePage('docs', doc.title + ' | Docs | ' + SITE_NAME, { description: doc.summary });
+  usePage('docs', doc.title + ' | Docs | ' + SITE_NAME, { description: doc.summary, image: workOfDoc(doc)?.meta.og });
   const [open, setOpen] = useState(false);
   const [on, setOn] = useState('');
   const heads = useMemo(() => headings(doc.body), [doc]);

@@ -6,6 +6,7 @@ import { GROUPS, plain, type Doc } from '../src/content/docs/parse.ts';
 import { ABOUT_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
+import type { BodyOf } from './body.ts';
 
 export const DEFAULT_IMAGE = '/og.png';
 /* 한국어판 프리렌더가 들어가는 dist 아래 폴더 */
@@ -19,29 +20,33 @@ export interface RouteMeta {
   image: string;
   /* 검색에 올리지 않는 화면(404). canonical 과 언어 짝도 달지 않는다 */
   noindex?: boolean;
+  /* #root 에 굽는 본문의 종류. 없으면 빈 #root */
+  body?: BodyOf;
 }
 
-const page = (path: string, name: string, description: string, image = DEFAULT_IMAGE): RouteMeta => ({
-    path,
-    title: name ? name + ' | ' + SITE_NAME : SITE_NAME,
-    description,
-  image: SITE + image
+const page = (path: string, name: string, description: string, image = DEFAULT_IMAGE, body?: BodyOf): RouteMeta => ({
+  path,
+  title: name ? name + ' | ' + SITE_NAME : SITE_NAME,
+  description,
+  image: SITE + image,
+  body
 });
 
 export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
   return [
-    page('/', '', HOME_DESC[lang]),
-    ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og)),
-    page('/log', LOG_META.title[lang], LOG_META.desc[lang]),
-    page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang]),
-    ...(docs[0] ? [page('/docs', DOCS_META.title[lang], DOCS_META.desc[lang])] : []),
-    ...docs.map((d) => page(d.path, d.title + ' | Docs', d.summary))
+    page('/', '', HOME_DESC[lang], DEFAULT_IMAGE, { kind: 'home' }),
+    ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og, { kind: 'work', work: w })),
+    page('/log', LOG_META.title[lang], LOG_META.desc[lang], DEFAULT_IMAGE, { kind: 'log' }),
+    page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang], DEFAULT_IMAGE, { kind: 'about' }),
+    ...(docs[0] ? [page('/docs', DOCS_META.title[lang], DOCS_META.desc[lang], DEFAULT_IMAGE, { kind: 'docs', docs })] : []),
+    /* 작업 문서의 공유 그림은 그 작업 것 */
+    ...docs.map((d) => page(d.path, d.title + ' | Docs', d.summary, workOfDoc(d)?.meta.og ?? DEFAULT_IMAGE, { kind: 'doc', doc: d }))
   ];
 }
 
 /* 없는 주소에 내보내는 화면. 호스트가 dist/404.html 을 404 상태로 준다 */
 export const notFoundRoute = (lang: Lang): RouteMeta => ({
-  ...page('/404', NOT_FOUND_META.title[lang], NOT_FOUND_META.desc[lang]),
+  ...page('/404', NOT_FOUND_META.title[lang], NOT_FOUND_META.desc[lang], DEFAULT_IMAGE, { kind: '404' }),
   noindex: true
 });
 

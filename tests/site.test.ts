@@ -150,3 +150,45 @@ test('llms-full.txt 에 영어 문서 원문이 전부 이어 붙는다', () => 
   }
   expect(txt).not.toMatch(/undefined|\u2014/);
 });
+
+import { applyBody, mdHtml, pageBody } from '../scripts/body.ts';
+
+test('작업 주소 본문에 제목, 소개, 기능 제목이 구워진다', () => {
+  for (const lang of ['en', 'ko'] as const) {
+    for (const r of buildRoutes(lang, docs[lang])) {
+      if (r.body?.kind !== 'work') continue;
+      const w = r.body.work;
+      const html = pageBody(r.body, lang);
+      expect(html, r.path).toContain(`<h1>${w.name[lang].replace(/&/g, '&amp;')}</h1>`);
+      for (const f of w.features) expect(html, r.path).toContain(f.title[lang].replace(/&/g, '&amp;').replace(/</g, '&lt;'));
+    }
+  }
+});
+
+test('모든 주소에 본문이 있고 #root 에 들어간다', () => {
+  const t = TEMPLATE.replace('</html>', '<body><div id="root"></div></body></html>');
+  for (const lang of ['en', 'ko'] as const) {
+    for (const r of buildRoutes(lang, docs[lang])) {
+      expect(r.body, r.path).toBeTruthy();
+      const html = applyBody(applyMeta(t, r, lang), pageBody(r.body!, lang));
+      expect(html, r.path).toMatch(/<div id="root"><div class="pre">[\s\S]*<h1>/);
+      expect(html.match(/<h1>/g)?.length, r.path).toBe(1);
+    }
+  }
+});
+
+test('작업 문서의 공유 그림은 그 작업 것이다', () => {
+  for (const r of buildRoutes('en', docs.en)) {
+    if (r.body?.kind !== 'doc') continue;
+    const w = workOfDoc(r.body.doc);
+    if (w) expect(r.image, r.path).toBe(SITE + w.meta.og);
+  }
+});
+
+test('md 를 HTML 로: 제목, 목록, 코드, 표, 링크는 이스케이프된다', () => {
+  const html = mdHtml('## A <b>\n\n- one `x<y`\n\n```sh\nnpm create wedge\n```\n\n| a | b |\n|---|---|\n| [l](/docs) | 2 |', 'ko');
+  expect(html).toContain('<h2 id="a-b">A &lt;b&gt;</h2>');
+  expect(html).toContain('<code>x&lt;y</code>');
+  expect(html).toContain('<pre><code>npm create wedge</code></pre>');
+  expect(html).toContain('<a href="/docs?lang=ko">l</a>');
+});
