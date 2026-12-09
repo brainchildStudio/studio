@@ -65,7 +65,7 @@ code{font-family:var(--mono)}
 .obar{display:none}
 .wh-act{display:flex;gap:calc(8px*var(--dn,1));flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:520px}
 .wh-act .quick{flex:1 0 100%;display:grid;gap:calc(8px*var(--dn,1));min-width:0}
-.q-line{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.q-line{white-space:pre;overflow-x:auto;min-width:0}
 .q-ask{display:flex;align-items:baseline;gap:calc(12px*var(--dn,1));min-width:0;width:100%;min-height:44px;padding:calc(10px*var(--dn,1)) calc(18px*var(--dn,1));border-radius:calc(12px*var(--r,1));border:1px solid var(--ln2);text-align:left;color:var(--ink)}
 .q-ask:hover{border-color:var(--w);color:var(--w)}
 .q-ask.is-ok{background:var(--w);border-color:var(--w);color:var(--w-on)}

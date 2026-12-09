@@ -455,6 +455,8 @@ function Detail({ work }: { work: Work }) {
 function QuickStart({ quick, lang }: { quick: Work['quick']; lang: 'en' | 'ko' }) {
   const ko = lang === 'ko';
   const ask = quick.ask[lang];
+  /* 미리보기는 앞의 문서 주소를 빼고 할 일부터 보여 준다 */
+  const hint = ask.replace(/^Read \S+ and (\w)/, (_, c: string) => c.toUpperCase()).replace(/^\S+ (문서|피드)를 읽고,? /, '');
   const [ok, setOk] = useState<'' | 'ok' | 'fail'>('');
   const [say, setSay] = useState('');
   const timer = useRef(0);
@@ -482,7 +484,7 @@ function QuickStart({ quick, lang }: { quick: Work['quick']; lang: 'en' | 'ko' }
         }}
       >
         <span className="q-k">{ok === 'ok' ? (ko ? '복사 완료' : 'Copied') : ok === 'fail' ? (ko ? '복사 실패' : 'Copy failed') : ko ? '에이전트 요청문 복사' : 'Copy agent prompt'}</span>
-        <span className="q-p">{ask}</span>
+        <span className="q-p">{hint}</span>
       </button>
       <span className="q-sr" role="status" aria-live="polite">
         {say}
