@@ -43,5 +43,6 @@ write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools
 write(join(dist, 'robots.txt'), buildRobots());
 write(join(dist, 'llms.txt'), buildLlms(docs.en));
 write(join(dist, 'llms-full.txt'), buildLlmsFull(docs.en));
-write(join(dist, 'rss.xml'), buildRss());
+write(join(dist, 'rss.xml'), buildRss(60, 'en'));
+write(join(dist, 'rss.ko.xml'), buildRss(60, 'ko'));
 console.log(`prerender: ${en.length} routes, ${ko.length} ko routes, ${docs.en.length} docs, sitemap, robots, llms, llms-full, rss`);

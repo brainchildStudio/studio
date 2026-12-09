@@ -21,7 +21,7 @@ function inline(text: string, href: Href, key = ''): ReactNode[] {
     else {
       const p = /^!?\[([^\]]*)\]\(([^)]+)\)$/.exec(s)!;
       if (m[3]) out.push(<img key={k} src={p[2]} alt={p[1]} loading="lazy" decoding="async" />);
-      else if (/^(https?:|mailto:)/.test(p[2]) || /^\/(tools\/|llms\.txt|rss\.xml)/.test(p[2]) || /\.md$/.test(p[2]))
+      else if (/^(https?:|mailto:)/.test(p[2]) || /^\/(tools\/|llms\.txt|rss(\.ko)?\.xml)/.test(p[2]) || /\.md$/.test(p[2]))
         out.push(
           <a key={k} href={p[2]} target={p[2].startsWith('http') ? '_blank' : undefined} rel="noopener">
             {p[1]}

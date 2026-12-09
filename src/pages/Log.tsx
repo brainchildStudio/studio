@@ -291,7 +291,7 @@ export default function Log() {
                           const o = workById(l.w)!;
                           const i = Math.min(n++, 14);
                           return (
-                            <li key={l.w + l.en} style={{ '--i': i } as React.CSSProperties}>
+                            <li key={l.id} id={l.id} style={{ '--i': i } as React.CSSProperties}>
                               <Link
                                 className={'row' + (l.img ? ' has-shot' : '') + (g === 'week' ? ' has-d' : '')}
                                 data-w={o.id}

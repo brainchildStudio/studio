@@ -30,7 +30,7 @@ Pinch 핀치와 Livery 리버리의 AI 기능은 내 컴퓨터에서 도는 작�
 
 ## 바뀐 것은 어디서 보나요
 
-[로그](/log)를 보거나 [/rss.xml](/rss.xml)을 구독하세요.
+[로그](/log)를 보거나 [/rss.ko.xml](/rss.ko.xml)을 구독하세요.
 
 ## 소스는 GitHub에 있나요
 

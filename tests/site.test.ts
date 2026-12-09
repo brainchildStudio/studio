@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SITE, WORKS } from '../src/content/index.ts';
+import { LOG, SITE, WORKS } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, headings } from '../src/content/docs/parse.ts';
 import { readDocs } from '../scripts/read-docs.ts';
@@ -201,4 +201,33 @@ test('md 를 HTML 로: 제목, 목록, 코드, 표, 링크는 이스케이프된
   expect(html).toContain('<code>x&lt;y</code>');
   expect(html).toContain('<pre><code>npm create wedge</code></pre>');
   expect(html).toContain('<a href="/docs?lang=ko">l</a>');
+});
+
+test('RSS: 언어별 피드, 항목마다 설명과 로그 줄 주소, 같은 날 시각은 모두 다르다', () => {
+  for (const lang of ['en', 'ko'] as const) {
+    const rss = buildRss(60, lang);
+    const items = rss.split('<item>').slice(1);
+    expect(items.length).toBe(Math.min(60, LOG.length));
+    const links = items.map((x) => /<link>([^<]+)<\/link>/.exec(x)![1]);
+    expect(new Set(links).size, lang).toBe(links.length);
+    for (const [i, x] of items.entries()) {
+      expect(x, lang).toMatch(/<description>[^<]+<\/description>/);
+      expect(links[i]).toContain('/log' + (lang === 'ko' ? '?lang=ko' : '') + '#' + LOG[i].id);
+    }
+    const dates = items.map((x) => /<pubDate>([^<]+)</.exec(x)![1]);
+    expect(new Set(dates).size, lang).toBe(dates.length);
+    expect(rss).toContain(`<language>${lang}</language>`);
+  }
+  expect(buildRss(60, 'ko')).toContain('/rss.ko.xml" rel="self"');
+});
+
+test('로그 줄 id 는 겹치지 않는다', () => {
+  expect(new Set(LOG.map((l) => l.id)).size).toBe(LOG.length);
+});
+
+test('한국어판 머리의 구독 링크는 한국어 피드', () => {
+  const t = TEMPLATE.replace('</head>', '<link rel="alternate" type="application/rss+xml" title="x" href="/rss.xml" />\n</head>');
+  const [r] = buildRoutes('ko', docs.ko);
+  expect(applyMeta(t, r, 'ko')).toContain('href="/rss.ko.xml"');
+  expect(applyMeta(t, buildRoutes('en', docs.en)[0], 'en')).toContain('href="/rss.xml"');
 });

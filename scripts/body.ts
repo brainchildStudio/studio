@@ -156,7 +156,7 @@ export function pageBody(b: BodyOf, lang: Lang): string {
     main = [
       `<h1>${e(LOG_META.title[lang])}</h1>`,
       `<p>${e(LOG_META.desc[lang])}</p>`,
-      '<ul>' + LOG.map((l) => `<li><time datetime="${l.d}">${l.d}</time> ${e(workById(l.w)?.name[lang] ?? '')}: ${e(l[lang])}</li>`).join('') + '</ul>'
+      '<ul>' + LOG.map((l) => `<li id="${l.id}"><time datetime="${l.d}">${l.d}</time> ${e(workById(l.w)?.name[lang] ?? '')}: ${e(l[lang])}</li>`).join('') + '</ul>'
     ].join('\n');
   } else if (b.kind === 'about') {
     main = [`<h1>${e(ABOUT_META.title[lang])}</h1>`, `<p>${e(ABOUT_META.desc[lang])}</p>`, workList(lang), `<p><a href="mailto:${MAIL}">${MAIL}</a></p>`].join('\n');

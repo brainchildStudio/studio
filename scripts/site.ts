@@ -94,6 +94,7 @@ export function applyMeta(template: string, m: RouteMeta, lang: Lang = 'en'): st
     .map((l) => '    ' + l)
     .join('\n');
   return stripped
+    .replace(/<link rel="alternate" type="application\/rss\+xml"[^>]*>/, () => rssLink(lang))
     .replace(/<html lang="[a-z-]*"/, `<html lang="${lang}"`)
     .replace(titleRe, () => `<title>${e(m.title)}</title>`)
     .replace(descRe, () => `<meta name="description" content="${e(m.description)}" />`)
@@ -167,29 +168,40 @@ export function buildLlmsFull(docs: Doc[]): string {
   return [head, ...parts].join('\n---\n\n');
 }
 
-/* 로그 구독. 날짜만 있는 기록이라 시각은 그날 정오(한국 시각)로 둔다 */
-export function buildRss(limit = 60): string {
+/* 로그 구독. 언어마다 하나(/rss.xml, /rss.ko.xml). 기록은 날짜만 있어 같은 날 항목은
+   그날 정오(한국 시각)에서 목록 순서대로 1분씩 당겨 시각을 겹치지 않게 한다. 링크는 로그 화면의 그 줄 */
+export const RSS_PATH: Record<Lang, string> = { en: '/rss.xml', ko: '/rss.ko.xml' };
+const RSS_TITLE: Record<Lang, string> = { en: SITE_NAME + ' work log', ko: SITE_NAME + ' 작업 로그' };
+
+export function buildRss(limit = 60, lang: Lang = 'en'): string {
   const e = escapeHtml;
-  const seen = new Map<string, number>();
+  const q = lang === 'ko' ? '?lang=ko' : '';
+  const nth = new Map<string, number>();
   const items = LOG.slice(0, limit)
     .map((l) => {
-      const key = l.d + '-' + l.w;
-      const i = seen.get(key) ?? 0;
-      seen.set(key, i + 1);
+      const i = nth.get(l.d) ?? 0;
+      nth.set(l.d, i + 1);
       const w = workById(l.w);
-      const link = SITE + (w ? workPath(w) : '/log');
+      const link = SITE + '/log' + q + '#' + l.id;
+      const at = new Date(new Date(l.d + 'T12:00:00+09:00').getTime() - i * 60_000);
+      const desc = l[lang] + (w ? ' (' + w.name[lang] + ': ' + w.short[lang] + ')' : '');
       return [
         '    <item>',
-        `      <title>${e((w ? w.name.en + ': ' : '') + l.en)}</title>`,
+        `      <title>${e((w ? w.name[lang] + ': ' : '') + l[lang])}</title>`,
         `      <link>${e(link)}</link>`,
-        `      <guid isPermaLink="false">${e(l.d + '-' + l.w + '-' + i)}</guid>`,
-        `      <pubDate>${new Date(l.d + 'T12:00:00+09:00').toUTCString()}</pubDate>`,
+        `      <description>${e(desc)}</description>`,
+        `      <guid isPermaLink="true">${e(link)}</guid>`,
+        `      <pubDate>${at.toUTCString()}</pubDate>`,
         '    </item>'
       ].join('\n');
     })
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>${e(SITE_NAME)} work log</title>\n    <link>${SITE}/log</link>\n    <description>${e(LOG_META.desc.en)}</description>\n    <language>en</language>\n${items}\n  </channel>\n</rss>\n`;
+  const self = SITE + RSS_PATH[lang];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${e(RSS_TITLE[lang])}</title>\n    <link>${SITE}/log${q}</link>\n    <atom:link href="${self}" rel="self" type="application/rss+xml" />\n    <description>${e(LOG_META.desc[lang])}</description>\n    <language>${lang}</language>\n${items}\n  </channel>\n</rss>\n`;
 }
+
+/* 한국어판 머리의 구독 링크는 한국어 피드로 */
+export const rssLink = (lang: Lang) => `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(RSS_TITLE[lang])}" href="${RSS_PATH[lang]}" />`;
 
 /* 검색용 글이 비지 않았는지 테스트에서 본다 */
 export const docText = (d: Doc) => plain(d.body);

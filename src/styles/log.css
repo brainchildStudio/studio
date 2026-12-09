@@ -79,6 +79,9 @@ button.sd:hover .sd-stack i:not(.is-off){transform:scaleX(1.12)}
 
 /* 목록 */
 .list{padding:0 0 calc(120px*var(--dn,1));scroll-margin-top:var(--top)}
+/* RSS 항목 주소(#날짜-작업-순번)로 오면 고정된 상단 바, 거르기 줄, (좁은 폭) 날짜 머리 아래에 보이게 */
+.rows>li{scroll-margin-top:160px}
+@media (max-width:899px){.rows>li{scroll-margin-top:196px}}
 .lbar{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--dn,1));padding:calc(28px*var(--dn,1)) 0 calc(8px*var(--dn,1))}
 .result{display:flex;align-items:center;gap:calc(9px*var(--dn,1));font-size:14.5px;color:var(--mut)}
 .result b{color:var(--ink);font-weight:650}

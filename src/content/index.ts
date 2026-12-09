@@ -22,7 +22,10 @@ export const LOG: LogRow[] = (() => {
   const rows: LogRow[] = [];
   for (const d of days) {
     for (const w of WORKS) {
-      for (const l of w.log.filter((x) => x.d === d).reverse()) rows.push({ ...l, w: w.id });
+      w.log
+        .filter((x) => x.d === d)
+        .reverse()
+        .forEach((l, i) => rows.push({ ...l, w: w.id, id: d + '-' + w.id + '-' + i }));
     }
   }
   return rows;

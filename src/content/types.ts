@@ -115,4 +115,6 @@ export interface Tool {
 
 export interface LogRow extends LogEntry {
   w: string;
+  /* 로그 화면의 줄 자리(#id)와 RSS 항목 주소. 날짜-작업-그날 그 작업 안 순번 */
+  id: string;
 }
