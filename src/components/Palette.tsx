@@ -32,6 +32,7 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const list = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   const all = useMemo<Cmd[]>(() => {
     const page = lang === 'ko' ? '화면' : 'Page';
@@ -70,13 +71,16 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [at]);
+  /* 열기 전에 있던 자리를 첫 그리기 때 기억한다. effect 에서 읽으면 입력칸이 이미 포커스를 가져간 뒤다 */
+  const [from] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)));
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
+      if (from && from !== document.body && from.isConnected) from.focus({ preventScroll: true });
     };
-  }, []);
+  }, [from]);
 
   const run = (c: Cmd | undefined) => {
     if (!c) return;
@@ -84,9 +88,37 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
     c.run();
   };
 
+  /* Esc 는 포커스가 어디 있든 대화상자 안에서 닫는다. 탭은 입력칸과 닫기 버튼 사이만 돈다 */
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    } else if (e.key === 'Tab') {
+      const f = box.current?.querySelectorAll<HTMLElement>('input, .pal-x');
+      if (!f || f.length === 0) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
   return (
-    <div className="pal" role="dialog" aria-modal="true" aria-label={lang === 'ko' ? '검색' : 'Search'} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="pal-box">
+    <div
+      className="pal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t(UI.search)}
+      onKeyDown={onKeyDown}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="pal-box" ref={box}>
         <div className="pal-in">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -101,6 +133,8 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
             role="combobox"
             aria-expanded="true"
             aria-controls="pal-list"
+            aria-autocomplete="list"
+            aria-activedescendant={hits[at] ? 'pal-o-' + at : undefined}
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -111,8 +145,6 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
               } else if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 run(hits[at]?.c);
-              } else if (e.key === 'Escape') {
-                onClose();
               }
             }}
           />
@@ -120,12 +152,17 @@ export default function Palette({ onClose, extra = [] }: { onClose: () => void; 
             Esc
           </button>
         </div>
+        <p className="pal-sr" aria-live="polite">
+          {hits.length === 0 ? t(UI.noResults) : t(UI.results).replace('{n}', String(hits.length))}
+        </p>
         <div className="pal-list" id="pal-list" role="listbox" ref={list}>
-          {hits.length === 0 && <p className="pal-none">{lang === 'ko' ? '맞는 결과 없음' : 'No results'}</p>}
+          {hits.length === 0 && <p className="pal-none">{t(UI.noResults)}</p>}
           {hits.map(({ c, sub }, i) => (
             <button
               type="button"
               role="option"
+              id={'pal-o-' + i}
+              tabIndex={-1}
               aria-selected={i === at}
               key={c.id}
               className="pal-it"

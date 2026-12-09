@@ -15,20 +15,24 @@ export function WorkIcon({ work }: { work: Work }) {
   return <img src={work.meta.icon} alt="" width="256" height="256" decoding="async" />;
 }
 
-export async function copyText(text: string) {
+/* 복사에 성공했는지 돌려준다 */
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     const ta = document.createElement('textarea');
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
+    let done = false;
     try {
-      document.execCommand('copy');
+      done = document.execCommand('copy');
     } catch {
       /* 복사 불가 환경 */
     }
     ta.remove();
+    return done;
   }
 }
 
@@ -46,21 +50,26 @@ export function CopyButton({
 }) {
   const { t } = useLang();
   const [ok, setOk] = useState(false);
+  const [failed, setFailed] = useState(false);
   const timer = useRef(0);
   return (
     <button
       type="button"
       className={className + (ok ? ' is-ok' : '')}
       onClick={() => {
-        void copyText(text).then(() => {
-          setOk(true);
-          onCopied?.();
+        void copyText(text).then((done) => {
+          setOk(done);
+          setFailed(!done);
+          if (done) onCopied?.();
           window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => setOk(false), 1400);
+          timer.current = window.setTimeout(() => {
+            setOk(false);
+            setFailed(false);
+          }, 1400);
         });
       }}
     >
-      {t(ok ? UI.copied : (label ?? UI.copy))}
+      {t(ok ? UI.copied : failed ? UI.copyFailed : (label ?? UI.copy))}
     </button>
   );
 }

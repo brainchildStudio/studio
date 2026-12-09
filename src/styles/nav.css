@@ -109,6 +109,15 @@ html:root{
 .tk-btn:hover,.tk-btn[aria-expanded="true"]{color:var(--ink)}
 .tk-btn i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
 .tk-btn.is-set i{border-color:transparent;background:var(--accent-default,var(--ink))}
+/* 검색 버튼. 넓은 화면은 ⌘K 힌트까지, 폰은 돋보기만 */
+.sch-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.06);color:var(--mut)}
+.sch-btn:hover{color:var(--ink)}
+.sch-btn svg{width:15px;height:15px;flex:none}
+.sch-btn kbd{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+@media (max-width:899px){
+  .sch-btn{padding:0}
+  .sch-btn kbd{display:none}
+}
 @media (max-width:520px){
   .tk-btn{width:44px;height:44px;padding:0;justify-content:center;font-size:0;gap:0}
   .tk-btn i{width:10px;height:10px}

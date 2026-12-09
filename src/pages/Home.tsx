@@ -184,9 +184,14 @@ export default function Home() {
               role="tablist"
               aria-label="Works"
               onKeyDown={(e) => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
                 e.preventDefault();
-                const i = (work + (e.key === 'ArrowRight' ? 1 : -1) + WORKS.length) % WORKS.length;
+                const i =
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? WORKS.length - 1
+                      : (work + (e.key === 'ArrowRight' ? 1 : -1) + WORKS.length) % WORKS.length;
                 setWork(i);
                 e.currentTarget.querySelectorAll<HTMLElement>('.wt')[i]?.focus();
               }}

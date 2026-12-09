@@ -8,6 +8,11 @@ export function resolveLang(query: string | null, stored: string | null): Lang {
   return stored === 'ko' ? 'ko' : 'en';
 }
 
+/* 주소에 분명히 적힌 언어. 그 밖의 값은 없는 것으로 본다 */
+export function explicitLang(query: string | null): Lang | null {
+  return query === 'ko' || query === 'en' ? query : null;
+}
+
 /* 안쪽 주소에 언어를 이어 준다. 영어는 주소를 건드리지 않는다 */
 export function withLang(href: string, lang: Lang): string {
   if (lang !== 'ko' || !href.startsWith('/')) return href;

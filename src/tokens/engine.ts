@@ -654,10 +654,15 @@ export function dialsToQuery(d: Dials): string {
   const q = new URLSearchParams();
   for (const k of KEYS) {
     if (d[k] === DEFAULT_DIALS[k]) continue;
-    if (k === "secondary") q.set("sec", (d.secondary ?? "").replace("#", ""));
-    else if (k === "primary") q.set("pri", (d.primary ?? "").replace("#", ""));
-    else q.set(QUERY_KEY[k], String(d[k]));
+    // 비어 있는 색(null)은 적지 않는다. 읽을 때 hue 만 있으면 비운 것으로 본다
+    if (k === "secondary") {
+      if (d.secondary) q.set("sec", d.secondary.replace("#", ""));
+    } else if (k === "primary") {
+      if (d.primary) q.set("pri", d.primary.replace("#", ""));
+    } else q.set(QUERY_KEY[k], String(d[k]));
   }
+  // 색을 비웠는데 hue 가 기본값이면 hue 를 적어 둔다. 그래야 읽을 때 비운 것으로 이어진다
+  if (d.primary === null && d.hue === DEFAULT_DIALS.hue) q.set("hue", String(d.hue));
   return q.toString();
 }
 
@@ -681,6 +686,11 @@ export function parseDials(input: URLSearchParams | Record<string, unknown> | nu
       const hex = v.startsWith("#") ? v : `#${v}`;
       if (/^#[0-9a-f]{6}$/i.test(hex)) out[k] = hex.toLowerCase();
     }
+  }
+  // hue 를 돌리면 브랜드 색을 내려놓는 규칙과 같게: 주소에 hue 만 있고 색이 없으면 비운다
+  if (input instanceof URLSearchParams && input.has("hue")) {
+    if (!input.has("pri")) out.primary = null;
+    if (!input.has("sec")) out.secondary = null;
   }
   const pickEnum = <T extends string>(k: keyof Dials, allowed: readonly T[]) => {
     const v = get(k);

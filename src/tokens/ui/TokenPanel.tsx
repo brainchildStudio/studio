@@ -27,13 +27,21 @@ export function TokenPanel() {
   // 열리면 첫 컨트롤로 포커스, Escape 로 닫기
   useEffect(() => {
     if (!panelOpen) return;
-    const first = ref.current?.querySelector<HTMLElement>(".tkpanel__body input, .tkpanel__body button");
+    const panel = ref.current;
+    const first = panel?.querySelector<HTMLElement>(".tkpanel__body input, .tkpanel__body button");
     first?.focus({ preventScroll: true });
+    // 팔레트나 전체 화면 보기가 이미 Esc 를 썼으면 건드리지 않는다
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPanelOpen(false);
+      if (e.key === "Escape" && !e.defaultPrevented) setPanelOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      // 닫힐 때 포커스가 패널 안에 있었으면 여는 버튼으로 돌려준다
+      if (panel?.contains(document.activeElement)) {
+        document.querySelector<HTMLElement>('[aria-controls="token-panel"]')?.focus({ preventScroll: true });
+      }
+    };
   }, [panelOpen, setPanelOpen]);
 
   const activePreset = activePresetOf(dials);

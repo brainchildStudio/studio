@@ -4,8 +4,11 @@ import { WORKS, workPath } from '../content/index.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import type { Work } from '../content/types.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { openPalette } from '../lib/palette.ts';
 import { useTokens } from '../tokens/useTokens.ts';
 import { WorkIcon } from './bits.tsx';
+
+const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /* 공용 상단 바: 스크롤하면 떠 있는 알약으로 줄고, Works 메뉴에 작업과 미리보기, 좁은 폭에서는 버튼 하나로 접힘 */
 export function TopBar() {
@@ -144,6 +147,13 @@ export function TopBar() {
               KO
             </button>
           </div>
+          <button type="button" className="sch-btn" aria-label={t(UI.search)} aria-haspopup="dialog" onClick={() => openPalette()}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            <kbd aria-hidden="true">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
           <button
             type="button"
             className={'tk-btn' + (isDefault ? '' : ' is-set')}

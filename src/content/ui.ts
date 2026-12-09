@@ -10,6 +10,11 @@ export const STATUS: Record<Status, L> = {
 export const UI = {
   copy: { en: 'Copy', ko: '복사' },
   copied: { en: 'Copied', ko: '복사 완료' },
+  copyFailed: { en: 'Copy failed', ko: '복사 실패' },
+  search: { en: 'Search', ko: '검색' },
+  noResults: { en: 'No results', ko: '맞는 결과 없음' },
+  results: { en: '{n} results', ko: '결과 {n}개' },
+  screen: { en: 'Screen', ko: '화면' },
   prev: { en: 'Back', ko: '이전' },
   next: { en: 'Next step', ko: '다음 단계' },
   nextWork: { en: 'Next work', ko: '다음 작업' },

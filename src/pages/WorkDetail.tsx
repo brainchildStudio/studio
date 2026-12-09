@@ -113,7 +113,7 @@ function TryShots({ work }: { work: Work }) {
         <p className="pan-hint">{t(UI.panHint)}</p>
         <div className="gal-thumbs" role="group" aria-label="Screens">
           {list.map((s, i) => (
-            <button key={s.src} type="button" className="gal-t" aria-pressed={i === on} onClick={() => setOn(i)}>
+            <button key={s.src} type="button" className="gal-t" aria-label={t(s.alt) || `${t(UI.screen)} ${i + 1}`} aria-pressed={i === on} onClick={() => setOn(i)}>
               <img src={s.src} alt="" loading="lazy" />
               <span>0{i + 1}</span>
             </button>

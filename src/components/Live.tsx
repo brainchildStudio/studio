@@ -47,7 +47,9 @@ export function Live({ url, poster, w, h, phoneNote, embed = true }: Props) {
     fit();
     if (!full) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFull(false);
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setFull(false);
     };
     document.addEventListener('keydown', onKey);
     return () => {

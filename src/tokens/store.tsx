@@ -1,6 +1,7 @@
 // 다이얼 상태: URL 쿼리 > localStorage > 기본값. 변경 시 :root 에 CSS 변수를 심고 보정 건수를 알린다.
 // 변경 기록(되돌리기·다시하기)과 검사 모드에서 짚은 메모도 여기서 들고 있다.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
 import { TokenContext, type ToastItem, type TokenCtx } from "./context.ts";
 import { DEFAULT_DIALS, PRESET_BASE, buildTokens, dialsToQuery, parseDials, presetBySlug, sameDials, type Dials } from "./engine.ts";
 import { record, redo as redoStep, seal, startHistory, undo as undoStep } from "./history.ts";
@@ -57,6 +58,7 @@ const mqReduced = () => (typeof window !== "undefined" ? window.matchMedia("(pre
 
 export function TokenProvider({ children }: { children: ReactNode }) {
   const { lang, t } = useLang();
+  const navigate = useNavigate();
   const T = t.toasts;
   // 보정 알림은 다이얼이 바뀔 때만. 언어 교체로 다시 울리지 않게 ref 로 읽는다
   const TRef = useRef(T);
@@ -65,6 +67,10 @@ export function TokenProvider({ children }: { children: ReactNode }) {
   }, [T]);
   const [dials, setDials] = useState<Dials>(readInitial);
   const [panelOpen, setPanelOpen] = useState(false);
+  const panelRef = useRef(false);
+  useEffect(() => {
+    panelRef.current = panelOpen;
+  }, [panelOpen]);
   const [inspect, setInspect] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -73,6 +79,8 @@ export function TokenProvider({ children }: { children: ReactNode }) {
   const tokens = useMemo(() => buildTokens(reducedMotion ? { ...dials, motion: "off" } : dials), [dials, reducedMotion]);
   const toastId = useRef(0);
   const firstRun = useRef(true);
+  const dialsRef = useRef(dials);
+  const lastFixed = useRef(dials);
   // 기록 본체는 ref, 화면에는 단계 수만 상태로 내보낸다
   const hist = useRef(startHistory(dials));
   const [steps, setSteps] = useState({ back: 0, fwd: 0 });
@@ -85,6 +93,16 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
+
+  // 공유 링크의 다이얼 값은 처음 읽은 뒤 주소에서 뗀다. 새로고침하면 링크가 아니라 사용자가 저장한 값으로 이어진다
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const keys = [...QUERY_KEYS, "preset"].filter((k) => q.has(k));
+    if (keys.length === 0) return;
+    for (const k of keys) q.delete(k);
+    const search = q.toString();
+    navigate({ search: search ? `?${search}` : "", hash: window.location.hash }, { replace: true, preventScrollReset: true });
+  }, [navigate]);
 
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const toast = useCallback(
@@ -115,12 +133,19 @@ export function TokenProvider({ children }: { children: ReactNode }) {
       return;
     }
     persist(dials);
+    // 값이 그대로면(같은 값을 다시 눌렀거나 토큰만 다시 만들어진 경우) 다시 알리지 않는다
+    if (sameDials(lastFixed.current, dials)) return;
+    lastFixed.current = dials;
     const n = tokens.fixes.length;
     if (n > 0) {
       const names = tokens.fixes.map((f) => f.token).join(", ");
       toast(TRef.current.fixed(n, names));
     }
   }, [dials, tokens, toast]);
+
+  useEffect(() => {
+    dialsRef.current = dials;
+  }, [dials]);
 
   // 다이얼이 바뀔 때마다 기록. 되돌리기로 온 값은 present 와 같아서 다시 쌓이지 않는다
   useEffect(() => {
@@ -132,10 +157,11 @@ export function TokenProvider({ children }: { children: ReactNode }) {
 
   const step = useCallback((dir: "back" | "fwd") => {
     const next = dir === "back" ? undoStep(hist.current) : redoStep(hist.current);
-    if (next === hist.current) return;
+    if (next === hist.current) return false;
     hist.current = next;
     setSteps({ back: next.past.length, fwd: next.future.length });
     setDials(next.present);
+    return true;
   }, []);
   const undo = useCallback(() => step("back"), [step]);
   const redo = useCallback(() => step("fwd"), [step]);
@@ -145,8 +171,11 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     const close = () => (hist.current = seal(hist.current));
     const onKey = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || (e.key !== "z" && e.key !== "Z") || typing(e.target)) return;
+      // 패널이 열려 있거나 포커스가 토큰 UI 안일 때만. 그 밖에서는 브라우저에 맡긴다
+      const inTokens = panelRef.current || (e.target instanceof Element && !!e.target.closest(".lt, #token-panel"));
+      if (!inTokens) return;
       e.preventDefault();
-      step(e.shiftKey ? "fwd" : "back");
+      if (step(e.shiftKey ? "fwd" : "back")) toast(TRef.current.undo);
     };
     window.addEventListener("pointerdown", close, true);
     window.addEventListener("pointerup", close);
@@ -158,7 +187,7 @@ export function TokenProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("keyup", close);
       window.removeEventListener("keydown", onKey);
     };
-  }, [step]);
+  }, [step, toast]);
 
   useEffect(() => {
     try {
@@ -192,8 +221,8 @@ export function TokenProvider({ children }: { children: ReactNode }) {
 
   // 색상 다이얼을 직접 돌리면 프리셋의 브랜드 색(primary·secondary)은 내려놓는다
   const set = useCallback((patch: Partial<Dials>) => {
-    setDials((d) =>
-      parseDials(
+    setDials((d) => {
+      const next = parseDials(
         {
           ...d,
           ...patch,
@@ -201,8 +230,10 @@ export function TokenProvider({ children }: { children: ReactNode }) {
           ...(patch.hue !== undefined && patch.primary === undefined ? { primary: null } : {}),
         },
         d,
-      ),
-    );
+      );
+      // 같은 값이면 상태를 바꾸지 않아 기록과 알림이 다시 돌지 않는다
+      return sameDials(next, d) ? d : next;
+    });
   }, []);
   const reset = useCallback(() => {
     setDials(DEFAULT_DIALS);
@@ -212,16 +243,11 @@ export function TokenProvider({ children }: { children: ReactNode }) {
     (slug: string, withUndo = false) => {
       const p = presetBySlug(slug);
       if (!p) return;
-      setDials((prev) => {
-        const next = parseDials({ ...PRESET_BASE, ...p.dials });
-        if (withUndo) {
-          const before = prev;
-          toast(T.wearing(p.name), { label: T.undo, onClick: () => setDials(before) });
-        } else {
-          toast(T.wearing(p.name));
-        }
-        return next;
-      });
+      // 알림은 상태 갱신 함수 밖에서. 갱신 함수는 두 번 불릴 수 있다
+      const before = dialsRef.current;
+      setDials(parseDials({ ...PRESET_BASE, ...p.dials }));
+      if (withUndo) toast(T.wearing(p.name), { label: T.undo, onClick: () => setDials(before) });
+      else toast(T.wearing(p.name));
     },
     [toast, T],
   );
