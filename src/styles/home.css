@@ -40,7 +40,7 @@ code{font-family:var(--mono)}
 .btn-line{border:1px solid var(--ln2)}
 .btn-line:hover{border-color:var(--mut)}
 .btn-w{background:var(--w);color:var(--w-on)}
-.tiles{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(8px*var(--dn,1));margin-top:calc(88px*var(--dn,1));text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(16px*var(--dn,1)) calc(8px*var(--dn,1));margin-top:calc(88px*var(--dn,1));text-align:center}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(16px*var(--dn,1));padding:calc(26px*var(--dn,1)) calc(12px*var(--dn,1)) calc(22px*var(--dn,1));border-radius:calc(22px*var(--r,1));border:1px solid transparent;transition:background .2s,border-color .2s,transform .2s}
 .tile:hover{background:var(--s1);border-color:var(--ln);transform:translateY(-3px)}
 .tile-ic{position:relative;width:84px;height:84px;flex:none}

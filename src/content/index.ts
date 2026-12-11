@@ -8,10 +8,11 @@ import pinch from './works/pinch.ts';
 import radar from './works/radar.ts';
 import wedge from './works/wedge.ts';
 import livery from './works/livery.ts';
+import iconPack from './works/icon-pack.ts';
 
 export { MAIL, SITE, SITE_NAME, workPath } from './lite.ts';
 
-export const WORKS: Work[] = [harness, kiln, pinch, livery, wedge, radar, ttm];
+export const WORKS: Work[] = [harness, kiln, pinch, livery, wedge, radar, ttm, iconPack];
 
 export const workById = (id: string | null | undefined) => WORKS.find((w) => w.id === id);
 export const workBySlug = (slug: string | null | undefined) => WORKS.find((w) => w.slug === slug);

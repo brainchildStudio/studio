@@ -1,6 +1,6 @@
 ---
 title: 작업 고르기
-summary: 하고 싶은 일에 맞춰 고르는 작업 일곱
+summary: 하고 싶은 일에 맞춰 고르는 작업 여덟
 order: 2
 ---
 
@@ -15,6 +15,7 @@ order: 2
 | 쓸 만한 소식을 아침마다 받아 보기 | [테크 레이더](/docs/works/radar-overview) | 공개 |
 | 팀 디자인 작업 웹을 명령 한 줄로 세우기 | [Wedge 웨지](/docs/works/wedge-overview) | 공개 |
 | 한 줄 설명으로 브랜드 킷 만들기 | [Livery 리버리](/docs/works/livery-overview) | 공개 |
+| ChatGPT로 같은 결의 3D 아이콘 만들기 | [아이콘 프롬프트 팩](/docs/works/icon-pack-overview) | 공개 |
 
 ## 상태의 뜻
 

@@ -1,6 +1,6 @@
 ---
 title: Pick a work
-summary: Seven works, by what you want to do.
+summary: Eight works, by what you want to do.
 order: 2
 ---
 
@@ -15,6 +15,7 @@ order: 2
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Live |
 | Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Live |
 | Make a brand kit from one line, with your own AI | [Livery](/docs/works/livery-overview) | Live |
+| Make 3D icons in one look with ChatGPT | [Icon Prompt Pack](/docs/works/icon-pack-overview) | Live |
 
 ## What the status means
 
