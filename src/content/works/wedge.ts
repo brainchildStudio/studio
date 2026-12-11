@@ -95,6 +95,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/wedge-install.ko.md 문서를 읽고 이 폴더에 Wedge를 세워 줘. pnpm lint까지 돌려 결과를 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Is it free, and what is the license?', ko: '무료인가요, 라이선스는요?' },
+      a: {
+        en: 'It is open source under the MIT license. The bundled Pretendard font is under the SIL OFL 1.1.',
+        ko: '오픈 소스이고 MIT 라이선스예요. 함께 든 Pretendard 글꼴은 SIL OFL 1.1이에요.'
+      }
+    },
+    {
+      q: { en: 'What do I need?', ko: '무엇이 필요한가요?' },
+      a: {
+        en: 'Node 20 or later and pnpm. `pnpm measure`, which reads first tokens from a reference site, also needs Chrome.',
+        ko: 'Node 20 이상과 pnpm이 필요해요. 참고 사이트에서 첫 토큰을 읽는 `pnpm measure`에는 Chrome도 필요해요.'
+      }
+    },
+    {
+      q: { en: 'Is there a server, and where do reviews go?', ko: '서버가 있나요, 리뷰는 어디에 남나요?' },
+      a: {
+        en: 'No server. Review comments are saved as JSON files in your repo, and the changes page is read from `git log`.',
+        ko: '서버가 없어요. 리뷰 댓글은 내 레포 안의 JSON 파일로 저장되고, 변경 기록은 `git log`에서 가져와요.'
+      }
+    },
+    {
+      q: { en: 'What if an AI agent breaks the rules?', ko: 'AI 에이전트가 규칙을 어기면요?' },
+      a: {
+        en: '`pnpm lint` flags hex colors, color functions, raw px, font-family, serif fonts, em-dashes and numbers written inline. Agents read the same rules from DESIGN.md, llms.txt, AGENTS.md and 6 skills.',
+        ko: '`pnpm lint`가 hex 색, 색 함수, 낱개 px, font-family, 세리프, 긴 줄표, 코드 속 숫자를 잡아 내요. 에이전트는 DESIGN.md, llms.txt, AGENTS.md, 스킬 6개로 같은 규칙을 읽어요.'
+      }
+    },
+    {
+      q: { en: 'Do I still need Wedge after it generates?', ko: '만든 뒤에도 Wedge가 있어야 하나요?' },
+      a: {
+        en: 'No. What you get is a plain Vite + React + TypeScript app in your folder. The generator is a single dependency-free file, `bin/create.mjs`.',
+        ko: '아니에요. 만들어지는 것은 내 폴더 안의 평범한 Vite + React + TypeScript 앱이에요. 생성기는 의존성 없는 파일 하나, `bin/create.mjs`예요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/wedge`, and the generator is on npm as `create-wedge`. Both are linked above.',
+        ko: 'GitHub의 `brainchildStudio/wedge`에 있고, 생성기는 npm의 `create-wedge`예요. 둘 다 위쪽 링크에서 열려요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Set up', ko: '세우기' },

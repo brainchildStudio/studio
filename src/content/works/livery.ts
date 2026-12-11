@@ -97,6 +97,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/livery-install.ko.md 문서를 읽고 Livery 로컬 브리지를 켜 줘. 연결 코드가 나오면 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Do I need an account or an API key?', ko: '계정이나 API 키가 필요한가요?' },
+      a: {
+        en: 'No. There is no login and no API key. It is a static site with no server of ours, and the source is MIT licensed.',
+        ko: '필요 없어요. 로그인도 API 키도 없는 정적 사이트이고, Livery 쪽 서버가 없어요. 소스는 MIT 라이선스예요.'
+      }
+    },
+    {
+      q: { en: 'What do I need to use it?', ko: '무엇이 있어야 쓸 수 있나요?' },
+      a: {
+        en: 'A browser is enough to open the app. For AI proposals you need Node 18 or later and a signed-in Claude Code or Codex on your computer, then `npx livery-bridge` starts the local bridge. Without AI, copy the prompt and paste the JSON back, or start from letter logos and SVG upload.',
+        ko: '앱은 브라우저만 있으면 열려요. AI 제안을 받으려면 컴퓨터에 Node 18 이상과 로그인해 둔 Claude Code나 Codex가 있어야 하고, `npx livery-bridge`로 로컬 브리지를 켜면 돼요. AI 없이도 프롬프트를 복사해 JSON을 붙여 넣거나, 글자 로고와 SVG 올리기로 시작할 수 있어요.'
+      }
+    },
+    {
+      q: { en: 'Where does my data stay?', ko: '내 데이터는 어디에 남나요?' },
+      a: {
+        en: 'Brands are saved only in IndexedDB in this browser. No API key is sent anywhere, and what travels for AI proposals is only what your own Claude Code or Codex sends. Card details never go into brand.json or a backup.',
+        ko: '만든 브랜드는 이 브라우저의 IndexedDB에만 저장돼요. API 키는 어디로도 보내지 않고, AI 제안 때 오가는 것은 내 Claude Code나 Codex가 직접 주고받는 내용뿐이에요. 명함 정보는 brand.json과 백업에 들어가지 않아요.'
+      }
+    },
+    {
+      q: { en: 'What can the local bridge reach?', ko: '로컬 브리지는 무엇을 받아 주나요?' },
+      a: {
+        en: 'It listens on 127.0.0.1 only, so other machines on your network cannot reach it. It answers only requests from the Livery app that carry the connection code, which is new each time it starts. It runs the CLI with an argument list and no shell, deletes its temp folder when done, and takes at most 2 jobs at once with a 180 second timeout.',
+        ko: '내 컴퓨터의 127.0.0.1에서만 요청을 받아서 같은 네트워크의 다른 기기는 닿을 수 없어요. Livery 앱에서 온 요청 중 연결 코드가 맞는 것만 처리하고, 연결 코드는 켤 때마다 새로 나와요. CLI는 셸 없이 인자 목록으로 실행하고, 임시 폴더는 끝나면 지워요. 동시 작업은 최대 2개, 시간 제한은 기본 180초예요.'
+      }
+    },
+    {
+      q: { en: 'What if Livery shuts down?', ko: 'Livery가 닫히면 어떻게 되나요?' },
+      a: {
+        en: 'An exported kit zip is built in your browser, so its files, brand.json included, stay on your device. The source is MIT, so you can clone it and run it yourself with `pnpm install` and `pnpm dev`.',
+        ko: '내보낸 킷 zip은 브라우저에서 만들어져서 brand.json을 포함한 파일이 내 기기에 남아요. 소스가 MIT라서 내려받아 `pnpm install`, `pnpm dev`로 직접 돌릴 수도 있어요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/livery`, which the Source button above opens. The bridge is the bridge/ folder of the same repo, also on npm as livery-bridge with no dependencies.',
+        ko: 'GitHub의 `brainchildStudio/livery`에 있고, 위쪽 「소스」 버튼으로 열려요. 브리지는 같은 레포의 bridge/ 폴더이고, 의존성 없는 npm 패키지 livery-bridge로도 올라가 있어요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Describe', ko: '설명하기' },

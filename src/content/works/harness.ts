@@ -77,6 +77,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/harness-install.ko.md 문서를 읽고 이 레포에 AI 디자인 하네스를 넣어 줘. 끝나면 node .harness/ds-lint.mjs src를 돌려 결과를 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Do I need to sign up or use an AI key?', ko: '가입이나 AI 키가 필요한가요?' },
+      a: {
+        en: 'The app opens in a browser alone. Judging the design is done by the rules, not by AI, and the checker ds-lint runs with just Node.',
+        ko: '앱은 브라우저만 있으면 열려요. 디자인을 판단하는 건 AI가 아니라 규칙이고, 검사기 ds-lint는 Node만 있으면 돌아요.'
+      }
+    },
+    {
+      q: { en: 'What do I need to add it to my project?', ko: '내 프로젝트에 넣으려면 무엇이 필요한가요?' },
+      a: {
+        en: 'Node, and Claude Code if you want AI to read the rules and run the check on its own. The starter is 10 files: DESIGN.md, llms.txt, a CLAUDE.md snippet and settings, a hook, a skill, the ds-lint checker and base tokens.',
+        ko: 'Node가 필요하고, AI가 규칙을 읽고 검사까지 스스로 돌게 하려면 Claude Code도 있어야 해요. 스타터는 파일 10개예요. DESIGN.md, llms.txt, CLAUDE.md 문구와 설정 조각, 훅, 스킬, 검사기 ds-lint, 기본 토큰이 들어 있어요.'
+      }
+    },
+    {
+      q: { en: 'Will it change my code on its own?', ko: '내 코드를 마음대로 고치나요?' },
+      a: {
+        en: 'ds-lint only reports violations. It edits files when you run it with `--fix`, which sets colors, font sizes, spacing, number alignment and button copy to the rule\'s values. Contrast, labels and touch targets are left for you to fix by hand.',
+        ko: 'ds-lint는 위반을 알려 주기만 하고, `--fix`로 돌릴 때 파일을 고쳐요. 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 바꿔요. 대비, 이름표, 누르는 영역은 직접 고쳐야 해요.'
+      }
+    },
+    {
+      q: { en: 'Can I fit it to my brand?', ko: '내 브랜드에 맞게 바꿀 수 있나요?' },
+      a: {
+        en: 'Yes. Brand color, corners, number size, font, neutral temperature, surface feel, density and motion are dials, and they flow through the two token layers into every widget. The result exports as tokens.css, tokens.json (DTCG) and DESIGN.md. There are 12 rules, 11 of them active per app.',
+        ko: '맞출 수 있어요. 브랜드 색, 모서리, 숫자 크기, 글꼴, 중립색 온도, 면의 결, 밀도, 모션이 다이얼이고, 두 층의 토큰을 따라 모든 위젯에 반영돼요. 결과는 tokens.css, tokens.json(DTCG), DESIGN.md로 내보내요. 규칙은 12개이고 앱마다 11개를 적용해요.'
+      }
+    },
+    {
+      q: { en: 'What stays if the site goes away?', ko: '사이트가 닫히면 무엇이 남나요?' },
+      a: {
+        en: 'The starter files live inside your project, and the checker is a plain file you run with Node. The source is MIT licensed, so you can also get it and run it yourself.',
+        ko: '스타터로 넣은 파일은 내 프로젝트 안에 있고, 검사기는 Node로 돌리는 파일 하나예요. 소스가 MIT라서 직접 받아 돌릴 수도 있어요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/harness`, which the Source button above opens. It is MIT licensed. The checker is `tools/ds-lint` and the AI connection is `tools/ds-mcp`.',
+        ko: 'GitHub의 `brainchildStudio/harness`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스예요. 검사기는 `tools/ds-lint`, AI 연결은 `tools/ds-mcp`예요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Rules', ko: '규칙' },

@@ -107,6 +107,50 @@ const work: Work = {
       ko: 'https://radar.brainchild.studio/rss.xml 피드를 읽고 이번 주 항목 중 이 레포에 써 볼 만한 것을 골라 이유와 함께 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Do I need an account to read it?', ko: '보려면 계정이 필요한가요?' },
+      a: {
+        en: 'No. The feed is open to everyone with no login, in Korean and English, and each language has its own RSS address.',
+        ko: '필요 없어요. 누구나 로그인 없이 볼 수 있고, 한국어와 영어가 있고, RSS는 언어별로 주소가 하나씩 있어요.'
+      }
+    },
+    {
+      q: { en: 'Does it publish the original text?', ko: '원문도 싣나요?' },
+      a: {
+        en: 'No. Only a 2 to 3 line summary in our own words and a link are published, never transcripts or body text.',
+        ko: '싣지 않아요. 자막이나 본문은 올리지 않고, 우리 말로 쓴 2~3줄 요약과 링크만 발행해요.'
+      }
+    },
+    {
+      q: { en: 'What makes it into the feed?', ko: '무엇을 골라서 싣나요?' },
+      a: {
+        en: 'A Claude Code skill with a fixed reader profile picks at most 5 a day, things a builder can try within the week. General news, funding and hiring news, unfounded rankings, promo posts and company-internal items are skipped.',
+        ko: '독자 프로필을 고정한 Claude Code 스킬이 하루 최대 5개를 골라요. 만드는 사람이 이번 주 안에 써 볼 수 있는 것들이에요. 일반 뉴스, 투자와 채용 소식, 근거 없는 순위, 홍보글, 회사 내부 사안은 걸러요.'
+      }
+    },
+    {
+      q: { en: 'How often does it update?', ko: '얼마나 자주 올라오나요?' },
+      a: {
+        en: 'Every day. Collection runs from a scheduled computer, not a server. A day that fails the leak check is not published, and only a log is kept.',
+        ko: '매일 모아요. 수집은 서버가 아니라 예약된 컴퓨터에서 돌아가요. 유출 검사를 통과하지 못한 날은 올리지 않고 로그만 남겨요.'
+      }
+    },
+    {
+      q: { en: 'What if the feed stops?', ko: '피드가 멈추면 어떻게 되나요?' },
+      a: {
+        en: 'Past issues stay as `content/<date>.json` files in the repo, and the engine that collects, summarizes, picks and publishes is in `engine/` of the same repo under MIT. It runs on Node 24, yt-dlp and a Claude Code skill.',
+        ko: '지난 호는 레포의 `content/<날짜>.json` 파일로 남고, 수집, 요약, 고르기, 발행을 하는 엔진도 같은 레포 `engine/`에 MIT로 있어요. 엔진은 Node 24, yt-dlp, Claude Code 스킬로 돌아가요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/radar`, which the Source button above opens. It is MIT licensed.',
+        ko: 'GitHub의 `brainchildStudio/radar`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스예요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Collect', ko: '수집' },

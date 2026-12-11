@@ -27,6 +27,12 @@ export interface Feature {
   body: L;
 }
 
+/* 작업 상세의 자주 묻는 질문 하나. 답의 사실은 about, fit, links, features 와 그 레포 README 에서만 */
+export interface Faq {
+  q: L;
+  a: L;
+}
+
 export interface LogEntry {
   d: string;
   en: string;
@@ -95,6 +101,8 @@ export interface Work {
   /* 좁은 화면에서 키운 캡처의 처음 가로 위치 (0 왼쪽, 1 오른쪽) */
   focus?: Record<string, number>;
   quick: Quick;
+  /* 쓰기 전에 걱정되는 것(비용, 필요한 것, 데이터, 닫힐 때, 코드)에 미리 답하는 4~6개. 없으면 구역이 안 보인다 */
+  faq?: Faq[];
   steps: Step[];
   log: LogEntry[];
 }

@@ -210,6 +210,13 @@ code{font-family:var(--mono)}
 .nav-c{font-family:var(--mono);font-size:12.5px;color:var(--faint)}
 .nav-n{height:46px;padding:0 calc(22px*var(--dn,1));border-radius:99px;background:var(--w);color:var(--w-on);font-weight:700;font-size:15px}
 
+/* 자주 묻는 질문: 박스 없이 질문 한 줄과 회색 답 */
+.faq{padding:calc(104px*var(--dn,1)) 0 0}
+.faq .sec-h h2{font-size:calc(clamp(22px,2.3vw,28px)*var(--fs,1));line-height:1.25;letter-spacing:-.03em;font-weight:700}
+.faq-l{display:grid;gap:calc(30px*var(--dn,1));max-width:42em}
+.faq-l dt{font-size:calc(17px*var(--fs,1));line-height:1.45;letter-spacing:-.015em;font-weight:500;color:var(--ink)}
+.faq-l dd{margin-top:calc(6px*var(--dn,1));font-size:calc(15.5px*var(--fs,1));line-height:1.7;color:var(--mut)}
+
 /* 이 작업의 로그 */
 .wlog-sec{padding:0 0 calc(120px*var(--dn,1))}
 .wlog-d{border-top:1px solid var(--ln);padding-top:calc(8px*var(--dn,1))}
@@ -329,6 +336,8 @@ code{font-family:var(--mono)}
   .status-row{flex-direction:column;gap:6px}
 
   .works{padding-top:calc(72px*var(--dn,1))}
+  .faq{padding-top:calc(72px*var(--dn,1))}
+  .faq-l{gap:calc(24px*var(--dn,1))}
   .stabs{display:flex;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}
   .stabs::-webkit-scrollbar{display:none}
   .stp{flex:1 0 auto;min-width:96px;padding:calc(12px*var(--dn,1)) calc(10px*var(--dn,1)) calc(14px*var(--dn,1)) 2px}

@@ -72,6 +72,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/type-to-make-install.ko.md 문서를 읽고 내 컴퓨터에 Claude Code를 설치하는 순서를 한 단계씩 같이 해 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Do I have to sign up or install anything?', ko: '가입하거나 설치할 게 있나요?' },
+      a: {
+        en: 'The guide opens in a browser as it is. The tools it teaches each need their own account. Node.js is needed only for the Codex and Gemini CLI installs, which go through npm, and not for the Claude Code install script.',
+        ko: '이 가이드는 브라우저에서 바로 열려요. 가이드가 알려 주는 도구는 도구마다 계정이 필요해요. Node.js는 npm으로 설치하는 Codex와 Gemini CLI에만 필요하고, Claude Code의 설치 스크립트에는 필요하지 않아요.'
+      }
+    },
+    {
+      q: { en: 'Is the practice terminal real?', ko: '연습 터미널은 진짜인가요?' },
+      a: {
+        en: 'No. The terminal and the AI in the Play view are a script made for practice, with no real tool, key or login. The idea is to try things where nothing can break.',
+        ko: '아니에요. 놀이 화면의 터미널과 AI는 연습용으로 짠 각본이라 실제 도구도 키도 로그인도 없어요. 아무것도 망가지지 않는 곳에서 먼저 해 본다는 생각이에요.'
+      }
+    },
+    {
+      q: { en: 'Does it save anything about me?', ko: '내 정보를 저장하나요?' },
+      a: {
+        en: 'There is no account. The browser remembers only which view you used last, Play or Reading. The chosen chapter and checks carry over when you switch views, but they are not saved.',
+        ko: '계정이 없어요. 브라우저에는 마지막에 쓴 화면(놀이 화면이나 일반 화면)만 기억해 둬요. 고른 장과 확인 상태는 화면을 오갈 때만 이어지고 저장되지는 않아요.'
+      }
+    },
+    {
+      q: { en: 'Does it work offline?', ko: '오프라인에서도 열리나요?' },
+      a: {
+        en: 'Yes. It installs as a web app, and once it has been opened online one time, it still opens without a connection.',
+        ko: '열려요. 설치형 웹앱이라서 인터넷에서 한 번 열어 둔 뒤에는 연결이 끊겨도 열려요.'
+      }
+    },
+    {
+      q: { en: 'Which of the three should I start with?', ko: '셋 중 무엇부터 쓰나요?' },
+      a: {
+        en: 'The guide picks no winner. It suggests giving one request to all three and comparing.',
+        ko: '가이드는 어느 쪽이 낫다고 정하지 않아요. 같은 요청을 세 도구에 넣어 보고 비교해 보라고 권해요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/type-to-make`, which the Source button above opens. It is MIT licensed.',
+        ko: 'GitHub의 `brainchildStudio/type-to-make`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스예요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Terminal', ko: '터미널' },

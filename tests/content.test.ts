@@ -33,6 +33,21 @@ test('작업마다 소개 문단과 기능 3~6개가 두 언어로 있고 em-das
   }
 });
 
+test('faq 가 있으면 4~6개이고 질문과 답이 두 언어로 있으며 em-dash 가 없다', () => {
+  expect(WORKS.filter((w) => w.faq).length).toBeGreaterThanOrEqual(2);
+  for (const w of WORKS) {
+    if (!w.faq) continue;
+    expect(w.faq.length, w.slug).toBeGreaterThanOrEqual(4);
+    expect(w.faq.length, w.slug).toBeLessThanOrEqual(6);
+    for (const f of w.faq) {
+      for (const x of [f.q, f.a]) {
+        expect(x.en && x.ko, w.slug).toBeTruthy();
+        expect(x.en + x.ko).not.toContain('\u2014');
+      }
+    }
+  }
+});
+
 test('작업마다 아이콘, OG 그림, 파비콘 파일이 public 에 있다', () => {
   for (const w of WORKS) {
     for (const f of [w.meta.icon, w.meta.og, w.meta.fav32, w.meta.fav16, w.meta.fav32svg, w.meta.fav16svg, w.meta.touch]) {

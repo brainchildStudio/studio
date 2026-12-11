@@ -93,6 +93,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/pinch-install.ko.md 문서를 읽고 Pinch를 내 컴퓨터에 세워 줘. 화면이 뜨면 주소를 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'What do I need to run it?', ko: '돌리려면 무엇이 필요한가요?' },
+      a: {
+        en: 'Node. You get the repo and start it with `pnpm install` and `pnpm dev`. The AI panel needs `pnpm bridge` running and Claude Code or Codex on your computer. New icons and high-quality renders also need Blender.',
+        ko: 'Node가 필요해요. 레포를 받아 `pnpm install`, `pnpm dev`로 켜요. AI 패널은 `pnpm bridge`를 켜 두고 컴퓨터에 Claude Code나 Codex가 있어야 해요. 새 아이콘과 고품질 렌더에는 Blender도 필요해요.'
+      }
+    },
+    {
+      q: { en: 'Do I need an API key?', ko: 'API 키가 필요한가요?' },
+      a: {
+        en: 'No. The bridge runs `claude -p` and `codex exec` from your own computer and does not use an API key.',
+        ko: '필요 없어요. 브리지가 내 컴퓨터의 `claude -p`와 `codex exec`를 실행하고, API 키는 쓰지 않아요.'
+      }
+    },
+    {
+      q: { en: 'What does the bridge accept?', ko: '브리지는 무엇을 받아 주나요?' },
+      a: {
+        en: 'Only requests whose Host is `127.0.0.1:port` or `localhost:port` and whose Origin is localhost or 127.0.0.1. A POST must be `application/json` or `application/octet-stream`.',
+        ko: 'Host가 `127.0.0.1:포트`나 `localhost:포트`이고 Origin이 localhost나 127.0.0.1인 요청만 받아요. POST는 `application/json`이나 `application/octet-stream`만 받아요.'
+      }
+    },
+    {
+      q: { en: 'Where do the files go?', ko: '만든 파일은 어디에 남나요?' },
+      a: {
+        en: 'Icons made by AI are saved in `public/models/generated/` of your own copy and are not committed to git. The bridge watches `~/Pinch/inbox`, and a .glb or .blend saved there updates the screen.',
+        ko: 'AI로 만든 아이콘은 내 복사본의 `public/models/generated/`에 저장되고 git에는 올라가지 않아요. 브리지는 `~/Pinch/inbox`를 지켜보다가, 거기에 .glb나 .blend를 저장하면 화면을 바꿔요.'
+      }
+    },
+    {
+      q: { en: 'How long does a high-quality render take?', ko: '고품질 렌더는 얼마나 걸리나요?' },
+      a: {
+        en: 'One click sends the scene to Blender Cycles (Metal GPU). Fast is 48 spp and final is 128 spp, about 10 seconds at 1024px, shown beside the web PNG.',
+        ko: '버튼 한 번으로 장면을 Blender Cycles(Metal GPU)로 보내요. 빠른 렌더는 48 spp, 최종은 128 spp이고, 1024px에서 약 10초예요. 웹 PNG와 나란히 비교해 볼 수 있어요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/pinch`, which the Source button above opens. It is MIT licensed, so you can keep using your own copy.',
+        ko: 'GitHub의 `brainchildStudio/pinch`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스라서 받아 둔 복사본은 계속 쓸 수 있어요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Pick', ko: '고르기' },

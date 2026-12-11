@@ -401,6 +401,29 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
 
+        {work.faq && work.faq.length > 0 && (
+          <section className="faq" id="w-faq" aria-labelledby="faq-h">
+            <div className="wrap">
+              <div className="sec-h">
+                <div>
+                  <p className="eyebrow">{lang === 'ko' ? '묻기 전에' : 'Before you ask'}</p>
+                  <h2 id="faq-h">{lang === 'ko' ? '자주 묻는 질문' : 'Questions'}</h2>
+                </div>
+              </div>
+              <dl className="faq-l">
+                {work.faq.map((f) => (
+                  <div key={f.q.en}>
+                    <dt>{t(f.q)}</dt>
+                    <dd>
+                      <Rich text={t(f.a)} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+        )}
+
         <section className="pn-sec" id="w-next">
           <div className="wrap">
             <nav className="pn" aria-label="Previous and next work">

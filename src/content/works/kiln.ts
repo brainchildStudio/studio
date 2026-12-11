@@ -82,6 +82,50 @@ const work: Work = {
       ko: 'https://www.brainchild.studio/docs/works/kiln-use.ko.md 문서를 읽고, 이 레포의 화면을 Kiln에 넣어 내 스타일과 대조하는 순서를 알려 줘.'
     }
   },
+  faq: [
+    {
+      q: { en: 'Do I need to sign in?', ko: '로그인이 필요한가요?' },
+      a: {
+        en: 'No. There is no sign-in, and data stays on your device.',
+        ko: '필요 없어요. 로그인이 없고 데이터는 기기 안에 남아요.'
+      }
+    },
+    {
+      q: { en: 'Do I need an API key?', ko: 'API 키가 필요한가요?' },
+      a: {
+        en: 'Not to check, auto-fix or fire a version. A key is needed only to hand work to AI, an Anthropic or OpenAI key, and it is stored only in your browser. A Figma personal access token also stays in the browser and goes only to Figma.',
+        ko: '점검, 자동 고침, 굽기에는 필요 없어요. AI에게 맡길 때만 Anthropic이나 OpenAI 키가 필요하고, 키는 이 브라우저에만 저장돼요. Figma 개인 액세스 토큰도 브라우저에만 있다가 Figma로만 전달돼요.'
+      }
+    },
+    {
+      q: { en: 'Is the check an AI\'s opinion?', ko: '점검 결과는 AI의 의견인가요?' },
+      a: {
+        en: 'No. The check follows fixed rules, so the same draft always gives the same result.',
+        ko: '아니에요. 정해진 규칙으로 점검해서 같은 시안은 늘 같은 결과가 나와요.'
+      }
+    },
+    {
+      q: { en: 'Will it change my draft without asking?', ko: '시안을 묻지 않고 바꾸나요?' },
+      a: {
+        en: 'No. A fix always becomes a new version beside the original, and only safe issues are fixed automatically. The rest you edit in the Code tab, keep as an exception with a reason, or hand to AI.',
+        ko: '아니에요. 고침은 늘 원본 옆에 새 버전으로 만들어지고, 자동으로 고치는 것은 안전한 문제뿐이에요. 나머지는 코드 탭에서 직접 고치거나, 이유를 적어 예외로 두거나, AI에게 맡겨요.'
+      }
+    },
+    {
+      q: { en: 'What do I keep if Kiln shuts down?', ko: 'Kiln이 닫히면 무엇이 남나요?' },
+      a: {
+        en: 'What you fire and export is yours: the code file, the style file and the score report in one zip. The style guide also exports as DESIGN.md, tokens.css, tokens.json, a Tailwind v4 theme and a shadcn theme. The source is MIT.',
+        ko: '굽고 내보낸 것은 내 손에 남아요. 코드 파일, 스타일 기준 파일, 점수 보고서가 zip 한 묶음이에요. 스타일 기준은 DESIGN.md, tokens.css, tokens.json, Tailwind v4 테마, shadcn 테마로도 내보내요. 소스는 MIT예요.'
+      }
+    },
+    {
+      q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
+      a: {
+        en: 'On GitHub at `brainchildStudio/kiln`, which the Source button above opens. It is MIT licensed, and you can run it locally with `pnpm install` and `pnpm dev`.',
+        ko: 'GitHub의 `brainchildStudio/kiln`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스이고, `pnpm install`, `pnpm dev`로 내 컴퓨터에서 돌릴 수 있어요.'
+      }
+    }
+  ],
   steps: [
     {
       tab: { en: 'Import', ko: '가져오기' },
