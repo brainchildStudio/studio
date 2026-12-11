@@ -10,8 +10,8 @@ const work: Work = {
       ko: '터미널에서 AI를 처음 쓰는 사람을 위한 Claude Code, Codex, Gemini CLI 입문 가이드예요. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다뤄요.'
     },
     {
-      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and optionally Node 22 or later.',
-      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이고 Node 22 이상은 선택이에요.'
+      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and, only for the npm installs, Node.js 20 or later.',
+      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이고 npm으로 설치할 때만 Node.js 20 이상이 필요해요.'
     }
   ],
   features: [
