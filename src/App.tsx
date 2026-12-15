@@ -99,13 +99,15 @@ function SkipLink() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <LangProvider>
       <TokenProvider>
         <WorkColors />
         <ScrollManager />
         <SkipLink />
-        <TopBar />
+        {/* 첫 화면은 자기 머리줄(HomeHead)을 쓴다 */}
+        {pathname !== "/" && <TopBar />}
         <PaletteHost />
         <Suspense fallback={null}>
           <Routes>

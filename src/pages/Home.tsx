@@ -1,304 +1,70 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { Arrow, WorkIcon } from '../components/bits.tsx';
+import { Link } from 'react-router';
+import { Arrow } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
-import { Steps } from '../components/Steps.tsx';
-import { WALL } from '../content/home.ts';
-import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
+import { HomeHead } from '../components/HomeHead.tsx';
+import { INTRO, TILES } from '../content/home.ts';
+import { LOG, SITE_NAME, WORKS, workById } from '../content/index.ts';
 import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
-import { STATUS, UI } from '../content/ui.ts';
+import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
-import { freshLabel, newest } from '../lib/fresh.ts';
 import { outHref } from '../lib/lang.ts';
-import { usePage } from '../lib/page.ts';
+import { usePage, host } from '../lib/page.ts';
 import '../styles/home.css';
+import '../styles/home-grid.css';
 
-const Playground = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.Playground })));
-const PlayAside = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.PlayAside })));
-
-const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-const KO = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
-
-/* 숫자 띠: 보일 때 한 번 세기 */
-function Count({ to }: { to: number }) {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const io = new IntersectionObserver(
-      (en) => {
-        if (!en.some((x) => x.isIntersecting)) return;
-        io.disconnect();
-        const t0 = performance.now();
-        const tick = (now: number) => {
-          const p = Math.min(1, (now - t0) / 900);
-          el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
-          if (p < 1) raf = requestAnimationFrame(tick);
-        };
-        raf = requestAnimationFrame(tick);
-      },
-      { threshold: 0.6 }
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [to]);
-  return <b ref={ref}>{to}</b>;
-}
-
+/* 첫 화면: 검은 머리줄 아래 정사각 타일 격자. Fettle 이 2x2, 나머지 일곱 작업과 소개 타일이 1x1 */
 export default function Home() {
   const { lang, t, href } = useLang();
-  const [params] = useSearchParams();
   usePage('home', SITE_NAME, { description: t(HOME_DESC) });
-
-  const [work, setWorkIdx] = useState(() => Math.max(0, WORKS.findIndex((w) => w.id === params.get('w'))));
-  const [step, setStep] = useState(() => {
-    const s = Math.max(0, (parseInt(params.get('s') ?? '', 10) || 1) - 1);
-    return Math.min(s, WORKS[work].steps.length - 1);
-  });
-  const sec = useRef<HTMLElement>(null);
-  const w = WORKS[work];
-  const setWork = (i: number, scroll?: boolean) => {
-    setWorkIdx(i);
-    setStep(0);
-    if (scroll) sec.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-  const n = COUNTS.works;
-  const first = LOG.reduce((m, l) => (l.d < m ? l.d : m), LOG[0].d);
-  const [now] = useState(() => new Date());
-  const since = Math.max(1, Math.floor((Date.now() - new Date(first + 'T00:00:00').getTime()) / 86400000) + 1);
 
   return (
     <>
-      <main id="top">
-        <section className="hero">
-          <div className="wrap">
-            <p className="eyebrow">BrainChild Studio</p>
-            {lang === 'ko' ? (
-              <h1>
-                <em>AI 작업 스튜디오.</em>
-                <br />
-                설명보다 먼저, 직접 써 보는 곳이에요.
-              </h1>
-            ) : (
-              <h1>
-                <em>An AI work studio.</em>
-                <br />
-                Skip the pitch, try the work.
-              </h1>
-            )}
-            <p className="lead">
-              {lang === 'ko'
-                ? 'Claude Code, Codex와 함께 만든 작업을 모아 두는 곳이에요. 하나를 골라 첫 요청부터 완성 화면까지 단계대로 따라가 보세요.'
-                : 'Built with Claude Code and Codex, kept here. Pick one and follow its steps, from the first request to the finished screen.'}
-            </p>
-            <div className="cta">
-              <a className="btn btn-solid" href="#works">
-                {lang === 'ko' ? '작업 따라가기 ↓' : 'Follow a work ↓'}
-              </a>
-            </div>
-            <div className="tiles" id="tiles">
-              {WORKS.map((x) => {
-                const up = freshLabel(newest(x.log.map((l) => l.d)), now, lang);
-                return (
-                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(', ') + ', ' + t(x.fit.need) + (up ? ', ' + up : '') + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
-                  <span className="tile-ic">
-                    <WorkIcon work={x} />
-                  </span>
-                  <span className="tile-tx">
-                    <span className="tile-no">
-                      <span className="tile-num">No.{x.no}</span>
-                      {up && <span className="tile-up">{up}</span>}
-                    </span>
-                    <b className="tile-n">{t(x.name)}</b>
-                    <span className="tile-l">{t(x.short)}</span>
-                    <span className="tile-fit">
-                      {x.fit.form.map(t).join(' · ')}
-                      <i aria-hidden="true"> · </i>
-                      {t(x.fit.need)}
-                    </span>
-                  </span>
-                  {x.status !== 'live' && <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>}
-                  <span className="tile-go" aria-hidden="true">
-                    <span>{lang === 'ko' ? '열기' : 'Open'}</span>
-                    <i>→</i>
-                  </span>
-                </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section className="band" aria-labelledby="band-h">
-          <div className="wall" id="wall" aria-hidden="true">
-            {[...WALL, ...WALL].map(([id, img], i) => {
-              const x = workById(id)!;
+      <div className="hm">
+        <HomeHead />
+        <main id="works">
+          <h1 className="hm-sr">{SITE_NAME}</h1>
+          <div className="hm-grid">
+            {TILES.map((x, i) => {
+              const w = WORKS.find((k) => k.id === x.id)!;
+              const big = i === 0;
               return (
-                <div key={i} className={'wc' + (img ? '' : ' wc-icon')} data-w={x.id}>
-                  {img ? (
-                    <span className="wc-shot">
-                      <img src={img} alt="" loading="lazy" decoding="async" />
-                    </span>
-                  ) : (
-                    <span className="wc-ic">
-                      <WorkIcon work={x} />
-                    </span>
-                  )}
-                  <b>{t(x.name)}</b>
-                  <span className="wc-l">{t(x.short)}</span>
-                </div>
+                <a
+                  key={x.id}
+                  className={'hm-t' + (big ? ' hm-big' : '') + (x.id === 'kiln' ? ' hm-kiln' : '')}
+                  href={outHref({ url: x.url }, lang)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <img
+                    src={`/home/${x.img}.webp`}
+                    srcSet={`/home/${x.img}.webp 1x, /home/${x.img}@2x.webp 2x`}
+                    width="1024"
+                    height="1024"
+                    alt={t(x.alt)}
+                    decoding="async"
+                    fetchPriority={big ? 'high' : undefined}
+                    loading={i > 4 ? 'lazy' : undefined}
+                  />
+                  <span className="hm-l hm-b">
+                    <b>{t(x.name)}</b>
+                    <small>{t(x.line)}</small>
+                    {big && <u>{host(x.url)}</u>}
+                  </span>
+                  <span className="hm-n hm-c">{parseInt(w.no, 10)}</span>
+                </a>
               );
             })}
-          </div>
-          <div className="band-in">
-            {lang === 'ko' ? (
-              <h2 id="band-h">
-                지금까지 작업 {KO[n] ?? n},
-                <br />
-                모든 단계가 기록으로 남아요
-              </h2>
-            ) : (
-              <h2 id="band-h">
-                {WORDS[n] ?? n} works so far.
-                <br />
-                Every step on the record.
-              </h2>
-            )}
-            <div className="nums">
-              <div>
-                <Count to={n} />
-                <span>{t(UI.works)}</span>
-              </div>
-              <div>
-                <Count to={COUNTS.entries} />
-                <span>{lang === 'ko' ? '쌓인 기록' : 'Log entries'}</span>
-              </div>
-              <div>
-                <Count to={since} />
-                <span>{lang === 'ko' ? '첫 기록 뒤 지난 날' : 'Days since the first log'}</span>
-              </div>
+            <div className="hm-t hm-w hm-intro">
+              <p className="hm-hi">{t(INTRO.hi)}</p>
+              <p>{t(INTRO.p)}</p>
+              <p className="hm-s">{t(INTRO.s)}</p>
             </div>
           </div>
-        </section>
+        </main>
+      </div>
 
-        <section className="works" id="works" data-w={w.id} ref={sec}>
-          <div className="wrap">
-            <div className="sec-h">
-              <div>
-                <p className="eyebrow">{lang === 'ko' ? '작업 / 따라가기' : 'Works / Follow along'}</p>
-                <h2>{lang === 'ko' ? '작업 고르고, 단계대로 따라가기' : 'Pick a work. Follow it step by step.'}</h2>
-              </div>
-              <p className="sub">
-                {lang === 'ko'
-                  ? '작업마다 실제로 쓰는 순서 그대로예요. 공개된 작업은 마지막 단계에서 실제 화면이 열려요.'
-                  : 'Each work is laid out in the order it is actually used. The last step of a live one opens the real thing.'}
-              </p>
-            </div>
-            <div
-              className="wtabs"
-              id="work-tabs"
-              role="tablist"
-              aria-label="Works"
-              onKeyDown={(e) => {
-                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
-                e.preventDefault();
-                const i =
-                  e.key === 'Home'
-                    ? 0
-                    : e.key === 'End'
-                      ? WORKS.length - 1
-                      : (work + (e.key === 'ArrowRight' ? 1 : -1) + WORKS.length) % WORKS.length;
-                setWork(i);
-                e.currentTarget.querySelectorAll<HTMLElement>('.wt')[i]?.focus();
-              }}
-            >
-              {WORKS.map((x, i) => (
-                <button
-                  key={x.id}
-                  type="button"
-                  role="tab"
-                  className="wt"
-                  data-w={x.id}
-                  aria-selected={i === work}
-                  tabIndex={i === work ? undefined : -1}
-                  onClick={() => setWork(i)}
-                >
-                  <span className="wt-ic">
-                    <WorkIcon work={x} />
-                  </span>
-                  <span className="wt-n">{t(x.name)}</span>
-                </button>
-              ))}
-            </div>
-            <div className="head" id="work-head">
-              <div className="head-id">
-                <span className="head-ic">
-                  <WorkIcon work={w} />
-                </span>
-                <div>
-                  <p className="head-meta">
-                    <span className="no">No.{w.no}</span>
-                    <span className={'st st-' + w.status}>{t(STATUS[w.status])}</span>
-                  </p>
-                  <h3 className="head-n">{t(w.name)}</h3>
-                </div>
-              </div>
-              <p className="head-l">{t(w.line)}</p>
-              <div className="head-links">
-                {w.links.length ? (
-                  w.links.map((l) => (
-                    <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={outHref(l, lang)} target="_blank" rel="noopener">
-                      {t(l.label)}
-                      <Arrow />
-                    </a>
-                  ))
-                ) : (
-                  <span className="head-note">{t(w.linkNote)}</span>
-                )}
-                <Link className="btn btn-line" to={href(workPath(w))}>
-                  {t(UI.details)} →
-                </Link>
-              </div>
-            </div>
-            <Steps
-              work={w}
-              steps={w.steps}
-              step={step}
-              onStep={setStep}
-              nextWork={WORKS[(work + 1) % WORKS.length]}
-              onNextWork={() => setWork((work + 1) % WORKS.length, true)}
-            />
-          </div>
-        </section>
-
-        <section className="tokens" id="play">
-          <div className="wrap">
-            <div className="tokens-box">
-              <div>
-                <p className="eyebrow">{lang === 'ko' ? '토큰' : 'Tokens'}</p>
-                <h2>{lang === 'ko' ? '살아 있는 토큰' : 'Living tokens'}</h2>
-                <p className="tokens-sub">
-                  {lang === 'ko'
-                    ? '다이얼을 돌리면 사이트 전체가 바로 바뀌어요. 나머지 다이얼은 토큰 패널에 있어요.'
-                    : 'Turn a dial and the whole site changes at once. Every other dial is in the token panel.'}
-                </p>
-                <Suspense fallback={null}>
-                  <PlayAside />
-                </Suspense>
-              </div>
-              <Suspense fallback={<div className="play-wait" />}>
-                <Playground />
-              </Suspense>
-            </div>
-          </div>
-        </section>
-
+      <div className="hm-more">
         <section className="tools" id="tools">
           <div className="wrap">
             <div className="tools-box">
@@ -363,7 +129,7 @@ export default function Home() {
             </ul>
           </div>
         </section>
-      </main>
+      </div>
       <Footer />
     </>
   );

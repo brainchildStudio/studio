@@ -1,0 +1,110 @@
+/* 첫 화면: 검은 머리줄 + 정사각 타일 격자. 시안 값 그대로(2px 틈, 라벨 칩, 모서리 번호, 300 굵기, 호버 눌림).
+   타일 위 글자는 테마 변수와 무관하게 고정 색을 쓴다. 정지한 부조 그림 위에 얹히기 때문 */
+html.pg-home{
+.hm{
+  --black:#050505;--gap:2px;--tile:#e6e6e5;--paper:#fafaf9;--hink:#1c1c1c;--hsub:#5f5f5e;
+  --head-line:rgba(255,255,255,.78);--head-sub:rgba(255,255,255,.5);
+  background:var(--black);color:var(--hink);font-weight:300;
+}
+.hm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hm :focus-visible{outline:1px solid #fff;outline-offset:3px;border-radius:0}
+
+/* 머리줄 */
+.hm-head{height:128px;padding:18px 28px 0 36px;display:flex;align-items:flex-start;gap:44px;color:var(--head-line)}
+.hm-brand{display:block;width:250px;flex:none;font-size:28px;line-height:1.12;letter-spacing:-.01em;font-weight:300}
+.hm-brand small{display:block;font-size:12px;color:var(--head-sub);margin-top:6px;letter-spacing:0}
+.hm-nav{display:flex;gap:44px;flex:1;min-width:0}
+.hm-nav a{display:flex;gap:10px;align-items:flex-start;min-height:44px;min-width:0}
+.hm-nav svg{width:46px;height:62px;flex:none;stroke:var(--head-line);fill:none;stroke-width:1}
+.hm-nav b{display:block;font-weight:300;font-size:24px;line-height:1.1}
+.hm-nav span{display:block;font-size:11.5px;line-height:1.3;color:var(--head-sub);margin-top:7px}
+.hm-nav span span{display:inline;margin:0;font-size:inherit}
+.hm-side{display:flex;align-items:flex-start;gap:12px;font-size:12px;color:var(--head-sub);padding-top:6px}
+.hm-side button{min-height:44px;min-width:32px;display:inline-flex;align-items:flex-start;color:inherit;font-weight:300}
+.hm-tk{margin-right:8px}
+.hm-lang{display:flex;gap:12px}
+.hm-lang button[aria-pressed="true"]{color:var(--head-line)}
+.hm-nav a:hover b,.hm-side button:hover{color:#fff}
+
+/* 타일 */
+.hm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);padding:0 var(--gap) var(--gap)}
+.hm-t{
+  position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;
+  background:var(--tile);transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.hm-t img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.hm-t:hover{transform:scale(.992);box-shadow:inset 0 2px 10px rgba(0,0,0,.14),inset 0 0 0 1px rgba(255,255,255,.35)}
+.hm-n{position:absolute;top:22px;right:26px;font-size:18px;line-height:1;color:#2b2b2b;font-weight:300;z-index:2}
+.hm-l{position:absolute;left:26px;top:22px;font-size:14px;line-height:1.35;color:#333;font-weight:300;z-index:2;max-width:62%}
+.hm-n.hm-c{background:rgba(250,250,249,.92);padding:5px 9px;border-radius:3px;top:16px;right:16px;font-size:15px}
+.hm-l.hm-b{top:auto;bottom:22px;background:rgba(250,250,249,.92);padding:6px 11px;border-radius:3px;max-width:calc(100% - 44px)}
+
+/* 흰 타일 */
+.hm-t.hm-w{background:var(--paper);box-shadow:none;padding:26px;display:flex;flex-direction:column;justify-content:flex-end}
+.hm-t.hm-w:hover{box-shadow:inset 0 2px 8px rgba(0,0,0,.08)}
+.hm-t.hm-w .hm-l{color:var(--hsub)}
+
+.hm-big{grid-column:3/5;grid-row:1/3}
+.hm-l.hm-b{display:flex;flex-direction:column;gap:2px;left:22px;bottom:22px;max-width:calc(100% - 44px);top:auto}
+.hm-l.hm-b b{font-weight:300;font-size:15px;color:var(--hink)}
+.hm-l.hm-b small{font-size:12.5px;color:var(--hsub);line-height:1.4;text-wrap:balance;word-break:keep-all}
+.hm-big .hm-l.hm-b{left:28px;bottom:28px;padding:10px 16px;gap:4px;max-width:min(460px,calc(100% - 56px))}
+.hm-big .hm-l.hm-b b{font-size:26px;letter-spacing:-.01em}
+.hm-big .hm-l.hm-b small{font-size:15px}
+.hm-big .hm-l.hm-b u{text-decoration:none;font-size:12.5px;color:var(--hsub);margin-top:4px}
+.hm-big .hm-n{top:24px;right:28px}
+.hm-kiln .hm-l.hm-b{bottom:auto;top:22px}
+.hm-intro{grid-column:4}
+.hm-intro .hm-hi{font-size:26px;line-height:1.2;color:var(--hink);letter-spacing:-.01em}
+.hm-intro{padding:22px}
+.hm-intro p{font-size:13px;line-height:1.55;color:var(--hink);margin-top:10px}
+.hm-intro p.hm-hi{margin-top:0}
+.hm-intro p.hm-s{color:var(--hsub)}
+.hm-t:focus-visible{outline:2px solid var(--hink);outline-offset:-4px}
+
+/* 격자 아래 도구와 로그 */
+.hm-more{padding-top:calc(72px*var(--dn,1))}
+
+@media (max-width:1100px){
+  .hm-l.hm-b{bottom:14px;padding:4px 8px}
+  .hm-head{gap:20px;padding-left:20px}
+  .hm-nav{gap:22px}.hm-nav span{display:none}.hm-nav b{font-size:20px}
+  .hm-brand{width:150px;font-size:24px}
+  .hm-n{top:14px;right:16px;font-size:15px}.hm-l{left:16px;top:14px;font-size:12.5px}
+  .hm-t.hm-w{padding:16px}
+  .hm-kiln .hm-l.hm-b{top:12px;bottom:auto!important}
+  .hm-l.hm-b{left:12px!important;bottom:12px!important;padding:5px 8px}
+  .hm-l.hm-b b{font-size:13px}.hm-l.hm-b small{font-size:11px}
+  .hm-big .hm-l.hm-b{padding:8px 12px}.hm-big .hm-l.hm-b b{font-size:20px}.hm-big .hm-l.hm-b small{font-size:13px}
+  .hm-intro .hm-hi{font-size:20px}.hm-intro p{font-size:12.5px}.hm-intro p.hm-s{font-size:11.5px}
+}
+@media (max-width:700px){
+  .hm-head{height:auto;padding:16px 16px 14px;flex-wrap:wrap;gap:6px 12px;align-items:center}
+  .hm-brand{width:auto;font-size:22px;flex:1}.hm-brand small{display:none}
+  .hm-nav{order:3;width:100%;flex:none;gap:4px;justify-content:space-between}
+  .hm-nav a{min-width:44px;justify-content:center}
+  .hm-nav svg{width:28px;height:38px}.hm-nav b{display:none}
+  .hm-side{padding-top:0;align-items:center}
+  .hm-side button{align-items:center}
+  .hm-grid{grid-template-columns:repeat(2,1fr)}
+  .hm-n{top:10px;right:12px;font-size:13px}
+  .hm-n.hm-c{top:8px;right:8px;font-size:12px;padding:3px 6px}
+  .hm-l{left:12px;top:10px;font-size:11.5px;max-width:70%}
+  .hm-t.hm-w{padding:12px}
+  .hm-big{grid-column:1/3;grid-row:auto}
+  .hm-intro{grid-column:auto;padding:14px}
+  .hm-intro .hm-hi{font-size:17px}.hm-intro p{font-size:12px;margin-top:8px}.hm-intro p.hm-hi{margin-top:0}.hm-intro p.hm-s{display:none}
+  .hm-l.hm-b{left:8px!important;bottom:8px!important;max-width:calc(100% - 16px);padding:4px 7px}
+  .hm-l.hm-b b{font-size:12px}.hm-l.hm-b small{font-size:10px;line-height:1.35}
+  .hm-big .hm-l.hm-b{left:12px!important;bottom:12px!important;max-width:calc(100% - 24px)}
+  .hm-big .hm-l.hm-b b{font-size:18px}.hm-big .hm-l.hm-b small{font-size:12.5px}.hm-big .hm-l.hm-b u{font-size:11px}
+  .hm-big .hm-n{top:10px;right:12px}
+  .hm-kiln .hm-l.hm-b{top:30px;bottom:auto!important}
+  .hm-more{padding-top:calc(48px*var(--dn,1))}
+}
+@media (prefers-reduced-motion:reduce){
+  .hm-t{transition:none}
+  .hm-t:hover{transform:none}
+}
+}
