@@ -1,7 +1,7 @@
 ---
 title: Dials and theme
 nav: Dials and theme
-section: AI Design Harness · Chapters
+section: Fettle · Chapters
 kind: reference
 summary: Change the colors and shape of the whole site with twelve dials
 order: 8
@@ -9,7 +9,7 @@ order: 8
 
 ## Dials
 
-Turn any one of the twelve dials and the colors and shape of the whole site change at once. Turn them on the [Style with dials](https://app.harness.brainchild.studio/style) path. The current setting is kept in the address, so anyone you send the link to sees the same screen.
+Turn any one of the twelve dials and the colors and shape of the whole site change at once. Turn them on the [Style with dials](https://app.fettle.brainchild.studio/style) path. The current setting is kept in the address, so anyone you send the link to sees the same screen.
 
 | Dial | Values |
 |---|---|

@@ -2,7 +2,7 @@
    아래 WORKS 와 lite.ts 의 WORK_INDEX 에 한 줄씩 넣는다. 첫 화면 묶음에는 lite.ts 만 들어간다 */
 import type { LogRow, Work } from './types.ts';
 import kiln from './works/kiln.ts';
-import harness from './works/harness.ts';
+import fettle from './works/fettle.ts';
 import ttm from './works/type-to-make.ts';
 import pinch from './works/pinch.ts';
 import radar from './works/radar.ts';
@@ -12,7 +12,7 @@ import iconPack from './works/icon-pack.ts';
 
 export { MAIL, SITE, SITE_NAME, workPath } from './lite.ts';
 
-export const WORKS: Work[] = [harness, kiln, pinch, livery, wedge, radar, ttm, iconPack];
+export const WORKS: Work[] = [fettle, kiln, pinch, livery, wedge, radar, ttm, iconPack];
 
 export const workById = (id: string | null | undefined) => WORKS.find((w) => w.id === id);
 export const workBySlug = (slug: string | null | undefined) => WORKS.find((w) => w.slug === slug);

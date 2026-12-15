@@ -18,6 +18,21 @@
       "permanent": true
     },
     {
+      "source": "/works/harness",
+      "destination": "/works/fettle",
+      "permanent": true
+    },
+    {
+      "source": "/works/harness/:path*",
+      "destination": "/works/fettle/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/docs/works/harness-:slug",
+      "destination": "/docs/works/fettle-:slug",
+      "permanent": true
+    },
+    {
       "source": "/projects",
       "has": [
         {

@@ -101,13 +101,13 @@ test('sitemap 과 rss 가 만들어진다', () => {
   expect(rss.match(/<item>/g)?.length).toBe(5);
 });
 
-test('작업 문서는 모두 작업에 묶이고, 하네스만 참고 8편이 본편 셋 뒤에 온다', () => {
+test('작업 문서는 모두 작업에 묶이고, Fettle만 참고 8편이 본편 셋 뒤에 온다', () => {
   for (const list of [docs.en, docs.ko]) {
     for (const d of list.filter((x) => x.group === 'works')) expect(workOfDoc(d), d.path).toBeTruthy();
     const by = docsByWork(list);
     for (const { work, main, ref } of by) {
       expect(main.map((d) => d.slug), work.slug).toEqual(['overview', 'install', 'use'].map((p) => work.slug + '-' + p));
-      expect(ref.length, work.slug).toBe(work.slug === 'harness' ? 8 : 0);
+      expect(ref.length, work.slug).toBe(work.slug === 'fettle' ? 8 : 0);
       expect(list.filter((d) => d.ref).length).toBe(8);
       /* 참고편은 같은 작업의 본편 뒤, 다른 작업 앞 */
       const at = (d: (typeof list)[number]) => list.indexOf(d);
@@ -131,11 +131,11 @@ test('AI 용 원본은 frontmatter 없이 제목과 본문이고 사이트 안 �
   }
 });
 
-test('llms.txt 는 문서를 작업 이름 아래로 묶고 하네스 참고 8편을 따로 나열한다', () => {
+test('llms.txt 는 문서를 작업 이름 아래로 묶고 Fettle 참고 8편을 따로 나열한다', () => {
   const txt = buildLlms(docs.en);
   for (const w of WORKS) expect(txt).toContain('### ' + w.name.en + '\n');
-  const harness = txt.slice(txt.indexOf('### AI Design Harness'));
-  const block = harness.slice(0, harness.indexOf('\n\n### '));
+  const fettle = txt.slice(txt.indexOf('### Fettle'));
+  const block = fettle.slice(0, fettle.indexOf('\n\n### '));
   expect(block).toContain('Reference (8):');
   expect(block.match(/\.md\)/g)?.length).toBe(11);
   expect(txt).toContain(SITE + '/llms-full.txt');

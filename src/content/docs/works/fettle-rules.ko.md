@@ -1,7 +1,7 @@
 ---
 title: 규칙과 검사
 nav: 규칙과 검사
-section: AI 디자인 하네스 · 장별
+section: Fettle · 장별
 kind: reference
 summary: 화면이 지켜야 할 열두 가지 규칙과 검사기예요
 order: 11

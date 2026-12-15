@@ -1,7 +1,7 @@
 ---
 title: Props
 nav: Props
-section: AI Design Harness · Chapters
+section: Fettle · Chapters
 kind: reference
 summary: Values taken by Widget, WidgetHeader, and AnimatedNumber
 order: 6

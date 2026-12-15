@@ -9,7 +9,7 @@ order: 2
 | You want to | Work | Status |
 |---|---|---|
 | Check an AI draft against your style guide | [Kiln](/docs/works/kiln-overview) | Live |
-| Keep design rules enforced by a system | [AI Design Harness](/docs/works/harness-overview) | Live |
+| Keep design rules enforced by a system | [Fettle](/docs/works/fettle-overview) | Live |
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
 | Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Live |

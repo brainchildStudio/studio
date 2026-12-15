@@ -1,7 +1,7 @@
 ---
-title: AI Design Harness use
+title: Fettle use
 nav: Use
-section: AI Design Harness
+section: Fettle
 summary: How to use it, in 5 steps.
 order: 3
 ---
@@ -30,7 +30,7 @@ Twelve rules live in one file. People, AI, and the checker read the same text, b
 
 ## 2. A screen that breaks them on purpose
 
-A transfer confirmation screen with hard-coded colors, off-scale spacing, and low contrast. Paste it into the [Check with rules](https://app.harness.brainchild.studio/check) path. The checker finds 42 violations and pins each one.
+A transfer confirmation screen with hard-coded colors, off-scale spacing, and low contrast. Paste it into the [Check with rules](https://app.fettle.brainchild.studio/check) path. The checker finds 42 violations and pins each one.
 
 - color/token-only 13
 - space/scale 10
@@ -42,7 +42,7 @@ A transfer confirmation screen with hard-coded colors, off-scale spacing, and lo
 pnpm ds-lint <file>
 ```
 
-![Harness check, before fixing: 42 violations pinned on a transfer screen](/works/harness/before.webp)
+![Fettle check, before fixing: 42 violations pinned on a transfer screen](/works/fettle/before.webp)
 
 ## 3. 28 fixed with no one deciding
 
@@ -50,7 +50,7 @@ pnpm ds-lint <file>
 
 - 42 → 14
 
-![After auto-fix: 28 fixed, 14 left](/works/harness/fix.webp)
+![After auto-fix: 28 fixed, 14 left](/works/fettle/fix.webp)
 
 ## 4. The last 14, by hand
 
@@ -58,10 +58,10 @@ Contrast, labels, and tap targets get fixed by hand until the count reaches 0. I
 
 - 14 → 0
 
-![After hand fixes: 0 violations](/works/harness/final.webp)
+![After hand fixes: 0 violations](/works/fettle/final.webp)
 
 ## 5. Turn the dials yourself
 
-Open the [Style with dials](https://app.harness.brainchild.studio/style) path and turn the dials. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps are on the [Check with rules](https://app.harness.brainchild.studio/check) path.
+Open the [Style with dials](https://app.fettle.brainchild.studio/style) path and turn the dials. Turn a dial and 39 widgets and 75 components change together. The before and after from the last three steps are on the [Check with rules](https://app.fettle.brainchild.studio/check) path.
 
-[app.harness.brainchild.studio](https://app.harness.brainchild.studio)
+[app.fettle.brainchild.studio](https://app.fettle.brainchild.studio)

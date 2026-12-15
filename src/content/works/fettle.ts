@@ -1,13 +1,13 @@
-/* AI 디자인 하네스. 화면은 public/works/harness/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
+/* Fettle. 화면은 public/works/fettle/ . 로그는 오래된 것부터 적는다(같은 날은 적은 순서) */
 import type { Work } from '../types.ts';
-import meta from './harness.meta.ts';
+import meta from './fettle.meta.ts';
 
 const work: Work = {
   ...meta,
   about: [
     {
-      en: 'A system, not people, keeps the design rules, and AI builds screens inside them. Tokens are written once as JSON in two layers, raw and then semantic, and turned into CSS variables for light and dark.',
-      ko: '디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 하는 하네스예요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 라이트 테마와 다크 테마의 CSS 변수로 바꿔요.'
+      en: 'Fettle trims the stray values off screens AI has built, the way a potter shaves the excess from a thrown piece. A system, not people, keeps the design rules, and AI builds screens inside them. Tokens are written once as JSON in two layers, raw and then semantic, and turned into CSS variables for light and dark.',
+      ko: 'Fettle는 도예에서 틀로 뜬 기물의 군살을 깎아 다듬듯, AI가 짠 화면에서 토큰 밖 값을 다듬는 도구예요. 디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 해요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 라이트 테마와 다크 테마의 CSS 변수로 바꿔요.'
     },
     {
       en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code skill and a hook run the same check when a file is edited.',
@@ -54,16 +54,16 @@ const work: Work = {
   links: [
     {
       label: { en: 'Open app', ko: '앱 열기' },
-      url: 'https://app.harness.brainchild.studio',
+      url: 'https://app.fettle.brainchild.studio',
       main: true
     },
     {
       label: { en: 'Landing', ko: '소개 페이지' },
-      url: 'https://harness.brainchild.studio'
+      url: 'https://fettle.brainchild.studio'
     },
     {
       label: { en: 'Source', ko: '소스' },
-      url: 'https://github.com/brainchildStudio/harness'
+      url: 'https://github.com/brainchildStudio/fettle'
     }
   ],
   detail: {
@@ -71,10 +71,10 @@ const work: Work = {
     trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱이에요. 규칙 12개로 코드를 검사하고, 다이얼 하나로 스타일을 정하고, 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.' }
   },
   quick: {
-    line: 'https://app.harness.brainchild.studio',
+    line: 'https://app.fettle.brainchild.studio',
     ask: {
-      en: 'Read https://www.brainchild.studio/docs/works/harness-install.md and add the AI Design Harness to this repo. When done, run node .harness/ds-lint.mjs src and tell me the result.',
-      ko: 'https://www.brainchild.studio/docs/works/harness-install.ko.md 문서를 읽고 이 레포에 AI 디자인 하네스를 넣어 줘. 끝나면 node .harness/ds-lint.mjs src를 돌려 결과를 알려 줘.'
+      en: 'Read https://www.brainchild.studio/docs/works/fettle-install.md and add the Fettle to this repo. When done, run node .fettle/ds-lint.mjs src and tell me the result.',
+      ko: 'https://www.brainchild.studio/docs/works/fettle-install.ko.md 문서를 읽고 이 레포에 Fettle를 넣어 줘. 끝나면 node .fettle/ds-lint.mjs src를 돌려 결과를 알려 줘.'
     }
   },
   faq: [
@@ -116,8 +116,8 @@ const work: Work = {
     {
       q: { en: 'Where is the code?', ko: '코드는 어디 있나요?' },
       a: {
-        en: 'On GitHub at `brainchildStudio/harness`, which the Source button above opens. It is MIT licensed. The checker is `tools/ds-lint` and the AI connection is `tools/ds-mcp`.',
-        ko: 'GitHub의 `brainchildStudio/harness`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스예요. 검사기는 `tools/ds-lint`, AI 연결은 `tools/ds-mcp`예요.'
+        en: 'On GitHub at `brainchildStudio/fettle`, which the Source button above opens. It is MIT licensed. The checker is `tools/ds-lint` and the AI connection is `tools/ds-mcp`.',
+        ko: 'GitHub의 `brainchildStudio/fettle`에 있고, 위쪽 「소스」 버튼으로 열려요. MIT 라이선스예요. 검사기는 `tools/ds-lint`, AI 연결은 `tools/ds-mcp`예요.'
       }
     }
   ],
@@ -177,7 +177,7 @@ const work: Work = {
         },
         {
           t: 'shot',
-          src: '/works/harness/before.webp',
+          src: '/works/fettle/before.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Check with rules page, before fixing: 42 violations pinned on a transfer screen', ko: '규칙으로 검사 화면, 고치기 전. 송금 화면에 위반 42건 핀' }
@@ -197,7 +197,7 @@ const work: Work = {
       blocks: [
         {
           t: 'shot',
-          src: '/works/harness/fix.webp',
+          src: '/works/fettle/fix.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Check with rules page after auto-fix: 28 fixed, 14 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 28건 고침, 14건 남음' }
@@ -217,7 +217,7 @@ const work: Work = {
       blocks: [
         {
           t: 'shot',
-          src: '/works/harness/final.webp',
+          src: '/works/fettle/final.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Check with rules page after hand fixes: 0 violations', ko: '규칙으로 검사 화면, 손질 뒤. 위반 0건' }
@@ -240,7 +240,7 @@ const work: Work = {
       blocks: [
         {
           t: 'shot',
-          src: '/works/harness/install.webp',
+          src: '/works/fettle/install.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Install page with five steps and the list of ten starter files', ko: '다섯 단계와 스타터 파일 열 개 목록이 있는 설치 화면' }
@@ -261,7 +261,7 @@ const work: Work = {
       blocks: [
         {
           t: 'shot',
-          src: '/works/harness/dials.webp',
+          src: '/works/fettle/dials.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Dials page with presets on the left, a live sample screen and the dial panel on the right', ko: '왼쪽 프리셋, 가운데 실시간 샘플 화면, 오른쪽 다이얼 패널이 있는 화면' }
@@ -283,7 +283,7 @@ const work: Work = {
       blocks: [
         {
           t: 'shot',
-          src: '/works/harness/token-chain.webp',
+          src: '/works/fettle/token-chain.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Token tab of a card widget listing five tokens with their chains', ko: '카드 위젯의 토큰 탭. 쓰는 토큰 다섯 개와 연결' }
@@ -310,7 +310,7 @@ const work: Work = {
         },
         {
           t: 'shot',
-          src: '/works/harness/export-figma.webp',
+          src: '/works/fettle/export-figma.webp',
           w: 1440,
           h: 900,
           alt: { en: 'Export tab showing tokens.css and the Figma variables push command', ko: 'tokens.css와 Figma 변수 보내기 명령이 있는 내보내기 탭' }
@@ -325,17 +325,17 @@ const work: Work = {
         ko: '실제 사이트예요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 「규칙으로 검사」에서 그대로 확인할 수 있어요.'
       },
       blocks: [
-        { t: 'live', url: 'https://app.harness.brainchild.studio', poster: '/works/harness/widgets.webp', w: 1440, h: 900, embed: false }
+        { t: 'live', url: 'https://app.fettle.brainchild.studio', poster: '/works/fettle/widgets.webp', w: 1440, h: 900, embed: false }
       ]
     }
   ],
   log: [
     { d: '2026-12-02', en: 'Plan and a token engine with live dials', ko: '계획을 세우고, 다이얼로 움직이는 토큰 엔진을 만들었어요' },
     { d: '2026-12-02', en: 'Checker, rule source, llms.txt, and DESIGN.md', ko: '검사기, 규칙 정본, llms.txt, DESIGN.md를 만들었어요' },
-    { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로 줄였어요', img: '/works/harness/final.webp' },
+    { d: '2026-12-02', en: 'First widgets brought from 113 violations to 0', ko: '첫 위젯들의 위반 113건을 0건으로 줄였어요', img: '/works/fettle/final.webp' },
     { d: '2026-12-02', en: 'Claude Code hook and skill: check right after each edit', ko: 'Claude Code 훅과 스킬로 편집 직후에 검사하게 했어요' },
     { d: '2026-12-02', en: 'MCP server and pull-request checks', ko: 'MCP 서버와 PR 디자인 검사를 더했어요' },
-    { d: '2026-12-03', en: '39 widgets in five categories, site goes public', ko: '다섯 분야의 위젯 39개를 만들고 사이트를 공개했어요', img: '/works/harness/widgets.webp' },
+    { d: '2026-12-03', en: '39 widgets in five categories, site goes public', ko: '다섯 분야의 위젯 39개를 만들고 사이트를 공개했어요', img: '/works/fettle/widgets.webp' },
     { d: '2026-12-03', en: 'Tokens to Figma variables and back', ko: '토큰과 Figma 변수를 오갈 수 있게 했어요' },
     { d: '2026-12-03', en: 'Component tab grows to 75, charts in plain SVG', ko: '컴포넌트를 75개로 늘렸고, 차트는 라이브러리 없이 SVG로 그렸어요' },
     { d: '2026-12-04', en: '80-second demo video in the docs', ko: '문서 탭에 80초 시연 영상을 넣었어요' },

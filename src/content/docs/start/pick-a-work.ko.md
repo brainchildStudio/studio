@@ -9,7 +9,7 @@ order: 2
 | 하고 싶은 일 | 작업 | 상태 |
 |---|---|---|
 | AI 시안을 내 스타일 기준으로 점검 | [Kiln 킬른](/docs/works/kiln-overview) | 공개 |
-| 디자인 규칙을 시스템이 지키게 | [AI 디자인 하네스](/docs/works/harness-overview) | 공개 |
+| 디자인 규칙을 시스템이 지키게 | [Fettle](/docs/works/fettle-overview) | 공개 |
 | 터미널에서 쓰는 AI 처음 배우기 | [type-to-make](/docs/works/type-to-make-overview) | 공개 |
 | 3D 캐릭터와 아이콘 만들기 | [Pinch 핀치](/docs/works/pinch-overview) | 공개 |
 | 쓸 만한 소식을 아침마다 받아 보기 | [테크 레이더](/docs/works/radar-overview) | 공개 |

@@ -29,8 +29,8 @@ Then open http://localhost:5173 in a browser.
 ## What the AI bridge needs
 
 - The bridge starts your local `claude -p` and `codex exec`. It uses no API key.
-- New icons need headless Blender (`/opt/homebrew/bin/blender`) and the harness builder.
-- Environment variables: `HARNESS` (where the harness repo is, required to make new icons), `BLENDER` and `BRIDGE_PORT`.
+- New icons need headless Blender (`/opt/homebrew/bin/blender`) and the Fettle builder.
+- Environment variables: `HARNESS` (where the Fettle repo is, required to make new icons), `BLENDER` and `BRIDGE_PORT`.
 
 ## Check
 

@@ -1,7 +1,7 @@
 ---
-title: AI 디자인 하네스 쓰는 법
+title: Fettle 쓰는 법
 nav: 쓰는 법
-section: AI 디자인 하네스
+section: Fettle
 summary: 쓰는 순서는 5단계예요
 order: 3
 ---
@@ -30,7 +30,7 @@ order: 3
 
 ## 2. 일부러 규칙을 어긴 화면
 
-색을 직접 적고 간격과 대비를 어긴 송금 확인 화면이에요. [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에 붙여 넣으면 검사기가 위반 42건을 찾아 번호 핀으로 표시해요.
+색을 직접 적고 간격과 대비를 어긴 송금 확인 화면이에요. [규칙으로 검사](https://app.fettle.brainchild.studio/check) 길에 붙여 넣으면 검사기가 위반 42건을 찾아 번호 핀으로 표시해요.
 
 - color/token-only 13
 - space/scale 10
@@ -42,7 +42,7 @@ order: 3
 pnpm ds-lint <file>
 ```
 
-![규칙으로 검사 전. 송금 화면에 위반 42건 핀](/works/harness/before.webp)
+![규칙으로 검사 전. 송금 화면에 위반 42건 핀](/works/fettle/before.webp)
 
 ## 3. 판단 없이 고쳐지는 28건
 
@@ -50,7 +50,7 @@ pnpm ds-lint <file>
 
 - 42 → 14
 
-![자동 고침 뒤. 28건 고침, 14건 남음](/works/harness/fix.webp)
+![자동 고침 뒤. 28건 고침, 14건 남음](/works/fettle/fix.webp)
 
 ## 4. 남은 14건은 손으로
 
@@ -58,10 +58,10 @@ pnpm ds-lint <file>
 
 - 14 → 0
 
-![손질 뒤. 위반 0건](/works/harness/final.webp)
+![손질 뒤. 위반 0건](/works/fettle/final.webp)
 
 ## 5. 다이얼 직접 돌려 보기
 
-[다이얼로 스타일](https://app.harness.brainchild.studio/style) 길에서 다이얼을 돌려 보세요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 [규칙으로 검사](https://app.harness.brainchild.studio/check) 길에서 그대로 확인할 수 있어요.
+[다이얼로 스타일](https://app.fettle.brainchild.studio/style) 길에서 다이얼을 돌려 보세요. 다이얼을 돌리면 위젯 39개와 컴포넌트 75개가 함께 바뀌어요. 앞의 세 단계는 [규칙으로 검사](https://app.fettle.brainchild.studio/check) 길에서 그대로 확인할 수 있어요.
 
-[app.harness.brainchild.studio](https://app.harness.brainchild.studio)
+[app.fettle.brainchild.studio](https://app.fettle.brainchild.studio)

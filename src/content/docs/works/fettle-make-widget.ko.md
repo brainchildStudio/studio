@@ -1,15 +1,15 @@
 ---
-title: Make a widget
-nav: Make a widget
-section: AI Design Harness · Chapters
+title: 위젯 만들기
+nav: 위젯 만들기
+section: Fettle · 장별
 kind: reference
-summary: Build a widget in one file and list it under its domain
+summary: 파일 하나로 위젯을 만들고 분야 목록에 올려요
 order: 7
 ---
 
-## 1. Create the file
+## 1. 파일 만들기
 
-Write one widget per file at `src/widgets/<domain>/<name>.tsx`. Colors and sizes read tokens only.
+`src/widgets/분야/이름.tsx`에 위젯 하나를 파일 하나로 써요. 색과 크기는 토큰만 읽어요.
 
 ```tsx
 import { Airplane20Filled } from "@fluentui/react-icons";
@@ -26,9 +26,9 @@ export function SavingsGoalWidget(props: { index?: number }) {
 }
 ```
 
-## 2. List it under its domain
+## 2. 분야 목록에 올리기
 
-Each domain has one folder and one `catalog.ts`. Add the domain name, its categories, and the widget list, and the widget appears in the side list and the full view.
+분야마다 폴더 하나와 `catalog.ts` 하나가 있어요. 분야 이름, 분류, 위젯 목록을 적으면 사이드 목록과 전체 보기에 바로 나와요.
 
 ```ts
 export const domain: Domain = { slug: "finance", name: "금융", order: 1 };
@@ -38,6 +38,6 @@ export const entries: Entry[] = [
 ];
 ```
 
-## 3. Check it
+## 3. 검사하기
 
-The widget is done when `pnpm ds-lint src/widgets/finance/savings-goal.tsx` ends with no violations.
+`pnpm ds-lint src/widgets/finance/savings-goal.tsx`가 위반 없음으로 끝나면 완료예요.

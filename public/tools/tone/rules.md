@@ -4,7 +4,7 @@ Static checks for Korean UI copy. Regex plus small word lists, tuned to avoid fa
 
 Severity: **warn** = likely wrong, **hint** = worth a look. Copy types: button = button / label, info = sentence, error = error message.
 
-Basis: korean-prose, korean-spell-check, korean-humanizer skills and the design harness `korean-style.md` (button-noun, haeyo rules).
+Basis: korean-prose, korean-spell-check, korean-humanizer skills and Fettle `korean-style.md` (button-noun, haeyo rules).
 
 ## Translationese / 번역투
 

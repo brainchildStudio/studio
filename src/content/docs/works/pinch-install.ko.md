@@ -29,8 +29,8 @@ pnpm bridge   # AI 브리지 http://127.0.0.1:8787 (AI 패널을 쓸 때만)
 ## AI 브리지에 필요한 것
 
 - 브리지는 내 컴퓨터의 `claude -p`와 `codex exec`를 실행해요. API 키는 쓰지 않아요.
-- 새 아이콘은 헤드리스 Blender(`/opt/homebrew/bin/blender`)와 하네스 빌더가 필요해요.
-- 환경변수는 `HARNESS`(하네스 레포 위치, 새 아이콘 생성에 필수), `BLENDER`, `BRIDGE_PORT`예요.
+- 새 아이콘은 헤드리스 Blender(`/opt/homebrew/bin/blender`)와 Fettle 빌더가 필요해요.
+- 환경변수는 `HARNESS`(Fettle 레포 위치, 새 아이콘 생성에 필수), `BLENDER`, `BRIDGE_PORT`예요.
 
 ## 확인
 
