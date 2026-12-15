@@ -16,7 +16,7 @@ html:root{
   transition:width var(--gn-dur) var(--gn-ease),top var(--gn-dur) var(--gn-ease),padding var(--gn-dur) var(--gn-ease),background-color var(--gn-dur) var(--gn-ease),box-shadow var(--gn-dur) var(--gn-ease),border-radius var(--gn-dur) var(--gn-ease);
 }
 .top.is-float .top-bar{
-  top:12px;width:min(760px,calc(100% - 24px));padding:0 9px 0 20px;
+  top:12px;width:min(900px,calc(100% - 24px));padding:0 9px 0 20px;
   background-color:var(--gn-face);
   box-shadow:0 26px 60px -18px rgba(0,0,0,.85),0 6px 18px -6px rgba(0,0,0,.6);
 }
@@ -105,12 +105,12 @@ html:root{
   .gn-pages a::after{content:"→";font-weight:400;opacity:.5}
 }
 /* 토큰 패널 여는 버튼. 다이얼을 돌린 상태면 점이 강조색 */
-.tk-btn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.06);color:var(--mut);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;line-height:1}
+.tk-btn{flex-shrink:0;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.06);color:var(--mut);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;line-height:1}
 .tk-btn:hover,.tk-btn[aria-expanded="true"]{color:var(--ink)}
 .tk-btn i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
 .tk-btn.is-set i{border-color:transparent;background:var(--accent-default,var(--ink))}
 /* 검색 버튼. 넓은 화면은 ⌘K 힌트까지, 폰은 돋보기만 */
-.sch-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.06);color:var(--mut)}
+.sch-btn{flex-shrink:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 12px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.06);color:var(--mut)}
 .sch-btn:hover{color:var(--ink)}
 .sch-btn svg{width:15px;height:15px;flex:none}
 .sch-btn kbd{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
