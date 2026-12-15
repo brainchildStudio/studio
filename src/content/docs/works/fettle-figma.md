@@ -44,12 +44,12 @@ node scripts/figma-capture-widgets.mjs <promptId> <captureIds...>
 
 | Name | What it is |
 |---|---|
-| Harness primitives | Color steps, spacing, corners, type sizes, fonts, and motion timing. Values only, not offered in pickers |
-| Harness semantics | Surface, text, line, brand, trend, and chart colors. They point to primitive colors and are picked only where they apply (fills, text, strokes) |
+| Fettle primitives | Color steps, spacing, corners, type sizes, fonts, and motion timing. Values only, not offered in pickers |
+| Fettle semantics | Surface, text, line, brand, trend, and chart colors. They point to primitive colors and are picked only where they apply (fills, text, strokes) |
 | Dev mode names | Each variable gets a CSS name such as `var(--accent-default)`, shown directly in dev mode |
-| Harness components | Buttons (4 kinds, 2 sizes), badges, inputs, cards, list rows, and the widget frame. Colors, corners, spacing, and type sizes are all bound to variables, so a re-push after a dial change updates them together |
+| Fettle components | Buttons (4 kinds, 2 sizes), badges, inputs, cards, list rows, and the widget frame. Colors, corners, spacing, and type sizes are all bound to variables, so a re-push after a dial change updates them together |
 | Widget screens | The 39 widgets captured by domain and placed as editable layers. They serve as visual reference and are not bound to variables |
 
-The Figma free plan allows one mode per collection. So the dark theme values go in a separate collection called "Harness semantics dark". On a paid plan, light and dark are two modes inside one collection.
+The Figma free plan allows one mode per collection. So the dark theme values go in a separate collection called "Fettle semantics dark". On a paid plan, light and dark are two modes inside one collection.
 
 Values that have no Figma variable, such as the surface type, the trend color scheme, and the theme, keep their current dial values when pulled.
