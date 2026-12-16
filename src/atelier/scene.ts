@@ -525,7 +525,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
         const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
         const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
-        html = `${past}<h2><span class="sw" style="background:${esc(t.color)}"></span>${esc(t.place)} · ${esc(t.name)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const src = dark && t.iconDark ? t.iconDark : t.icon;
+        const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
+        html = `${past}<h2>${mark}${esc(t.place)} · ${esc(t.name)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
       }
       card.innerHTML = html;
     }

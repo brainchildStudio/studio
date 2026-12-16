@@ -4,9 +4,21 @@ import { resolve, type Collider } from './room.ts';
 /* 흠·짠·영차가 스스로 지내는 틀.
    쉬기 → (버릇 또는 걷기) → 도착하면 그 자리를 보며 쉬기/버릇 → … 를 되풀이한다.
    투어가 어떤 자리에 오면 그 근처 캐릭터가 카메라를 보고 손을 흔든다.
-   동작 이름(idle·walk·wave·habit)은 리깅 클립 이름과 같게 둔다. */
+   쉬다가 하는 몸짓은 GESTURES 에서 무작위로 고르되 바로 전 것은 피한다.
+   동작 이름은 리깅 클립 이름과 같게 둔다. */
 
-export type Action = 'idle' | 'walk' | 'wave' | 'habit';
+export type Action = 'idle' | 'walk' | 'wave' | 'habit' | 'habit2' | 'look' | 'stretch' | 'hop' | 'crouch';
+type Gesture = Exclude<Action, 'idle' | 'walk' | 'wave'>;
+
+/* 몸짓: [이름, 고를 무게(지금은 모두 같음), 길이(초, 클립 길이 + 여유)] */
+const GESTURES: [Gesture, number, number][] = [
+  ['habit', 1, 2.2],
+  ['habit2', 1, 2.2],
+  ['look', 1, 2.7],
+  ['stretch', 1, 2.7],
+  ['hop', 1, 1.6],
+  ['crouch', 1, 3.2],
+];
 
 export interface Walker {
   x: number;
@@ -23,6 +35,7 @@ export interface Mind {
   look: string | null; // 도착 뒤 바라볼 자리 id
   stuck: number;
   lastD: number;
+  lastGesture: Gesture | null;
 }
 
 /* 캐릭터마다 오가는 자리 (자리 id). 처음 것이 제 자리 */
@@ -32,7 +45,6 @@ const HAUNTS: Record<string, string[]> = {
   yeongcha: ['kiln', 'livery', 'fettle', 'kiln'],
 };
 export const WALK_MS = 0.9; // 돌아다니는 걸음 (m/s). walk 클립 보폭과 같아 1배속으로 재생
-const HABIT_SEC = 2.2;
 const WAVE_SEC = 1.6;
 const R = 0.38;
 
@@ -60,7 +72,7 @@ function faceToward(w: Walker, tx: number, tz: number, dt: number, k = 6) {
 
 export function createMinds(ids: string[]): Record<string, Mind> {
   const m: Record<string, Mind> = {};
-  for (const id of ids) m[id] = { action: 'idle', actT: 0, speed: 0, timer: rnd(1, 4), target: null, look: HAUNTS[id]?.[0] ?? null, stuck: 0, lastD: Infinity };
+  for (const id of ids) m[id] = { action: 'idle', actT: 0, speed: 0, timer: rnd(1, 4), target: null, look: HAUNTS[id]?.[0] ?? null, stuck: 0, lastD: Infinity, lastGesture: null };
   return m;
 }
 
@@ -69,6 +81,15 @@ function setAction(m: Mind, a: Action, sec: number) {
   m.actT = 0;
   m.timer = sec;
   m.speed = a === 'walk' ? 1 : 0;
+}
+
+/* 바로 전 몸짓은 빼고 무게대로 하나 */
+function gesture(m: Mind) {
+  const pool = GESTURES.filter(([g]) => g !== m.lastGesture);
+  let r = Math.random() * pool.reduce((a, [, w]) => a + w, 0);
+  const [g, , sec] = pool.find(([, w]) => (r -= w) < 0) ?? pool[0];
+  m.lastGesture = g;
+  setAction(m, g, sec);
 }
 
 export interface WorldView {
@@ -95,7 +116,7 @@ export function stepMinds(minds: Record<string, Mind>, walkers: Record<string, W
       if (d < 0.12) {
         m.target = null;
         /* 도착: 버릇 또는 쉬기 */
-        if (Math.random() < 0.55) setAction(m, 'habit', HABIT_SEC);
+        if (Math.random() < 0.55) gesture(m);
         else setAction(m, 'idle', rnd(2.5, 6));
         continue;
       }
@@ -122,8 +143,8 @@ export function stepMinds(minds: Record<string, Mind>, walkers: Record<string, W
     m.timer -= dt;
     if (m.timer > 0) continue;
     const r = Math.random();
-    if (r < 0.25) setAction(m, 'habit', HABIT_SEC);
-    else if (r < 0.4) setAction(m, 'idle', rnd(2, 5));
+    if (r < 0.35) gesture(m);
+    else if (r < 0.5) setAction(m, 'idle', rnd(2, 5));
     else {
       const haunt = HAUNTS[id] ?? [];
       const next = pick(haunt.filter((h) => h !== m.look)) ?? haunt[0];

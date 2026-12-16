@@ -30,6 +30,7 @@ html.pg-atelier,html.pg-atelier body{overflow:hidden;overscroll-behavior:none}
 .atelier .at-card.off{opacity:0;pointer-events:none;transform:translateY(10px)}
 .atelier .at-card h2{margin:0 0 8px;display:flex;align-items:center;gap:9px;font-size:19px;line-height:1.35;letter-spacing:-.01em;font-weight:700}
 .atelier .at-card .sw{flex:none;width:12px;height:12px;border-radius:50%}
+.atelier .at-card .ic{flex:none;width:28px;height:28px;border-radius:7px;object-fit:cover}
 .atelier .at-card p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.65}
 .atelier .at-eyebrow{margin-bottom:8px}
 .atelier .at-tagpill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--s2);color:var(--mut);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}

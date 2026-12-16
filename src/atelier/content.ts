@@ -13,6 +13,8 @@ export interface SpotText {
   name: string;
   short: string;
   color: string;
+  icon?: string; // 작업 로고 아이콘
+  iconDark?: string; // 어두운 테마용
   past: boolean;
   open?: string; // 서비스 주소 (새 탭)
   detail?: string; // 사이트 안 /works/:slug (SPA 이동)
@@ -43,6 +45,8 @@ export function buildContent(lang: Lang): Content {
       name: w.name[lang],
       short: w.short[lang],
       color: w.color.w,
+      icon: w.meta.icon,
+      iconDark: w.meta.iconDark,
       open: link ? outHref(link, lang) : undefined,
       detail: withLang(workPath(w), lang),
       copy: w.slug === 'fettle' ? w.quick.ask[lang] : undefined

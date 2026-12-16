@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /* 흠·짠·영차 3D (blender/chars/build_chars.py → rig_chars.py → public/models/chars/*.glb).
-   뼈대 + 클립 넷(idle·walk·wave·habit, 30fps)을 AnimationMixer 로 재생한다.
-   walk 클립은 제자리 걷기이고 보폭 기준 0.55 m/s. 실제 이동 속도에 맞춰 재생 빠르기를 바꾼다. */
+   뼈대 + 클립(30fps)을 AnimationMixer 로 재생한다. idle·walk·wave·habit 은 꼭 있어야 하고,
+   몸짓(look·stretch·hop·crouch·habit2)은 없으면 habit 으로 대신한다.
+   walk 클립은 제자리 걷기이고 보폭 기준 0.9 m/s. 실제 이동 속도에 맞춰 재생 빠르기를 바꾼다. */
 
-export type Act = 'idle' | 'walk' | 'wave' | 'habit';
-const ACTS: Act[] = ['idle', 'walk', 'wave', 'habit'];
+export type Act = 'idle' | 'walk' | 'wave' | 'habit' | 'habit2' | 'look' | 'stretch' | 'hop' | 'crouch';
+const NEED: Act[] = ['idle', 'walk', 'wave', 'habit'];
+const EXTRA: Act[] = ['habit2', 'look', 'stretch', 'hop', 'crouch'];
 const CLIP_MPS = 0.9; // walk 클립 한 주기의 이동 속도 (무릎 넣은 판, 디딘 발 미끄러짐 0.5mm 안)
 const MAX_RATE = 1.8; // 사용자 조종(USER_MS 1.5)까지 발이 안 미끄러지게 넉넉히
 const FADE = 0.22;
@@ -14,7 +16,7 @@ const FADE = 0.22;
 export interface Rig {
   root: THREE.Object3D;
   mixer: THREE.AnimationMixer;
-  actions: Record<Act, THREE.AnimationAction>;
+  actions: Partial<Record<Act, THREE.AnimationAction>> & Record<'idle' | 'walk' | 'wave' | 'habit', THREE.AnimationAction>;
   cur: Act;
   top: number; // 선 자세 머리 꼭대기
 }
@@ -43,12 +45,15 @@ export async function loadChars(base: string, onProgress: (p: number) => void = 
         }
       });
       const mixer = new THREE.AnimationMixer(root);
-      const actions = {} as Record<Act, THREE.AnimationAction>;
-      for (const a of ACTS) {
+      const actions = {} as Rig['actions'];
+      for (const a of [...NEED, ...EXTRA]) {
         const clip = g.animations.find((c) => c.name === a);
-        if (!clip) throw new Error(`${f}: 클립 ${a} 없음`);
+        if (!clip) {
+          if (NEED.includes(a)) throw new Error(`${f}: 클립 ${a} 없음`);
+          continue;
+        }
         const act = mixer.clipAction(clip);
-        if (a === 'wave' || a === 'habit') {
+        if (a !== 'idle' && a !== 'walk') {
           act.setLoop(THREE.LoopOnce, 1);
           act.clampWhenFinished = true;
         }
@@ -83,15 +88,16 @@ export function animate(r: Rig, dt: number, act: Act, mps: number, still: boolea
     r.mixer.update(0);
     return;
   }
-  const want: Act = mps > 0.05 ? 'walk' : act === 'walk' ? 'idle' : act;
+  let want: Act = mps > 0.05 ? 'walk' : act === 'walk' ? 'idle' : act;
+  if (!r.actions[want]) want = 'habit';
   if (want !== r.cur) switchTo(r, want);
   if (want === 'walk') r.actions.walk.timeScale = Math.min(MAX_RATE, Math.max(0.6, mps / CLIP_MPS));
   r.mixer.update(dt);
 }
 
 function switchTo(r: Rig, next: Act) {
-  const from = r.actions[r.cur];
-  const to = r.actions[next];
+  const from = r.actions[r.cur]!;
+  const to = r.actions[next]!;
   to.reset();
   to.timeScale = 1;
   to.setEffectiveWeight(1);
