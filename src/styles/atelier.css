@@ -51,6 +51,9 @@ html[data-theme=dark] .atelier{background:#16171c}
 .atelier .at-step:disabled{opacity:.35;cursor:default}
 .atelier .at-step span{display:none}
 .atelier.walk .at-step{opacity:.3}
+/* 폰 걷기: 화살표가 조이스틱과 겹쳐 대신 눌리던 것. 터치 기기 걷기 중엔 숨기고 조이스틱을 위로 */
+@media (hover:none),(pointer:coarse){.atelier.walk .at-step{display:none}}
+.atelier .at-stick{z-index:3}
 .atelier .at-step.prev{top:auto;bottom:24px;transform:none;left:calc(50% - 52px)}
 .atelier .at-step.next{top:auto;bottom:24px;transform:none;left:calc(50% + 8px)}
 
