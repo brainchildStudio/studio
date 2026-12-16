@@ -1,11 +1,11 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { AA_TEXT, contrast } from "../../src/tokens/color.ts";
-import { DEFAULT_DIALS, buildTokens } from "../../src/tokens/engine.ts";
+import { DARK_DIALS, buildTokens } from "../../src/tokens/engine.ts";
 import { fitWorkColor, studioVars } from "../../src/tokens/studio.ts";
 
-test("기본 다이얼은 손으로 맞춘 스튜디오 값 그대로다", () => {
-  const v = studioVars(buildTokens(DEFAULT_DIALS));
+test("어두운 짝 다이얼은 손으로 맞춘 스튜디오 값 그대로다", () => {
+  const v = studioVars(buildTokens(DARK_DIALS));
   assert.equal(v["--bg"], "#0a0b0e");
   assert.equal(v["--s1"], "#111318");
   assert.equal(v["--ink"], "#f3f5f8");

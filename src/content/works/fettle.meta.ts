@@ -16,7 +16,8 @@ const meta: WorkLite = {
     extra: { en: 'Node and Claude Code to add it to a project', ko: '프로젝트에 넣으면 Node, Claude Code' }
   },
   meta: {
-    icon: '/works/fettle/icon.webp',
+    icon: '/works/fettle/icon.svg',
+    iconDark: '/works/fettle/icon-dark.svg',
     og: '/works/fettle/og.jpg',
     fav32: '/works/fettle/fav-32.png',
     fav16: '/works/fettle/fav-16.png',

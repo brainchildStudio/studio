@@ -38,20 +38,43 @@ export const PRESET_BASE: Dials = {
   theme: "light",
 };
 
-// 기본값: 스튜디오 시안 A 그대로. 어두운 바탕에 밝은 먹 버튼, 색은 작업마다 따로 갖는다.
+// 기본값: 밝은 바탕(옅은 중립)에 먹 버튼, 색은 작업마다 따로 갖는다. 어두운 테마는 토큰 패널에서 그대로 고를 수 있다.
 export const DEFAULT_DIALS: Dials = {
   hue: 264,
-  primary: "#f3f5f8",
+  primary: "#101216",
   secondary: null,
-  neutral: "cool",
-  paper: "white",
+  neutral: "neutral",
+  paper: "tint",
   pairing: "jakarta",
   radius: 12,
   scale: 100,
   density: "regular",
   motion: "calm",
+  theme: "light",
+};
+
+// 어두운 테마의 짝: 지난 운영 첫 화면 그대로. 어두운 바탕에 밝은 먹 버튼
+export const DARK_DIALS: Dials = {
+  ...DEFAULT_DIALS,
+  primary: "#f3f5f8",
+  neutral: "cool",
+  paper: "white",
   theme: "dark",
 };
+
+// 테마를 바꿀 때 바탕·버튼 색도 그 테마의 기본 짝으로 옮긴다. 이미 직접 고른 값(다른 색)은 그대로 둔다
+export function swapTheme(d: Dials, theme: Theme): Dials {
+  if (d.theme === theme) return d;
+  const from = d.theme === "dark" ? DARK_DIALS : DEFAULT_DIALS;
+  const to = theme === "dark" ? DARK_DIALS : DEFAULT_DIALS;
+  return {
+    ...d,
+    theme,
+    primary: d.primary === from.primary ? to.primary : d.primary,
+    neutral: d.neutral === from.neutral ? to.neutral : d.neutral,
+    paper: d.paper === from.paper ? to.paper : d.paper,
+  };
+}
 
 export const NEUTRALS: Neutral[] = ["cool", "neutral", "warm"];
 export const PAIRINGS: Pairing[] = ["jakarta", "geist", "editorial", "grotesk", "funnel", "mono"];

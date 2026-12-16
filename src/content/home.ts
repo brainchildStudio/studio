@@ -1,29 +1,4 @@
-/* 첫 화면 카드 벽에 깔리는 순서. [작업 id, 화면 경로 또는 null(아이콘 카드)] */
-export const WALL: [string, string | null][] = [
-  ['kiln', '/works/kiln/screen.webp'],
-  ['fettle', null],
-  ['pinch', '/works/pinch/01-menchi.webp'],
-  ['ttm', '/works/type-to-make/live.webp'],
-  ['radar', null],
-  ['icons', '/works/icon-pack/choose.webp'],
-  ['fettle', '/works/fettle/widgets.webp'],
-  ['kiln', null],
-  ['pinch', '/works/pinch/02-icons.webp'],
-  ['ttm', null],
-  ['kiln', '/works/kiln/task-new.webp'],
-  ['fettle', '/works/fettle/before.webp'],
-  ['pinch', null],
-  ['icons', null],
-  ['ttm', '/works/type-to-make/plain.webp'],
-  ['kiln', '/works/kiln/screen-ready.webp'],
-  ['radar', null],
-  ['pinch', '/works/pinch/03-tint-face.webp'],
-  ['wedge', '/works/wedge/tokens.webp'],
-  ['wedge', null],
-  ['icons', '/works/icon-pack/clay.webp'],
-  ['wedge', '/works/wedge/screens.webp'],
-  ['livery', '/works/livery/icon-3d.webp'],
-  ['livery', null],
-  ['icons', null],
-  ['livery', '/works/livery/card.webp']
-];
+/* 첫 화면의 작업 배치. 대표 작업은 크게, 지난 실험은 뒤쪽 작은 줄로 */
+export const FEATURED = 'fettle';
+/* Fettle 로 합쳐진 작업. 예전 판 링크는 그대로 열린다 */
+export const PAST = ['kiln', 'wedge'];

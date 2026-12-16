@@ -42,6 +42,7 @@ export interface LogEntry {
 
 export interface WorkMeta {
   icon: string;
+  iconDark?: string; // 어두운 테마에서 바꿔 쓰는 아이콘
   og: string;
   fav32: string;
   fav16?: string;

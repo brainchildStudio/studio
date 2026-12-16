@@ -40,6 +40,8 @@ export const UI = {
   about: { en: 'About', ko: '소개' },
   docs: { en: 'Docs', ko: '문서' },
   tokens: { en: 'Tokens', ko: '토큰' },
+  themeToDark: { en: 'Switch to dark theme', ko: '어두운 화면으로 바꾸기' },
+  themeToLight: { en: 'Switch to light theme', ko: '밝은 화면으로 바꾸기' },
   language: { en: 'Language', ko: '언어' },
   mainNav: { en: 'Main', ko: '주 메뉴' },
   menu: { en: 'Menu', ko: '메뉴' },

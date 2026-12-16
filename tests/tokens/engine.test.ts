@@ -5,7 +5,9 @@ import { AA_TEXT, contrast, hexToOklch, luminance, oklchToHex } from "../../src/
 import {
   AA_META,
   ACCENT_STEPS,
+  DARK_DIALS,
   DEFAULT_DIALS,
+  swapTheme,
   PRESET_BASE,
   NEUTRAL_STEPS,
   PAIRINGS,
@@ -68,8 +70,23 @@ test("preset base needs zero contrast fixes", () => {
   assert.deepEqual(t.fixes, []);
 });
 
-test("defaults are the studio sample: dark surfaces, a paper-white button, nothing to fix", () => {
+test("defaults are light: pale neutral paper, an ink button, nothing to fix", () => {
   const t = buildTokens(DEFAULT_DIALS);
+  assert.deepEqual(t.fixes, []);
+  assert.equal(DEFAULT_DIALS.theme, "light");
+  assert.equal(t.semantic.surface.raised, "#ffffff");
+  assert.equal(t.semantic.accent.default, "#101216");
+  assert.equal(t.semantic.accent.on, "#ffffff");
+});
+
+test("swapTheme moves the paired surface and button colour, and keeps custom picks", () => {
+  assert.deepEqual(swapTheme(DEFAULT_DIALS, "dark"), DARK_DIALS);
+  assert.deepEqual(swapTheme(DARK_DIALS, "light"), DEFAULT_DIALS);
+  assert.equal(swapTheme({ ...DEFAULT_DIALS, primary: "#ff4a1c" }, "dark").primary, "#ff4a1c");
+});
+
+test("the dark pair is the studio sample: dark surfaces, a paper-white button, nothing to fix", () => {
+  const t = buildTokens(DARK_DIALS);
   assert.deepEqual(t.fixes, []);
   const s = t.semantic;
   assert.deepEqual(s.surface, { canvas: "#0a0b0e", raised: "#111318", sunken: "#181b22", inverse: "#f3f5f8" });
@@ -77,7 +94,7 @@ test("defaults are the studio sample: dark surfaces, a paper-white button, nothi
   assert.equal(s.accent.default, "#f3f5f8");
   assert.equal(s.accent.on, "#0a0b0e");
   // 밝은 테마에서는 흰 버튼이 종이에 묻히므로 먹 버튼으로 뒤집힌다
-  const light = buildTokens({ ...DEFAULT_DIALS, theme: "light" }).semantic;
+  const light = buildTokens({ ...DARK_DIALS, theme: "light" }).semantic;
   assert.equal(light.surface.canvas, "#ffffff");
   assert.equal(light.surface.raised, "#ffffff");
   assert.equal(light.accent.default, "#101216");

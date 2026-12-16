@@ -13,7 +13,8 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 /* 공용 상단 바: 스크롤하면 떠 있는 알약으로 줄고, Works 메뉴에 작업과 미리보기, 좁은 폭에서는 버튼 하나로 접힘 */
 export function TopBar() {
   const { lang, setLang, t, href } = useLang();
-  const { panelOpen, setPanelOpen, isDefault } = useTokens();
+  const { panelOpen, setPanelOpen, isDefault, dials, set } = useTokens();
+  const dark = dials.theme === 'dark';
   const loc = useLocation();
   const section = loc.pathname.split('/')[1] ?? '';
   const cur = section === 'works' ? WORKS.find((w) => workPath(w) === loc.pathname.replace(/\/$/, '')) : undefined;
@@ -153,6 +154,18 @@ export function TopBar() {
               <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
             <kbd aria-hidden="true">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
+          <button type="button" className="th-btn" aria-label={t(dark ? UI.themeToLight : UI.themeToDark)} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
+            {dark ? (
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M10 2v1.8M10 16.2V18M2 10h1.8M16.2 10H18M4.3 4.3l1.3 1.3M14.4 14.4l1.3 1.3M4.3 15.7l1.3-1.3M14.4 5.6l1.3-1.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M16.5 11.5A7 7 0 0 1 8.5 3.5a7 7 0 1 0 8 8z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+              </svg>
+            )}
           </button>
           <button
             type="button"

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
-import { WALL } from '../content/home.ts';
+import { FEATURED, PAST } from '../content/home.ts';
 import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
 import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
@@ -51,18 +51,21 @@ function Count({ to }: { to: number }) {
   return <b ref={ref}>{to}</b>;
 }
 
+/* 탭과 단계 이동은 지난 실험을 뒤로 보낸 순서를 따른다 */
+const SHOWN = [...WORKS.filter((x) => !PAST.includes(x.id)), ...WORKS.filter((x) => PAST.includes(x.id))];
+
 export default function Home() {
   const { lang, t, href } = useLang();
   const [params] = useSearchParams();
   usePage('home', SITE_NAME, { description: t(HOME_DESC) });
 
-  const [work, setWorkIdx] = useState(() => Math.max(0, WORKS.findIndex((w) => w.id === params.get('w'))));
+  const [work, setWorkIdx] = useState(() => Math.max(0, SHOWN.findIndex((w) => w.id === params.get('w'))));
   const [step, setStep] = useState(() => {
     const s = Math.max(0, (parseInt(params.get('s') ?? '', 10) || 1) - 1);
-    return Math.min(s, WORKS[work].steps.length - 1);
+    return Math.min(s, SHOWN[work].steps.length - 1);
   });
   const sec = useRef<HTMLElement>(null);
-  const w = WORKS[work];
+  const w = SHOWN[work];
   const setWork = (i: number, scroll?: boolean) => {
     setWorkIdx(i);
     setStep(0);
@@ -102,60 +105,81 @@ export default function Home() {
                 {lang === 'ko' ? '작업 따라가기 ↓' : 'Follow a work ↓'}
               </a>
             </div>
-            <div className="tiles" id="tiles">
-              {WORKS.map((x) => {
+            {(() => {
+              const tile = (x: (typeof WORKS)[number], big?: boolean) => {
                 const up = freshLabel(newest(x.log.map((l) => l.d)), now, lang);
                 return (
-                <Link key={x.id} className="tile" data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(', ') + ', ' + t(x.fit.need) + (up ? ', ' + up : '') + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
-                  <span className="tile-ic">
-                    <WorkIcon work={x} />
-                  </span>
-                  <span className="tile-tx">
-                    <span className="tile-no">
-                      <span className="tile-num">No.{x.no}</span>
-                      {up && <span className="tile-up">{up}</span>}
+                  <Link key={x.id} className={'tile' + (big ? ' tile-big' : '')} data-w={x.id} aria-label={t(x.name) + ', ' + x.fit.form.map(t).join(', ') + ', ' + t(x.fit.need) + (up ? ', ' + up : '') + (x.status === 'live' ? '' : ', ' + t(STATUS[x.status]))} to={href(workPath(x))}>
+                    <span className="tile-ic">
+                      <WorkIcon work={x} />
                     </span>
-                    <b className="tile-n">{t(x.name)}</b>
-                    <span className="tile-l">{t(x.short)}</span>
-                    <span className="tile-fit">
-                      {x.fit.form.map(t).join(' · ')}
-                      <i aria-hidden="true"> · </i>
-                      {t(x.fit.need)}
+                    <span className="tile-tx">
+                      <span className="tile-no">
+                        {big && <span className="tile-star">{lang === 'ko' ? '대표 도구' : 'Main tool'}</span>}
+                        <span className="tile-num">No.{x.no}</span>
+                        {up && <span className="tile-up">{up}</span>}
+                      </span>
+                      <b className="tile-n">{t(x.name)}</b>
+                      <span className="tile-l">{t(x.short)}</span>
+                      <span className="tile-fit">
+                        {x.fit.form.map(t).join(' · ')}
+                        <i aria-hidden="true"> · </i>
+                        {t(x.fit.need)}
+                      </span>
                     </span>
-                  </span>
-                  {x.status !== 'live' && <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>}
-                  <span className="tile-go" aria-hidden="true">
-                    <span>{lang === 'ko' ? '열기' : 'Open'}</span>
-                    <i>→</i>
-                  </span>
-                </Link>
+                    {x.status !== 'live' && <span className={'st st-' + x.status}>{t(STATUS[x.status])}</span>}
+                    <span className="tile-go" aria-hidden="true">
+                      <span>{lang === 'ko' ? '열기' : 'Open'}</span>
+                      <i>→</i>
+                    </span>
+                  </Link>
                 );
-              })}
-            </div>
+              };
+              const main = WORKS.filter((x) => !PAST.includes(x.id));
+              const lead = main.find((x) => x.id === FEATURED) ?? main[0];
+              return (
+                <>
+                  <div className="tiles" id="tiles">
+                    {tile(lead, true)}
+                    {main.filter((x) => x !== lead).map((x) => tile(x))}
+                  </div>
+                  <div className="past" id="past">
+                    <div className="past-h">
+                      <h2>{lang === 'ko' ? '지난 실험' : 'Past experiments'}</h2>
+                      <p>{lang === 'ko' ? 'Fettle로 합쳐졌어요. 예전 판은 그대로 열려요.' : 'Folded into Fettle. The earlier versions still open.'}</p>
+                    </div>
+                    <ul>
+                      {WORKS.filter((x) => PAST.includes(x.id)).map((x) => {
+                        const l = x.links.find((k) => k.main) ?? x.links[0];
+                        return (
+                          <li key={x.id} data-w={x.id}>
+                            <Link className="past-w" to={href(workPath(x))}>
+                              <span className="past-ic">
+                                <WorkIcon work={x} />
+                              </span>
+                              <span className="past-tx">
+                                <b>{t(x.name)}</b>
+                                <span>{t(x.short)}</span>
+                              </span>
+                            </Link>
+                            {l && (
+                              <a className="past-b" href={outHref(l, lang)} target="_blank" rel="noopener">
+                                {lang === 'ko' ? '예전 판 열기' : 'Open earlier version'}
+                                <Arrow />
+                              </a>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </section>
 
         <section className="band" aria-labelledby="band-h">
-          <div className="wall" id="wall" aria-hidden="true">
-            {[...WALL, ...WALL].map(([id, img], i) => {
-              const x = workById(id)!;
-              return (
-                <div key={i} className={'wc' + (img ? '' : ' wc-icon')} data-w={x.id}>
-                  {img ? (
-                    <span className="wc-shot">
-                      <img src={img} alt="" loading="lazy" decoding="async" />
-                    </span>
-                  ) : (
-                    <span className="wc-ic">
-                      <WorkIcon work={x} />
-                    </span>
-                  )}
-                  <b>{t(x.name)}</b>
-                  <span className="wc-l">{t(x.short)}</span>
-                </div>
-              );
-            })}
-          </div>
           <div className="band-in">
             {lang === 'ko' ? (
               <h2 id="band-h">
@@ -212,13 +236,13 @@ export default function Home() {
                   e.key === 'Home'
                     ? 0
                     : e.key === 'End'
-                      ? WORKS.length - 1
-                      : (work + (e.key === 'ArrowRight' ? 1 : -1) + WORKS.length) % WORKS.length;
+                      ? SHOWN.length - 1
+                      : (work + (e.key === 'ArrowRight' ? 1 : -1) + SHOWN.length) % SHOWN.length;
                 setWork(i);
                 e.currentTarget.querySelectorAll<HTMLElement>('.wt')[i]?.focus();
               }}
             >
-              {WORKS.map((x, i) => (
+              {SHOWN.map((x, i) => (
                 <button
                   key={x.id}
                   type="button"
@@ -271,8 +295,8 @@ export default function Home() {
               steps={w.steps}
               step={step}
               onStep={setStep}
-              nextWork={WORKS[(work + 1) % WORKS.length]}
-              onNextWork={() => setWork((work + 1) % WORKS.length, true)}
+              nextWork={SHOWN[(work + 1) % SHOWN.length]}
+              onNextWork={() => setWork((work + 1) % SHOWN.length, true)}
             />
           </div>
         </section>

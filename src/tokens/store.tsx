@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { TokenContext, type ToastItem, type TokenCtx } from "./context.ts";
-import { DEFAULT_DIALS, PRESET_BASE, buildTokens, dialsToQuery, parseDials, presetBySlug, sameDials, type Dials } from "./engine.ts";
+import { DEFAULT_DIALS, PRESET_BASE, swapTheme, buildTokens, dialsToQuery, parseDials, presetBySlug, sameDials, type Dials } from "./engine.ts";
 import { record, redo as redoStep, seal, startHistory, undo as undoStep } from "./history.ts";
 import { parseNotes, toAgentBundle, type Note } from "./bundle.ts";
 import { themeLink } from "./link.ts";
@@ -11,7 +11,7 @@ import { useLang } from "./ui/useT.ts";
 import { studioVars } from "./studio.ts";
 import { loadPairing } from "./fonts.ts";
 
-const STORAGE_KEY = "studio.tokens.1";
+const STORAGE_KEY = "studio.tokens.2";
 // 메모는 세션 동안만. 탭을 닫으면 사라진다
 const NOTES_KEY = "studio.notes";
 const QUERY_KEYS = ["hue", "pri", "sec", "neutral", "paper", "pairing", "radius", "scale", "density", "motion", "theme"];
@@ -222,9 +222,11 @@ export function TokenProvider({ children }: { children: ReactNode }) {
   // 색상 다이얼을 직접 돌리면 프리셋의 브랜드 색(primary·secondary)은 내려놓는다
   const set = useCallback((patch: Partial<Dials>) => {
     setDials((d) => {
+      // 테마를 바꾸면 바탕과 버튼 색도 그 테마의 짝으로
+      const from = patch.theme !== undefined && patch.theme !== d.theme ? swapTheme(d, patch.theme) : d;
       const next = parseDials(
         {
-          ...d,
+          ...from,
           ...patch,
           ...(patch.hue !== undefined && patch.secondary === undefined ? { secondary: null } : {}),
           ...(patch.hue !== undefined && patch.primary === undefined ? { primary: null } : {}),

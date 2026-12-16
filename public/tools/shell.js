@@ -1,10 +1,10 @@
 /* 작은 도구 세 화면이 함께 쓰는 틀: 상단 바를 그리고, 사이트와 같은 저장값으로 언어와 테마를 맞춘다.
    <body> 맨 앞에서 바로 실행해 첫 칠 전에 테마가 정해진다.
-   언어: 주소 ?lang > localStorage studio-lang > 영어. 테마: 주소 ?theme > localStorage studio.tokens.1 의 theme > 어두움 */
+   언어: 주소 ?lang > localStorage studio-lang > 영어. 테마: 주소 ?theme > localStorage studio.tokens.2 의 theme > 밝음 */
 (function () {
   var d = document.documentElement;
   var q = new URLSearchParams(location.search);
-  var LANG_KEY = 'studio-lang', TOKENS_KEY = 'studio.tokens.1', SITE = 'https://www.brainchild.studio';
+  var LANG_KEY = 'studio-lang', TOKENS_KEY = 'studio.tokens.2', SITE = 'https://www.brainchild.studio';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 저장이 막혀도 화면은 바뀐다 */ } }
   function dials() { try { return JSON.parse(get(TOKENS_KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -12,7 +12,7 @@
   var ql = q.get('lang');
   var lang = ql === 'ko' || ql === 'en' ? ql : get(LANG_KEY) === 'ko' ? 'ko' : 'en';
   var qt = q.get('theme');
-  var theme = qt === 'light' || qt === 'dark' ? qt : dials().theme === 'light' ? 'light' : 'dark';
+  var theme = qt === 'light' || qt === 'dark' ? qt : dials().theme === 'dark' ? 'dark' : 'light';
 
   var T = {
     en: { skip: 'Skip to content', works: 'Works', log: 'Log', docs: 'Docs', about: 'About', menu: 'Menu', theme: 'Switch theme', lang: 'Language' },

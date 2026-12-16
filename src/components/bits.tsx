@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { L, WorkLite } from '../content/types.ts';
 import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { useTokens } from '../tokens/useTokens.ts';
 
 export function Arrow() {
   return (
@@ -12,7 +13,9 @@ export function Arrow() {
 }
 
 export function WorkIcon({ work }: { work: WorkLite }) {
-  return <img src={work.meta.icon} alt="" width="256" height="256" decoding="async" />;
+  const { dials } = useTokens();
+  const src = dials.theme === 'dark' && work.meta.iconDark ? work.meta.iconDark : work.meta.icon;
+  return <img src={src} alt="" width="256" height="256" decoding="async" />;
 }
 
 /* 복사에 성공했는지 돌려준다 */
