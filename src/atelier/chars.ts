@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
-/* 흠·짠·영차 3D (blender/chars/build_chars.py → rig_chars.py → public/models/chars/*.glb).
+/* 결·톡·굽(옛 가칭 흠·짠·영차, id 는 heum·jjan·yeongcha 그대로) 3D (blender/chars/build_chars.py → rig_chars.py → public/models/chars/*.glb).
    뼈대 + 클립(30fps)을 AnimationMixer 로 재생한다. idle·walk·wave·habit 은 꼭 있어야 하고,
    몸짓(look·stretch·hop·crouch·habit2)은 없으면 habit 으로 대신한다.
    walk 클립은 제자리 걷기이고 보폭 기준 0.9 m/s. 실제 이동 속도에 맞춰 재생 빠르기를 바꾼다. */

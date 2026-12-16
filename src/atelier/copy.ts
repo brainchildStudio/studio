@@ -73,7 +73,7 @@ export const SPOT_NAMES: Record<string, { place: L; tab: L }> = {
 
 /* 걷기에서 고르는 캐릭터 이름 */
 export const CHAR_NAMES: Record<string, L> = {
-  heum: { en: 'Heum', ko: '흠' },
-  jjan: { en: 'Jjan', ko: '짠' },
-  yeongcha: { en: 'Yeongcha', ko: '영차' }
+  heum: { en: 'Gyeol', ko: '결' },
+  jjan: { en: 'Tok', ko: '톡' },
+  yeongcha: { en: 'Gup', ko: '굽' }
 };
