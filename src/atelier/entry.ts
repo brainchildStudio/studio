@@ -18,22 +18,36 @@ export function homeAction(entry: Entry | null, search: string): HomeAction {
   return entry === 'list' ? 'none' : 'redirect';
 }
 
-const read = (key: string): string | null => {
+const read = (key: string, store: Storage = localStorage): string | null => {
   try {
-    return localStorage.getItem(key);
+    return store.getItem(key);
   } catch {
     return null;
   }
 };
-const write = (key: string, v: string) => {
+const write = (key: string, v: string, store: Storage = localStorage) => {
   try {
-    localStorage.setItem(key, v);
+    store.setItem(key, v);
   } catch {
     /* 저장이 막힌 환경: 이번 방문만 기억 없이 간다 */
   }
 };
 
-export const readEntry = (): Entry | null => parseEntry(read(ENTRY_KEY));
-export const writeEntry = (e: Entry) => write(ENTRY_KEY, e);
+/* 목록/공방 기억은 이번 방문(탭)에서만 쓴다: 새로 들어오면 늘 공방이 기본 홈.
+   예전에 localStorage 에 남은 값은 한 번 지운다 */
+const session = () => (typeof sessionStorage === 'undefined' ? null : sessionStorage);
+export const readEntry = (): Entry | null => {
+  try {
+    localStorage.removeItem(ENTRY_KEY);
+  } catch {
+    /* 저장이 막힌 환경 */
+  }
+  const s = session();
+  return s ? parseEntry(read(ENTRY_KEY, s)) : null;
+};
+export const writeEntry = (e: Entry) => {
+  const s = session();
+  if (s) write(ENTRY_KEY, e, s);
+};
 export const readSeen = (): boolean => read(SEEN_KEY) === '1';
 export const writeSeen = () => write(SEEN_KEY, '1');
