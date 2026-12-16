@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SPOTS, CHARS, LAYOUT } from './data.ts';
 import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
+import { isDark, makeNight } from './night.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
@@ -197,6 +198,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     renderer.toneMapping = THREE.NoToneMapping; // Blender Standard 뷰 그대로
     built = buildRoom(baked.root, rigs);
     const fx = addEffects(built.scene, reduced);
+    /* 다크 테마면 밤 공방. 테마를 바꾸면 바로 따라간다 */
+    const setNight = makeNight(built.scene);
+    setNight(isDark());
+    const themeWatch = new MutationObserver(() => setNight(isDark()));
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    undo.push(() => themeWatch.disconnect());
     boot(renderer, built, baked, fx);
     ready = true;
     pChars = 1;

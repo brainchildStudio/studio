@@ -1,5 +1,6 @@
 /* 공방 화면. 전부 .atelier 아래. 값은 사이트 토큰(--s1 --ink --mut --ln ...)을 따른다 */
 html.pg-atelier,html.pg-atelier body{overflow:hidden;overscroll-behavior:none}
+html[data-theme=dark] .atelier{background:#16171c}
 .atelier{position:fixed;inset:0;z-index:1;background:#ece8df;color:var(--ink);font-family:var(--sans);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 .atelier .at-gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 .atelier .at-gl:active{cursor:grabbing}
