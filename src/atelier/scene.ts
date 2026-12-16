@@ -45,9 +45,10 @@ const SKELETON = `
   <button class="at-pill round" data-r="help" type="button">?</button>
 </div>
 <div class="at-stick" data-r="stick" aria-hidden="true"><div class="knob"></div></div>
+<div class="at-toast" data-r="toast" role="status" hidden></div>
 <div class="at-intro" data-r="intro" hidden>
-  <div class="at-panel" data-r="introPanel">
-    <h1 data-t="introTitle"></h1>
+  <div class="at-panel" data-r="introPanel" role="dialog" aria-modal="true" aria-labelledby="at-h-intro">
+    <h1 id="at-h-intro" data-t="introTitle"></h1>
     <p class="at-keys touch" data-t="keysTouch"></p>
     <p class="at-keys kbd" data-t="keysKbd"></p>
     <div class="at-row">
@@ -56,8 +57,8 @@ const SKELETON = `
     </div>
     <button class="at-listlink" data-r="introList" data-t="toList" type="button"></button>
   </div>
-  <div class="at-panel" data-r="choosePanel" hidden>
-    <h1 data-t="chooseTitle"></h1>
+  <div class="at-panel" data-r="choosePanel" role="dialog" aria-modal="true" aria-labelledby="at-h-choose" hidden>
+    <h1 id="at-h-choose" data-t="chooseTitle"></h1>
     <div class="at-row" data-r="chooseRow"></div>
     <button class="at-listlink" data-r="chooseBack" data-t="back" type="button"></button>
   </div>
@@ -111,6 +112,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   const intro = $('intro');
   const bar = $('bar');
   const tagsEl = $('tags');
+  const toast = $('toast');
   const chooseRow = $('chooseRow');
 
   /* 정적 글: 언어가 바뀌면 다시 채운다 */
@@ -154,7 +156,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     $('help').setAttribute('aria-label', ui.help);
     SPOTS.forEach((_, i) => {
       railBtns[i].innerHTML = `<span>${esc(content.spots[i].place)}</span><span class="dot"></span>`;
-      tabBtns[i].textContent = content.spots[i].tab;
+      tabBtns[i].innerHTML = `<span>${esc(content.spots[i].tab)}</span>`;
     });
     CHARS.forEach((c, i) => {
       tagEls[i].textContent = content.chars[c.id];
@@ -210,6 +212,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     paint();
     container.classList.remove('is-loading');
     sync();
+    const first = container.querySelector<HTMLElement>('.at-intro:not([hidden]) .at-panel:not([hidden]) button');
+    first?.focus();
   }
 
   function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: NonNullable<Awaited<ReturnType<typeof loadBaked>>>, fx: ReturnType<typeof addEffects>) {
@@ -535,7 +539,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const dark = document.documentElement.dataset.theme === 'dark';
         const src = dark && t.iconDark ? t.iconDark : t.icon;
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
-        html = `${past}<h2>${mark}${esc(t.place)} · ${esc(t.name)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
+        html = `${past}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
       }
       card.innerHTML = html;
     }
@@ -596,13 +600,25 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       setMode('walk');
     }
 
+    /* 걷기에 들어갈 때 조작 안내를 5초 보여 준다 */
+    let toastTimer = 0;
+    function showToast() {
+      const touch = matchMedia('(hover:none),(pointer:coarse)').matches;
+      toast.textContent = touch ? content.ui.walkTouch : content.ui.walkKbd;
+      toast.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 5000);
+    }
+    undo.push(() => window.clearTimeout(toastTimer));
     function setMode(m: Mode) {
       if (m === mode) return;
       mode = m;
       if (m === 'walk') {
         walkInRadius = false;
         stepWalk(0);
+        showToast();
       } else {
+        toast.hidden = true;
         fromPos.copy(curPos);
         fromTarget.copy(curTarget);
         tween = reduced ? 1 : 0;
@@ -613,12 +629,41 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     on($('help'), 'click', () => {
       $('choosePanel').hidden = true;
       $('introPanel').hidden = false;
-      intro.hidden = false;
+      openIntro();
     });
+    /* 조작법 패널: 열 때 첫 버튼으로 포커스, 닫으면 부른 버튼으로 돌아감 */
+    let introFrom: HTMLElement | null = null;
+    function openIntro() {
+      if (intro.hidden) introFrom = document.activeElement as HTMLElement | null;
+      intro.hidden = false;
+      const panel = $('choosePanel').hidden ? $('introPanel') : $('choosePanel');
+      panel.querySelector<HTMLElement>('button')?.focus();
+    }
+    function hideIntro() {
+      intro.hidden = true;
+      if (introFrom && document.contains(introFrom)) introFrom.focus();
+      introFrom = null;
+    }
+    function introKey(e: KeyboardEvent) {
+      if (e.key === 'Tab') {
+        const panel = $('choosePanel').hidden ? $('introPanel') : $('choosePanel');
+        const bs = [...panel.querySelectorAll<HTMLElement>('button')];
+        const first = bs[0];
+        const last = bs[bs.length - 1];
+        if (e.shiftKey && document.activeElement === first) (e.preventDefault(), last.focus());
+        else if (!e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus());
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!$('choosePanel').hidden) $('chooseBack').click();
+        else closeIntro();
+      }
+    }
+    on(intro, 'keydown', introKey);
 
     /* 조작법 한 장 */
     function closeIntro() {
-      intro.hidden = true;
+      hideIntro();
       if (!started) opts.onSeen();
       started = true;
       syncUi();
@@ -633,12 +678,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     function showChooser() {
       $('introPanel').hidden = true;
       $('choosePanel').hidden = false;
-      intro.hidden = false;
+      openIntro();
     }
     on($('chooseBack'), 'click', () => {
       $('choosePanel').hidden = true;
       $('introPanel').hidden = false;
-      if (started) intro.hidden = true;
+      if (started) hideIntro();
+      else openIntro();
     });
     charBtns.forEach((b) =>
       on(b, 'click', () => {
@@ -664,7 +710,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as HTMLElement | null)?.closest?.('input,textarea,select,[contenteditable],[role="dialog"]')) return;
       const k = e.key.toLowerCase();
-      if (!intro.hidden) return;
+      if (!intro.hidden) {
+        if (k === 'escape' || k === 'tab') introKey(e);
+        return;
+      }
       if (k === 'escape') {
         cardClosed = true;
         syncUi();
@@ -799,14 +848,40 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       }
       camera.updateMatrixWorld();
       const headBottom = Math.max(siteBar(), getComputedStyle(tabs).display === 'none' ? 0 : tabs.getBoundingClientRect().bottom);
-      CHARS.forEach((c, i) => {
+      /* 이름표: 화면 안쪽으로 들이고, 레일·화살표·카드를 피하고, 서로 겹치면 위로 민다 */
+      const obs: DOMRect[] = [];
+      for (const el of [rail, prevB, nextB, card]) {
+        if (getComputedStyle(el).display === 'none' || el.classList.contains('off')) continue;
+        obs.push(el.getBoundingClientRect());
+      }
+      const boxes = CHARS.map((c, i) => {
         const w = walkers[c.id];
         tmp.set(w.x, room.chars[i].tagY, w.z).project(camera);
-        const x = (tmp.x * 0.5 + 0.5) * W;
-        const y = (-tmp.y * 0.5 + 0.5) * H;
-        tagEls[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-        tagEls[i].style.visibility = y - 26 < headBottom ? 'hidden' : 'visible';
-      });
+        const tw = tagEls[i].offsetWidth || 60;
+        const th = 24;
+        let x = (tmp.x * 0.5 + 0.5) * W;
+        const y0 = (-tmp.y * 0.5 + 0.5) * H;
+        x = Math.max(8 + tw / 2, Math.min(W - 8 - tw / 2, x));
+        for (const r of obs) {
+          if (y0 - th < r.bottom && y0 > r.top && x + tw / 2 > r.left && x - tw / 2 < r.right) {
+            x = (r.left + r.right) / 2 > W / 2 ? r.left - 6 - tw / 2 : r.right + 6 + tw / 2;
+            x = Math.max(8 + tw / 2, Math.min(W - 8 - tw / 2, x));
+          }
+        }
+        return { i, x, y: y0, tw, th, y0 };
+      }).sort((a, b) => b.y - a.y);
+      for (let a = 1; a < boxes.length; a++)
+        for (let b = 0; b < a; b++) {
+          const A = boxes[a];
+          const B = boxes[b];
+          if (Math.abs(A.x - B.x) < (A.tw + B.tw) / 2 + 4 && Math.abs(A.y - B.y) < A.th + 3) A.y = B.y - B.th - 3;
+        }
+      for (const b of boxes) {
+        const el = tagEls[b.i];
+        el.style.transform = `translate(${b.x}px, ${b.y}px) translate(-50%, -100%)`;
+        el.style.visibility = b.y0 - 26 < headBottom ? 'hidden' : 'visible';
+        el.classList.toggle('me', mode === 'walk' && CHARS[b.i].id === chosen);
+      }
 
       const t = reduced ? 0 : now / 1000;
       baked.update(reduced ? 0 : dt, t);

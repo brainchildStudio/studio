@@ -7,7 +7,7 @@ const DAY_BG = new THREE.Color('#ece8df');
 const NIGHT_BG = new THREE.Color('#16171c');
 const NIGHT_TINT = new THREE.Color('#878ba0'); // 구운 방에 곱하는 색 (푸른 밤)
 const NIGHT_SKY = new THREE.Color('#3a4668');
-const NIGHT_LIGHT = 0.6; // 캐릭터 조명 세기 배율
+const NIGHT_LIGHT = 0.4; // 캐릭터 조명 세기 배율
 
 interface Keep {
   color: THREE.Color;

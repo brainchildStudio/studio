@@ -12,7 +12,7 @@ export function EntryGate() {
   const nav = useNavigate();
   const { search } = useLocation();
   const [open, setOpen] = useState(false);
-  const first = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null); // 공방 쪽 버튼에 첫 포커스
 
   useEffect(() => {
     const a = homeAction(readEntry(), search);
@@ -40,7 +40,6 @@ export function EntryGate() {
         <h2 id="door-t">{t(DOOR.title)}</h2>
         <div className="door-row">
           <button
-            ref={first}
             type="button"
             className="door-btn"
             onClick={() => {
@@ -52,6 +51,7 @@ export function EntryGate() {
             <span>{t(DOOR.listSub)}</span>
           </button>
           <button
+            ref={first}
             type="button"
             className="door-btn primary"
             onClick={() => {

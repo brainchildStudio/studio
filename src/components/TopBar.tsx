@@ -91,7 +91,7 @@ export function TopBar() {
   return (
     <header
       ref={top}
-      className={'top' + (float || section === 'atelier' ? ' is-float' : '') + (open ? ' is-open' : '')}
+      className={'top' + (float || section === 'atelier' ? ' is-float' : '') + (section === 'atelier' ? ' at-lite' : '') + (open ? ' is-open' : '')}
       onBlur={(e) => {
         if (open && e.relatedTarget && !top.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
@@ -251,6 +251,39 @@ export function TopBar() {
                 <span>{t(UI.tools)}</span>
                 <span aria-hidden="true">→</span>
               </Link>
+            </div>
+            <div className="gn-tools">
+              <div className="gn-lg" role="group" aria-label={t(UI.language)}>
+                <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
+                  EN
+                </button>
+                <button type="button" aria-pressed={lang === 'ko'} onClick={() => setLang('ko')}>
+                  KO
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  openPalette();
+                }}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+                {t(UI.search)}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setPanelOpen(!panelOpen);
+                }}
+              >
+                <i aria-hidden="true" className={isDefault ? "" : "is-set"} />
+                {t(UI.tokens)}
+              </button>
             </div>
             <div className="gn-pages">
               <Link to={toolsHref}>

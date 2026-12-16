@@ -32,6 +32,8 @@ export const AT = {
     en: '‹ › or the tabs to move · in walk mode use the stick at bottom left',
     ko: '‹ › 또는 위 탭으로 자리 이동 · 걷기에선 왼쪽 아래 막대로 이동'
   },
+  walkTouch: { en: 'Move with the stick at bottom left', ko: '왼쪽 아래 막대로 걸어요' },
+  walkKbd: { en: 'W A S D to walk · Esc to close the card', ko: 'W A S D로 걸어요 · Esc로 카드를 닫아요' },
   tour: { en: 'Guided tour', ko: '안내 따라 보기' },
   walk: { en: 'Walk around', ko: '걸어서 보기' },
   toList: { en: 'See the list', ko: '목록으로 보기' },

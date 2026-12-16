@@ -145,3 +145,18 @@ html:root{
   .gn-r{gap:4px}
   .mode-btn{min-width:40px;padding:0 7px}
 }
+
+/* 공방 폰: 머리줄에는 로고·전환·테마·메뉴만 두고 언어·검색·토큰은 메뉴 안으로 */
+.gn-tools{display:none}
+@media (max-width:760px){
+  .top.at-lite .gn-r .lang,.top.at-lite .gn-r .sch-btn,.top.at-lite .gn-r .tk-btn{display:none}
+  .top.at-lite .gn-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;padding-top:10px;box-shadow:0 -1px 0 rgb(var(--hi,255 255 255)/.07)}
+  .gn-tools .gn-lg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.05)}
+  .gn-tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:44px;padding:0 14px;border-radius:calc(8px*var(--r,1));background:rgb(var(--hi,255 255 255)/.05);color:var(--ink);font-size:14px;font-weight:600}
+  .gn-tools .gn-lg button{background:none;color:var(--mut);height:38px}
+  .gn-tools .gn-lg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .top .gn-tools>button{border-radius:calc(10px*var(--r,1));background:rgb(var(--hi,255 255 255)/.05)}
+  .gn-tools svg{width:15px;height:15px;flex:none}
+  .gn-tools i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+  .gn-tools i.is-set{background:currentColor}
+}

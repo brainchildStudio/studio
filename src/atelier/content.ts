@@ -11,6 +11,7 @@ export interface SpotText {
   place: string;
   tab: string;
   name: string;
+  nameEn: string; // 카드 제목용. 한국어에서도 작업명은 영문 하나
   short: string;
   color: string;
   icon?: string; // 작업 로고 아이콘
@@ -34,7 +35,7 @@ export function buildContent(lang: Lang): Content {
   const ui = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, v[lang]])) as Content['ui'];
   const spots = SPOTS.map<SpotText>((s) => {
     const n = SPOT_NAMES[s.id];
-    const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], name: '', short: '', color: '', past: !!s.past };
+    const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], name: '', nameEn: '', short: '', color: '', past: !!s.past };
     if (s.kind === 'overview') return { ...base, short: DOOR.studioSub[lang] };
     if (s.kind === 'end') return base;
     const w = workBySlug(s.id);
@@ -43,6 +44,7 @@ export function buildContent(lang: Lang): Content {
     return {
       ...base,
       name: w.name[lang],
+      nameEn: w.name.en,
       short: w.short[lang],
       color: w.color.w,
       icon: w.meta.icon,

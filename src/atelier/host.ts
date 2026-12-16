@@ -95,6 +95,8 @@ export function showAtelier(l: Lang, c: HostCallbacks) {
   if (el) {
     el.hidden = false;
     el.id = 'main';
+    /* 조작법 패널이 떠 있으면 첫 버튼에 포커스 */
+    el.querySelector<HTMLElement>('.at-intro:not([hidden]) .at-panel:not([hidden]) button')?.focus();
   }
   if (handle) {
     handle.resume();
