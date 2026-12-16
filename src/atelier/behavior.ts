@@ -31,7 +31,7 @@ const HAUNTS: Record<string, string[]> = {
   jjan: ['fettle', 'livery', 'radar', 'fettle'],
   yeongcha: ['kiln', 'livery', 'fettle', 'kiln'],
 };
-export const WALK_MS = 0.95; // 돌아다니는 걸음 (m/s). walk 클립 보폭(0.55)의 약 1.7배라 발이 거의 안 미끄러짐
+export const WALK_MS = 0.9; // 돌아다니는 걸음 (m/s). walk 클립 보폭과 같아 1배속으로 재생
 const HABIT_SEC = 2.2;
 const WAVE_SEC = 1.6;
 const R = 0.38;

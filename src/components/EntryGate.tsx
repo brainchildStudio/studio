@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { DOOR } from '../atelier/copy.ts';
 import { homeAction, readEntry, writeEntry } from '../atelier/entry.ts';
 import { useLang } from '../lib/i18n.tsx';
+import { vt } from '../lib/vt.ts';
 import '../styles/entry.css';
 
 /* 첫 방문 두 문 덮개와 기억한 입구로 보내기. 마운트 뒤에만 정하므로 프리렌더 HTML 에는 나오지 않는다 */
@@ -56,7 +57,7 @@ export function EntryGate() {
             onClick={() => {
               writeEntry('atelier');
               setOpen(false);
-              nav(href('/atelier'));
+              nav(href('/atelier'), { viewTransition: vt() });
             }}
           >
             <b>{t(DOOR.studio)}</b>

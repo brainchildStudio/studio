@@ -22,6 +22,10 @@ export interface MountOpts {
 
 export interface Handle {
   setContent: (c: Content) => void;
+  /* 숨길 때: 렌더 루프·창 이벤트를 멈춘다. 장면은 그대로 둔다 */
+  pause: () => void;
+  /* 다시 보일 때: 멈춘 자리에서 이어서 돈다 */
+  resume: () => void;
   dispose: () => void;
 }
 
@@ -74,8 +78,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   let disposed = false;
   let ready = false;
   let sync: () => void = () => {};
+  let paused = false;
+  let onPause: () => void = () => {};
+  let onResume: () => void = () => {};
   const undo: (() => void)[] = [];
+  /* window 이벤트는 멈추면 떼고 다시 보일 때 붙인다 */
+  const winRegs: { ev: string; fn: EventListener; o?: AddEventListenerOptions }[] = [];
   const on = <T extends EventTarget>(t: T, ev: string, fn: (e: never) => void, o?: AddEventListenerOptions) => {
+    if ((t as EventTarget) === window) {
+      winRegs.push({ ev, fn: fn as EventListener, o });
+      if (!paused) window.addEventListener(ev, fn as EventListener, o);
+      undo.push(() => window.removeEventListener(ev, fn as EventListener, o));
+      return;
+    }
     t.addEventListener(ev, fn as EventListener, o);
     undo.push(() => t.removeEventListener(ev, fn as EventListener, o));
   };
@@ -163,6 +178,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     } catch {
       return fail();
     }
+    /* 컨텍스트를 잃으면 되살리지 않고 실패 화면으로 */
+    on(canvas, 'webglcontextlost', (e: Event) => {
+      e.preventDefault();
+      fail();
+    });
     let pGlb = 0;
     let pChars = 0;
     const paint = () => (bar.style.transform = `scaleX(${Math.min(1, pGlb * 0.9 + pChars * 0.1)})`);
@@ -408,7 +428,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     let walkInRadius = false;
     let walkSpeed = 0; // 고른 캐릭터 걷는 빠르기 0..1
-    const USER_MS = 2.6; // 사용자가 조종할 때 걸음 (m/s). 리깅 걷기 클립이 따라갈 수 있게 4.2 에서 낮춤
+    const USER_MS = 1.5; // 사용자가 조종할 때 걸음 (m/s). 짧은 다리라 클립(0.9)의 1.7배까지만
 
     function stepWalk(dt: number) {
       const w = walker();
@@ -796,7 +816,20 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     curTarget.copy(p.target);
     intro.hidden = started;
     syncUi();
-    raf = requestAnimationFrame(frame);
+    onPause = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      keys.clear();
+      dragging = false;
+    };
+    onResume = () => {
+      resize();
+      const i = hashIndex();
+      if (i >= 0 && i !== idx) goTo(i, { push: false });
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    };
+    if (!paused) raf = requestAnimationFrame(frame);
   }
 
   init().catch(fail);
@@ -806,6 +839,18 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       content = c;
       if (ready) sync();
       else applyStatic();
+    },
+    pause() {
+      if (paused) return;
+      paused = true;
+      for (const r of winRegs) window.removeEventListener(r.ev, r.fn, r.o);
+      onPause();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      for (const r of winRegs) window.addEventListener(r.ev, r.fn, r.o);
+      if (ready && !disposed) onResume();
     },
     dispose() {
       disposed = true;

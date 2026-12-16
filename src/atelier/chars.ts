@@ -7,8 +7,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export type Act = 'idle' | 'walk' | 'wave' | 'habit';
 const ACTS: Act[] = ['idle', 'walk', 'wave', 'habit'];
-const CLIP_MPS = 0.55; // walk 클립 한 주기의 이동 속도 (Fable 보고값)
-const MAX_RATE = 2.4; // 이보다 빠르면 발이 조금 미끄러져도 클립을 더 빨리 돌리지 않음
+const CLIP_MPS = 0.9; // walk 클립 한 주기의 이동 속도 (무릎 넣은 판, 디딘 발 미끄러짐 0.5mm 안)
+const MAX_RATE = 1.8; // 사용자 조종(USER_MS 1.5)까지 발이 안 미끄러지게 넉넉히
 const FADE = 0.22;
 
 export interface Rig {

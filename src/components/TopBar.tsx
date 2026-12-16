@@ -9,6 +9,7 @@ import { useTokens } from '../tokens/useTokens.ts';
 import { WorkIcon } from './bits.tsx';
 import { SWITCH } from '../atelier/copy.ts';
 import { writeEntry } from '../atelier/entry.ts';
+import { vt } from '../lib/vt.ts';
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -145,6 +146,7 @@ export function TopBar() {
           <Link
             className="mode-btn"
             to={href(section === 'atelier' ? '/' : '/atelier')}
+            viewTransition={vt()}
             onClick={() => writeEntry(section === 'atelier' ? 'list' : 'atelier')}
           >
             {t(section === 'atelier' ? SWITCH.toList : SWITCH.toStudio)}

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router";
 import { TopBar } from "./components/TopBar.tsx";
 import { WORK_INDEX } from "./content/lite.ts";
 import { UI } from "./content/ui.ts";
+import { prefetchAtelier, setAtelierLang } from "./atelier/host.ts";
 import { LangProvider, useLang } from "./lib/i18n.tsx";
 import { PALETTE_EVENT } from "./lib/palette.ts";
 import { TokenProvider } from "./tokens/store.tsx";
@@ -99,6 +100,16 @@ function SkipLink() {
   );
 }
 
+/* 목록 등에서 첫 화면이 그려진 뒤 한가할 때 공방을 숨겨 지어 둔다. 언어가 바뀌면 같이 맞춘다 */
+function AtelierPrefetch() {
+  const { lang } = useLang();
+  useEffect(() => {
+    setAtelierLang(lang);
+  }, [lang]);
+  useEffect(() => prefetchAtelier(lang), []); // 처음 한 번만
+  return null;
+}
+
 export default function App() {
   return (
     <LangProvider>
@@ -108,6 +119,7 @@ export default function App() {
         <SkipLink />
         <TopBar />
         <PaletteHost />
+        <AtelierPrefetch />
         <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Home />} />
