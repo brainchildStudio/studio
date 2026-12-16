@@ -179,16 +179,6 @@ export function TopBar() {
             )}
           </button>
           <button
-            type="button"
-            className={'tk-btn' + (isDefault ? '' : ' is-set')}
-            aria-expanded={panelOpen}
-            aria-controls="token-panel"
-            onClick={() => setPanelOpen(!panelOpen)}
-          >
-            <i aria-hidden="true" />
-            {t(UI.tokens)}
-          </button>
-          <button
             ref={burger}
             type="button"
             className="gn-burger"

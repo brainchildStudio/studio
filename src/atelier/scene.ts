@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SPOTS, CHARS, LAYOUT } from './data.ts';
 import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
 import { isDark, makeNight } from './night.ts';
+import { addFrame } from './frame.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
@@ -201,6 +202,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     built = buildRoom(baked.root, rigs);
     const fx = addEffects(built.scene, reduced);
     /* 다크 테마면 밤 공방. 테마를 바꾸면 바로 따라간다 */
+    addFrame(built.scene);
     const setNight = makeNight(built.scene);
     setNight(isDark());
     const themeWatch = new MutationObserver(() => setNight(isDark()));

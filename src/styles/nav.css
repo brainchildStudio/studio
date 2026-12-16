@@ -160,3 +160,21 @@ html:root{
   .gn-tools i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none}
   .gn-tools i.is-set{background:currentColor}
 }
+
+/* 토큰 가장자리 알약 (머리줄에서 옮겨 옴) */
+.tk-dock{position:fixed;z-index:44;right:14px;top:50%;transform:translateY(-50%)}
+.tk-dock[hidden]{display:none}
+.tk-dock button{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px rgb(var(--hi,255 255 255)/.12),0 8px 24px -8px rgb(0 0 0/.45);cursor:pointer;transition:transform .18s}
+.tk-dock button:hover{transform:scale(1.06)}
+.tk-dock svg{width:20px;height:20px}
+.tk-dock i{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--accent-default,#4b5bf0);box-shadow:0 0 0 2px var(--ink);opacity:0}
+.tk-dock .is-set i{opacity:1}
+.tk-dock__tip{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(4px,-50%);padding:7px 11px;border-radius:9px;background:var(--ink);color:var(--bg);font:600 13px/1 var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.tk-dock button:hover .tk-dock__tip,.tk-dock button:focus-visible .tk-dock__tip{opacity:1;transform:translate(0,-50%)}
+.tk-dock.is-atelier{top:auto;bottom:24px;transform:none;right:24px}
+@media (max-width:760px){
+  .tk-dock{right:10px}
+  .tk-dock.is-atelier{top:calc(50% - 96px);bottom:auto;right:10px}
+  .tk-dock__tip{display:none}
+}
+@media (prefers-reduced-motion:reduce){.tk-dock button,.tk-dock__tip{transition:none}}

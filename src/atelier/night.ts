@@ -25,11 +25,13 @@ export function makeNight(scene: THREE.Scene) {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     const name = m.name.toLowerCase();
-    const mat = m.material as THREE.MeshBasicMaterial;
-    if (!(mat as THREE.Material).type || mat.type !== 'MeshBasicMaterial') return;
-    if (name.includes('window_sky')) sky.push(mat);
-    else if (name.includes('emit') || name === 'spot_pool' || mat.blending === THREE.AdditiveBlending) return;
-    else if (!mat.transparent || mat.map) mats.push(mat);
+    /* 면마다 재질이 다른 메시(액자 틀)도 하나씩 본다 */
+    for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as THREE.MeshBasicMaterial[]) {
+      if (mat.type !== 'MeshBasicMaterial' || mats.includes(mat) || sky.includes(mat)) continue;
+      if (name.includes('window_sky')) sky.push(mat);
+      else if (name.includes('emit') || name === 'spot_pool' || mat.blending === THREE.AdditiveBlending) continue;
+      else if (!mat.transparent || mat.map) mats.push(mat);
+    }
   });
   for (const m of [...mats, ...sky]) (m.userData as Keep).color = m.color.clone();
   for (const l of lights) l.userData.intensity = l.intensity;

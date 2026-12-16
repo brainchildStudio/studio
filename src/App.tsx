@@ -19,6 +19,7 @@ const Docs = lazy(() => import("./pages/Docs.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const Palette = lazy(() => import("./components/Palette.tsx"));
 const TokenChrome = lazy(() => import("./tokens/ui/Chrome.tsx"));
+import TokenDock from "./components/TokenDock.tsx";
 
 /* 작업 색은 데이터에서 온다. data-w 가 걸린 자리 아래로 --w 가 그 작업 색이 된다.
    브랜드 색이라 다이얼로 바꾸지 않고, 바탕과 대비가 모자랄 때만 밝기를 민다 */
@@ -118,6 +119,7 @@ export default function App() {
         <ScrollManager />
         <SkipLink />
         <TopBar />
+        <TokenDock />
         <PaletteHost />
         <AtelierPrefetch />
         <Suspense fallback={null}>
