@@ -3,7 +3,7 @@
 import { COUNTS, LOG, SITE, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, plain, type Doc } from '../src/content/docs/parse.ts';
-import { ABOUT_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
+import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
 import type { BodyOf } from './body.ts';
@@ -38,6 +38,7 @@ export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
     ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og, { kind: 'work', work: w })),
     page('/log', LOG_META.title[lang], LOG_META.desc[lang], DEFAULT_IMAGE, { kind: 'log' }),
     page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang], DEFAULT_IMAGE, { kind: 'about' }),
+    page('/atelier', ATELIER_META.title[lang], ATELIER_META.desc[lang], DEFAULT_IMAGE, { kind: 'atelier' }),
     ...(docs[0] ? [page('/docs', DOCS_META.title[lang], DOCS_META.desc[lang], DEFAULT_IMAGE, { kind: 'docs', docs })] : []),
     /* 작업 문서의 공유 그림은 그 작업 것 */
     ...docs.map((d) => page(d.path, d.title + ' | Docs', d.summary, workOfDoc(d)?.meta.og ?? DEFAULT_IMAGE, { kind: 'doc', doc: d }))

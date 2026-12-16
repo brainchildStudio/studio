@@ -7,6 +7,8 @@ import { useLang } from '../lib/i18n.tsx';
 import { openPalette } from '../lib/palette.ts';
 import { useTokens } from '../tokens/useTokens.ts';
 import { WorkIcon } from './bits.tsx';
+import { SWITCH } from '../atelier/copy.ts';
+import { writeEntry } from '../atelier/entry.ts';
 
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -88,7 +90,7 @@ export function TopBar() {
   return (
     <header
       ref={top}
-      className={'top' + (float ? ' is-float' : '') + (open ? ' is-open' : '')}
+      className={'top' + (float || section === 'atelier' ? ' is-float' : '') + (open ? ' is-open' : '')}
       onBlur={(e) => {
         if (open && e.relatedTarget && !top.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
@@ -140,6 +142,13 @@ export function TopBar() {
           </Link>
         </nav>
         <div className="gn-r">
+          <Link
+            className="mode-btn"
+            to={href(section === 'atelier' ? '/' : '/atelier')}
+            onClick={() => writeEntry(section === 'atelier' ? 'list' : 'atelier')}
+          >
+            {t(section === 'atelier' ? SWITCH.toList : SWITCH.toStudio)}
+          </Link>
           <div className="lang" role="group" aria-label={t(UI.language)}>
             <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
               EN

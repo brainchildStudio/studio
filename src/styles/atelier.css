@@ -1,0 +1,95 @@
+/* 공방 화면. 전부 .atelier 아래. 값은 사이트 토큰(--s1 --ink --mut --ln ...)을 따른다 */
+html.pg-atelier,html.pg-atelier body{overflow:hidden;overscroll-behavior:none}
+.atelier{position:fixed;inset:0;z-index:1;background:#ece8df;color:var(--ink);font-family:var(--sans);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.atelier .at-gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.atelier .at-gl:active{cursor:grabbing}
+.atelier [hidden]{display:none!important}
+.atelier button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.atelier button:focus-visible,.atelier a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 캐릭터 이름표 */
+.atelier .at-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.atelier .at-tag{position:absolute;left:0;top:0;padding:2px 9px;border-radius:99px;background:var(--s1);color:var(--ink);font-size:12px;font-weight:700;line-height:1.5;box-shadow:0 1px 6px rgb(0 0 0/.14);white-space:nowrap}
+
+/* 오른쪽 레일 (데스크톱) */
+.atelier .at-rail{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;align-items:flex-end;padding:10px 12px;border-radius:calc(16px*var(--r,1));background:color-mix(in srgb,var(--s1) 78%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.atelier .at-rail button{display:flex;align-items:center;gap:10px;min-height:32px;padding:0 4px;color:var(--mut);font-size:13px;font-weight:600}
+.atelier .at-rail button:hover{color:var(--ink)}
+.atelier .at-rail .dot{width:8px;height:8px;border-radius:50%;background:rgb(0 0 0/.22);transition:transform .2s,background .2s}
+.atelier .at-rail button.on{color:var(--ink)}
+.atelier .at-rail button.on .dot{background:var(--ink);transform:scale(1.45)}
+
+/* 위 탭 (폰) */
+.atelier .at-tabs{display:none;position:absolute;left:0;right:0;top:76px;padding:0 14px;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.atelier .at-tabs::-webkit-scrollbar{display:none}
+.atelier .at-tabs button{flex:none;height:34px;padding:0 13px;border-radius:99px;background:var(--s1);color:var(--mut);font-size:13px;font-weight:600;box-shadow:0 1px 4px rgb(0 0 0/.1)}
+.atelier .at-tabs button.on{background:var(--ink);color:var(--bg)}
+
+/* 카드 */
+.atelier .at-card{position:absolute;left:24px;bottom:24px;width:min(400px,calc(100% - 48px));padding:20px 22px 22px;border-radius:calc(18px*var(--r,1));background:var(--s1);box-shadow:0 8px 30px rgb(0 0 0/.14);-webkit-user-select:text;user-select:text;transition:opacity .25s,transform .25s}
+.atelier .at-card.off{opacity:0;pointer-events:none;transform:translateY(10px)}
+.atelier .at-card h2{margin:0 0 8px;display:flex;align-items:center;gap:9px;font-size:19px;line-height:1.35;letter-spacing:-.01em;font-weight:700}
+.atelier .at-card .sw{flex:none;width:12px;height:12px;border-radius:50%}
+.atelier .at-card p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.65}
+.atelier .at-eyebrow{margin-bottom:8px}
+.atelier .at-tagpill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--s2);color:var(--mut);font-family:var(--mono);font-size:11.5px;letter-spacing:.04em}
+.atelier .at-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+/* 단추 */
+.atelier .at-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:calc(10px*var(--r,1));background:var(--s2);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;line-height:1}
+.atelier .at-btn:hover{background:var(--s3)}
+.atelier .at-btn.primary{background:var(--ink);color:var(--bg)}
+.atelier .at-btn.primary:hover{opacity:.88}
+.atelier .at-step{position:absolute;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:99px;background:var(--s1);color:var(--ink);font-size:20px;line-height:1;font-weight:600;box-shadow:0 1px 6px rgb(0 0 0/.14)}
+.atelier .at-step:disabled{opacity:.35;cursor:default}
+.atelier .at-step span{display:none}
+
+/* 아래 오른쪽 단추 */
+.atelier .at-dock{position:absolute;right:22px;bottom:24px;display:flex;gap:8px}
+.atelier .at-pill{height:44px;padding:0 18px;border-radius:99px;background:var(--s1);color:var(--ink);font-size:14px;font-weight:600;box-shadow:0 1px 6px rgb(0 0 0/.14)}
+.atelier .at-pill.round{width:44px;padding:0;font-family:var(--mono)}
+
+/* 조이스틱 */
+.atelier .at-stick{display:none;position:absolute;left:22px;bottom:26px;width:112px;height:112px;border-radius:50%;background:rgb(255 255 255/.55);box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.14);touch-action:none}
+.atelier .at-stick .knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--ink);opacity:.82}
+.atelier.walk .at-stick{display:block}
+@media (hover:hover) and (pointer:fine){.atelier.walk .at-stick{display:none}}
+
+/* 조작법·고르기 */
+.atelier .at-intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgb(20 20 24/.38)}
+.atelier .at-panel{width:min(440px,100%);padding:26px 24px 20px;border-radius:calc(20px*var(--r,1));background:var(--s1);box-shadow:0 16px 50px rgb(0 0 0/.24);-webkit-user-select:text;user-select:text}
+.atelier .at-panel h1{margin:0 0 14px;font-size:22px;line-height:1.3;letter-spacing:-.015em;font-weight:700}
+.atelier .at-keys{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.7}
+.atelier .at-keys.touch{display:none}
+@media (hover:none),(pointer:coarse){.atelier .at-keys.touch{display:block}.atelier .at-keys.kbd{display:none}}
+.atelier .at-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.atelier .at-listlink{display:block;margin:14px auto 0;min-height:44px;padding:0 12px;color:var(--mut);font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.atelier .at-listlink:hover{color:var(--ink)}
+
+/* 불러오는 중 */
+.atelier .at-load{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#ece8df;color:#101216;transition:opacity .4s,visibility .4s}
+.atelier:not(.is-loading) .at-load{opacity:0;visibility:hidden;pointer-events:none}
+.atelier .at-load p{margin:0;font-size:15px;font-weight:600}
+.atelier .at-bar{width:min(220px,60vw);height:4px;border-radius:4px;background:rgb(0 0 0/.12);overflow:hidden}
+.atelier .at-bar i{display:block;height:100%;background:#101216;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+
+/* 불러오지 못했을 때 */
+.at-fail{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:var(--bg);color:var(--ink)}
+.at-fail p{margin:0;font-size:16px;color:var(--mut)}
+
+/* 폰 */
+@media (max-width:760px){
+  .atelier .at-rail{display:none}
+  .atelier .at-tabs{display:flex}
+  .atelier .at-step{display:inline-flex}
+  .atelier .at-step.prev{left:12px}
+  .atelier .at-step.next{right:12px}
+  .atelier .at-card{left:12px;right:12px;bottom:12px;width:auto;padding:16px 18px 18px}
+  .atelier .at-dock{right:12px;bottom:auto;top:116px}
+  .atelier .at-stick{bottom:214px}
+  .atelier .at-card h2{font-size:17px}
+  .atelier .at-card p{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .atelier .at-card,.atelier .at-load,.atelier .at-bar i,.atelier .at-rail .dot{transition:none}
+}

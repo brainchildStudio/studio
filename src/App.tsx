@@ -12,6 +12,7 @@ import { useTokens } from "./tokens/useTokens.ts";
 const Home = lazy(() => import("./pages/Home.tsx"));
 const WorkDetail = lazy(() => import("./pages/WorkDetail.tsx"));
 const Log = lazy(() => import("./pages/Log.tsx"));
+const Atelier = lazy(() => import("./pages/Atelier.tsx"));
 const About = lazy(() => import("./pages/About.tsx"));
 const Docs = lazy(() => import("./pages/Docs.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
@@ -113,6 +114,7 @@ export default function App() {
             <Route path="/works/:slug" element={<WorkDetail />} />
             <Route path="/log" element={<Log />} />
             <Route path="/about" element={<About />} />
+            <Route path="/atelier" element={<Atelier />} />
             <Route path="/docs" element={<Docs />} />
             <Route path="/docs/:group/:slug" element={<Docs />} />
             <Route path="*" element={<NotFound />} />

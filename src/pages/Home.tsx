@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Arrow, WorkIcon } from '../components/bits.tsx';
+import { EntryGate } from '../components/EntryGate.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
 import { FEATURED, PAST } from '../content/home.ts';
@@ -388,6 +389,7 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <EntryGate />
       <Footer />
     </>
   );

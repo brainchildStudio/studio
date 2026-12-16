@@ -3,7 +3,7 @@
 import { LOG, MAIL, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, slugify, type Doc } from '../src/content/docs/parse.ts';
-import { ABOUT_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
+import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang, Work } from '../src/content/types.ts';
 
@@ -138,7 +138,7 @@ function docsIndex(docs: Doc[], lang: Lang): string {
   return out.join('\n');
 }
 
-export type BodyOf = { kind: 'home' } | { kind: 'work'; work: Work } | { kind: 'log' } | { kind: 'about' } | { kind: 'docs'; docs: Doc[] } | { kind: 'doc'; doc: Doc } | { kind: '404' };
+export type BodyOf = { kind: 'home' } | { kind: 'work'; work: Work } | { kind: 'log' } | { kind: 'about' } | { kind: 'atelier' } | { kind: 'docs'; docs: Doc[] } | { kind: 'doc'; doc: Doc } | { kind: '404' };
 
 export function pageBody(b: BodyOf, lang: Lang): string {
   let main: string;
@@ -160,6 +160,8 @@ export function pageBody(b: BodyOf, lang: Lang): string {
     ].join('\n');
   } else if (b.kind === 'about') {
     main = [`<h1>${e(ABOUT_META.title[lang])}</h1>`, `<p>${e(ABOUT_META.desc[lang])}</p>`, workList(lang), `<p><a href="mailto:${MAIL}">${MAIL}</a></p>`].join('\n');
+  } else if (b.kind === 'atelier') {
+    main = [`<h1>${e(ATELIER_META.title[lang])}</h1>`, `<p>${e(ATELIER_META.desc[lang])}</p>`, workList(lang)].join('\n');
   } else if (b.kind === 'docs') main = docsIndex(b.docs, lang);
   else if (b.kind === 'doc') {
     const w = workOfDoc(b.doc);

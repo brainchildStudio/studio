@@ -1,0 +1,57 @@
+/* 공방 카드의 글을 사이트 내용(content/works)과 언어 설정에서 모은다.
+   카드 본문은 작업의 short 를 그대로 쓰고, 열기·자세히는 그 작업의 실제 링크다. three 는 끌어오지 않는다 */
+import { WORKS, workBySlug, workPath } from '../content/index.ts';
+import type { Lang } from '../content/types.ts';
+import { outHref, withLang } from '../lib/lang.ts';
+import { AT, CHAR_NAMES, DOOR, SPOT_NAMES } from './copy.ts';
+import { SPOTS } from './data.ts';
+
+export interface SpotText {
+  id: string;
+  place: string;
+  tab: string;
+  name: string;
+  short: string;
+  color: string;
+  past: boolean;
+  open?: string; // 서비스 주소 (새 탭)
+  detail?: string; // 사이트 안 /works/:slug (SPA 이동)
+  copy?: string; // 설치 한 줄 (Fettle 만)
+}
+
+export interface Content {
+  lang: Lang;
+  ui: Record<keyof typeof AT, string>;
+  spots: SpotText[];
+  chars: Record<string, string>;
+}
+
+export const GITHUB = 'https://github.com/brainchildStudio';
+
+export function buildContent(lang: Lang): Content {
+  const ui = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, v[lang]])) as Content['ui'];
+  const spots = SPOTS.map<SpotText>((s) => {
+    const n = SPOT_NAMES[s.id];
+    const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], name: '', short: '', color: '', past: !!s.past };
+    if (s.kind === 'overview') return { ...base, short: DOOR.studioSub[lang] };
+    if (s.kind === 'end') return base;
+    const w = workBySlug(s.id);
+    if (!w) throw new Error('공방 자리에 맞는 작업이 없다: ' + s.id);
+    const link = w.links.find((l) => l.main) ?? w.links[0];
+    return {
+      ...base,
+      name: w.name[lang],
+      short: w.short[lang],
+      color: w.color.w,
+      open: link ? outHref(link, lang) : undefined,
+      detail: withLang(workPath(w), lang),
+      copy: w.slug === 'fettle' ? w.quick.ask[lang] : undefined
+    };
+  });
+  const chars = Object.fromEntries(Object.entries(CHAR_NAMES).map(([id, l]) => [id, l[lang]]));
+  return { lang, ui, spots, chars };
+}
+
+/* 자리와 작업이 어긋나면 빌드 전에 알아챈다 (tests) */
+export const SPOT_WORK_SLUGS = SPOTS.filter((s) => s.kind === 'work').map((s) => s.id);
+export const WORK_SLUGS = WORKS.map((w) => w.slug);

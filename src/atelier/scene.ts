@@ -1,0 +1,831 @@
+import * as THREE from 'three';
+import { SPOTS, CHARS, LAYOUT } from './data.ts';
+import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
+import { loadBaked } from './model.ts';
+import { addEffects } from './effects.ts';
+import { loadChars, animate } from './chars.ts';
+import { createMinds, stepMinds, greet, WALK_MS } from './behavior.ts';
+import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB } from './paths.ts';
+import { GITHUB, type Content } from './content.ts';
+
+/* 공방 3D 와 그 위 화면(카드·레일·탭·조작법·고르기·조이스틱·이름표)을 container 안에 만든다.
+   mount() 가 돌려주는 dispose() 로 이벤트·rAF·WebGL 을 모두 정리한다 (React 가 붙였다 뗄 수 있게) */
+
+export interface MountOpts {
+  content: Content;
+  seenIntro: boolean; // 조작법 한 장을 본 적이 있으면 건너뜀
+  onSeen: () => void;
+  onList: () => void; // 목록으로 보기 (기억도 바꿈)
+  onDetail: (href: string) => void; // 자세히: 사이트 안 이동
+  onFail: () => void; // WebGL 없음·불러오기 실패
+}
+
+export interface Handle {
+  setContent: (c: Content) => void;
+  dispose: () => void;
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+const SKELETON = `
+<canvas class="at-gl" data-r="gl"></canvas>
+<div class="at-tags" data-r="tags" aria-hidden="true"></div>
+<nav class="at-rail" data-r="rail"></nav>
+<nav class="at-tabs" data-r="tabs"></nav>
+<section class="at-card" data-r="card" aria-live="polite"></section>
+<button class="at-step prev" data-r="prev" type="button">‹ <span data-t="prev"></span></button>
+<button class="at-step next" data-r="next" type="button"><span data-t="next"></span> ›</button>
+<div class="at-dock">
+  <button class="at-pill" data-r="mode" type="button"></button>
+  <button class="at-pill round" data-r="help" type="button">?</button>
+</div>
+<div class="at-stick" data-r="stick" aria-hidden="true"><div class="knob"></div></div>
+<div class="at-intro" data-r="intro" hidden>
+  <div class="at-panel" data-r="introPanel">
+    <h1 data-t="introTitle"></h1>
+    <p class="at-keys touch" data-t="keysTouch"></p>
+    <p class="at-keys kbd" data-t="keysKbd"></p>
+    <div class="at-row">
+      <button class="at-btn primary" data-r="goTour" data-t="tour" type="button"></button>
+      <button class="at-btn" data-r="goWalk" data-t="walk" type="button"></button>
+    </div>
+    <button class="at-listlink" data-r="introList" data-t="toList" type="button"></button>
+  </div>
+  <div class="at-panel" data-r="choosePanel" hidden>
+    <h1 data-t="chooseTitle"></h1>
+    <div class="at-row" data-r="chooseRow"></div>
+    <button class="at-listlink" data-r="chooseBack" data-t="back" type="button"></button>
+  </div>
+</div>
+<div class="at-load" data-r="load" role="status">
+  <p data-t="loading"></p>
+  <div class="at-bar"><i data-r="bar"></i></div>
+</div>`;
+
+type Mode = 'tour' | 'walk';
+interface Walker {
+  x: number;
+  z: number;
+  rot: number;
+}
+
+export function mount(container: HTMLElement, opts: MountOpts): Handle {
+  let content = opts.content;
+  let disposed = false;
+  let ready = false;
+  let sync: () => void = () => {};
+  const undo: (() => void)[] = [];
+  const on = <T extends EventTarget>(t: T, ev: string, fn: (e: never) => void, o?: AddEventListenerOptions) => {
+    t.addEventListener(ev, fn as EventListener, o);
+    undo.push(() => t.removeEventListener(ev, fn as EventListener, o));
+  };
+
+  container.innerHTML = SKELETON;
+  container.classList.add('is-loading');
+  const $ = <T extends HTMLElement>(r: string) => container.querySelector(`[data-r="${r}"]`) as T;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const canvas = $<HTMLCanvasElement>('gl');
+  const rail = $('rail');
+  const tabs = $('tabs');
+  const card = $('card');
+  const prevB = $<HTMLButtonElement>('prev');
+  const nextB = $<HTMLButtonElement>('next');
+  const modeB = $<HTMLButtonElement>('mode');
+  const intro = $('intro');
+  const bar = $('bar');
+  const tagsEl = $('tags');
+  const chooseRow = $('chooseRow');
+
+  /* 정적 글: 언어가 바뀌면 다시 채운다 */
+  const railBtns: HTMLElement[] = [];
+  const tabBtns: HTMLElement[] = [];
+  const tagEls: HTMLElement[] = [];
+  const charBtns: HTMLElement[] = [];
+  SPOTS.forEach((_, i) => {
+    for (const [host, list] of [
+      [rail, railBtns],
+      [tabs, tabBtns],
+    ] as const) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.i = String(i);
+      host.appendChild(b);
+      list.push(b);
+    }
+  });
+  CHARS.forEach((c) => {
+    const d = document.createElement('div');
+    d.className = 'at-tag';
+    tagsEl.appendChild(d);
+    tagEls.push(d);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'at-btn primary';
+    b.dataset.c = c.id;
+    chooseRow.appendChild(b);
+    charBtns.push(b);
+  });
+
+  function applyStatic() {
+    const ui = content.ui;
+    container.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => (el.textContent = ui[el.dataset.t as keyof Content['ui']]));
+    canvas.setAttribute('aria-label', ui.canvas);
+    rail.setAttribute('aria-label', ui.spots);
+    tabs.setAttribute('aria-label', ui.spots);
+    prevB.setAttribute('aria-label', ui.prevSpot);
+    nextB.setAttribute('aria-label', ui.nextSpot);
+    $('help').setAttribute('aria-label', ui.help);
+    SPOTS.forEach((_, i) => {
+      railBtns[i].innerHTML = `<span>${esc(content.spots[i].place)}</span><span class="dot"></span>`;
+      tabBtns[i].textContent = content.spots[i].tab;
+    });
+    CHARS.forEach((c, i) => {
+      tagEls[i].textContent = content.chars[c.id];
+      charBtns[i].textContent = content.chars[c.id];
+    });
+  }
+  applyStatic();
+
+  const fail = () => {
+    if (disposed) return;
+    opts.onFail();
+  };
+
+  /* ---------- 불러오기 → 장면 ---------- */
+  let renderer: THREE.WebGLRenderer | null = null;
+  let built: ReturnType<typeof buildRoom> | null = null;
+  let raf = 0;
+
+  async function init() {
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    } catch {
+      return fail();
+    }
+    let pGlb = 0;
+    let pChars = 0;
+    const paint = () => (bar.style.transform = `scaleX(${Math.min(1, pGlb * 0.9 + pChars * 0.1)})`);
+    const baked = await loadBaked(ATELIER_GLB, ATELIER_DRACO, (p) => ((pGlb = p), paint()));
+    if (disposed) return;
+    if (!baked) return fail();
+    pGlb = 1;
+    paint();
+    const rigs = await loadChars(ATELIER_CHARS, (p) => ((pChars = p), paint()));
+    if (disposed) return;
+    renderer.shadowMap.enabled = false; // 빛은 구워져 있다
+    renderer.toneMapping = THREE.NoToneMapping; // Blender Standard 뷰 그대로
+    built = buildRoom(baked.root, rigs);
+    const fx = addEffects(built.scene, reduced);
+    boot(renderer, built, baked, fx);
+    ready = true;
+    pChars = 1;
+    paint();
+    container.classList.remove('is-loading');
+    sync();
+  }
+
+  function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: NonNullable<Awaited<ReturnType<typeof loadBaked>>>, fx: ReturnType<typeof addEffects>) {
+    const OV = LAYOUT.camera.overview;
+    const camera = new THREE.PerspectiveCamera(OV.fov, 1, 0.5, 120);
+    let W = 1;
+    let H = 1;
+
+    const END = SPOTS.length - 1;
+    const DIR = new THREE.Vector3(...(OV.dir as [number, number, number])).normalize(); // 앞 오른쪽 위에서 비스듬히 (layout 전체 시점)
+    const DIR_TOP = new THREE.Vector3(0.45, 0.95, 0.62).normalize(); // 폰 세로: 조금 더 내려다봄
+    const CAM_WALK = new THREE.Vector3(6.6, 8, 9.2).multiplyScalar(0.8);
+
+    const narrow = () => W / H < 1;
+
+    /* 화면에서 UI 에 안 가리는 칸 (NDC). 데스크톱: 왼쪽 아래 카드·오른쪽 레일·위 머리줄·아래 단추.
+       폰: 위 탭·아래 시트·양옆 ‹ › 버튼 */
+    function safeWindow(): { x0: number; x1: number; y0: number; y1: number } {
+      if (W < 761) return { x0: -0.7, x1: 0.7, y0: -0.42, y1: 0.7 };
+      return { x0: -0.7, x1: 0.68, y0: -0.4, y1: 0.8 };
+    }
+
+    const corners = (min: number[], max: number[]) => {
+      const out: THREE.Vector3[] = [];
+      for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) for (const z of [min[2], max[2]]) out.push(new THREE.Vector3(x, y, z));
+      return out;
+    };
+
+    const fitCam = new THREE.PerspectiveCamera();
+    /* 주어진 점들이 안전 칸 안에 다 들어오는 가장 가까운 거리 */
+    function fitDist(target: THREE.Vector3, dir: THREE.Vector3, pts: THREE.Vector3[], margin: number, sw = safeWindow()): number {
+      const hw = ((sw.x1 - sw.x0) / 2) * margin;
+      const hh = ((sw.y1 - sw.y0) / 2) * margin;
+      fitCam.fov = camera.fov;
+      fitCam.aspect = W / H;
+      fitCam.near = 0.1;
+      fitCam.far = 200;
+      fitCam.updateProjectionMatrix();
+      const v = new THREE.Vector3();
+      let lo = 2;
+      let hi = 80;
+      for (let n = 0; n < 24; n++) {
+        const mid = (lo + hi) / 2;
+        fitCam.position.copy(target).addScaledVector(dir, mid);
+        fitCam.lookAt(target);
+        fitCam.updateMatrixWorld(true);
+        let ok = true;
+        for (const p of pts) {
+          v.copy(p).project(fitCam);
+          if (Math.abs(v.x) > hw || Math.abs(v.y) > hh) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) hi = mid;
+        else lo = mid;
+      }
+      return hi;
+    }
+
+    /* 데스크톱 전체·끝: 방 전체가 들어오는 칸 (오른쪽 레일 왼쪽까지) */
+    const WIDE = { x0: -0.92, x1: 0.8, y0: -0.94, y1: 0.94 };
+
+    const roomPts = (() => {
+      const r = ROOM;
+      const p = corners([r.x0, 0, r.z0], [r.x1, 0, r.z1]); // 바닥 네 모서리 (y 0 이 두 번씩 들어가도 무방)
+      p.push(new THREE.Vector3(r.x0, r.wallH, r.z0), new THREE.Vector3(r.x1, r.wallH, r.z0), new THREE.Vector3(r.x0, r.wallH, r.z1));
+      return p;
+    })();
+
+    const floorPts = corners([ROOM.x0, 0, ROOM.z0], [ROOM.x1, 0, ROOM.z1]);
+    /* 폰 전체·끝: 좌우는 거의 끝까지, 위는 탭 아래, 아래는 시트 위 */
+    const PHONE_FULL = { x0: -0.97, x1: 0.97, y0: -0.6, y1: 0.56 };
+    const FOCUS_TOP = 2.3; // 자리 맞춤 높이 상한
+    const MIN_DIST = 6.8; // 자리 시점 최소 거리
+    const WORK_FIT = 1.3; // 자리 상자 맞춤 여유 (클수록 가까이)
+    /* 벽에 높이 걸린 것이 주인공인 자리는 높이 상한을 풀고 덜 당김 */
+    const FOCUS: Record<string, { top: number; fit: number }> = {
+      radar: { top: 4.15, fit: 1.0 },
+      'icon-pack': { top: 2.95, fit: 1.15 },
+    };
+
+    function pose(i: number): { pos: THREE.Vector3; target: THREE.Vector3 } {
+      const a = W / H;
+      const s = SPOTS[i];
+      if (s.kind === 'work') {
+        /* 굴뚝·높은 판처럼 위로 솟은 것은 빼고 기물 높이까지만 맞춤 (자리 bbox 그대로면 멀어짐) */
+        const mn = s.bbox.min;
+        const f = FOCUS[s.id];
+        const mx = [s.bbox.max[0], Math.min(s.bbox.max[1], f?.top ?? FOCUS_TOP), s.bbox.max[2]];
+        const target = new THREE.Vector3((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2);
+        /* 가마는 문이 보이는 쪽에서: 문 면이 -x 면 x 를 뒤집음 */
+        const dir = DIR.clone();
+        if (s.door?.face === '-x') dir.x = -dir.x;
+        if (s.door?.face === '-z') dir.z = -dir.z;
+        if (s.id === 'radar') dir.x = -dir.x; /* 가마가 게시판 탁자를 가리지 않게 왼쪽 앞에서 */
+        const d = Math.max(MIN_DIST, fitDist(target, dir, corners(mn, mx), f?.fit ?? WORK_FIT)); // 1 보다 크면 자리 상자 가장자리가 살짝 잘려도 됨
+        return { pos: target.clone().addScaledVector(dir, d), target };
+      }
+      const t = OV.target;
+      const target = new THREE.Vector3(t[0], t[1], t[2]);
+      const end = s.kind === 'end';
+      if (a >= 1.2) {
+        /* 데스크톱 전체: layout 전체 시점 그대로 */
+        const d = fitDist(target, DIR, roomPts, 1, WIDE);
+        return { pos: target.clone().addScaledVector(DIR, Math.max(OV.dist, d) * (end ? 1.06 : 1)), target };
+      }
+      const dir = a < 1 ? DIR_TOP : DIR;
+      /* 폰 세로: 벽 꼭대기까지 넣으면 방이 가운데 작게 뜸. 바닥만 화면 폭 가득 맞추고 벽 위는 잘려도 됨 */
+      const d = a < 1 ? fitDist(target, dir, floorPts, 1, PHONE_FULL) : fitDist(target, dir, roomPts, 1);
+      return { pos: target.clone().addScaledVector(dir, end ? Math.max(d, OV.dist * 1.1) : d), target };
+    }
+
+    function resize() {
+      W = container.clientWidth || innerWidth;
+      H = container.clientHeight || innerHeight;
+      rd.setPixelRatio(Math.min(devicePixelRatio, W < 761 ? 1.25 : 2));
+      rd.setSize(W, H, false);
+      camera.aspect = W / H;
+      camera.fov = narrow() ? 48 : OV.fov;
+      applyOffset();
+    }
+    function applyOffset() {
+      /* 안전 칸 가운데가 화면 가운데에 오도록 장면을 옮김 */
+      const sw = safeWindow();
+      const k = SPOTS[idx].kind;
+      const wideFull = W >= 761 && k !== 'work' && mode === 'tour'; // 데스크톱 전체·끝: layout 시점 그대로, 살짝만 비킴
+      const phoneFull = narrow() && k !== 'work' && mode === 'tour';
+      const win = phoneFull ? PHONE_FULL : sw;
+      const cx = wideFull ? (WIDE.x0 + WIDE.x1) / 2 : (win.x0 + win.x1) / 2;
+      const cy = wideFull ? 0 : (win.y0 + win.y1) / 2;
+      const ox = -cx * (W / 2);
+      const oy = cy * (H / 2);
+      if (camera.view?.offsetY === oy && camera.view?.offsetX === ox) return;
+      camera.setViewOffset(W, H, ox, oy, W, H);
+      camera.updateProjectionMatrix();
+    }
+    on(window, 'resize', resize);
+
+    /* ---------- 상태 ---------- */
+    let mode: Mode = 'tour';
+    let idx = 0;
+    let cardClosed = false;
+    let started = opts.seenIntro; // 조작법 한 장을 지났는지
+    let chosen: string | null = null;
+
+    const curPos = new THREE.Vector3();
+    const curTarget = new THREE.Vector3();
+    const fromPos = new THREE.Vector3();
+    const fromTarget = new THREE.Vector3();
+    let tween = 1; // 0..1, 1이면 끝
+    const TWEEN_SEC = 1.0;
+
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    function hashIndex(): number {
+      const h = decodeURIComponent(location.hash.slice(1));
+      return SPOTS.findIndex((s) => s.id === h);
+    }
+
+    function setHash(i: number, push: boolean) {
+      const url = '#' + SPOTS[i].id;
+      if (location.hash === url) return;
+      if (push) location.hash = url;
+      else history.replaceState(history.state, '', location.pathname + location.search + url);
+    }
+
+    /* ---------- 이동 ---------- */
+    function goTo(i: number, o: { push?: boolean; instant?: boolean } = {}) {
+      i = Math.max(0, Math.min(END, i));
+      const push = o.push ?? true;
+      if (mode === 'walk' && SPOTS[i].kind !== 'work') mode = 'tour'; // 전체·끝은 투어 시점
+      if (mode === 'walk') {
+        const c = walker();
+        if (c) {
+          c.x = SPOTS[i].stand[0];
+          c.z = SPOTS[i].stand[1];
+        }
+      } else {
+        fromPos.copy(curPos);
+        fromTarget.copy(curTarget);
+        tween = o.instant || reduced ? 1 : 0;
+        dragYaw = 0;
+        dragPitch = 0;
+      }
+      idx = i;
+      cardClosed = false;
+      setHash(i, push);
+      if (!reduced && SPOTS[i].kind === 'work') greet(minds, walkers, mode === 'walk' ? chosen : null, SPOTS[i].x, SPOTS[i].z);
+      syncUi();
+    }
+
+    /* ---------- 걷기 ---------- */
+    const walkers: Record<string, Walker> = {};
+    /* 서 있을 때 각자 일하는 자리 쪽을 보되, 얼굴이 카메라에 조금 보이게 카메라 쪽으로 반쯤 돌림 */
+    const STATION: Record<string, string> = { heum: 'wedge', jjan: 'fettle', yeongcha: 'kiln' };
+    const FACE_CAM = 0.68; // 0 이면 자리만, 1 이면 카메라만
+    function lookRot(spotId: string, x: number, z: number): number {
+      const s = SPOTS.find((q) => q.id === spotId);
+      if (!s) return 0;
+      const [tx, tz] = s.door?.front ?? [s.x, s.z];
+      const a1 = Math.atan2(tx - x, tz - z);
+      const a2 = Math.atan2(DIR.x, DIR.z);
+      const d = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
+      return a1 + d * FACE_CAM;
+    }
+    const workRot = (id: string, x: number, z: number) => lookRot(STATION[id], x, z);
+    CHARS.forEach((c) => (walkers[c.id] = { x: c.home[0], z: c.home[1], rot: workRot(c.id, c.home[0], c.home[1]) }));
+    const minds = createMinds(CHARS.map((c) => c.id)); // 스스로 지내기 (behavior.ts)
+    const R = 0.38;
+
+    const walker = (): Walker | null => (chosen ? walkers[chosen] : null);
+
+    function obstacles(): Collider[] {
+      const extra: Collider[] = CHARS.filter((c) => c.id !== chosen).map((c) => ({ t: 'circle', x: walkers[c.id].x, z: walkers[c.id].z, r: 0.4 }));
+      return room.colliders.concat(extra);
+    }
+
+    const keys = new Set<string>();
+    const stick = { x: 0, y: 0 };
+    const FWD = new THREE.Vector2(-1, -1).normalize(); // 화면 위쪽 = 월드 (-x,-z)
+    const RIGHT = new THREE.Vector2(1, -1).normalize();
+
+    let walkInRadius = false;
+    let walkSpeed = 0; // 고른 캐릭터 걷는 빠르기 0..1
+    const USER_MS = 2.6; // 사용자가 조종할 때 걸음 (m/s). 리깅 걷기 클립이 따라갈 수 있게 4.2 에서 낮춤
+
+    function stepWalk(dt: number) {
+      const w = walker();
+      if (!w) return;
+      let ix = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+      let iy = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+      ix += stick.x;
+      iy += stick.y;
+      const m = Math.hypot(ix, iy);
+      const body = room.chars.find((c) => c.id === chosen)!;
+      if (m > 0.05) {
+        const k = m > 1 ? 1 / m : 1;
+        ix *= k;
+        iy *= k;
+        const dx = RIGHT.x * ix + FWD.x * iy;
+        const dz = RIGHT.y * ix + FWD.y * iy;
+        const sp = USER_MS * dt;
+        const [nx, nz] = resolve(w.x + dx * sp, w.z + dz * sp, R, obstacles());
+        w.x = nx;
+        w.z = nz;
+        const target = Math.atan2(dx, dz);
+        let d = target - w.rot;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        w.rot += d * Math.min(1, dt * 14);
+        walkSpeed = Math.min(1, m);
+        if (!body.rig) body.body.position.y = 0.67 + Math.abs(Math.sin(performance.now() / 90)) * 0.06;
+      } else {
+        walkSpeed = 0;
+        if (!body.rig) body.body.position.y = 0.67;
+      }
+      /* 자리 반경 */
+      let best = -1;
+      let bd = Infinity;
+      SPOTS.forEach((s, i) => {
+        if (s.kind !== 'work') return;
+        const d = Math.hypot(w.x - s.x, w.z - s.z);
+        if (d < s.radius && d < bd) {
+          bd = d;
+          best = i;
+        }
+      });
+      const inside = best >= 0;
+      const changed = inside !== walkInRadius || (inside && best !== idx);
+      walkInRadius = inside;
+      if (inside && best !== idx) {
+        idx = best;
+        setHash(best, false);
+      }
+      if (changed) {
+        cardClosed = false;
+        syncUi();
+      }
+    }
+
+    /* ---------- 드래그 살짝 돌리기 (±20도) ---------- */
+    const LIM = (20 * Math.PI) / 180;
+    let dragYaw = 0;
+    let dragPitch = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    on(canvas, 'pointerdown', (e: PointerEvent) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    on(canvas, 'pointermove', (e: PointerEvent) => {
+      if (!dragging) return;
+      dragYaw = Math.max(-LIM, Math.min(LIM, dragYaw - (e.clientX - lastX) * 0.004));
+      dragPitch = Math.max(-LIM, Math.min(LIM, dragPitch + (e.clientY - lastY) * 0.003));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    const endDrag = () => (dragging = false);
+    on(canvas, 'pointerup', endDrag);
+    on(canvas, 'pointercancel', endDrag);
+
+    /* ---------- UI ---------- */
+    railBtns.forEach((b, i) => on(b, 'click', () => goTo(i)));
+    tabBtns.forEach((b, i) => on(b, 'click', () => goTo(i)));
+
+    function renderCard() {
+      const s = SPOTS[idx];
+      const t = content.spots[idx];
+      const ui = content.ui;
+      let html = '';
+      if (s.kind === 'overview') {
+        html = `<h2>${esc(t.place)}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
+      } else if (s.kind === 'end') {
+        html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="again" type="button">${esc(ui.again)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
+      } else {
+        const past = t.past ? `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.past)}</span></div>` : '';
+        const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
+        const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
+        const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
+        html = `${past}<h2><span class="sw" style="background:${esc(t.color)}"></span>${esc(t.place)} · ${esc(t.name)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
+      }
+      card.innerHTML = html;
+    }
+
+    function syncUi() {
+      renderCard();
+      const showCard = !cardClosed && (mode === 'tour' || walkInRadius);
+      card.classList.toggle('off', !showCard || !started);
+      railBtns.forEach((b, i) => b.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius)));
+      tabBtns.forEach((b, i) => {
+        const onNow = i === idx && (mode === 'tour' || walkInRadius);
+        b.classList.toggle('on', onNow);
+        if (onNow) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+      });
+      prevB.disabled = idx === 0;
+      nextB.disabled = idx === END;
+      modeB.textContent = mode === 'tour' ? content.ui.modeWalk : content.ui.modeTour;
+      container.classList.toggle('walk', mode === 'walk');
+    }
+    sync = () => {
+      applyStatic();
+      syncUi();
+    };
+
+    on(card, 'click', async (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      const d = el.closest('a[data-detail]') as HTMLElement | null;
+      if (d) {
+        e.preventDefault();
+        opts.onDetail(d.dataset.detail!);
+        return;
+      }
+      const t = el.closest('[data-act]') as HTMLElement | null;
+      if (!t) return;
+      const a = t.dataset.act;
+      if (a === 'start') goTo(1);
+      else if (a === 'again') goTo(0);
+      else if (a === 'list') opts.onList();
+      else if (a === 'copy') {
+        try {
+          await navigator.clipboard.writeText(content.spots[idx].copy ?? '');
+          t.textContent = content.ui.copied;
+          window.setTimeout(() => (t.textContent = content.ui.copyLine), 1600);
+        } catch {
+          /* 복사가 막힌 환경: 글자는 그대로 둔다 */
+        }
+      }
+    });
+
+    on(prevB, 'click', () => goTo(idx - 1));
+    on(nextB, 'click', () => goTo(idx + 1));
+
+    function enterWalk() {
+      if (!chosen) {
+        showChooser();
+        return;
+      }
+      setMode('walk');
+    }
+
+    function setMode(m: Mode) {
+      if (m === mode) return;
+      mode = m;
+      if (m === 'walk') {
+        walkInRadius = false;
+        stepWalk(0);
+      } else {
+        fromPos.copy(curPos);
+        fromTarget.copy(curTarget);
+        tween = reduced ? 1 : 0;
+      }
+      syncUi();
+    }
+    on(modeB, 'click', () => (mode === 'tour' ? enterWalk() : setMode('tour')));
+    on($('help'), 'click', () => {
+      $('choosePanel').hidden = true;
+      $('introPanel').hidden = false;
+      intro.hidden = false;
+    });
+
+    /* 조작법 한 장 */
+    function closeIntro() {
+      intro.hidden = true;
+      if (!started) opts.onSeen();
+      started = true;
+      syncUi();
+    }
+    on($('goTour'), 'click', () => {
+      closeIntro();
+      if (mode === 'walk') setMode('tour');
+      if (idx === 0) goTo(0, { push: false });
+    });
+    on($('goWalk'), 'click', () => showChooser());
+    on($('introList'), 'click', () => opts.onList());
+    function showChooser() {
+      $('introPanel').hidden = true;
+      $('choosePanel').hidden = false;
+      intro.hidden = false;
+    }
+    on($('chooseBack'), 'click', () => {
+      $('choosePanel').hidden = true;
+      $('introPanel').hidden = false;
+      if (started) intro.hidden = true;
+    });
+    charBtns.forEach((b) =>
+      on(b, 'click', () => {
+        const id = b.dataset.c!;
+        chosen = id;
+        $('choosePanel').hidden = true;
+        $('introPanel').hidden = false;
+        closeIntro();
+        const w = walkers[id];
+        const s = SPOTS[idx];
+        if (s.kind === 'work') {
+          w.x = s.stand[0];
+          w.z = s.stand[1];
+        }
+        setMode('walk');
+        stepWalk(0);
+        syncUi();
+      }),
+    );
+
+    /* 키 입력. 검색창 같은 입력·대화상자 안에서는 건드리지 않는다 */
+    on(window, 'keydown', (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement | null)?.closest?.('input,textarea,select,[contenteditable],[role="dialog"]')) return;
+      const k = e.key.toLowerCase();
+      if (!intro.hidden) return;
+      if (k === 'escape') {
+        cardClosed = true;
+        syncUi();
+        return;
+      }
+      if (mode === 'tour') {
+        if (k === 'arrowleft') goTo(idx - 1);
+        else if (k === 'arrowright') goTo(idx + 1);
+        else if (['w', 'a', 's', 'd'].includes(k)) enterWalk();
+        else if (k === 'enter' && document.activeElement === document.body) {
+          const url = content.spots[idx].open;
+          if (url) window.open(url, '_blank', 'noopener');
+        }
+        return;
+      }
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        keys.add(k);
+        e.preventDefault();
+      }
+    });
+    on(window, 'keyup', (e: KeyboardEvent) => keys.delete(e.key.toLowerCase()));
+    on(window, 'blur', () => keys.clear());
+
+    /* 조이스틱 */
+    const stickEl = $('stick');
+    const knob = stickEl.querySelector('.knob') as HTMLElement;
+    let stickId = -1;
+    function stickMove(e: PointerEvent) {
+      const r = stickEl.getBoundingClientRect();
+      const max = r.width / 2 - 12;
+      let dx = e.clientX - (r.left + r.width / 2);
+      let dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy);
+      if (d > max) {
+        dx = (dx / d) * max;
+        dy = (dy / d) * max;
+      }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      stick.x = dx / max;
+      stick.y = -dy / max;
+    }
+    on(stickEl, 'pointerdown', (e: PointerEvent) => {
+      stickId = e.pointerId;
+      stickEl.setPointerCapture(e.pointerId);
+      stickMove(e);
+    });
+    on(stickEl, 'pointermove', (e: PointerEvent) => {
+      if (e.pointerId === stickId) stickMove(e);
+    });
+    const stickEnd = () => {
+      stickId = -1;
+      stick.x = stick.y = 0;
+      knob.style.transform = '';
+    };
+    on(stickEl, 'pointerup', stickEnd);
+    on(stickEl, 'pointercancel', stickEnd);
+
+    on(window, 'hashchange', () => {
+      const i = hashIndex();
+      if (i >= 0 && i !== idx) goTo(i, { push: false });
+    });
+
+    /* ---------- 루프 ---------- */
+    const sph = new THREE.Spherical();
+    const off = new THREE.Vector3();
+    const tmp = new THREE.Vector3();
+    const tmp2 = new THREE.Vector3();
+    let last = performance.now();
+    /* 이름표는 사이트 머리줄(폰은 탭 줄까지) 아래에서만 보임 */
+    const siteBar = () => document.querySelector('.top-bar')?.getBoundingClientRect().bottom ?? 0;
+
+    function frame(now: number) {
+      if (disposed) return;
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (mode === 'walk') {
+        stepWalk(dt);
+        const w = walker()!;
+        tmp.set(w.x, 0.8, w.z);
+        tmp2.copy(tmp).addScaledVector(CAM_WALK, narrow() ? 1.6 : 1.2);
+        const k = reduced ? 1 : 1 - Math.exp(-dt * 4);
+        curTarget.lerp(tmp, k);
+        curPos.lerp(tmp2, k);
+      } else {
+        const p = pose(idx);
+        if (tween < 1) {
+          tween = Math.min(1, tween + dt / TWEEN_SEC);
+          const e = ease(tween);
+          curPos.lerpVectors(fromPos, p.pos, e);
+          curTarget.lerpVectors(fromTarget, p.target, e);
+        } else {
+          curPos.copy(p.pos);
+          curTarget.copy(p.target);
+        }
+      }
+
+      /* 화면 끌기: 놓으면 천천히 돌아옴 */
+      if (!dragging) {
+        const back = reduced ? 1 : 1 - Math.exp(-dt * 3);
+        dragYaw -= dragYaw * back;
+        dragPitch -= dragPitch * back;
+      }
+      off.copy(curPos).sub(curTarget);
+      sph.setFromVector3(off);
+      sph.theta += dragYaw;
+      sph.phi = Math.max(0.2, Math.min(1.45, sph.phi + dragPitch));
+      off.setFromSpherical(sph);
+      camera.position.copy(curTarget).add(off);
+      camera.lookAt(curTarget);
+
+      /* 캐릭터 */
+      const driving = mode === 'walk' ? chosen : null;
+      if (!reduced)
+        stepMinds(minds, walkers, driving, dt, {
+          colliders: (self) =>
+            room.colliders.concat(CHARS.filter((c) => c.id !== self).map((c) => ({ t: 'circle' as const, x: walkers[c.id].x, z: walkers[c.id].z, r: 0.42 }))),
+          camXZ: [camera.position.x, camera.position.z],
+          faceCam: (spotId, x, z) => lookRot(spotId, x, z),
+        });
+      for (const c of room.chars) {
+        const w = walkers[c.id];
+        c.group.position.set(w.x, 0, w.z);
+        c.group.rotation.y = w.rot;
+        if (!c.rig) continue;
+        if (c.id === driving) animate(c.rig, dt, 'idle', walkSpeed * USER_MS, reduced);
+        else {
+          const m = minds[c.id];
+          animate(c.rig, dt, m.action, m.action === 'walk' ? m.speed * WALK_MS : 0, reduced);
+        }
+      }
+      camera.updateMatrixWorld();
+      const headBottom = Math.max(siteBar(), getComputedStyle(tabs).display === 'none' ? 0 : tabs.getBoundingClientRect().bottom);
+      CHARS.forEach((c, i) => {
+        const w = walkers[c.id];
+        tmp.set(w.x, room.chars[i].tagY, w.z).project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * W;
+        const y = (-tmp.y * 0.5 + 0.5) * H;
+        tagEls[i].style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        tagEls[i].style.visibility = y - 26 < headBottom ? 'hidden' : 'visible';
+      });
+
+      const t = reduced ? 0 : now / 1000;
+      baked.update(reduced ? 0 : dt, t);
+      const s = SPOTS[idx];
+      fx.setSpot(s.x, s.z, s.kind === 'work' && (mode === 'tour' || walkInRadius));
+      fx.update(dt, t);
+      applyOffset();
+      rd.render(room.scene, camera);
+    }
+
+    /* ---------- 시작 ---------- */
+    resize();
+    const h0 = hashIndex();
+    idx = h0 >= 0 ? h0 : 0;
+    const p = pose(idx);
+    curPos.copy(p.pos);
+    curTarget.copy(p.target);
+    intro.hidden = started;
+    syncUi();
+    raf = requestAnimationFrame(frame);
+  }
+
+  init().catch(fail);
+
+  return {
+    setContent(c) {
+      content = c;
+      if (ready) sync();
+      else applyStatic();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      undo.forEach((f) => f());
+      if (built) {
+        built.scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          m.geometry?.dispose();
+          for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+            for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
+            mat.dispose();
+          }
+        });
+      }
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+      container.classList.remove('is-loading', 'walk');
+      container.replaceChildren();
+    },
+  };
+}
