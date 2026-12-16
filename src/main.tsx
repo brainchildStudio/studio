@@ -12,3 +12,6 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>
 );
+
+/* index.html 의 첫 칠용 바탕은 화면이 뜬 뒤에 지운다. 이후 바탕은 토큰이 맡는다 */
+requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot')?.remove()));

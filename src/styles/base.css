@@ -60,3 +60,11 @@ main:focus{outline:none}
   .sf-col:last-child{grid-column:1/-1}
 }
 .sf-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut)}
+
+/* 저장된 테마가 어두울 때 토큰이 심기 전 첫 칠의 값(index.html 이 data-theme 를 먼저 건다) */
+html:root[data-theme="dark"]{
+  --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;
+  --ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);
+  --ink:#f3f5f8;--mut:#a6adb9;--faint:#7d8492;
+  --w:#f3f5f8;--w-on:#0a0b0e;
+}

@@ -73,7 +73,10 @@ export default function Log() {
     const on = bar.current?.querySelector<HTMLElement>('.fc[aria-pressed="true"]');
     const box = on?.parentElement;
     if (!on || !box || box.scrollWidth <= box.clientWidth) return;
-    box.scrollTo({ left: on.offsetLeft - 20, behavior: 'smooth' });
+    const b = box.getBoundingClientRect();
+    const c = on.getBoundingClientRect();
+    if (c.left >= b.left && c.right <= b.right) return;
+    box.scrollTo({ left: Math.max(0, box.scrollLeft + c.left - b.left - 20), behavior: 'smooth' });
   }, [w]);
 
   /* 날짜별 기록 띠: 첫 기록부터 마지막 기록까지 하루 한 칸, 기록 하나가 한 조각 */
