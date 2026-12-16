@@ -1,14 +1,10 @@
 /* 공방과 첫 방문 덮개의 문구. 해요체 문장, 명사형 라벨 (IA 7절). 이 파일은 three 를 끌어오지 않는다 */
 import type { L } from '../content/types.ts';
 
-/* 첫 방문 두 문 덮개 */
+/* 공방 전체 자리 문구 */
 export const DOOR = {
-  title: { en: 'How would you like to look around?', ko: '어떻게 둘러볼까요?' },
-  list: { en: 'See the list', ko: '목록으로 보기' },
-  listSub: { en: 'Scan every tool on one page', ko: '도구를 한 화면에서 훑어봐요' },
-  studio: { en: 'Enter the studio', ko: '공방으로 들어가기' },
-  studioSub: { en: 'Walk the studio in the order things get made', ko: '작업 순서대로 공방을 한 바퀴 돌아요' },
-  later: { en: 'You can switch any time from the top bar', ko: '나중에 머리줄에서 바꿀 수 있어요' }
+  /* 공방 전체 자리 카드의 한 줄 (옛 두 문 선택창 문구에서 남은 것) */
+  studioSub: { en: 'Walk the studio in the order things get made', ko: '작업 순서대로 공방을 한 바퀴 돌아요' }
 } satisfies Record<string, L>;
 
 /* 머리줄 전환 버튼 */

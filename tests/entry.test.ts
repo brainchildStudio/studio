@@ -10,7 +10,7 @@ describe('entry memory', () => {
     expect(parseEntry(null)).toBeNull();
   });
   it('homeAction', () => {
-    expect(homeAction(null, '')).toBe('door');
+    expect(homeAction(null, '')).toBe('redirect'); // 기본 홈은 공방
     expect(homeAction('list', '')).toBe('none');
     expect(homeAction('atelier', '')).toBe('redirect');
     expect(homeAction('atelier', '?stay')).toBe('none');
