@@ -134,6 +134,17 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       list.push(b);
     }
   });
+  /* 작업대 표지: 자리마다 그 작업의 아이콘. 카드(왼쪽)와 작업대를 잇는 눈표 */
+  const markEls: (HTMLImageElement | null)[] = SPOTS.map((sp) => {
+    if (sp.kind !== 'work') return null;
+    const m = document.createElement('img');
+    m.className = 'at-mark';
+    m.alt = '';
+    m.width = m.height = 30;
+    m.decoding = 'async';
+    tagsEl.appendChild(m);
+    return m;
+  });
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -208,7 +219,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     addFrame(built.scene);
     const setNight = makeNight(built.scene);
     setNight(isDark());
-    const themeWatch = new MutationObserver(() => setNight(isDark()));
+    const themeWatch = new MutationObserver(() => (setNight(isDark()), sync())); // 표지·카드 아이콘도 테마 따라
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     undo.push(() => themeWatch.disconnect());
     boot(renderer, built, baked, fx);
@@ -551,6 +562,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     function syncUi() {
       renderCard();
+      const darkNow = document.documentElement.dataset.theme === 'dark';
+      markEls.forEach((m, i) => {
+        if (!m) return;
+        const t = content.spots[i];
+        const src = (darkNow && t.iconDark) || t.icon || '';
+        if (m.getAttribute('src') !== src) m.src = src;
+        m.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius));
+      });
       const showCard = !cardClosed && (mode === 'tour' || walkInRadius);
       card.classList.toggle('off', !showCard || !started);
       railBtns.forEach((b, i) => b.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius)));
@@ -859,6 +878,18 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         if (getComputedStyle(el).display === 'none' || el.classList.contains('off')) continue;
         obs.push(el.getBoundingClientRect());
       }
+      /* 작업대 표지: 기물 위 (높이는 자리 맞춤 높이까지), 카드·머리줄 밑이면 숨김 */
+      markEls.forEach((m, i) => {
+        if (!m) return;
+        const sp = SPOTS[i];
+        const top = Math.min(sp.bbox.max[1], FOCUS[sp.id]?.top ?? FOCUS_TOP) + 0.15;
+        tmp.set(sp.x, top, sp.z).project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * W;
+        const y = (-tmp.y * 0.5 + 0.5) * H;
+        const hidden = tmp.z > 1 || y - 34 < headBottom || obs.some((r) => x > r.left - 16 && x < r.right + 16 && y > r.top - 16 && y < r.bottom + 34);
+        m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        m.style.visibility = hidden ? 'hidden' : 'visible';
+      });
       const boxes = CHARS.map((c, i) => {
         const w = walkers[c.id];
         tmp.set(w.x, room.chars[i].tagY, w.z).project(camera);
