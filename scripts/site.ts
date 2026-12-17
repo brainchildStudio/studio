@@ -8,7 +8,7 @@ import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
 import type { BodyOf } from './body.ts';
 
-export const DEFAULT_IMAGE = '/og.png';
+export const DEFAULT_IMAGE = '/og-atelier.png'; // src/lib/page.ts 와 같게
 /* 한국어판 프리렌더가 들어가는 dist 아래 폴더 */
 export const KO_DIR = '__ko';
 const LOCALE: Record<Lang, string> = { en: 'en_US', ko: 'ko_KR' };

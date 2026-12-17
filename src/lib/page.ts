@@ -10,7 +10,7 @@ export interface PageMeta {
   noindex?: boolean;
 }
 
-const DEFAULT_IMAGE = '/og.png';
+const DEFAULT_IMAGE = '/og-atelier.png'; // 12-17 공방 OG. 메신저 캐시 때문에 그림이 바뀌면 이름도 바꾼다
 
 function tag(selector: string, make: () => HTMLElement): HTMLElement {
   const found = document.head.querySelector<HTMLElement>(selector);
