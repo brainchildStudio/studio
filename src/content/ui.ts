@@ -45,7 +45,6 @@ export const UI = {
   language: { en: 'Language', ko: '언어' },
   mainNav: { en: 'Main', ko: '주 메뉴' },
   menu: { en: 'Menu', ko: '메뉴' },
-  apps: { en: 'Apps', ko: '앱' },
   past: { en: 'Past work', ko: '지난 작업' },
   panHint: { en: 'Capture, enlarged. Swipe sideways to see the rest.', ko: '크게 키운 캡처예요. 옆으로 밀면 나머지를 볼 수 있어요' },
   openHere: { en: 'Open it here', ko: '이 자리에서 열기' }

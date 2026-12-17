@@ -14,7 +14,6 @@ const COPY = {
   studio: { en: 'Studio', ko: '스튜디오' },
   madeBy: { en: 'Made by', ko: '만든 곳' },
   contact: { en: 'Contact', ko: '연락' },
-  elsewhere: { en: 'Elsewhere', ko: '다른 곳' }
 };
 const TEAM = 'https://brainchild.works';
 
@@ -56,8 +55,6 @@ export function Footer({ rss }: { rss?: boolean }) {
             <span className="sf-txt">BrainChild</span>
             <h3>{t(COPY.contact)}</h3>
             <a href={'mailto:' + MAIL}>{MAIL}</a>
-            <h3>{t(COPY.elsewhere)}</h3>
-            <a href="https://apps.brainchild.studio">{t(UI.apps)}</a>
           </div>
         </div>
         <div className="sf-bot">
