@@ -89,7 +89,7 @@ const work: Work = {
   },
   focus: { '/works/wedge/rules.webp': 0.4, '/works/wedge/flows.webp': 0.4, '/works/wedge/changes.webp': 0.5 },
   quick: {
-    line: 'npm create wedge my-design',
+    line: 'npm create wedge@latest my-design',
     ask: {
       en: 'Read https://www.brainchild.studio/docs/works/wedge-install.md and set up Wedge in this folder. Run pnpm lint too and tell me the result.',
       ko: 'https://www.brainchild.studio/docs/works/wedge-install.ko.md 문서를 읽고 이 폴더에 Wedge를 세워 줘. pnpm lint까지 돌려 결과를 알려 줘.'
@@ -106,8 +106,8 @@ const work: Work = {
     {
       q: { en: 'What do I need, and what does it ask?', ko: '무엇이 필요하고, 설치 중에 무엇을 묻나요?' },
       a: {
-        en: 'Node 20 or later and pnpm. `pnpm measure`, which reads first tokens from a reference site, also needs Chrome. Setup asks for a name, a brand color and a language, takes the default on Enter, and asks again on the spot if the color or language is wrong. `--yes` skips the questions.',
-        ko: 'Node 20 이상과 pnpm이 필요해요. 참고 사이트에서 첫 토큰을 읽는 `pnpm measure`에는 Chrome도 필요해요. 설치 중에는 이름, 브랜드 색, 언어를 묻고, 엔터를 누르면 기본값을 써요. 색이나 언어가 틀리면 그 자리에서 다시 물어요. 질문 없이 만들려면 `--yes`를 붙여요.'
+        en: 'Node 20 or later and pnpm. `pnpm measure`, which reads first tokens from a reference site, also needs Chrome. Setup asks for a name, a brand color and a language, takes the default on Enter, and asks again on the spot if the color or language is wrong. To skip the questions, add `-- --yes` after the folder name (npm needs the `--`).',
+        ko: 'Node 20 이상과 pnpm이 필요해요. 참고 사이트에서 첫 토큰을 읽는 `pnpm measure`에는 Chrome도 필요해요. 설치 중에는 이름, 브랜드 색, 언어를 묻고, 엔터를 누르면 기본값을 써요. 색이나 언어가 틀리면 그 자리에서 다시 물어요. 질문 없이 만들려면 폴더 이름 뒤에 `-- --yes`를 붙여요. 앞의 `--`가 있어야 npm을 지나 웨지까지 가요.'
       }
     },
     {
@@ -156,7 +156,7 @@ const work: Work = {
         {
           t: 'copy',
           label: { en: 'Create command', ko: '만들기 명령' },
-          text: { en: 'npm create wedge my-design', ko: 'npm create wedge my-design' },
+          text: { en: 'npm create wedge@latest my-design', ko: 'npm create wedge@latest my-design' },
           mono: true
         },
         {
