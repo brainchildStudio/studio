@@ -428,7 +428,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const workRot = (id: string, x: number, z: number) => lookRot(STATION[id], x, z);
     CHARS.forEach((c) => (walkers[c.id] = { x: c.home[0], z: c.home[1], rot: workRot(c.id, c.home[0], c.home[1]) }));
     const minds = createMinds(CHARS.map((c) => c.id)); // 스스로 지내기 (behavior.ts)
-    const R = 0.38;
+    const R = 0.3; // behavior.ts 와 같게. 0.38 이면 가구 사이 0.7m 틈에 갇혔다
 
     const walker = (): Walker | null => (chosen ? walkers[chosen] : null);
 
