@@ -311,20 +311,13 @@ code{font-family:var(--mono)}
   .mtry-view{position:relative;background:#0d0e11}
   .mtry-view iframe{display:block;width:100%;height:min(76vh,640px);border:0;background:#fff}
   .mtry.is-open .pan,.mtry.is-open .pan-hint{display:none}
-  .pan,.shot{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .pan::-webkit-scrollbar,.shot::-webkit-scrollbar{display:none}
-  .pan img{width:auto;height:430px;max-width:none}
-  .shot img{width:auto;height:400px;max-width:none}
-  .pan-hint{display:flex;align-items:center;gap:calc(8px*var(--dn,1));padding:calc(9px*var(--dn,1)) calc(14px*var(--dn,1));font-size:12.5px;color:var(--faint)}
-  .pan-hint::before{content:"↔";color:var(--w);font-size:14px}
-  .mtry .pan-hint{border-top:1px solid var(--ln)}
-  .sp-main .pan-hint{padding:0 2px;margin-top:-6px}
+  /* 캡처는 키워 자르지 않고 폭에 맞춰 통째로 (키운 캡처가 잘리고 흐려 보였다) */
+  .pan img,.shot img{display:block;width:100%;height:auto;max-width:100%}
   .mtry-act{display:flex;gap:calc(8px*var(--dn,1));padding:4px calc(14px*var(--dn,1)) calc(14px*var(--dn,1))}
   .mtry-act .btn{flex:1 1 0;padding:0 calc(12px*var(--dn,1));font-size:14.5px}
   .try-note{margin-top:calc(12px*var(--dn,1))}
   .gal{grid-template-columns:1fr;gap:calc(10px*var(--dn,1))}
   .gal-main{border-radius:calc(14px*var(--r,1))}
-  .gal .pan-hint{padding:0 2px}
   .gal-thumbs{grid-column:1;grid-row:auto;flex-direction:row}
   .gal-t{aspect-ratio:16/10}
   .gal-t span{left:4px;top:4px}
