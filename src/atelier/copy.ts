@@ -47,25 +47,38 @@ export const AT = {
   details: { en: 'Details', ko: '자세히' },
   copied: { en: 'Copied', ko: '복사 완료' },
   copyLine: { en: 'Copy install line', ko: '설치 한 줄 복사' },
-  past: { en: 'Past experiment', ko: '지난 실험' },
+  past: { en: 'Past work', ko: '지난 작업' },
   endTitle: { en: "That's the whole studio", ko: '한 바퀴 다 돌았어요' },
-  again: { en: 'Start over', ko: '처음부터' },
+  backFettle: { en: 'Back to Fettle', ko: 'Fettle 로 돌아가기' },
   github: { en: 'GitHub', ko: 'GitHub' }
 } satisfies Record<string, L>;
 
 /* 자리 이름(IA 4절)과 폰 탭·레일의 짧은 이름. 순서는 data.ts 의 SPOTS 와 같다 */
 export const SPOT_NAMES: Record<string, { place: L; tab: L }> = {
   overview: { place: { en: 'The studio', ko: '공방 전체' }, tab: { en: 'All', ko: '전체' } },
+  fettle: { place: { en: 'Wheel bench', ko: '물레 작업대' }, tab: { en: 'Fettle', ko: 'Fettle' } },
   'type-to-make': { place: { en: 'Starter desk', ko: '입문 책상' }, tab: { en: 'Starter', ko: '입문' } },
-  wedge: { place: { en: 'Wedging table', ko: '흙 반죽대' }, tab: { en: 'Wedging', ko: '반죽' } },
-  pinch: { place: { en: 'Pinching bench', ko: '손빚기 자리' }, tab: { en: 'Pinching', ko: '손빚기' } },
-  fettle: { place: { en: 'Wheel', ko: '물레' }, tab: { en: 'Wheel', ko: '물레' } },
-  kiln: { place: { en: 'Kiln', ko: '가마' }, tab: { en: 'Kiln', ko: '가마' } },
   livery: { place: { en: 'Stamp table', ko: '낙관대' }, tab: { en: 'Stamp', ko: '낙관' } },
-  'icon-pack': { place: { en: 'Sample shelf', ko: '견본 선반' }, tab: { en: 'Shelf', ko: '선반' } },
   radar: { place: { en: 'Notice board', ko: '창가 게시판' }, tab: { en: 'Board', ko: '게시판' } },
+  'icon-pack': { place: { en: 'Sample cabinet', ko: '견본장' }, tab: { en: 'Samples', ko: '견본' } },
+  shelf: { place: { en: 'Past work shelf', ko: '지난 작업 선반' }, tab: { en: 'Past work', ko: '지난 작업' } },
   end: { place: { en: "That's the tour", ko: '한 바퀴 끝' }, tab: { en: 'End', ko: '끝' } }
 };
+
+/* Fettle 카드 맨 위 한 줄 */
+export const FETTLE_LEAD: L = {
+  en: 'The tool I use the most right now. The other experiments gathered here.',
+  ko: '지금 가장 열심히 쓰는 도구예요. 다른 실험은 여기로 모였어요.'
+};
+
+/* 지난 작업 선반 카드. 세 줄의 글(줄 제목·설명)은 목록판과 같은 content/home.ts 의 PAST_NOTE 를 읽는다 */
+export const SHELF = {
+  title: { en: 'Three tools on the shelf', ko: '선반에 올려 둔 도구 셋' },
+  desc: {
+    en: 'Tools I am done with stay on the shelf. Open any of them to look around.',
+    ko: '쓰임을 마친 도구는 버리지 않고 선반에 올려 둬요. 눌러서 열어 볼 수 있어요.'
+  }
+} satisfies Record<string, L>;
 
 /* 걷기에서 고르는 캐릭터 이름 */
 export const CHAR_NAMES: Record<string, L> = {

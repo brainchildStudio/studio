@@ -1,4 +1,4 @@
-import { SPOTS } from './data.ts';
+import { ALL } from './data.ts';
 import { resolve, type Collider } from './room.ts';
 
 /* 결·톡·굽이 스스로 지내는 틀.
@@ -52,7 +52,7 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 
 function spot(id: string) {
-  return SPOTS.find((s) => s.id === id)!;
+  return ALL.find((s) => s.id === id)!;
 }
 
 /* 자리 앞 서는 곳 둘레에서 조금 흩뜨린 지점 */
