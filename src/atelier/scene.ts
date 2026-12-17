@@ -67,6 +67,7 @@ const SKELETON = `
 <div class="at-load" data-r="load" role="status">
   <p data-t="loading"></p>
   <div class="at-bar"><i data-r="bar"></i></div>
+  <button class="at-listlink" data-r="loadList" data-t="toList" type="button"></button>
 </div>`;
 
 type Mode = 'tour' | 'walk';
@@ -165,6 +166,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     });
   }
   applyStatic();
+  /* 불러오는 동안에도 목록으로 갈 수 있게 (느린 망에서 갇히지 않게) */
+  on($('loadList'), 'click', () => opts.onList());
 
   const fail = () => {
     if (disposed) return;

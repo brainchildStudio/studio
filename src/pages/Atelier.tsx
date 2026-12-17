@@ -39,6 +39,8 @@ export default function Atelier() {
   if (failed)
     return (
       <main className="at-fail" id="main">
+        {/* 3D 를 못 여는 기기에는 공방 낮 그림으로 대신 보여 준다 */}
+        <img className="at-fail-pic" src="/atelier/fallback.webp" alt="" width={684} height={560} decoding="async" />
         <p>{t(AT.failed)}</p>
         <button
           type="button"
