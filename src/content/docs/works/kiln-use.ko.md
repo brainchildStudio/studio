@@ -10,9 +10,9 @@ order: 23
 
 이미 있는 시안에서 시작해요. 이미지, URL, Figma 프레임, 생성기 결과물(v0나 Lovable의 zip), 붙여 넣은 코드를 가져올 수 있어요. 가져오는 즉시 그려지고 원본 버전으로 저장돼요.
 
-Figma 프레임은 node-id가 붙은 프레임 주소와 File content read 권한의 개인 액세스 토큰을 넣으면 돼요. 토큰은 브라우저에만 있다가 Figma로만 전달돼요.
+Figma 프레임은 node-id가 붙은 프레임 주소와 Figma 설정에서 만든 파일 읽기 권한의 접속 키를 넣으면 돼요. 키는 브라우저에만 있다가 Figma로만 전달돼요.
 
-![가져오기 창의 Figma 프레임 탭. 프레임 주소와 액세스 토큰 입력 칸](/works/kiln/import-sheet.webp)
+![가져오기 창의 Figma 프레임 탭. 프레임 링크, 접속 키, 이름 입력 칸](/works/kiln/import-sheet.webp)
 
 ## 2. 점검
 

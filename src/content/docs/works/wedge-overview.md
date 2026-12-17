@@ -14,7 +14,7 @@ You get a Vite + React + TypeScript app with nine pages: home, tokens, component
 
 ## What it does
 
-- **Tokens**: a few dials in `tokens/tokens.json` become 75 tokens for light and dark.
+- **Tokens**: a few dials in `tokens/tokens.json` become 77 tokens for light and dark.
 - **Components**: 12 basics that follow the dials. `pnpm lint` keeps screens on tokens.
 - **Screens and flows**: one file per screen in `src/screens/`, with flows drawn from each screen's `meta.next`.
 - **Changes and review**: a change log from `git log`, and review comments saved as JSON files in the repo, with no server.

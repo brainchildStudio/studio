@@ -10,8 +10,8 @@ const work: Work = {
       ko: 'npm create wedge가 이름, 브랜드 색, 언어를 묻고 팀이 AI 에이전트와 함께 쓰는 Vite + React + TypeScript 디자인 작업 웹을 세워 줘요. 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma, 규칙의 아홉 페이지로 이루어져 있어요.'
     },
     {
-      en: 'Dials in tokens/tokens.json become 75 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT, open source.',
-      ko: 'tokens/tokens.json의 다이얼이 토큰 75개(라이트, 다크)가 되고 그 위에 기본 컴포넌트 12개가 올라가요. DESIGN.md, llms.txt, AGENTS.md와 스킬 6개로 에이전트가 같은 규칙을 읽어요. Node 20 이상과 pnpm이 필요하고, MIT 오픈 소스예요.'
+      en: 'Dials in tokens/tokens.json become 77 tokens (light and dark), with 12 basic components on top. DESIGN.md, llms.txt, AGENTS.md and 6 skills let agents read the same rules. Needs Node 20 or later and pnpm, MIT, open source.',
+      ko: 'tokens/tokens.json의 다이얼이 토큰 77개(라이트, 다크)가 되고 그 위에 기본 컴포넌트 12개가 올라가요. DESIGN.md, llms.txt, AGENTS.md와 스킬 6개로 에이전트가 같은 규칙을 읽어요. Node 20 이상과 pnpm이 필요하고, MIT 오픈 소스예요.'
     }
   ],
   features: [
@@ -104,10 +104,10 @@ const work: Work = {
       }
     },
     {
-      q: { en: 'What do I need?', ko: '무엇이 필요한가요?' },
+      q: { en: 'What do I need, and what does it ask?', ko: '무엇이 필요하고, 설치 중에 무엇을 묻나요?' },
       a: {
-        en: 'Node 20 or later and pnpm. `pnpm measure`, which reads first tokens from a reference site, also needs Chrome.',
-        ko: 'Node 20 이상과 pnpm이 필요해요. 참고 사이트에서 첫 토큰을 읽는 `pnpm measure`에는 Chrome도 필요해요.'
+        en: 'Node 20 or later and pnpm. `pnpm measure`, which reads first tokens from a reference site, also needs Chrome. Setup asks for a name, a brand color and a language, takes the default on Enter, and asks again on the spot if the color or language is wrong. `--yes` skips the questions.',
+        ko: 'Node 20 이상과 pnpm이 필요해요. 참고 사이트에서 첫 토큰을 읽는 `pnpm measure`에는 Chrome도 필요해요. 설치 중에는 이름, 브랜드 색, 언어를 묻고, 엔터를 누르면 기본값을 써요. 색이나 언어가 틀리면 그 자리에서 다시 물어요. 질문 없이 만들려면 `--yes`를 붙여요.'
       }
     },
     {
@@ -144,8 +144,8 @@ const work: Work = {
       tab: { en: 'Set up', ko: '세우기' },
       title: { en: 'One command, nine pages', ko: '명령 한 줄, 아홉 페이지' },
       body: {
-        en: 'The generator itself uses no AI. It asks for a name, a brand color and a language, then writes a Vite + React + TypeScript app with nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules. The AI part comes after, when agents read the rule files it leaves in the repo. With --from <url> it can start from a reference site instead.',
-        ko: '생성기 자체에는 AI가 없어요. 이름, 브랜드 색, 언어를 묻고 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma, 규칙의 아홉 페이지를 가진 Vite + React + TypeScript 앱을 써 줘요. AI는 그다음, 에이전트가 레포에 남은 규칙 파일을 읽을 때 등장해요. --from <주소>를 주면 참고 사이트에서 시작할 수도 있어요.'
+        en: 'The generator itself uses no AI. It asks for a name, a brand color and a language (a wrong color or language is asked again on the spot), then writes a Vite + React + TypeScript app with nine pages: home, tokens, components, screens, flows, changes, review, Figma and rules. The AI part comes after, when agents read the rule files it leaves in the repo. With --from <url> it can start from a reference site instead.',
+        ko: '생성기 자체에는 AI가 없어요. 이름, 브랜드 색, 언어를 묻고(틀린 색이나 언어는 그 자리에서 다시 물어요) 홈, 토큰, 컴포넌트, 화면, 흐름도, 변경 기록, 리뷰, Figma, 규칙의 아홉 페이지를 가진 Vite + React + TypeScript 앱을 써 줘요. AI는 그다음, 에이전트가 레포에 남은 규칙 파일을 읽을 때 등장해요. --from <주소>를 주면 참고 사이트에서 시작할 수도 있어요.'
       },
       chips: [
         { en: 'Node 20+', ko: 'Node 20 이상' },
@@ -170,13 +170,13 @@ const work: Work = {
     },
     {
       tab: { en: 'Dials', ko: '다이얼' },
-      title: { en: 'A few dials become 75 tokens', ko: '다이얼 몇 개가 토큰 75개로' },
+      title: { en: 'A few dials become 77 tokens', ko: '다이얼 몇 개가 토큰 77개로' },
       body: {
-        en: 'Brand, secondary, neutral temperature, radius, type scale and density live in tokens/tokens.json. A build script turns them into 75 tokens for light and dark, and 12 basic components follow them. Change one dial and every screen moves with it, so the agent never needs a raw value.',
-        ko: '브랜드, 보조색, 중립색 온도, 모서리, 글자 크기 단계, 밀도는 tokens/tokens.json에 있어요. 빌드 스크립트가 이를 라이트와 다크 토큰 75개로 바꾸고, 기본 컴포넌트 12개가 따라가요. 다이얼 하나를 바꾸면 모든 화면이 함께 움직여서, 에이전트가 낱개 값을 쓸 일이 없어요.'
+        en: 'Brand, secondary, neutral temperature, radius, type scale and density live in tokens/tokens.json. A build script turns them into 77 tokens for light and dark, and 12 basic components follow them. Change one dial and every screen moves with it, so the agent never needs a raw value.',
+        ko: '브랜드, 보조색, 중립색 온도, 모서리, 글자 크기 단계, 밀도는 tokens/tokens.json에 있어요. 빌드 스크립트가 이를 라이트와 다크 토큰 77개로 바꾸고, 기본 컴포넌트 12개가 따라가요. 다이얼 하나를 바꾸면 모든 화면이 함께 움직여서, 에이전트가 낱개 값을 쓸 일이 없어요.'
       },
       chips: [
-        { en: '75 tokens', ko: '토큰 75개' },
+        { en: '77 tokens', ko: '토큰 77개' },
         { en: '12 components', ko: '컴포넌트 12개' },
         { en: 'Light and dark', ko: '라이트, 다크' }
       ],
@@ -334,6 +334,16 @@ const work: Work = {
       en: 'Released as open source. npm create wedge works now',
       ko: '오픈 소스로 공개했어요. npm create wedge로 바로 세울 수 있어요',
       img: '/works/wedge/tokens.webp'
+    },
+    {
+      d: '2026-12-11',
+      en: 'Version 0.1.2. A wrong brand color or language is now asked again instead of ending with an error',
+      ko: '0.1.2로 올렸어요. 브랜드 색이나 언어를 잘못 넣으면 오류로 끝나지 않고 다시 물어요'
+    },
+    {
+      d: '2026-12-12',
+      en: 'Version 0.2.0. The template got a matte look with lighter borders, and the token count went from 75 to 77',
+      ko: '0.2.0으로 올렸어요. 템플릿이 무광 결에 옅은 테두리로 바뀌고, 토큰은 75개에서 77개가 됐어요'
     }
   ]
 };

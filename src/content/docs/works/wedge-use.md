@@ -12,11 +12,11 @@ Run `npm create wedge my-design`, then `pnpm install` and `pnpm dev`. You get ni
 
 ![Home page of a generated Wedge app](/works/wedge/home.webp)
 
-## 2. A few dials become 75 tokens
+## 2. A few dials become 77 tokens
 
-Brand, secondary, neutral temperature, radius, type scale and density live in `tokens/tokens.json`. They become 75 tokens for light and dark, and 12 basic components follow them.
+Brand, secondary, neutral temperature, radius, type scale and density live in `tokens/tokens.json`. They become 77 tokens for light and dark, and 12 basic components follow them.
 
-- 75 tokens
+- 77 tokens
 - 12 components
 
 ![Tokens page with the dials](/works/wedge/tokens.webp)

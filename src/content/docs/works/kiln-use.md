@@ -10,9 +10,9 @@ order: 23
 
 Start from a draft that already exists. Bring in an image, a URL, a Figma frame, generator output (a v0 or Lovable zip) or pasted code. It is drawn right away and saved as the original version.
 
-For a Figma frame, give a frame URL with a node-id and a personal access token with File content read access. The token stays in your browser and is only sent to Figma.
+For a Figma frame, give a frame URL with a node-id and an access key made in Figma settings with read access to the file. The key stays in your browser and is only sent to Figma.
 
-![The import dialog on the Figma frame tab, with a frame URL field and an access token field](/works/kiln/import-sheet.webp)
+![The import dialog on the Figma frame tab, with a frame link field, an access key field and a name field](/works/kiln/import-sheet.webp)
 
 ## 2. Check
 

@@ -10,8 +10,8 @@ const work: Work = {
       ko: 'Fettle는 도예에서 틀로 뜬 기물의 군살을 깎아 다듬듯, AI가 짠 화면에서 토큰 밖 값을 다듬는 도구예요. 디자인 규칙을 사람 대신 시스템이 지키고, AI도 그 안에서 화면을 만들게 해요. 토큰은 원시 값과 의미 값 두 층으로 JSON 한 곳에 적고, 라이트 테마와 다크 테마의 CSS 변수로 바꿔요.'
     },
     {
-      en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code skill and a hook run the same check when a file is edited.',
-      ko: '위젯 39개와 컴포넌트 데모 75개를 모은 갤러리도 있어요. 검사기 ds-lint가 규칙 위반을 찾고 --fix로 고치며, Node와 브라우저 양쪽에서 동작해요. Claude Code 스킬과 훅이 파일을 고칠 때 같은 검사를 실행해요.'
+      en: 'It includes a gallery of 39 widgets and 75 component demos. A checker, ds-lint, finds rule violations and fixes them with --fix, in Node and in the browser. A Claude Code plugin installs in one line, and its hook runs the same check right after a file is saved, against the tokens of the project it is in.',
+      ko: '위젯 39개와 컴포넌트 데모 75개를 모은 갤러리도 있어요. 검사기 ds-lint가 규칙 위반을 찾고 --fix로 고치며, Node와 브라우저 양쪽에서 동작해요. Claude Code 플러그인은 한 줄로 설치하고, 훅이 파일을 저장한 직후 그 프로젝트의 토큰을 기준으로 같은 검사를 실행해요.'
     }
   ],
   features: [
@@ -32,8 +32,8 @@ const work: Work = {
     {
       title: { en: 'Rules and ds-lint', ko: '규칙과 ds-lint' },
       body: {
-        en: '12 rules, 11 of them active per app. ds-lint reports violations and can fix them with --fix.',
-        ko: '규칙은 12개이고, 앱마다 11개를 적용해요. ds-lint가 위반을 알리고 --fix로 고쳐요.'
+        en: '12 rules, 11 of them active per app. ds-lint finds the tokens in your project (CSS :root variables, Tailwind v3 or v4, DESIGN.md), reports violations and can fix them with --fix.',
+        ko: '규칙은 12개이고, 앱마다 11개를 적용해요. ds-lint가 프로젝트의 토큰(CSS :root 변수, Tailwind v3·v4, DESIGN.md)을 찾아 위반을 알리고 --fix로 고쳐요.'
       }
     },
     {
@@ -46,8 +46,8 @@ const work: Work = {
     {
       title: { en: 'Downloads and Figma', ko: '내려받기와 Figma' },
       body: {
-        en: 'A starter zip and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
-        ko: '스타터 zip과 위젯별 shadcn registry 설치 명령이 있어요. 토큰을 Figma 변수로 보내고 가져올 수 있어요. 에이전트용 llms.txt도 들어 있어요.'
+        en: 'A one-line Claude Code plugin, a starter zip, and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
+        ko: '한 줄 Claude Code 플러그인, 스타터 zip, 위젯별 shadcn registry 설치 명령이 있어요. 토큰을 Figma 변수로 보내고 가져올 수 있어요. 에이전트용 llms.txt도 들어 있어요.'
       }
     }
   ],
@@ -88,15 +88,15 @@ const work: Work = {
     {
       q: { en: 'What do I need to add it to my project?', ko: '내 프로젝트에 넣으려면 무엇이 필요한가요?' },
       a: {
-        en: 'Node, and Claude Code if you want AI to read the rules and run the check on its own. The starter is 10 files: DESIGN.md, llms.txt, a CLAUDE.md snippet and settings, a hook, a skill, the ds-lint checker and base tokens.',
-        ko: 'Node가 필요하고, AI가 규칙을 읽고 검사까지 스스로 돌게 하려면 Claude Code도 있어야 해요. 스타터는 파일 10개예요. DESIGN.md, llms.txt, CLAUDE.md 문구와 설정 조각, 훅, 스킬, 검사기 ds-lint, 기본 토큰이 들어 있어요.'
+        en: 'Node 18 or later, and Claude Code if you want AI to read the rules and run the check on its own. Claude Code 2.1.275 or later installs the plugin in one line. The other route is the starter, 10 files: DESIGN.md, llms.txt, a CLAUDE.md snippet and settings, a hook, a skill, the ds-lint checker and base tokens.',
+        ko: 'Node 18 이상이 필요하고, AI가 규칙을 읽고 검사까지 스스로 돌게 하려면 Claude Code도 있어야 해요. Claude Code 2.1.275 이상이면 플러그인을 한 줄로 설치해요. 다른 길은 스타터이고, 파일 10개예요. DESIGN.md, llms.txt, CLAUDE.md 문구와 설정 조각, 훅, 스킬, 검사기 ds-lint, 기본 토큰이 들어 있어요.'
       }
     },
     {
       q: { en: 'Will it change my code on its own?', ko: '내 코드를 마음대로 고치나요?' },
       a: {
-        en: 'ds-lint only reports violations. It edits files when you run it with `--fix`, which sets colors, font sizes, spacing, number alignment and button copy to the rule\'s values. Contrast, labels and touch targets are left for you to fix by hand.',
-        ko: 'ds-lint는 위반을 알려 주기만 하고, `--fix`로 돌릴 때 파일을 고쳐요. 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 바꿔요. 대비, 이름표, 누르는 영역은 직접 고쳐야 해요.'
+        en: 'ds-lint only reports violations. It edits files when you run it with `--fix`, which fixes font sizes, spacing, number alignment and button copy to the rule\'s values. A color is replaced only when it is nearly the same as a token. Farther colors get a suggested token, and contrast, labels and touch targets are left for you to fix by hand.',
+        ko: 'ds-lint는 위반을 알려 주기만 하고, `--fix`로 돌릴 때 파일을 고쳐요. 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 바꿔요. 색은 토큰과 거의 같을 때만 바꾸고, 먼 색은 어느 토큰이 맞는지 알려 줘요. 대비, 이름표, 누르는 영역은 직접 고쳐야 해요.'
       }
     },
     {
@@ -186,13 +186,13 @@ const work: Work = {
     },
     {
       tab: { en: 'Auto-fix', ko: '자동 고침' },
-      title: { en: '28 fixed with no one deciding', ko: '판단 없이 고쳐지는 28건' },
+      title: { en: '24 fixed with no one deciding', ko: '판단 없이 고쳐지는 24건' },
       body: {
-        en: 'ds-lint --fix rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.',
-        ko: 'ds-lint --fix가 색, 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 판단이 필요한 14건이 남아요.'
+        en: 'ds-lint --fix rewrites type sizes, spacing, number alignment, and button copy to the values the rules name. A color is rewritten only when it is nearly the same as a token. 18 are left, the ones that need judgment.',
+        ko: 'ds-lint --fix가 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 색은 토큰과 거의 같을 때만 바꿔요. 판단이 필요한 18건이 남아요.'
       },
       chips: [
-        { en: '42 → 14', ko: '42 → 14' }
+        { en: '42 → 18', ko: '42 → 18' }
       ],
       blocks: [
         {
@@ -200,19 +200,19 @@ const work: Work = {
           src: '/works/fettle/fix.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Check with rules page after auto-fix: 28 fixed, 14 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 28건 고침, 14건 남음' }
+          alt: { en: 'Check with rules page after auto-fix: 24 fixed, 18 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 24건 고침, 18건 남음' }
         }
       ]
     },
     {
       tab: { en: 'Finish', ko: '손질' },
-      title: { en: 'The last 14, by hand', ko: '남은 14건은 손으로' },
+      title: { en: 'The last 18, by hand', ko: '남은 18건은 손으로' },
       body: {
-        en: 'Contrast, labels, and tap targets get fixed by hand until the count reaches 0. When AI writes the screen, the same loop runs on its own: a Claude Code hook checks the file right after every edit and hands the violations back to the AI.',
-        ko: '대비, 이름표, 누르는 영역은 직접 고쳐서 0건이 돼요. AI가 화면을 쓸 때는 같은 순환이 저절로 돌아요. Claude Code 훅이 편집 직후마다 그 파일을 검사해서 위반을 AI에게 되돌려 줘요.'
+        en: 'Contrast, labels, tap targets and the colors far from any token get fixed by hand until the count reaches 0. When AI writes the screen, the same loop runs on its own: a Claude Code hook checks the file right after every edit and hands the violations back to the AI.',
+        ko: '대비, 이름표, 누르는 영역, 어느 토큰과도 먼 색은 직접 고쳐서 0건이 돼요. AI가 화면을 쓸 때는 같은 순환이 저절로 돌아요. Claude Code 훅이 편집 직후마다 그 파일을 검사해서 위반을 AI에게 되돌려 줘요.'
       },
       chips: [
-        { en: '14 → 0', ko: '14 → 0' }
+        { en: '18 → 0', ko: '18 → 0' }
       ],
       blocks: [
         {
@@ -226,14 +226,14 @@ const work: Work = {
     },
     {
       tab: { en: 'Install', ko: '설치' },
-      title: { en: 'Rules, hook and checker in one zip', ko: '규칙, 훅, 검사기를 한 묶음으로' },
+      title: { en: 'Rules, hook and checker in one line or one zip', ko: '규칙, 훅, 검사기를 한 줄이나 한 묶음으로' },
       body: {
-        en: 'The starter has 10 files. DESIGN.md and llms.txt for the AI to read, a CLAUDE.md snippet and a settings snippet, a hook that checks each edited file, a skill that reads the rules before building a screen and checks it afterward, the ds-lint checker that needs only Node, and the base tokens. An MCP server answers rule, component and token questions, and a pull-request action runs the same check.',
-        ko: '스타터는 파일 10개예요. AI가 읽는 DESIGN.md와 llms.txt, CLAUDE.md 문구와 설정 조각, 고친 파일마다 검사하는 훅, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하게 하는 스킬, Node만 있으면 도는 검사기 ds-lint, 기본 토큰이 들어 있어요. MCP 서버는 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR에서는 액션이 같은 검사를 실행해요.'
+        en: 'The Claude Code plugin installs in one line with claude plugin install fettle --marketplace brainchildStudio/fettle, and npx @brainchildstudio/fettle init, lint and check do the same from a terminal. The other route is the starter, 10 files. DESIGN.md and llms.txt for the AI to read, a CLAUDE.md snippet and a settings snippet, a hook that checks each edited file, a skill that reads the rules before building a screen and checks it afterward, the ds-lint checker that needs only Node, and the base tokens. An MCP server answers rule, component and token questions, and a pull-request action runs the same check on the changed files only.',
+        ko: 'Claude Code 플러그인은 claude plugin install fettle --marketplace brainchildStudio/fettle 한 줄로 설치하고, 터미널에서는 npx @brainchildstudio/fettle의 init, lint, check가 같은 일을 해요. 다른 길은 스타터이고 파일 10개예요. AI가 읽는 DESIGN.md와 llms.txt, CLAUDE.md 문구와 설정 조각, 고친 파일마다 검사하는 훅, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하게 하는 스킬, Node만 있으면 도는 검사기 ds-lint, 기본 토큰이 들어 있어요. MCP 서버는 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR에서는 액션이 바뀐 파일만 같은 검사로 훑어요.'
       },
       chips: [
         { en: '10 files', ko: '파일 10개' },
-        { en: 'Claude Code hook', ko: 'Claude Code 훅' },
+        { en: 'Claude Code plugin', ko: 'Claude Code 플러그인' },
         { en: 'MCP server', ko: 'MCP 서버' },
         { en: 'PR check', ko: 'PR 검사' }
       ],
@@ -341,7 +341,15 @@ const work: Work = {
     { d: '2026-12-04', en: '80-second demo video in the docs', ko: '문서 탭에 80초 시연 영상을 넣었어요' },
     { d: '2026-12-04', en: 'Checker split out to run in the browser', ko: '검사기를 브라우저에서도 돌 수 있게 나눴어요' },
     { d: '2026-12-07', en: 'Rebuilt around a check workbench in the browser, new landing in English and Korean', ko: '브라우저 검사 작업대 중심으로 개편했고, 한영 소개 페이지를 만들었어요' },
-    { d: '2026-12-07', en: 'Brand color moves from purple to mint', ko: '브랜드 색을 보라에서 민트로 바꿨어요' }
+    { d: '2026-12-07', en: 'Brand color moves from purple to mint', ko: '브랜드 색을 보라에서 민트로 바꿨어요' },
+    { d: '2026-12-08', en: 'Source opens under the MIT license', ko: '소스를 MIT 라이선스로 공개했어요' },
+    { d: '2026-12-11', en: 'The MCP server becomes an npm package with a one-line install guide', ko: 'MCP 서버를 npm 패키지로 내고 한 줄 설치 안내를 붙였어요' },
+    { d: '2026-12-15', en: 'Renamed from Harness to Fettle, with new addresses', ko: '이름을 Harness에서 Fettle로 바꾸고 주소도 옮겼어요' },
+    { d: '2026-12-15', en: 'Claude Code plugin, a fettle command, and a pull-request action that checks changed files only', ko: 'Claude Code 플러그인, fettle 명령, 바뀐 파일만 검사하는 PR 액션을 만들었어요' },
+    { d: '2026-12-15', en: 'ds-lint reads the tokens of the project it is installed in, per folder, including Tailwind v3', ko: 'ds-lint가 설치된 프로젝트의 토큰을 폴더별로, Tailwind v3까지 읽게 했어요' },
+    { d: '2026-12-15', en: 'Color auto-fix narrowed to colors nearly the same as a token', ko: '색 자동 수정을 토큰과 거의 같은 색으로만 좁혔어요', img: '/works/fettle/fix.webp' },
+    { d: '2026-12-16', en: 'New logo, and a new landing page on plaster tiles', ko: '새 로고를 만들고, 석고 타일로 소개 페이지를 새로 짰어요' },
+    { d: '2026-12-16', en: 'Every app screen moves to a light board', ko: '앱 화면을 모두 밝은 판으로 바꿨어요', img: '/works/fettle/install.webp' }
   ]
 };
 

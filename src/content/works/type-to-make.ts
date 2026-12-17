@@ -285,7 +285,10 @@ const work: Work = {
     { d: '2026-12-05', en: 'Full text for every chapter, with a reason for each command', ko: '장마다 본문을 넣고, 명령마다 이유를 달았어요' },
     { d: '2026-12-05', en: 'Phones open the reading view', ko: '폰에서는 일반 화면으로 열리게 했어요', img: '/works/type-to-make/plain.webp' },
     { d: '2026-12-05', en: 'Window layout survives switching views', ko: '화면을 오가도 창 배치가 유지되게 했어요' },
-    { d: '2026-12-06', en: 'New icon, a lit-up key, with a share image', ko: '새 아이콘(켜진 키)과 공유 그림을 더했어요' }
+    { d: '2026-12-06', en: 'New icon, a lit-up key, with a share image', ko: '새 아이콘(켜진 키)과 공유 그림을 더했어요' },
+    { d: '2026-12-07', en: 'Final icon and share image, with a small indicator light at the top right', ko: '아이콘과 공유 그림을 오른쪽 위 표시등이 있는 확정판으로 바꿨어요' },
+    { d: '2026-12-08', en: 'Added the MIT license for the public release', ko: '공개 준비로 MIT 라이선스를 넣었어요' },
+    { d: '2026-12-08', en: 'Korean text on the landing page, chapter text included, rewritten in a friendlier tone', ko: '랜딩의 한국어 문장을 장별 본문까지 해요체로 고쳤어요' }
   ]
 };
 

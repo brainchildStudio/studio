@@ -24,18 +24,35 @@ pnpm dev      # app at http://localhost:5173
 pnpm bridge   # AI bridge at http://127.0.0.1:8787, only for the AI panel
 ```
 
-Then open http://localhost:5173 in a browser.
+Then open http://localhost:5173 in a browser. Open the app through `pnpm dev`, because only that server hands the bridge token to the page (see below).
 
 ## What the AI bridge needs
 
 - The bridge starts your local `claude -p` and `codex exec`. It uses no API key.
-- New icons need headless Blender (`/opt/homebrew/bin/blender`) and the Fettle builder.
-- Environment variables: `HARNESS` (where the Fettle repo is, required to make new icons), `BLENDER` and `BRIDGE_PORT`.
+- Reference sheets are drawn by `codex exec`, so each sheet uses your ChatGPT plan limit.
+- Modeling and new icons need headless Blender (`/opt/homebrew/bin/blender`) and the Fettle builder.
+- Character pack stickers also need `ffmpeg`, `img2webp` and `cwebp` (`brew install webp ffmpeg`).
+- Environment variables: `HARNESS` (where the Fettle repo is, required to make new icons), `BLENDER`, `BRIDGE_PORT`, `PINCH_APP_PORT` (the app port, 5173 by default; give the bridge the same value if the app runs on another port) and `VITE_BRIDGE_PORT`.
+
+## What the bridge trusts
+
+- It accepts only requests whose Host is `127.0.0.1:port` or `localhost:port` and whose Origin is the app address (`http://localhost:5173` or `http://127.0.0.1:5173`). A page on another port of the same computer is refused.
+- A POST must be `application/json` or `application/octet-stream`.
+- The bridge makes a random token each time it starts and writes it to `.bridge/token-<port>`. Every request must send it as `x-pinch-token`. Only the `pnpm dev` server hands the token to the app page, and the page picks up the new token by itself when you restart the bridge.
+- A Blender script that AI writes is checked first (only `bpy`, `bmesh`, `math` and `mathutils` imports), then runs inside macOS `sandbox-exec`: no network, writes only to that run's work folder, and no reading of your home folder. The sandbox profile still starts from allow-default, and a stricter deny-default one is only designed so far.
+
+## Where files go
+
+- Reference sheets are saved in `public/models/generated/sheets/`.
+- Run records stay in `.bridge/runs/`, outside `public/`. Only checked images and .glb files are copied to `public/models/generated/runs/`.
+- Rendered stickers are kept in `.bridge/stickers/`, and the character packs themselves are kept in this browser.
+- The Blender folder is `~/Pinch/inbox`, and emotion preset files go in `~/Pinch/presets`.
+- None of it is committed to git.
 
 ## Check
 
 ```bash
-pnpm test    # action parser, icon definition check, prompts
+pnpm test    # action parser, icon definition check, prompts, sheet overlap score and request check
 pnpm build   # type check and build
 ```
 

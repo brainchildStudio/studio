@@ -7,10 +7,10 @@ const meta: WorkLite = {
   no: '03',
   status: 'live',
   name: { en: 'Pinch', ko: 'Pinch 핀치' },
-  short: { en: 'AI and Blender in a 3D bench for characters and icons', ko: 'AI와 Blender를 잇는 캐릭터와 아이콘 3D 작업대예요' },
+  short: { en: 'AI draws a sheet and Blender models it, in a 3D bench for characters and icons', ko: 'AI가 그린 시트를 Blender가 빚는 캐릭터와 아이콘 3D 작업대예요' },
   line: {
-    en: 'A 3D bench where AI makes new icons, Blender renders them at high quality, and you export clean transparent PNGs.',
-    ko: 'AI가 새 아이콘을 만들고, Blender와 이어서 고품질 렌더하고, 투명 PNG로 내보내는 3D 작업대예요'
+    en: 'A 3D bench where GPT draws a reference sheet, Blender models from it, and you export clean transparent PNGs or a sticker pack.',
+    ko: 'GPT가 그린 시트대로 Blender가 모델을 빚고, 투명 PNG나 스티커 팩으로 내보내는 3D 작업대예요'
   },
   color: { w: '#7488ff', on: '#06133a' },
   fit: {

@@ -17,7 +17,7 @@ A workbench that checks AI drafts against your style guide and sends what's off 
 
 ## Screen
 
-![New task card in Kiln with a one-line request, both agents selected, target 85](/works/kiln/task-new.webp)
+![New request card in Kiln with a one-line request, both agents selected, target 85](/works/kiln/task-new.webp)
 
 ## At a glance
 
