@@ -258,7 +258,7 @@ const work: Work = {
           src: '/works/kiln/task-fixing.webp',
           w: 1600,
           h: 1000,
-          alt: { en: 'Task list showing a task being fixed, round 1 of 2', ko: '고치는 중 1/2로 표시된 작업 목록' }
+          alt: { en: 'Delegated tasks list with one request running, Claude and GPT fixing it, round 1 of 2, and a Stop button', ko: '맡긴 일 목록에서 요청 하나가 실행 중이고 Claude와 GPT가 고치는 중 1/2차, 멈춤 버튼이 보이는 화면' }
         }
       ]
     },
