@@ -3,8 +3,21 @@
 import { WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Lang } from '../content/types.ts';
 import { outHref, withLang } from '../lib/lang.ts';
-import { AT, CHAR_NAMES, DOOR, SPOT_NAMES } from './copy.ts';
+import { PAST, PAST_NOTE } from '../content/home.ts';
+import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, SHELF, SPOT_NAMES } from './copy.ts';
 import { SPOTS } from './data.ts';
+
+/* 지난 작업 선반 카드의 한 줄 */
+export interface ShelfRow {
+  id: string; // 작업 slug. 옛 해시 #kiln 등이 이 줄을 강조한다
+  name: string;
+  state: string; // 줄 제목
+  note: string;
+  icon?: string;
+  iconDark?: string;
+  open?: string;
+  detail?: string;
+}
 
 export interface SpotText {
   id: string;
@@ -16,10 +29,12 @@ export interface SpotText {
   color: string;
   icon?: string; // 작업 로고 아이콘
   iconDark?: string; // 어두운 테마용
-  past: boolean;
   open?: string; // 서비스 주소 (새 탭)
   detail?: string; // 사이트 안 /works/:slug (SPA 이동)
   copy?: string; // 설치 한 줄 (Fettle 만)
+  lead?: string; // 카드 맨 위 한 줄 (Fettle 만)
+  title?: string; // 선반 카드 제목
+  rows?: ShelfRow[]; // 선반 카드의 세 줄
 }
 
 export interface Content {
@@ -35,9 +50,27 @@ export function buildContent(lang: Lang): Content {
   const ui = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, v[lang]])) as Content['ui'];
   const spots = SPOTS.map<SpotText>((s) => {
     const n = SPOT_NAMES[s.id];
-    const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], name: '', nameEn: '', short: '', color: '', past: !!s.past };
+    const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], name: '', nameEn: '', short: '', color: '' };
     if (s.kind === 'overview') return { ...base, short: DOOR.studioSub[lang] };
     if (s.kind === 'end') return base;
+    if (s.kind === 'shelf') {
+      const rows = PAST.map<ShelfRow>((id) => {
+        const w = workBySlug(id);
+        if (!w) throw new Error('지난 작업 선반 줄에 맞는 작업이 없다: ' + id);
+        const link = w.links.find((l) => l.main) ?? w.links[0];
+        return {
+          id,
+          name: w.name.en,
+          state: PAST_NOTE[id].state[lang],
+          note: PAST_NOTE[id].note[lang],
+          icon: w.meta.icon,
+          iconDark: w.meta.iconDark,
+          open: link ? outHref(link, lang) : undefined,
+          detail: withLang(workPath(w), lang)
+        };
+      });
+      return { ...base, title: SHELF.title[lang], short: SHELF.desc[lang], rows };
+    }
     const w = workBySlug(s.id);
     if (!w) throw new Error('공방 자리에 맞는 작업이 없다: ' + s.id);
     const link = w.links.find((l) => l.main) ?? w.links[0];
@@ -51,7 +84,8 @@ export function buildContent(lang: Lang): Content {
       iconDark: w.meta.iconDark,
       open: link ? outHref(link, lang) : undefined,
       detail: withLang(workPath(w), lang),
-      copy: w.slug === 'fettle' ? w.quick.ask[lang] : undefined
+      copy: w.slug === 'fettle' ? w.quick.ask[lang] : undefined,
+      lead: w.slug === 'fettle' ? FETTLE_LEAD[lang] : undefined
     };
   });
   const chars = Object.fromEntries(Object.entries(CHAR_NAMES).map(([id, l]) => [id, l[lang]]));

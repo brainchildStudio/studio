@@ -2,13 +2,13 @@ import layout from './layout.json' with { type: 'json' };
 
 /* 자리 데이터. 자리 중심·서는 자리·카드 반경·덮는 상자·캐릭터 자리는 layout.json 에서 읽는다. */
 
-export type SpotKind = 'overview' | 'work' | 'end';
+/* work: 작업 하나의 정거장. shelf: 지난 작업 선반(카드 한 장에 세 줄). 걷기 반경·카메라는 둘이 같다 */
+export type SpotKind = 'overview' | 'work' | 'shelf' | 'end';
 
 /* 자리의 모양과 위치. 이름·카드 글은 content.ts 가 사이트 언어로 채운다 */
 export interface Spot {
   id: string; // 주소 해시
   kind: SpotKind;
-  past?: boolean;
   x: number; // 가구 중심 (layout)
   z: number;
   stand: [number, number]; // 걷기 때 캐릭터를 옮겨 놓는 곳 (layout)
@@ -37,22 +37,28 @@ export const LAYOUT = layout as unknown as {
 const L = (id: string) => LAYOUT.spots.find((s) => s.id === id);
 const NONE = { x: 0, z: 0, stand: [0, 0] as [number, number], radius: 0, bbox: { min: [0, 0, 0] as [number, number, number], max: [0, 0, 0] as [number, number, number] } };
 
-type SpotMeta = Pick<Spot, 'id' | 'kind' | 'past'>;
+type SpotMeta = Pick<Spot, 'id' | 'kind'>;
 
+/* 투어·레일·탭·해시 순서가 이 배열 순서다 (REARRANGE-1217 3절). 지금 쓰는 것(1~5) 다음 올려 둔 것(6) */
 const META: SpotMeta[] = [
   { id: 'overview', kind: 'overview' },
-  { id: 'type-to-make', kind: 'work' },
-  { id: 'wedge', kind: 'work' },
-  { id: 'pinch', kind: 'work' },
   { id: 'fettle', kind: 'work' },
-  { id: 'kiln', kind: 'work', past: true },
+  { id: 'type-to-make', kind: 'work' },
   { id: 'livery', kind: 'work' },
-  { id: 'icon-pack', kind: 'work' },
   { id: 'radar', kind: 'work' },
+  { id: 'icon-pack', kind: 'work' },
+  { id: 'shelf', kind: 'shelf' },
   { id: 'end', kind: 'end' },
 ];
 
-export const SPOTS: Spot[] = META.map((m) => {
+/* 정거장은 아니지만 가구 기준점으로 남는 자리: 캐릭터가 오가는 곳(behavior.ts)과 바라보는 곳(scene.ts) */
+const ANCHOR_META: SpotMeta[] = [
+  { id: 'wedge', kind: 'work' },
+  { id: 'pinch', kind: 'work' },
+  { id: 'kiln', kind: 'work' },
+];
+
+const toSpot = (m: SpotMeta): Spot => {
   const l = L(m.id);
   if (!l) return { ...m, ...NONE };
   return {
@@ -64,7 +70,19 @@ export const SPOTS: Spot[] = META.map((m) => {
     bbox: l.bbox as Spot['bbox'],
     door: l.door as Spot['door'],
   };
-});
+};
+
+export const SPOTS: Spot[] = META.map(toSpot);
+export const ANCHORS: Spot[] = ANCHOR_META.map(toSpot);
+/* 자리 id 로 찾을 때는 이걸 쓴다 (SPOTS 에는 반죽대·손빚기대·가마가 없다) */
+export const ALL: Spot[] = [...SPOTS, ...ANCHORS];
+
+/* 카메라가 서고 걷기 반경 카드가 뜨는 자리 */
+export const isStation = (s: Spot) => s.kind === 'work' || s.kind === 'shelf';
+
+/* 지난 작업 선반 위 소품이 들어올 자리 (왼쪽 벽 기존 선반 LShelf 위, 0.44m 간격). 소품은 Blender 에서 만들어 구운 방에 넣는다.
+   웹 타일은 만들지 않는다. 이 자리의 항아리 셋은 소품이 들어올 때 함께 치운다 */
+export const SHELF_SLOTS = { x: -5.72, y: 2.5, z: { kiln: 0.81, wedge: 0.37, pinch: -0.07 } } as const;
 
 export interface Char {
   id: string;
