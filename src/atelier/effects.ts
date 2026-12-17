@@ -3,7 +3,8 @@ import { LAYOUT } from './data.ts';
 
 /* 구운 공방 위에 얹는 작은 움직임 둘.
    - 창빛 먼지: 뒷벽 창 둘에서 바닥 쪽으로 비스듬히 떨어지는 빛줄기 안에 떠도는 먼지
-   - 지금 자리 빛: 투어에서 고른 자리 바닥에 옅은 빛 웅덩이, 자리를 옮기면 스르르 옮겨 감 */
+   - 지금 자리 빛: 투어에서 고른 자리 바닥에 옅은 빛 웅덩이, 자리를 옮기면 스르르 옮겨 감
+   - Fettle 바닥 빛: 고른 자리와 상관없이 가운데 작업대 바닥에 옅게 늘 켜 둠 (방에 들어오면 가운데가 따뜻하게) */
 
 function softDot(): THREE.CanvasTexture {
   const S = 64;
@@ -22,6 +23,7 @@ function softDot(): THREE.CanvasTexture {
 }
 
 const DUST_PER_WINDOW = 55;
+const HOME_GLOW = 0.1; // Fettle 바닥 빛 (선택 빛 0.22 와 겹치면 더 환함)
 /* 빛줄기: 창 가운데 높이에서 바닥 해 무늬 쪽으로 (구운 a 빛의 해 높이 34도 근사) */
 const BEAM_TOP = { y: 2.95, dz: 0.25 };
 const BEAM_BOT = { y: 0.35, dz: 3.9 };
@@ -75,6 +77,16 @@ export function addEffects(scene: THREE.Scene, still: boolean): Effects {
   pool.renderOrder = 1;
   pool.name = 'spot_pool';
   scene.add(pool);
+  const fet = LAYOUT.spots.find((s) => s.id === 'fettle');
+  const home = new THREE.Mesh(
+    new THREE.CircleGeometry(2.0, 48),
+    new THREE.MeshBasicMaterial({ map: dot, color: '#ffe9c4', transparent: true, opacity: HOME_GLOW, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  );
+  home.rotation.x = -Math.PI / 2;
+  home.position.set(fet?.x ?? 0, 0.011, fet?.z ?? 0);
+  home.renderOrder = 1;
+  home.name = 'fettle_glow';
+  scene.add(home);
   const goal = new THREE.Vector3();
   let goalOn = false;
   let placed = false;

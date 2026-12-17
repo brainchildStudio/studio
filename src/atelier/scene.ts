@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SPOTS, CHARS, LAYOUT } from './data.ts';
+import { SPOTS, ALL, CHARS, LAYOUT, isStation } from './data.ts';
 import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
@@ -9,6 +9,7 @@ import { loadChars, animate } from './chars.ts';
 import { createMinds, stepMinds, greet, WALK_MS } from './behavior.ts';
 import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB } from './paths.ts';
 import { GITHUB, type Content } from './content.ts';
+import { PAST } from '../content/home.ts';
 
 /* 공방 3D 와 그 위 화면(카드·레일·탭·조작법·고르기·조이스틱·이름표)을 container 안에 만든다.
    mount() 가 돌려주는 dispose() 로 이벤트·rAF·WebGL 을 모두 정리한다 (React 가 붙였다 뗄 수 있게) */
@@ -138,9 +139,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   const markEls: (HTMLImageElement | null)[] = SPOTS.map((sp) => {
     if (sp.kind !== 'work') return null;
     const m = document.createElement('img');
-    m.className = 'at-mark';
+    m.className = sp.id === 'fettle' ? 'at-mark big' : 'at-mark'; // Fettle 표식은 더 크게
     m.alt = '';
-    m.width = m.height = 30;
+    m.width = m.height = sp.id === 'fettle' ? 40 : 30;
     m.decoding = 'async';
     tagsEl.appendChild(m);
     return m;
@@ -248,7 +249,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     /* 화면에서 UI 에 안 가리는 칸 (NDC). 데스크톱: 왼쪽 아래 카드·오른쪽 레일·위 머리줄·아래 단추.
        폰: 위 탭·아래 시트·양옆 ‹ › 버튼 */
     function safeWindow(): { x0: number; x1: number; y0: number; y1: number } {
-      if (W < 761) return { x0: -0.7, x1: 0.7, y0: -0.42, y1: 0.7 };
+      /* 폰: 지난 작업 선반 카드는 세 줄이라 키가 커서(화면의 절반쯤), 선반이 카드 위 칸에 오게 아래 경계를 올림 */
+      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' ? -0.02 : -0.42, y1: 0.7 };
       return { x0: -0.7, x1: 0.68, y0: -0.4, y1: 0.8 };
     }
 
@@ -306,27 +308,30 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const FOCUS_TOP = 2.3; // 자리 맞춤 높이 상한
     const MIN_DIST = 6.8; // 자리 시점 최소 거리
     const WORK_FIT = 1.3; // 자리 상자 맞춤 여유 (클수록 가까이)
-    /* 벽에 높이 걸린 것이 주인공인 자리는 높이 상한을 풀고 덜 당김 */
-    const FOCUS: Record<string, { top: number; fit: number }> = {
+    /* 자리별 카메라 손질. top: 높이 상한, fit: 맞춤 여유, dir: 보는 방향(월드, 정규화함), minDist: 최소 거리.
+       벽에 높이 걸린 것이 주인공인 자리는 높이 상한을 풀고 덜 당기고, 작은 선반은 벽을 거의 정면에서 가까이 본다 */
+    const FOCUS: Record<string, { top?: number; fit?: number; dir?: [number, number, number]; minDist?: number }> = {
+      fettle: { fit: 1.15 }, // 가운데 작업대는 화면을 더 차지하게
       radar: { top: 4.15, fit: 1.0 },
       'icon-pack': { top: 2.95, fit: 1.15 },
+      shelf: { top: 3.0, fit: 1.0, dir: [0.9, 0.5, 0.3], minDist: 4.8 }, // 왼쪽 벽을 거의 정면(법선에서 18도)으로
     };
 
     function pose(i: number): { pos: THREE.Vector3; target: THREE.Vector3 } {
       const a = W / H;
       const s = SPOTS[i];
-      if (s.kind === 'work') {
+      if (isStation(s)) {
         /* 굴뚝·높은 판처럼 위로 솟은 것은 빼고 기물 높이까지만 맞춤 (자리 bbox 그대로면 멀어짐) */
         const mn = s.bbox.min;
         const f = FOCUS[s.id];
         const mx = [s.bbox.max[0], Math.min(s.bbox.max[1], f?.top ?? FOCUS_TOP), s.bbox.max[2]];
         const target = new THREE.Vector3((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2);
         /* 가마는 문이 보이는 쪽에서: 문 면이 -x 면 x 를 뒤집음 */
-        const dir = DIR.clone();
+        const dir = f?.dir ? new THREE.Vector3(...f.dir).normalize() : DIR.clone();
         if (s.door?.face === '-x') dir.x = -dir.x;
         if (s.door?.face === '-z') dir.z = -dir.z;
         if (s.id === 'radar') dir.x = -dir.x; /* 가마가 게시판 탁자를 가리지 않게 왼쪽 앞에서 */
-        const d = Math.max(MIN_DIST, fitDist(target, dir, corners(mn, mx), f?.fit ?? WORK_FIT)); // 1 보다 크면 자리 상자 가장자리가 살짝 잘려도 됨
+        const d = Math.max(f?.minDist ?? MIN_DIST, fitDist(target, dir, corners(mn, mx), f?.fit ?? WORK_FIT)); // 1 보다 크면 자리 상자 가장자리가 살짝 잘려도 됨
         return { pos: target.clone().addScaledVector(dir, d), target };
       }
       const t = OV.target;
@@ -355,9 +360,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     function applyOffset() {
       /* 안전 칸 가운데가 화면 가운데에 오도록 장면을 옮김 */
       const sw = safeWindow();
-      const k = SPOTS[idx].kind;
-      const wideFull = W >= 761 && k !== 'work' && mode === 'tour'; // 데스크톱 전체·끝: layout 시점 그대로, 살짝만 비킴
-      const phoneFull = narrow() && k !== 'work' && mode === 'tour';
+      const wideFull = W >= 761 && !isStation(SPOTS[idx]) && mode === 'tour'; // 데스크톱 전체·끝: layout 시점 그대로, 살짝만 비킴
+      const phoneFull = narrow() && !isStation(SPOTS[idx]) && mode === 'tour';
       const win = phoneFull ? PHONE_FULL : sw;
       const cx = wideFull ? (WIDE.x0 + WIDE.x1) / 2 : (win.x0 + win.x1) / 2;
       const cy = wideFull ? 0 : (win.y0 + win.y1) / 2;
@@ -385,9 +389,17 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-    function hashIndex(): number {
+    /* 첫 자리와 끝 자리, 지난 작업 선반 */
+    const FETTLE = SPOTS.findIndex((s) => s.id === 'fettle');
+    const SHELF = SPOTS.findIndex((s) => s.kind === 'shelf');
+    /* 옛 해시: 가마·반죽대·손빚기대는 정거장이 아니라 선반 한 줄이 됐다. 공유된 링크가 깨지지 않게 선반으로 보내고 그 줄을 강조 */
+    const SHELF_ALIAS = new Set(PAST);
+    let shelfRow: string | null = null;
+
+    function parseHash(): { i: number; row: string | null } {
       const h = decodeURIComponent(location.hash.slice(1));
-      return SPOTS.findIndex((s) => s.id === h);
+      if (SHELF_ALIAS.has(h)) return { i: SHELF, row: h };
+      return { i: SPOTS.findIndex((s) => s.id === h), row: null };
     }
 
     function setHash(i: number, push: boolean) {
@@ -398,10 +410,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     }
 
     /* ---------- 이동 ---------- */
-    function goTo(i: number, o: { push?: boolean; instant?: boolean } = {}) {
+    function goTo(i: number, o: { push?: boolean; instant?: boolean; row?: string | null } = {}) {
       i = Math.max(0, Math.min(END, i));
       const push = o.push ?? true;
-      if (mode === 'walk' && SPOTS[i].kind !== 'work') mode = 'tour'; // 전체·끝은 투어 시점
+      shelfRow = SPOTS[i].kind === 'shelf' ? (o.row ?? null) : null;
+      if (mode === 'walk' && !isStation(SPOTS[i])) mode = 'tour'; // 전체·끝은 투어 시점
       if (mode === 'walk') {
         const c = walker();
         if (c) {
@@ -418,17 +431,17 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       idx = i;
       cardClosed = false;
       setHash(i, push);
-      if (!reduced && SPOTS[i].kind === 'work') greet(minds, walkers, mode === 'walk' ? chosen : null, SPOTS[i].x, SPOTS[i].z);
+      if (!reduced && isStation(SPOTS[i])) greet(minds, walkers, mode === 'walk' ? chosen : null, SPOTS[i].x, SPOTS[i].z);
       syncUi();
     }
 
     /* ---------- 걷기 ---------- */
     const walkers: Record<string, Walker> = {};
     /* 서 있을 때 각자 일하는 자리 쪽을 보되, 얼굴이 카메라에 조금 보이게 카메라 쪽으로 반쯤 돌림 */
-    const STATION: Record<string, string> = { heum: 'wedge', jjan: 'fettle', yeongcha: 'kiln' };
+    const STATION: Record<string, string> = { heum: 'wedge', jjan: 'fettle', yeongcha: 'kiln' }; // 반죽대·가마는 정거장이 아니라 ALL 에서 찾는다
     const FACE_CAM = 0.68; // 0 이면 자리만, 1 이면 카메라만
     function lookRot(spotId: string, x: number, z: number): number {
-      const s = SPOTS.find((q) => q.id === spotId);
+      const s = ALL.find((q) => q.id === spotId);
       if (!s) return 0;
       const [tx, tz] = s.door?.front ?? [s.x, s.z];
       const a1 = Math.atan2(tx - x, tz - z);
@@ -490,7 +503,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       let best = -1;
       let bd = Infinity;
       SPOTS.forEach((s, i) => {
-        if (s.kind !== 'work') return;
+        if (!isStation(s)) return;
         const d = Math.hypot(w.x - s.x, w.z - s.z);
         if (d < s.radius && d < bd) {
           bd = d;
@@ -502,6 +515,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       walkInRadius = inside;
       if (inside && best !== idx) {
         idx = best;
+        shelfRow = null;
         setHash(best, false);
       }
       if (changed) {
@@ -546,16 +560,29 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (s.kind === 'overview') {
         html = `<h2>${esc(t.place)}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
-        html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="again" type="button">${esc(ui.again)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
+        html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
+      } else if (s.kind === 'shelf') {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        const rows = (t.rows ?? [])
+          .map((r) => {
+            const src = dark && r.iconDark ? r.iconDark : r.icon;
+            const ic = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : '';
+            const body = `${ic}<span class="at-rt"><b>${esc(r.name)}</b><i>${esc(r.state)}</i><span>${esc(r.note)}</span></span>`;
+            const main = r.detail ? `<a class="at-rm" href="${esc(r.detail)}" data-detail="${esc(r.detail)}">${body}</a>` : `<span class="at-rm">${body}</span>`;
+            const go = r.open ? `<a class="at-ro" href="${esc(r.open)}" target="_blank" rel="noopener" aria-label="${esc(r.name + ' ' + ui.open)}">${esc(ui.open)}</a>` : '';
+            return `<li${r.id === shelfRow ? ' class="on"' : ''} data-w="${esc(r.id)}">${main}${go}</li>`;
+          })
+          .join('');
+        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><ul class="at-shelf">${rows}</ul>`;
       } else {
-        const past = t.past ? `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.past)}</span></div>` : '';
+        const lead = t.lead ? `<div class="at-lead">${esc(t.lead)}</div>` : '';
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
         const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
         const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
         const dark = document.documentElement.dataset.theme === 'dark';
         const src = dark && t.iconDark ? t.iconDark : t.icon;
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
-        html = `${past}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${more}${copy}</div>`;
+        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}</div>`;
       }
       card.innerHTML = html;
     }
@@ -582,6 +609,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       nextB.disabled = idx === END;
       modeB.textContent = mode === 'tour' ? content.ui.modeWalk : content.ui.modeTour;
       container.classList.toggle('walk', mode === 'walk');
+      container.classList.toggle('tall', SPOTS[idx].kind === 'shelf');
     }
     sync = () => {
       applyStatic();
@@ -599,8 +627,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const t = el.closest('[data-act]') as HTMLElement | null;
       if (!t) return;
       const a = t.dataset.act;
-      if (a === 'start') goTo(1);
-      else if (a === 'again') goTo(0);
+      if (a === 'start' || a === 'fettle') goTo(FETTLE);
       else if (a === 'list') opts.onList();
       else if (a === 'copy') {
         try {
@@ -688,14 +715,16 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     /* 조작법 한 장 */
     function closeIntro() {
       hideIntro();
-      if (!started) opts.onSeen();
+      const first = !started;
+      if (first) opts.onSeen();
       started = true;
-      syncUi();
+      if (first && idx === 0) goTo(FETTLE, { push: false }); // 첫 방문은 조작법을 닫으면 가운데 작업대로 밀고 들어감 (해시로 온 사람은 그 자리 그대로)
+      else syncUi();
     }
     on($('goTour'), 'click', () => {
       closeIntro();
       if (mode === 'walk') setMode('tour');
-      if (idx === 0) goTo(0, { push: false });
+      if (idx === 0) goTo(FETTLE, { push: false });
     });
     on($('goWalk'), 'click', () => showChooser());
     on($('introList'), 'click', () => opts.onList());
@@ -719,7 +748,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         closeIntro();
         const w = walkers[id];
         const s = SPOTS[idx];
-        if (s.kind === 'work') {
+        if (isStation(s)) {
           w.x = s.stand[0];
           w.z = s.stand[1];
         }
@@ -796,8 +825,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     on(stickEl, 'pointercancel', stickEnd);
 
     on(window, 'hashchange', () => {
-      const i = hashIndex();
-      if (i >= 0 && i !== idx) goTo(i, { push: false });
+      const h = parseHash();
+      if (h.i >= 0 && (h.i !== idx || h.row !== shelfRow)) goTo(h.i, { push: false, row: h.row });
     });
 
     /* ---------- 루프 ---------- */
@@ -922,7 +951,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const t = reduced ? 0 : now / 1000;
       baked.update(reduced ? 0 : dt, t);
       const s = SPOTS[idx];
-      fx.setSpot(s.x, s.z, s.kind === 'work' && (mode === 'tour' || walkInRadius));
+      fx.setSpot(s.x, s.z, isStation(s) && (mode === 'tour' || walkInRadius));
       fx.update(dt, t);
       applyOffset();
       rd.render(room.scene, camera);
@@ -930,8 +959,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     /* ---------- 시작 ---------- */
     resize();
-    const h0 = hashIndex();
-    idx = h0 >= 0 ? h0 : 0;
+    const h0 = parseHash();
+    idx = h0.i >= 0 ? h0.i : 0;
+    shelfRow = h0.row;
     const p = pose(idx);
     curPos.copy(p.pos);
     curTarget.copy(p.target);
@@ -945,12 +975,17 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     };
     onResume = () => {
       resize();
-      const i = hashIndex();
-      if (i >= 0 && i !== idx) goTo(i, { push: false });
+      const h = parseHash();
+      if (h.i >= 0 && (h.i !== idx || h.row !== shelfRow)) goTo(h.i, { push: false, row: h.row });
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
     if (!paused) raf = requestAnimationFrame(frame);
+    /* 다시 온 사람(조작법을 본 적 있고 주소에 자리가 없을 때): 전체에서 시작해 잠깐 뒤 Fettle 로 밀고 들어감. 움직임 줄이기면 바로 도착 */
+    if (started && h0.i < 0) {
+      const t = window.setTimeout(() => idx === 0 && goTo(FETTLE, { push: false }), reduced ? 0 : 900);
+      undo.push(() => window.clearTimeout(t));
+    }
   }
 
   init().catch(fail);
@@ -990,7 +1025,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       }
       renderer?.dispose();
       renderer?.forceContextLoss();
-      container.classList.remove('is-loading', 'walk');
+      container.classList.remove('is-loading', 'walk', 'tall');
       container.replaceChildren();
     },
   };
