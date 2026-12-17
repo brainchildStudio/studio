@@ -80,12 +80,12 @@ html:root{
 .gn-pages{display:none}
 
 /* 미리보기 칸: 가리킨 작업의 OG 카드(1200x630)를 잘림 없이 꽉 채움. 칸 높이는 그림 + 이름 줄 */
-.gn-pv{position:relative;display:flex;flex-direction:column;border-radius:calc(12px*var(--r,1));overflow:hidden;background:color-mix(in srgb,var(--w) 9%,var(--gn-pv,#0d0f13));transition:background-color .3s}
+.gn-pv{position:relative;display:flex;flex-direction:column;align-self:start;border-radius:calc(12px*var(--r,1));overflow:hidden;background:color-mix(in srgb,var(--w) 9%,var(--gn-pv,#0d0f13));transition:background-color .3s}
 .gn-pv::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--w) 34%,transparent);pointer-events:none;transition:box-shadow .3s}
 .gn-pv-v{position:relative;flex:none;aspect-ratio:1200/630;background:#0b0a09}
 .gn-pv-v img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s}
 .gn-pv-v img.is-on{opacity:1}
-.gn-pv-c{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;font-size:13px;color:var(--mut)}
+.gn-pv-c{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 16px;font-size:13px;color:var(--mut)}
 .gn-pv-c b{font-weight:650;color:var(--ink);letter-spacing:-.01em}
 .gn-pv-c span{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--w)}
 
