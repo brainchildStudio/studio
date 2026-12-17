@@ -164,6 +164,8 @@ html:root{
 /* 토큰 가장자리 알약 (머리줄에서 옮겨 옴) */
 .tk-dock{position:fixed;z-index:44;right:14px;top:50%;transform:translateY(-50%)}
 .tk-dock[hidden]{display:none}
+/* 공방 조작법·캐릭터 고르기 창이 떠 있는 동안은 숨김 */
+html:has(.atelier .at-intro:not([hidden])) .tk-dock{display:none}
 .tk-dock button{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px rgb(var(--hi,255 255 255)/.12),0 8px 24px -8px rgb(0 0 0/.45);cursor:pointer;transition:transform .18s}
 .tk-dock button:hover{transform:scale(1.06)}
 .tk-dock svg{width:20px;height:20px}
@@ -174,7 +176,8 @@ html:root{
 .tk-dock.is-atelier{top:auto;bottom:24px;transform:none;right:24px}
 @media (max-width:760px){
   .tk-dock{right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:none}
-  .tk-dock.is-atelier{top:calc(50% - 96px);bottom:auto;right:10px}
+  /* 폰 공방: 위쪽 줄·화살표·카드 사이에 빈자리가 없어 숨긴다. 토큰은 메뉴 안 타일로 */
+  .tk-dock.is-atelier{display:none}
   .tk-dock__tip{display:none}
 }
 @media (prefers-reduced-motion:reduce){.tk-dock button,.tk-dock__tip{transition:none}}
