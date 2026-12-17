@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type R
 import { DENSITIES, MOTIONS, NEUTRALS, PAPERS, PRESETS, SCALE_MAX, SCALE_MIN, THEMES, activePresetOf } from "../engine.ts";
 import { toCss } from "../export.ts";
 import { useTokens } from "../useTokens.ts";
-import { AccentScale, Close, Field, Files, HUE_TRACK, History, Pairs, Segmented, Slider, useSource } from "./Controls.tsx";
+import { AccentScale, Close, Field, Files, History, HueRing, Pairs, Segmented, Slider, useSource } from "./Controls.tsx";
+import { TokenRead } from "./TokenRead.tsx";
 import { NotesBox } from "./Notes.tsx";
 import { VariantBoard } from "./Variants.tsx";
 import { useLang } from "./useT.ts";
@@ -31,7 +32,7 @@ export function TokenPanel() {
   const L = t.panel;
   const ref = useRef<HTMLElement>(null);
   const source = useSource();
-  const [snap, setSnap] = useState<Snap>("half");
+  const [snap, setSnap] = useState<Snap>("tall"); // 모바일 시트는 크게 열고(12-17), 손잡이로 반만 내릴 수 있다
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
 
   // 열리면 첫 컨트롤로 포커스, Escape 로 닫기
@@ -64,7 +65,7 @@ export function TokenPanel() {
     };
   }, [panelOpen, snap]);
   useEffect(() => {
-    if (!panelOpen) setSnap("half");
+    if (!panelOpen) setSnap("tall");
   }, [panelOpen]);
 
   const onGrabDown = (e: RPointerEvent<HTMLButtonElement>) => {
@@ -147,7 +148,10 @@ export function TokenPanel() {
             <Segmented label={L.theme} value={dials.theme} options={THEMES} labels={L.themes} onChange={(theme) => set({ theme })} />
           </Field>
           <Field label={L.hue} value={`${dials.hue}°`}>
-            <Slider label={L.hue} value={dials.hue} min={0} max={360} step={1} track={HUE_TRACK} onChange={(hue) => set({ hue })} />
+            {/* 홈의 「살아 있는 토큰」 링을 패널로 옮김(12-17) */}
+            <div className="tkpanel__ring">
+              <HueRing />
+            </div>
             <AccentScale />
           </Field>
           <Field label={L.neutral}>
@@ -232,6 +236,9 @@ export function TokenPanel() {
               <Files small />
             </div>
           </Group>
+        </div>
+        <div className="tkpanel__read">
+          <TokenRead />
         </div>
       </div>
 

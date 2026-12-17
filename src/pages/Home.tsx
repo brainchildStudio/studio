@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { HomeRedirect } from '../components/HomeRedirect.tsx';
@@ -15,8 +15,6 @@ import { outHref } from '../lib/lang.ts';
 import { usePage } from '../lib/page.ts';
 import '../styles/home.css';
 
-const Playground = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.Playground })));
-const PlayAside = lazy(() => import('../tokens/ui/Playground.tsx').then((m) => ({ default: m.PlayAside })));
 
 const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const KO = ['영', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉'];
@@ -299,28 +297,6 @@ export default function Home() {
               nextWork={SHOWN[(work + 1) % SHOWN.length]}
               onNextWork={() => setWork((work + 1) % SHOWN.length, true)}
             />
-          </div>
-        </section>
-
-        <section className="tokens" id="play">
-          <div className="wrap">
-            <div className="tokens-box">
-              <div>
-                <p className="eyebrow">{lang === 'ko' ? '토큰' : 'Tokens'}</p>
-                <h2>{lang === 'ko' ? '살아 있는 토큰' : 'Living tokens'}</h2>
-                <p className="tokens-sub">
-                  {lang === 'ko'
-                    ? '다이얼을 돌리면 사이트 전체가 바로 바뀌어요. 나머지 다이얼은 토큰 패널에 있어요.'
-                    : 'Turn a dial and the whole site changes at once. Every other dial is in the token panel.'}
-                </p>
-                <Suspense fallback={null}>
-                  <PlayAside />
-                </Suspense>
-              </div>
-              <Suspense fallback={<div className="play-wait" />}>
-                <Playground />
-              </Suspense>
-            </div>
           </div>
         </section>
 

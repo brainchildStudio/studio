@@ -173,7 +173,7 @@ html:root{
 .tk-dock button:hover .tk-dock__tip,.tk-dock button:focus-visible .tk-dock__tip{opacity:1;transform:translate(0,-50%)}
 .tk-dock.is-atelier{top:auto;bottom:24px;transform:none;right:24px}
 @media (max-width:760px){
-  .tk-dock{right:10px}
+  .tk-dock{right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:none}
   .tk-dock.is-atelier{top:calc(50% - 96px);bottom:auto;right:10px}
   .tk-dock__tip{display:none}
 }

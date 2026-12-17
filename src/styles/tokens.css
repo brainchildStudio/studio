@@ -133,6 +133,9 @@
   }
 
   /* ---------- 토큰 패널 ---------- */
+  .tkpanel__read { padding: 16px 0 6px; }
+  .tkpanel__ring { display: grid; place-items: center; padding: 6px 0 14px; }
+  .tkpanel__ring .ring { width: min(184px, 100%); }
   .tkpanel {
     position: fixed; z-index: 45; right: 20px; bottom: 20px; width: 376px; max-width: calc(100vw - 40px);
     max-height: calc(100dvh - var(--header-h) - 32px);
