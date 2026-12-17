@@ -4,7 +4,7 @@ import { Arrow, WorkIcon } from '../components/bits.tsx';
 import { HomeRedirect } from '../components/HomeRedirect.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Steps } from '../components/Steps.tsx';
-import { FEATURED, PAST } from '../content/home.ts';
+import { FEATURED, PAST, PAST_NOTE } from '../content/home.ts';
 import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
 import { HOME_DESC } from '../content/meta.ts';
 import { TOOLS } from '../content/tools.ts';
@@ -50,7 +50,7 @@ function Count({ to }: { to: number }) {
   return <b ref={ref}>{to}</b>;
 }
 
-/* 탭과 단계 이동은 지난 실험을 뒤로 보낸 순서를 따른다 */
+/* 탭과 단계 이동은 지난 작업을 뒤로 보낸 순서를 따른다 */
 const SHOWN = [...WORKS.filter((x) => !PAST.includes(x.id)), ...WORKS.filter((x) => PAST.includes(x.id))];
 
 export default function Home() {
@@ -144,11 +144,10 @@ export default function Home() {
                   </div>
                   <div className="past" id="past">
                     <div className="past-h">
-                      <h2>{lang === 'ko' ? '지난 실험' : 'Past experiments'}</h2>
-                      <p>{lang === 'ko' ? 'Fettle로 합쳐졌어요. 예전 판은 그대로 열려요.' : 'Folded into Fettle. The earlier versions still open.'}</p>
+                      <h2>{lang === 'ko' ? '지난 작업' : 'Past work'}</h2>
                     </div>
                     <ul>
-                      {WORKS.filter((x) => PAST.includes(x.id)).map((x) => {
+                      {PAST.flatMap((id) => WORKS.filter((x) => x.id === id)).map((x) => {
                         const l = x.links.find((k) => k.main) ?? x.links[0];
                         return (
                           <li key={x.id} data-w={x.id}>
@@ -158,12 +157,12 @@ export default function Home() {
                               </span>
                               <span className="past-tx">
                                 <b>{t(x.name)}</b>
-                                <span>{t(x.short)}</span>
+                                <span>{t(PAST_NOTE[x.id].note)}</span>
                               </span>
                             </Link>
                             {l && (
                               <a className="past-b" href={outHref(l, lang)} target="_blank" rel="noopener">
-                                {lang === 'ko' ? '예전 판 열기' : 'Open earlier version'}
+                                {lang === 'ko' ? '열기' : 'Open'}
                                 <Arrow />
                               </a>
                             )}
