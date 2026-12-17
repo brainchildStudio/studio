@@ -323,6 +323,16 @@
       "source": "/work/:slug/:rest*",
       "destination": "https://work.brainchild.kr/?work=:slug",
       "permanent": false
+    },
+    {
+      "source": "/works/fettle/icon.svg",
+      "destination": "/works/fettle/icon.webp",
+      "permanent": true
+    },
+    {
+      "source": "/works/fettle/icon-dark.svg",
+      "destination": "/works/fettle/icon.webp",
+      "permanent": true
     }
   ],
   "headers": [
