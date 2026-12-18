@@ -93,7 +93,10 @@ html[data-theme=dark] .atelier{background:#16171c}
 /* 조작법·고르기 */
 .atelier .at-intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgb(20 20 24/.38)}
 .atelier .at-panel{width:min(440px,100%);padding:26px 24px 20px;border-radius:calc(20px*var(--r,1));background:var(--s1);box-shadow:0 16px 50px rgb(0 0 0/.24);-webkit-user-select:text;user-select:text}
-.atelier .at-panel h1{margin:0 0 14px;font-size:22px;line-height:1.3;letter-spacing:-.015em;font-weight:700}
+.atelier .at-panel h1{margin:0 0 14px;font-size:22px;line-height:1.35;letter-spacing:-.015em;font-weight:700;word-break:keep-all;text-wrap:balance}
+.atelier .at-eyebrow{margin:0 0 8px;font-size:12.5px;font-weight:650;color:var(--mut)}
+.atelier .at-basis{margin:0 0 10px;color:var(--mut);font-size:14.5px;line-height:1.65;word-break:keep-all;text-wrap:pretty}
+.atelier .at-panel[data-mode="help"] :is(.at-eyebrow,.at-basis),.atelier .at-panel[data-mode="first"] .at-keys{display:none!important}
 .atelier .at-keys{margin:0 0 10px;color:var(--mut);font-size:14px;line-height:1.7}
 .atelier .at-keys.touch{display:none}
 @media (hover:none),(pointer:coarse){.atelier .at-keys.touch{display:block}.atelier .at-keys.kbd{display:none}}

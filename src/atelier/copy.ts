@@ -3,8 +3,11 @@ import type { L } from '../content/types.ts';
 
 /* 공방 전체 자리 문구 */
 export const DOOR = {
-  /* 공방 전체 자리 카드의 한 줄 (옛 두 문 선택창 문구에서 남은 것) */
-  studioSub: { en: 'Walk the studio in the order things get made', ko: '작업 순서대로 공방을 한 바퀴 돌아요' }
+  /* 공방 전체 자리 카드의 한 줄. 투어의 처음(지금 쓰는 도구)과 끝(지난 작업 선반)을 말한다 */
+  studioSub: {
+    en: 'From the tools I use now to the shelf of past work, one lap of the studio.',
+    ko: '지금 쓰는 도구부터 지난 작업 선반까지, 한 바퀴 돌아봐요.'
+  }
 } satisfies Record<string, L>;
 
 /* 머리줄 전환 버튼 */
@@ -19,6 +22,21 @@ export const AT = {
   failed: { en: 'The studio could not open on this device.', ko: '이 기기에서는 공방을 열지 못했어요.' },
   canvas: { en: '3D cross-section of the pottery studio', ko: '도예 공방 3D 단면' },
   spots: { en: 'Spots', ko: '자리' },
+  /* 첫 방문 안내창: 대상 한 줄 + 근거 + 시작 버튼. 조작법(introTitle·keys*)은 ? 로 다시 열 때만 */
+  eyebrow: { en: 'BrainChild Studio', ko: 'BrainChild Studio' },
+  audience: {
+    en: 'A studio for people who build screens with Claude Code or Codex',
+    ko: 'Claude Code나 Codex로 화면을 만드는 사람을 위한 공방'
+  },
+  audienceSub: {
+    en: 'Fettle, on the bench in the middle, trims off-token values from AI-built screens. It opens in a browser alone.',
+    ko: '가운데 작업대의 Fettle 이 AI가 짠 화면에서 토큰 밖 값을 다듬어요. 브라우저만 있으면 열려요.'
+  },
+  audienceLine: {
+    en: 'A studio for people who build screens with Claude Code or Codex.',
+    ko: 'Claude Code나 Codex로 화면을 만드는 사람을 위한 공방이에요.'
+  },
+  startFettle: { en: 'Start with Fettle', ko: 'Fettle 시작' },
   introTitle: { en: 'Getting around', ko: '공방 둘러보기' },
   keysKbd: {
     en: '←/→ next spot · rail to jump · Enter to open · WASD to walk · Esc to close',

@@ -60,3 +60,17 @@ describe('past work shelf shares the list copy', () => {
     }
   });
 });
+
+describe('home audience line', () => {
+  it('first-visit dialog and overview card carry the audience in both languages', () => {
+    for (const lang of ['ko', 'en'] as const) {
+      const c = buildContent(lang);
+      expect(c.ui.audience).toContain('Claude Code');
+      expect(c.ui.audience).toContain('Codex');
+      expect(c.ui.audienceLine.length).toBeGreaterThan(0);
+      expect(c.ui.startFettle.length).toBeGreaterThan(0);
+      expect(c.spots[0].short).toMatch(lang === 'ko' ? /지난 작업 선반/ : /shelf of past work/);
+      for (const v of [c.ui.audience, c.ui.audienceSub, c.ui.audienceLine, c.spots[0].short]) expect(v).not.toContain('\u2014');
+    }
+  });
+});

@@ -49,12 +49,14 @@ const SKELETON = `
 <div class="at-stick" data-r="stick" aria-hidden="true"><div class="knob"></div></div>
 <div class="at-toast" data-r="toast" role="status" hidden></div>
 <div class="at-intro" data-r="intro" hidden>
-  <div class="at-panel" data-r="introPanel" role="dialog" aria-modal="true" aria-labelledby="at-h-intro">
-    <h1 id="at-h-intro" data-t="introTitle"></h1>
+  <div class="at-panel" data-r="introPanel" data-mode="first" role="dialog" aria-modal="true" aria-labelledby="at-h-intro">
+    <p class="at-eyebrow" data-t="eyebrow"></p>
+    <h1 id="at-h-intro" data-r="introH"></h1>
+    <p class="at-basis" data-t="audienceSub"></p>
     <p class="at-keys touch" data-t="keysTouch"></p>
     <p class="at-keys kbd" data-t="keysKbd"></p>
     <div class="at-row">
-      <button class="at-btn primary" data-r="goTour" data-t="tour" type="button"></button>
+      <button class="at-btn primary" data-r="goTour" type="button"></button>
       <button class="at-btn" data-r="goWalk" data-t="walk" type="button"></button>
     </div>
     <button class="at-listlink" data-r="introList" data-t="toList" type="button"></button>
@@ -159,6 +161,15 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     charBtns.push(b);
   });
 
+  /* 안내창 두 모드: 첫 방문은 대상 한 줄+시작 버튼, ? 로 다시 열면 조작법 */
+  let introMode: 'first' | 'help' = opts.seenIntro ? 'help' : 'first';
+  function paintIntro() {
+    const ui = content.ui;
+    $('introPanel').dataset.mode = introMode;
+    $('introH').textContent = introMode === 'first' ? ui.audience : ui.introTitle;
+    $('goTour').textContent = introMode === 'first' ? ui.startFettle : ui.tour;
+  }
+
   function applyStatic() {
     const ui = content.ui;
     container.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => (el.textContent = ui[el.dataset.t as keyof Content['ui']]));
@@ -168,6 +179,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     prevB.setAttribute('aria-label', ui.prevSpot);
     nextB.setAttribute('aria-label', ui.nextSpot);
     $('help').setAttribute('aria-label', ui.help);
+    paintIntro();
     SPOTS.forEach((_, i) => {
       railBtns[i].innerHTML = `<span>${esc(content.spots[i].place)}</span><span class="dot"></span>`;
       tabBtns[i].innerHTML = `<span>${esc(content.spots[i].tab)}</span>`;
@@ -558,7 +570,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const ui = content.ui;
       let html = '';
       if (s.kind === 'overview') {
-        html = `<h2>${esc(t.place)}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
+        html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
         html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
       } else if (s.kind === 'shelf') {
@@ -680,6 +692,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     on($('help'), 'click', () => {
       $('choosePanel').hidden = true;
       $('introPanel').hidden = false;
+      introMode = 'help';
+      paintIntro();
       openIntro();
     });
     /* 조작법 패널: 열 때 첫 버튼으로 포커스, 닫으면 부른 버튼으로 돌아감 */
