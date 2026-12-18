@@ -22,7 +22,7 @@ help
 
 ## 2. 도구 셋, 한 줄씩
 
-Claude Code, Codex, Gemini CLI 중 쓸 도구의 줄을 복사해 실행하세요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요.
+Claude Code, Codex, Antigravity CLI 중 쓸 도구의 줄을 복사해 실행하세요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요.
 
 **Claude Code**
 
@@ -33,13 +33,13 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Codex**
 
 ```bash
-npm i -g @openai/codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-npm install -g @google/gemini-cli
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
 **설치 확인**
@@ -47,8 +47,6 @@ npm install -g @google/gemini-cli
 ```bash
 claude --version
 ```
-
-> npm 줄은 Node.js가 먼저 필요해요
 
 ## 3. 아무것도 바꾸지 않는 첫 요청
 

@@ -8,7 +8,7 @@ order: 72
 
 ## Before you start
 
-- Node.js, needed first for the npm lines (Codex and Gemini CLI)
+- A computer with a terminal app and an account for each tool. Codex works with a ChatGPT account, free ones included
 
 ## Open in a browser
 
@@ -29,13 +29,13 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Codex**
 
 ```bash
-npm i -g @openai/codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-npm install -g @google/gemini-cli
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
 ## Check

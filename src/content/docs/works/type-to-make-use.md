@@ -22,7 +22,7 @@ help
 
 ## 2. Three tools, one line each
 
-Claude Code, Codex, and Gemini CLI. Copy the line for the one you want. When the last line prints a version number, it worked.
+Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want. When the last line prints a version number, it worked.
 
 **Claude Code**
 
@@ -33,13 +33,13 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Codex**
 
 ```bash
-npm i -g @openai/codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-npm install -g @google/gemini-cli
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
 **Check install**
@@ -47,8 +47,6 @@ npm install -g @google/gemini-cli
 ```bash
 claude --version
 ```
-
-> The npm lines need Node.js first.
 
 ## 3. A first request that changes nothing
 

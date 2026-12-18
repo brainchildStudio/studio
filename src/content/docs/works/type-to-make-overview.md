@@ -2,13 +2,13 @@
 title: type-to-make overview
 nav: Overview
 section: type-to-make
-summary: A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.
+summary: A first guide to AI in the terminal: Claude Code, Codex, and Antigravity CLI.
 order: 71
 ---
 
 ## What it is
 
-A first guide to AI in the terminal: Claude Code, Codex, and Gemini CLI.
+A first guide to AI in the terminal: Claude Code, Codex, and Antigravity CLI.
 
 ## Who it's for
 

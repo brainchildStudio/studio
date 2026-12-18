@@ -6,12 +6,12 @@ const work: Work = {
   ...meta,
   about: [
     {
-      en: 'A first guide to Claude Code, Codex and Gemini CLI for people who have never used AI in a terminal. Six chapters: getting to know the terminal, getting to know AI CLIs, install and login, the first chat, comparing the three tools, and ways of working.',
-      ko: '터미널에서 AI를 처음 쓰는 사람을 위한 Claude Code, Codex, Gemini CLI 입문 가이드예요. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다뤄요.'
+      en: 'A first guide to Claude Code, Codex and Antigravity CLI for people who have never used AI in a terminal. Six chapters: getting to know the terminal, getting to know AI CLIs, install and login, the first chat, comparing the three tools, and ways of working.',
+      ko: '터미널에서 AI를 처음 쓰는 사람을 위한 Claude Code, Codex, Antigravity CLI 입문 가이드예요. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다뤄요.'
     },
     {
-      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, an account for each tool, and, only for the npm installs, Node.js 20 or later.',
-      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이고 npm으로 설치할 때만 Node.js 20 이상이 필요해요.'
+      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, and an account for each tool. Codex works with a ChatGPT account, free ones included.',
+      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이에요. Codex는 무료 계정을 포함한 ChatGPT 계정으로 쓸 수 있어요.'
     }
   ],
   features: [
@@ -76,8 +76,8 @@ const work: Work = {
     {
       q: { en: 'Do I have to sign up or install anything?', ko: '가입하거나 설치할 게 있나요?' },
       a: {
-        en: 'The guide opens in a browser as it is. The tools it teaches each need their own account. Node.js is needed only for the Codex and Gemini CLI installs, which go through npm, and not for the Claude Code install script.',
-        ko: '이 가이드는 브라우저에서 바로 열려요. 가이드가 알려 주는 도구는 도구마다 계정이 필요해요. Node.js는 npm으로 설치하는 Codex와 Gemini CLI에만 필요하고, Claude Code의 설치 스크립트에는 필요하지 않아요.'
+        en: 'The guide opens in a browser as it is. The tools it teaches each need their own account. Codex works with a ChatGPT account, free ones included.',
+        ko: '이 가이드는 브라우저에서 바로 열려요. 가이드가 알려 주는 도구는 도구마다 계정이 필요해요. Codex는 무료 계정을 포함한 ChatGPT 계정으로 쓸 수 있어요.'
       }
     },
     {
@@ -154,7 +154,7 @@ const work: Work = {
       chips: [
         { en: 'Claude Code', ko: 'Claude Code' },
         { en: 'Codex', ko: 'Codex' },
-        { en: 'Gemini CLI', ko: 'Gemini CLI' }
+        { en: 'Antigravity CLI', ko: 'Antigravity CLI' }
       ],
       blocks: [
         {
@@ -176,10 +176,9 @@ const work: Work = {
       tab: { en: 'Install', ko: '설치' },
       title: { en: 'Three tools, one line each', ko: '도구 셋, 한 줄씩' },
       body: {
-        en: 'Claude Code, Codex, and Gemini CLI. Check Node first if you use the npm lines, copy the line for the one you want, and when the last line prints a version number, it worked. Every command in the Commands tab has a copy button and a one-line reason.',
-        ko: 'Claude Code, Codex, Gemini CLI가 있어요. npm 줄을 쓸 때는 Node부터 확인하고, 쓸 도구의 줄을 복사해서 실행해요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요. 명령 탭의 명령마다 복사 단추와 한 줄 이유가 붙어요.'
+        en: 'Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want, and when the last line prints a version number, it worked. Every command in the Commands tab has a copy button and a one-line reason.',
+        ko: 'Claude Code, Codex, Antigravity CLI가 있어요. 쓸 도구의 줄을 복사해서 실행해요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요. 명령 탭의 명령마다 복사 단추와 한 줄 이유가 붙어요.'
       },
-      note: { en: 'The npm lines need Node.js first.', ko: 'npm 줄은 Node.js가 먼저 있어야 해요' },
       blocks: [
         {
           t: 'copy',
@@ -190,13 +189,13 @@ const work: Work = {
         {
           t: 'copy',
           label: { en: 'Codex', ko: 'Codex' },
-          text: { en: 'npm i -g @openai/codex', ko: 'npm i -g @openai/codex' },
+          text: { en: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh', ko: 'curl -fsSL https://chatgpt.com/codex/install.sh | sh' },
           mono: true
         },
         {
           t: 'copy',
-          label: { en: 'Gemini CLI', ko: 'Gemini CLI' },
-          text: { en: 'npm install -g @google/gemini-cli', ko: 'npm install -g @google/gemini-cli' },
+          label: { en: 'Antigravity CLI', ko: 'Antigravity CLI' },
+          text: { en: 'curl -fsSL https://antigravity.google/cli/install.sh | bash', ko: 'curl -fsSL https://antigravity.google/cli/install.sh | bash' },
           mono: true
         },
         {
@@ -246,8 +245,8 @@ const work: Work = {
       tab: { en: 'Compare', ko: '비교' },
       title: { en: 'Same job, three tools', ko: '같은 일을 세 도구에' },
       body: {
-        en: 'The three tools do the same kind of work, reading folders and editing files, and differ in feel, commands and the name of the guide file. Claude Code reads CLAUDE.md, Codex reads AGENTS.md, and Gemini CLI reads GEMINI.md. The guide gives no winner and suggests trying one request on all three.',
-        ko: '세 도구는 폴더를 읽고 파일을 고치는 같은 종류의 도구이고, 쓰는 느낌과 명령, 안내 파일 이름이 달라요. Claude Code는 CLAUDE.md, Codex는 AGENTS.md, Gemini CLI는 GEMINI.md를 읽어요. 어느 쪽이 낫다고 정하지 않고, 같은 요청을 세 도구에 넣어 보라고 권해요.'
+        en: 'The three tools do the same kind of work, reading folders and editing files, and differ in feel, commands and the name of the guide file. Claude Code reads CLAUDE.md, Codex reads AGENTS.md, and Antigravity CLI reads GEMINI.md or AGENTS.md. The guide gives no winner and suggests trying one request on all three.',
+        ko: '세 도구는 폴더를 읽고 파일을 고치는 같은 종류의 도구이고, 쓰는 느낌과 명령, 안내 파일 이름이 달라요. Claude Code는 CLAUDE.md, Codex는 AGENTS.md, Antigravity CLI는 GEMINI.md나 AGENTS.md를 읽어요. 어느 쪽이 낫다고 정하지 않고, 같은 요청을 세 도구에 넣어 보라고 권해요.'
       },
       chips: [
         { en: 'CLAUDE.md', ko: 'CLAUDE.md' },

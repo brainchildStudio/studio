@@ -9,8 +9,8 @@ const meta: WorkLite = {
   name: { en: 'type-to-make', ko: 'type-to-make' },
   short: { en: 'Practice AI in the terminal on a mock desktop', ko: '모의 터미널로 연습하는 터미널 AI 입문이에요' },
   line: {
-    en: 'A first guide to Claude Code, Codex and Gemini CLI that you practice in a mock terminal and desktop before installing anything.',
-    ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Gemini CLI 입문 가이드예요'
+    en: 'A first guide to Claude Code, Codex and Antigravity CLI that you practice in a mock terminal and desktop before installing anything.',
+    ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Antigravity CLI 입문 가이드예요'
   },
   color: { w: '#e45d0e', on: '#220c01' },
   fit: {

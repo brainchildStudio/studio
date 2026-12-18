@@ -8,7 +8,7 @@ order: 72
 
 ## 준비물
 
-- Node.js가 필요해요. npm 줄(Codex, Gemini CLI)을 쓰려면 먼저 설치하세요
+- 터미널 앱이 있는 컴퓨터와 도구별 계정이 필요해요. Codex는 무료 계정을 포함한 ChatGPT 계정으로 쓸 수 있어요
 
 ## 브라우저에서 열기
 
@@ -29,13 +29,13 @@ curl -fsSL https://claude.ai/install.sh | bash
 **Codex**
 
 ```bash
-npm i -g @openai/codex
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 ```
 
-**Gemini CLI**
+**Antigravity CLI**
 
 ```bash
-npm install -g @google/gemini-cli
+curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
 ## 확인

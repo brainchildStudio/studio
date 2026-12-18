@@ -2,13 +2,13 @@
 title: type-to-make 개요
 nav: 개요
 section: type-to-make
-summary: 터미널에서 AI를 처음 쓰는 사람을 위한 입문 가이드예요. Claude Code, Codex, Gemini CLI를 다뤄요
+summary: 터미널에서 AI를 처음 쓰는 사람을 위한 입문 가이드예요. Claude Code, Codex, Antigravity CLI를 다뤄요
 order: 71
 ---
 
 ## 무엇인가
 
-터미널에서 AI를 처음 쓰는 사람을 위한 입문 가이드예요. Claude Code, Codex, Gemini CLI를 다뤄요.
+터미널에서 AI를 처음 쓰는 사람을 위한 입문 가이드예요. Claude Code, Codex, Antigravity CLI를 다뤄요.
 
 ## 누구에게
 

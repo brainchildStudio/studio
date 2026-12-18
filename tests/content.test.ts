@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { readdirSync } from 'node:fs';
@@ -112,4 +112,14 @@ test('작업마다 복사 한 줄과 요청문이 있고, 요청문 주소 뒤�
     expect(w.quick.ask.en.trim(), w.slug).toBeTruthy();
     expect(w.quick.ask.ko, w.slug).not.toMatch(/https:\/\/\S+[가-힣]/);
   }
+});
+
+test('type-to-make 소개와 문서는 Gemini CLI 와 npm 설치 줄을 남기지 않는다', () => {
+  const dir = join(ROOT, 'src/content/docs/works');
+  const docs = readdirSync(dir)
+    .filter((f) => f.startsWith('type-to-make-'))
+    .map((f) => readFileSync(join(dir, f), 'utf8'));
+  const text = JSON.stringify(workById('type-to-make')) + docs.join('\n');
+  expect(text).not.toMatch(/Gemini CLI|gemini-cli|@openai\/codex/);
+  expect(text).toContain('antigravity.google/cli/install.sh');
 });
