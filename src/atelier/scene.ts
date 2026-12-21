@@ -275,7 +275,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
        폰: 위 탭·아래 시트·양옆 ‹ › 버튼 */
     function safeWindow(): { x0: number; x1: number; y0: number; y1: number } {
       /* 폰: 지난 작업 선반 카드는 세 줄이라 키가 커서(화면의 절반쯤), 선반이 카드 위 칸에 오게 아래 경계를 올림 */
-      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack' ? -0.02 : -0.42, y1: 0.7 };
+      /* 받침대는 그릇 위 앱 표지(약 40px)까지 탭 줄 밑에 들어와야 해서 윗선을 탭 줄 아래 176px 로 내린다 (짧은 폰에서 표지가 숨던 것) */
+      if (W < 761 && SPOTS[idx].kind === 'rack') return { x0: -0.7, x1: 0.7, y0: -0.02, y1: Math.min(0.7, 1 - (2 * 176) / H) };
+      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' ? -0.02 : -0.42, y1: 0.7 };
       return { x0: -0.7, x1: 0.68, y0: -0.4, y1: 0.8 };
     }
 
