@@ -39,7 +39,7 @@ Then open http://localhost:5173 in a browser. Open the app through `pnpm dev`, b
 - It accepts only requests whose Host is `127.0.0.1:port` or `localhost:port` and whose Origin is the app address (`http://localhost:5173` or `http://127.0.0.1:5173`). A page on another port of the same computer is refused.
 - A POST must be `application/json` or `application/octet-stream`.
 - The bridge makes a random token each time it starts and writes it to `.bridge/token-<port>`. Every request must send it as `x-pinch-token`. Only the `pnpm dev` server hands the token to the app page, and the page picks up the new token by itself when you restart the bridge.
-- A Blender script that AI writes is checked first (only `bpy`, `bmesh`, `math` and `mathutils` imports), then runs inside macOS `sandbox-exec`: no network, writes only to that run's work folder, and no reading of your home folder. The sandbox profile still starts from allow-default, and a stricter deny-default one is only designed so far.
+- A Blender script that AI writes is checked first (only `bpy`, `bmesh`, `math` and `mathutils` imports), then runs inside macOS `sandbox-exec`: no network, writes only to that run's work folder and the temp folders, and no reading of your home folder except the Pinch scripts, the Fettle folder and Blender's own settings. Files outside your home folder can still be read. The sandbox profile starts from allow-default, so only `open`, `osascript` and `launchctl` are blocked from running, and a stricter deny-default one is only designed so far. It covers the AI's Blender scripts on macOS only.
 
 ## Where files go
 

@@ -91,7 +91,7 @@ const work: Work = {
   },
   focus: { '/works/pinch/04-ai.webp': 1, '/works/pinch/05-export-png.webp': 1 },
   quick: {
-    line: 'git clone https://github.com/brainchildStudio/pinch.git\ncd pinch && pnpm install\npnpm dev',
+    line: 'git clone https://github.com/brainchildStudio/pinch.git\ncd pinch && pnpm install\npnpm dev\npnpm bridge',
     ask: {
       en: 'Read https://www.brainchild.studio/docs/works/pinch-install.md and set up Pinch on my computer. Tell me the address once the screen is up.',
       ko: 'https://www.brainchild.studio/docs/works/pinch-install.ko.md 문서를 읽고 Pinch를 내 컴퓨터에 세워 줘. 화면이 뜨면 주소를 알려 줘.'
@@ -122,8 +122,8 @@ const work: Work = {
     {
       q: { en: 'Is the Blender script AI writes safe to run?', ko: 'AI가 쓴 Blender 스크립트를 그냥 돌려도 되나요?' },
       a: {
-        en: 'It is checked first, and only bpy, bmesh, math and mathutils imports are allowed. Then it runs inside macOS `sandbox-exec`: no network, writes only to that run\'s work folder, and no reading of your home folder. The sandbox profile still starts from allow-default, and a stricter deny-default one is only designed so far.',
-        ko: '먼저 스크립트를 검사해서 bpy, bmesh, math, mathutils만 불러올 수 있게 해요. 그다음 macOS `sandbox-exec` 안에서 돌려요. 네트워크는 막고, 쓰기는 그 회차의 작업 폴더 하나뿐이고, 홈 폴더는 읽지 못해요. 샌드박스 설정은 아직 allow-default에서 시작하고, 더 엄격한 deny-default는 설계만 해 두었어요.'
+        en: 'It is checked first, and only bpy, bmesh, math and mathutils imports are allowed. Then it runs inside macOS `sandbox-exec`: no network, writes only to that run\'s work folder and the temp folders, and no reading of your home folder except the Pinch scripts, the Fettle folder and Blender\'s own settings. Files outside your home folder can still be read. The sandbox profile starts from allow-default, so only `open`, `osascript` and `launchctl` are blocked from running, and a stricter deny-default one is only designed so far. It covers the AI\'s Blender scripts on macOS only.',
+        ko: '먼저 스크립트를 검사해서 bpy, bmesh, math, mathutils만 불러올 수 있게 해요. 그다음 macOS `sandbox-exec` 안에서 돌려요. 네트워크는 막고, 쓰기는 그 회차의 작업 폴더와 임시 폴더만 되고, 홈 폴더는 Pinch 스크립트, Fettle 폴더, Blender 설정 폴더만 빼고 읽지 못해요. 홈 밖의 파일은 읽을 수 있어요. 샌드박스 설정은 allow-default에서 시작해서, `open`, `osascript`, `launchctl` 실행만 막아 두었고, 더 엄격한 deny-default는 설계만 해 두었어요. AI가 쓴 Blender 스크립트에만, macOS에서만 적용돼요.'
       }
     },
     {

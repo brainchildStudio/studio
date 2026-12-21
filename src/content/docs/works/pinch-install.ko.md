@@ -39,7 +39,7 @@ pnpm bridge   # AI 브리지 http://127.0.0.1:8787 (AI 패널을 쓸 때만)
 - Host가 `127.0.0.1:포트`나 `localhost:포트`이고 Origin이 앱 주소(`http://localhost:5173`, `http://127.0.0.1:5173`)인 요청만 받아요. 같은 컴퓨터의 다른 포트 페이지는 거부해요.
 - POST는 `application/json`이나 `application/octet-stream`만 받아요.
 - 브리지는 켤 때마다 무작위 토큰을 만들어 `.bridge/token-<포트>`에 쓰고, 모든 요청이 `x-pinch-token`으로 그 토큰을 보내야 해요. 토큰은 `pnpm dev` 서버만 앱 화면에 건네고, 브리지를 다시 켜면 화면이 새 토큰을 알아서 받아요.
-- AI가 쓴 Blender 스크립트는 먼저 검사해서 `bpy`, `bmesh`, `math`, `mathutils`만 불러올 수 있게 해요. 그다음 macOS `sandbox-exec` 안에서 돌려요. 네트워크는 막고, 쓰기는 그 회차의 작업 폴더 하나뿐이고, 홈 폴더는 읽지 못해요. 샌드박스 설정은 아직 allow-default에서 시작하고, 더 엄격한 deny-default는 설계만 해 두었어요.
+- AI가 쓴 Blender 스크립트는 먼저 검사해서 `bpy`, `bmesh`, `math`, `mathutils`만 불러올 수 있게 해요. 그다음 macOS `sandbox-exec` 안에서 돌려요. 네트워크는 막고, 쓰기는 그 회차의 작업 폴더와 임시 폴더만 되고, 홈 폴더는 Pinch 스크립트, Fettle 폴더, Blender 설정 폴더만 빼고 읽지 못해요. 홈 밖의 파일은 읽을 수 있어요. 샌드박스 설정은 allow-default에서 시작해서, `open`, `osascript`, `launchctl` 실행만 막아 두었고, 더 엄격한 deny-default는 설계만 해 두었어요. AI가 쓴 Blender 스크립트에만, macOS에서만 적용돼요.
 
 ## 만든 파일 위치
 
