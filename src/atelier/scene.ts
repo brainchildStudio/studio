@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SPOTS, ALL, CHARS, LAYOUT, isStation } from './data.ts';
+import { SPOTS, ALL, CHARS, LAYOUT, APP_BOWLS, isStation } from './data.ts';
 import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
@@ -10,6 +10,7 @@ import { createMinds, stepMinds, greet, WALK_MS } from './behavior.ts';
 import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB } from './paths.ts';
 import { GITHUB, type Content } from './content.ts';
 import { PAST } from '../content/home.ts';
+import { APPS } from '../content/apps.ts';
 
 /* 공방 3D 와 그 위 화면(카드·레일·탭·조작법·고르기·조이스틱·이름표)을 container 안에 만든다.
    mount() 가 돌려주는 dispose() 로 이벤트·rAF·WebGL 을 모두 정리한다 (React 가 붙였다 뗄 수 있게) */
@@ -148,6 +149,18 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tagsEl.appendChild(m);
     return m;
   });
+  /* 받침대 앱 표지: 그릇마다 그 앱의 아이콘. 받침대 자리에 있을 때만 */
+  const RACK = SPOTS.findIndex((sp) => sp.kind === 'rack');
+  const appMarks = APPS.map((a) => {
+    const m = document.createElement('img');
+    m.className = 'at-mark sm';
+    m.alt = '';
+    m.width = m.height = 22;
+    m.src = a.icon;
+    m.decoding = 'async';
+    tagsEl.appendChild(m);
+    return m;
+  });
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -262,7 +275,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
        폰: 위 탭·아래 시트·양옆 ‹ › 버튼 */
     function safeWindow(): { x0: number; x1: number; y0: number; y1: number } {
       /* 폰: 지난 작업 선반 카드는 세 줄이라 키가 커서(화면의 절반쯤), 선반이 카드 위 칸에 오게 아래 경계를 올림 */
-      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' ? -0.02 : -0.42, y1: 0.7 };
+      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack' ? -0.02 : -0.42, y1: 0.7 };
       return { x0: -0.7, x1: 0.68, y0: -0.4, y1: 0.8 };
     }
 
@@ -327,6 +340,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       radar: { top: 4.15, fit: 1.0 },
       'icon-pack': { top: 2.95, fit: 1.15 },
       shelf: { top: 3.0, fit: 1.0, dir: [0.9, 0.5, 0.3], minDist: 4.8 }, // 왼쪽 벽을 거의 정면(법선에서 18도)으로
+      apps: { top: 1.6, fit: 1.0, dir: [0.2, 0.55, 0.8], minDist: 4.2 }, // 앞벽 받침대: 위 판 그릇이 보이게 위에서 앞으로
     };
 
     function pose(i: number): { pos: THREE.Vector3; target: THREE.Vector3 } {
@@ -573,19 +587,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
         html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
-      } else if (s.kind === 'shelf') {
+      } else if (s.kind === 'shelf' || s.kind === 'rack') {
         const dark = document.documentElement.dataset.theme === 'dark';
         const rows = (t.rows ?? [])
           .map((r) => {
             const src = dark && r.iconDark ? r.iconDark : r.icon;
             const ic = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : '';
-            const body = `${ic}<span class="at-rt"><b>${esc(r.name)}</b><i>${esc(r.state)}</i><span>${esc(r.note)}</span></span>`;
+            const body = `${ic}<span class="at-rt"><b>${esc(r.name)}</b>${r.state ? `<i>${esc(r.state)}</i>` : ''}<span>${esc(r.note)}</span></span>`;
             const main = r.detail ? `<a class="at-rm" href="${esc(r.detail)}" data-detail="${esc(r.detail)}">${body}</a>` : `<span class="at-rm">${body}</span>`;
             const go = r.open ? `<a class="at-ro" href="${esc(r.open)}" target="_blank" rel="noopener" aria-label="${esc(r.name + ' ' + ui.open)}">${esc(ui.open)}</a>` : '';
             return `<li${r.id === shelfRow ? ' class="on"' : ''} data-w="${esc(r.id)}">${main}${go}</li>`;
           })
           .join('');
-        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><ul class="at-shelf">${rows}</ul>`;
+        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(s.kind === 'rack' ? ui.apps : ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><ul class="at-shelf">${rows}</ul>`;
       } else {
         const lead = t.lead ? `<div class="at-lead">${esc(t.lead)}</div>` : '';
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
@@ -609,6 +623,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         if (m.getAttribute('src') !== src) m.src = src;
         m.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius));
       });
+      appMarks.forEach((m) => m.classList.toggle('on', RACK === idx && (mode === 'tour' || walkInRadius)));
       const showCard = !cardClosed && (mode === 'tour' || walkInRadius);
       card.classList.toggle('off', !showCard || !started);
       railBtns.forEach((b, i) => b.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius)));
@@ -621,7 +636,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       nextB.disabled = idx === END;
       modeB.textContent = mode === 'tour' ? content.ui.modeWalk : content.ui.modeTour;
       container.classList.toggle('walk', mode === 'walk');
-      container.classList.toggle('tall', SPOTS[idx].kind === 'shelf');
+      container.classList.toggle('tall', SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack');
     }
     sync = () => {
       applyStatic();
@@ -930,6 +945,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const x = (tmp.x * 0.5 + 0.5) * W;
         const y = (-tmp.y * 0.5 + 0.5) * H;
         const hidden = tmp.z > 1 || y - 34 < headBottom || obs.some((r) => x > r.left - 16 && x < r.right + 16 && y > r.top - 16 && y < r.bottom + 34);
+        m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        m.style.visibility = hidden ? 'hidden' : 'visible';
+      });
+      appMarks.forEach((m, k) => {
+        tmp.set(APP_BOWLS.xs[k], APP_BOWLS.y + APP_BOWLS.h + 0.12, APP_BOWLS.z).project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * W;
+        const y = (-tmp.y * 0.5 + 0.5) * H;
+        const hidden = tmp.z > 1 || y - 28 < headBottom || obs.some((r) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 28);
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });

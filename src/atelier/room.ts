@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CHARS, LAYOUT } from './data.ts';
 import { charLight, type Rig } from './chars.ts';
+import { addAppBowls } from './bowls.ts';
 
 /* 방 한 칸 단면. 구운 모델을 장면에 넣고 충돌과 캐릭터만 얹는다.
    방 크기·창·가구 상자(충돌)·자리·캐릭터 자리는 전부 layout.json 값이다. */
@@ -36,6 +37,7 @@ export function buildRoom(baked: THREE.Object3D, rigs?: Record<string, Rig> | nu
   colliders.push({ t: 'circle', x: wc.x, z: wc.z, r: wc.r });
 
   scene.add(baked);
+  addAppBowls(scene); // 받침대 위 앱 그릇. 밤 처리(night.ts)가 장면 전체를 훑기 전에 넣는다
 
   /* 조명 */
   scene.add(new THREE.HemisphereLight('#fffaf0', '#b9b3a6', 2.2));

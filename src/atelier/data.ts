@@ -2,8 +2,9 @@ import layout from './layout.json' with { type: 'json' };
 
 /* 자리 데이터. 자리 중심·서는 자리·카드 반경·덮는 상자·캐릭터 자리는 layout.json 에서 읽는다. */
 
-/* work: 작업 하나의 정거장. shelf: 지난 작업 선반(카드 한 장에 세 줄). 걷기 반경·카메라는 둘이 같다 */
-export type SpotKind = 'overview' | 'work' | 'shelf' | 'end';
+/* work: 작업 하나의 정거장. shelf: 지난 작업 선반(카드 한 장에 세 줄). rack: 앱 그릇 받침대(카드 한 장에 앱 넷).
+   걷기 반경·카메라는 셋이 같다 */
+export type SpotKind = 'overview' | 'work' | 'shelf' | 'rack' | 'end';
 
 /* 자리의 모양과 위치. 이름·카드 글은 content.ts 가 사이트 언어로 채운다 */
 export interface Spot {
@@ -48,6 +49,7 @@ const META: SpotMeta[] = [
   { id: 'radar', kind: 'work' },
   { id: 'icon-pack', kind: 'work' },
   { id: 'shelf', kind: 'shelf' },
+  { id: 'apps', kind: 'rack' },
   { id: 'end', kind: 'end' },
 ];
 
@@ -78,11 +80,18 @@ export const ANCHORS: Spot[] = ANCHOR_META.map(toSpot);
 export const ALL: Spot[] = [...SPOTS, ...ANCHORS];
 
 /* 카메라가 서고 걷기 반경 카드가 뜨는 자리 */
-export const isStation = (s: Spot) => s.kind === 'work' || s.kind === 'shelf';
+export const isStation = (s: Spot) => s.kind === 'work' || s.kind === 'shelf' || s.kind === 'rack';
 
 /* 지난 작업 선반 위 소품이 들어올 자리 (왼쪽 벽 기존 선반 LShelf 위, 0.44m 간격). 소품은 Blender 에서 만들어 구운 방에 넣는다.
    웹 타일은 만들지 않는다. 이 자리의 항아리 셋은 소품이 들어올 때 함께 치운다 */
 export const SHELF_SLOTS = { x: -5.72, y: 2.5, z: { kiln: 0.81, wedge: 0.37, pinch: -0.07 } } as const;
+
+/* 앞벽 그릇 받침대(layout colliders 의 rack, x 2.5 z 4.25) 위에 얹는 앱 그릇 넷. 소품은 런타임에 three 로 만든다 (bowls.ts).
+   y: 맨 위 판 윗면. 구운 glb 의 Draco 를 풀어 실측한 값 1.28 (판 아래 1.24 + 두께 0.04, x 1.72~3.28, z 3.98~4.52).
+   z: 판 앞가장자리(4.52) 쪽 띠. 구운 기물 열두 개는 판 가운데(z 4.25)에 반지름 0.075~0.18 로 서 있어 그 앞 띠만 비어 있다.
+   x: 맨 위 판 기물(x 1.96 컵, 2.32 주전자, 2.68 항아리, 3.04 사발) 사이 빈 틈. 모서리 기둥(x 1.75~1.81, 3.19~3.25, z 4.44~4.50)과 안 겹침.
+   r·h: 그릇 최대 반지름·높이 */
+export const APP_BOWLS = { y: 1.28, z: 4.43, xs: [1.88, 2.15, 2.5, 2.86], r: 0.062, h: 0.16 } as const;
 
 export interface Char {
   id: string;

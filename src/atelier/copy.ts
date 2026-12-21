@@ -66,6 +66,7 @@ export const AT = {
   copied: { en: 'Copied', ko: '복사 완료' },
   copyLine: { en: 'Copy install line', ko: '설치 한 줄 복사' },
   past: { en: 'Past work', ko: '지난 작업' },
+  apps: { en: 'Apps', ko: '앱' },
   endTitle: { en: "That's the whole studio", ko: '한 바퀴 다 돌았어요' },
   backFettle: { en: 'Back to Fettle', ko: 'Fettle 로 돌아가기' },
   github: { en: 'GitHub', ko: 'GitHub' }
@@ -80,6 +81,7 @@ export const SPOT_NAMES: Record<string, { place: L; tab: L }> = {
   radar: { place: { en: 'Notice board', ko: '창가 게시판' }, tab: { en: 'Board', ko: '게시판' } },
   'icon-pack': { place: { en: 'Sample cabinet', ko: '견본장' }, tab: { en: 'Samples', ko: '견본' } },
   shelf: { place: { en: 'Past work shelf', ko: '지난 작업 선반' }, tab: { en: 'Past work', ko: '지난 작업' } },
+  apps: { place: { en: 'Bowl rack', ko: '그릇 받침대' }, tab: { en: 'Apps', ko: '앱' } },
   end: { place: { en: "That's the tour", ko: '한 바퀴 끝' }, tab: { en: 'End', ko: '끝' } }
 };
 
@@ -95,6 +97,16 @@ export const SHELF = {
   desc: {
     en: 'Tools I am done with stay on the shelf. Open any of them to look around.',
     ko: '쓰임을 마친 도구는 버리지 않고 선반에 올려 둬요. 눌러서 열어 볼 수 있어요.'
+  }
+} satisfies Record<string, L>;
+
+/* 앞벽 그릇 받침대 카드. 줄의 글(이름·한 줄)은 content/apps.ts 를 읽는다.
+   제목 다른 안: 「구워 낸 앱 넷」 */
+export const RACK = {
+  title: { en: 'Four apps on the rack', ko: '받침대에 올린 앱 넷' },
+  desc: {
+    en: 'Apps I made, each fired as a small bowl. Open one to look around.',
+    ko: '내가 만든 앱을 작은 그릇 하나씩으로 구워 올렸어요. 눌러서 열어 볼 수 있어요.'
   }
 } satisfies Record<string, L>;
 

@@ -4,14 +4,15 @@ import { WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Lang } from '../content/types.ts';
 import { outHref, withLang } from '../lib/lang.ts';
 import { PAST, PAST_NOTE } from '../content/home.ts';
-import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, SHELF, SPOT_NAMES } from './copy.ts';
+import { APPS } from '../content/apps.ts';
+import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, RACK, SHELF, SPOT_NAMES } from './copy.ts';
 import { SPOTS } from './data.ts';
 
-/* 지난 작업 선반 카드의 한 줄 */
+/* 선반·받침대 카드의 한 줄 */
 export interface ShelfRow {
-  id: string; // 작업 slug. 옛 해시 #kiln 등이 이 줄을 강조한다
+  id: string; // 선반: 작업 slug (옛 해시 #kiln 등이 이 줄을 강조한다). 받침대: 앱 id
   name: string;
-  state: string; // 줄 제목
+  state: string; // 줄 제목 (받침대는 비움)
   note: string;
   icon?: string;
   iconDark?: string;
@@ -34,7 +35,7 @@ export interface SpotText {
   copy?: string; // 설치 한 줄 (Fettle 만)
   lead?: string; // 카드 맨 위 한 줄 (Fettle 만)
   title?: string; // 선반 카드 제목
-  rows?: ShelfRow[]; // 선반 카드의 세 줄
+  rows?: ShelfRow[]; // 선반 카드의 세 줄, 받침대 카드의 네 줄
 }
 
 export interface Content {
@@ -70,6 +71,10 @@ export function buildContent(lang: Lang): Content {
         };
       });
       return { ...base, title: SHELF.title[lang], short: SHELF.desc[lang], rows };
+    }
+    if (s.kind === 'rack') {
+      const rows = APPS.map<ShelfRow>((a) => ({ id: a.id, name: a.name[lang], state: '', note: a.note[lang], icon: a.icon, open: a.url }));
+      return { ...base, title: RACK.title[lang], short: RACK.desc[lang], rows };
     }
     const w = workBySlug(s.id);
     if (!w) throw new Error('공방 자리에 맞는 작업이 없다: ' + s.id);
