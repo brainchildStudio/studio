@@ -115,5 +115,6 @@ export const MENCHI_WALK = {
     ko: '멘치가 되어 후쿠오카 공항에서 하카타, 나카스, 텐진까지 걷는 3D 웹이에요. 명소에 서면 도장이 찍혀요.'
   },
   url: 'https://brainchild-menchi-fukuoka.pages.dev',
+  icon: '/apps/menchi-walk/icon.png', // 산책 사이트의 icon-512
   color: '#e8a13a'
 };

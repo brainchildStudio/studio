@@ -79,7 +79,7 @@ export function buildContent(lang: Lang): Content {
     if (s.kind === 'rack') return { ...base, title: RACK.title[lang], short: RACK.desc[lang], rows: SHELF_APPS.map(appRow) };
     if (s.id === MENCHI_WALK.id) {
       const m = MENCHI_WALK;
-      return { ...base, name: m.name[lang], nameEn: m.name[lang], short: m.note[lang], lead: m.team[lang], color: m.color, open: m.url };
+      return { ...base, name: m.name[lang], nameEn: m.name[lang], short: m.note[lang], lead: m.team[lang], color: m.color, icon: m.icon, open: m.url };
     }
     if (s.kind === 'app') {
       const a = APPS.find((x) => x.id === s.id);
@@ -105,7 +105,7 @@ export function buildContent(lang: Lang): Content {
   });
   const chars = Object.fromEntries(Object.entries(CHAR_NAMES).map(([id, l]) => [id, l[lang]]));
   const m = MENCHI_WALK;
-  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], open: m.url }, ...APPS.map(appRow)];
+  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], icon: m.icon, open: m.url }, ...APPS.map(appRow)];
   return { lang, ui, spots, chars, appList };
 }
 

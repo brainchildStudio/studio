@@ -191,7 +191,6 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   /* 작업대 표지: 자리마다 그 작업·앱의 아이콘. 카드(왼쪽)와 작업대를 잇는 눈표 */
   const markEls: (HTMLAnchorElement | null)[] = SPOTS.map((sp) => {
     if (sp.kind !== 'work' && sp.kind !== 'app') return null;
-    if (sp.id === 'menchi-walk') return null; // 아이콘이 없다
     return sp.id === 'fettle' ? makeMark('at-mark big', 40) : makeMark('at-mark', 30); // Fettle 표식은 더 크게
   });
   /* 앱 선반 표지: 타일마다 그 앱의 아이콘. 선반 자리에 있을 때만 */
