@@ -59,6 +59,7 @@ const SKELETON = `
     <p class="at-eyebrow" data-t="eyebrow"></p>
     <h1 id="at-h-intro" data-r="introH"></h1>
     <p class="at-basis" data-t="audienceSub"></p>
+    <p class="at-basis" data-t="audienceUp"></p>
     <p class="at-keys touch" data-t="keysTouch"></p>
     <p class="at-keys kbd" data-t="keysKbd"></p>
     <div class="at-row">

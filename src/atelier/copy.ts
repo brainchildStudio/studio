@@ -32,6 +32,7 @@ export const AT = {
     en: 'Fettle, on the bench in the middle, trims off-token values from AI-built screens. It opens in a browser alone.',
     ko: '가운데 작업대의 Fettle 이 AI가 짠 화면에서 토큰 밖 값을 다듬어요. 브라우저만 있으면 열려요.'
   },
+  audienceUp: { en: "Upstairs you'll find our apps and Menchi's Walk.", ko: '2층에는 직접 만든 앱과 멘치 산책이 있어요.' },
   audienceLine: {
     en: 'A studio for people who build screens with Claude Code or Codex.',
     ko: 'Claude Code나 Codex로 화면을 만드는 사람을 위한 공방이에요.'
