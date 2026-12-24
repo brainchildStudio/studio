@@ -81,7 +81,9 @@ export const AT = {
   github: { en: 'GitHub', ko: 'GitHub' },
   slab: { en: 'Paper town', ko: '종이 동네' },
   slabOpen: { en: 'Paper town, open Slab in a new tab', ko: '종이 동네, Slab 새 탭으로 열기' },
-  slabMap: { en: 'Paper town map data', ko: '종이 동네 지도 자료' }
+  slabMap: { en: 'map data', ko: '지도 자료' },
+  subway24: { en: 'Subway 24h', ko: '지하철 24시' },
+  subway24Open: { en: 'Subway 24h, a day of Seoul-area trains, opens in a new tab', ko: '지하철 24시, 수도권 전철의 하루를 새 탭으로 열기' }
 } satisfies Record<string, L>;
 
 /* 자리 이름(IA 4절)과 폰 탭의 짧은 이름. 2층 레일은 자리 이름만으로는 어떤 앱인지 몰라 작품 이름(rail)을 쓴다. 순서는 data.ts 의 SPOTS 와 같다 */

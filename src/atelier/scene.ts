@@ -879,7 +879,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (listCard()) {
         html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.apps)}</span></div><h2>${esc(ui.upTitle)}</h2><p>${esc(ui.upFailed)}</p>${list(content.appList)}`;
       } else if (s.id === 'upstairs') {
-        html = `<h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="up" type="button">${esc(ui.upTour)}</button></div><p class="at-credit">${esc(ui.slabMap)} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>`;
+        html = `<h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="up" type="button">${esc(ui.upTour)}</button></div><p class="at-credit"><a href="${SLAB_URL}" target="_blank" rel="noopener" aria-label="${esc(ui.slabOpen)}">${esc(ui.slab)}</a> ${esc(ui.slabMap)} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>`;
       } else if (s.kind === 'overview') {
         html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
@@ -891,10 +891,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
         const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
         const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
+        const day = s.id === 'subway' ? `<a class="at-btn" href="https://subway24.brainchild.studio" target="_blank" rel="noopener" aria-label="${esc(ui.subway24Open)}">${esc(ui.subway24)}</a>` : '';
         const dark = document.documentElement.dataset.theme === 'dark';
         const src = dark && t.iconDark ? t.iconDark : t.icon;
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
-        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}</div>`;
+        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}${day}</div>`;
       }
       if (s.floor === 2 && upState === 'loading') html += `<p class="at-wait">${esc(ui.upLoading)}</p>`;
       card.innerHTML = html;
@@ -1284,13 +1285,24 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
-      /* 종이 동네 이름표: 2층 전체와 걷기에서만 */
+      /* 종이 동네 이름표: 다른 자리 표지처럼 걷다가 가까이 갔을 때만. 탁자 아래에 띄우고, 고른 캐릭터와 겹치면 옆으로 비킨다 */
       {
-        tmp.set(SLAB_AT.x, SLAB_BOX.max.y + 0.42, SLAB_AT.z).project(camera);
-        const x = (tmp.x * 0.5 + 0.5) * W;
-        const y = (-tmp.y * 0.5 + 0.5) * H;
+        const w = mode === 'walk' && shown === 2 ? walker() : null;
+        tmp.set(SLAB_BOX.max.x, 0, SLAB_BOX.max.z).project(camera);
+        let x = (tmp.x * 0.5 + 0.5) * W;
+        const y = (-tmp.y * 0.5 + 0.5) * H + 36; // 글자 상자의 아래쪽
         const hw = (slabTag.offsetWidth || 80) / 2;
-        const show = shown === 2 && (mode === 'walk' || !isStation(SPOTS[idx])) && tmp.z < 1 && y - 30 > headBottom && x > hw && x < W - hw;
+        let show = !!w && Math.hypot(w.x - SLAB_AT.x, w.z - SLAB_AT.z) < 1.6 && tmp.z < 1 && y - 30 > headBottom;
+        if (w && show) {
+          const me = room.chars.findIndex((c) => c.id === chosen);
+          const head = tmp.set(w.x, room.chars[me].tagY, w.z).project(camera).y;
+          const mx = (tmp.x * 0.5 + 0.5) * W;
+          const feet = tmp.set(w.x, 0, w.z).project(camera).y;
+          const half = ((head - feet) * H * 0.5) / 3 + 6; // 몸 폭은 키의 2/3 쯤
+          const over = y > (-head * 0.5 + 0.5) * H - 28 && y - 28 < (-feet * 0.5 + 0.5) * H + 8;
+          if (over && Math.abs(x - mx) < hw + half) x = mx + (x <= mx ? -1 : 1) * (hw + half);
+        }
+        show &&= x > hw && x < W - hw;
         const hit = obs.some((r) => x + hw > r.left && x - hw < r.right && y > r.top && y - 26 < r.bottom);
         slabTag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         slabTag.style.visibility = show && !hit ? 'visible' : 'hidden';
