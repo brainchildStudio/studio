@@ -5,7 +5,7 @@ import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
 import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
-import { addSlab, SLAB_AT, SLAB_BOX, SLAB_URL } from './slab.ts';
+import { addSlab, SLAB_AT, SLAB_BOX, SLAB_ICON, SLAB_URL } from './slab.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
@@ -200,14 +200,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     (m.firstChild as HTMLImageElement).src = a.icon;
     return m;
   });
-  /* 2층 종이 동네(Slab) 이름표. 정거장이 아니라 바로 여는 링크다 */
-  const slabTag = document.createElement('a');
-  slabTag.className = 'at-tag at-slab';
+  /* 2층 종이 동네(Slab) 표지. 정거장이 아니라 바로 여는 링크다 */
+  const slabTag = makeMark('at-mark at-slab on', 40);
+  (slabTag.firstChild as HTMLImageElement).src = SLAB_ICON;
   slabTag.href = SLAB_URL;
   slabTag.target = '_blank';
   slabTag.rel = 'noopener';
   slabTag.style.visibility = 'hidden';
-  tagsEl.appendChild(slabTag);
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -238,7 +237,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tabs.setAttribute('aria-label', ui.spots);
     floorHosts.forEach((h) => h.setAttribute('aria-label', ui.floors));
     floorBtns.forEach((b) => (b.textContent = b.dataset.f === '1' ? ui.floor1 : ui.floor2));
-    slabTag.textContent = ui.slab;
+    slabTag.title = ui.slab;
     slabTag.setAttribute('aria-label', ui.slabOpen);
     prevB.setAttribute('aria-label', ui.prevSpot);
     nextB.setAttribute('aria-label', ui.nextSpot);
@@ -1284,25 +1283,27 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
-      /* 종이 동네 이름표: 다른 자리 표지처럼 걷다가 가까이 갔을 때만. 탁자 아래에 띄우고, 고른 캐릭터와 겹치면 옆으로 비킨다 */
+      /* 종이 동네 표지: 다른 자리 표지처럼 걷다가 가까이 갔을 때만. 탁자 아래에 띄우고, 고른 캐릭터와 겹치면 옆으로 비킨다 */
       {
         const w = mode === 'walk' && shown === 2 ? walker() : null;
         tmp.set(SLAB_BOX.max.x, 0, SLAB_BOX.max.z).project(camera);
         let x = (tmp.x * 0.5 + 0.5) * W;
-        const y = (-tmp.y * 0.5 + 0.5) * H + 36; // 글자 상자의 아래쪽
-        const hw = (slabTag.offsetWidth || 80) / 2;
-        let show = !!w && Math.hypot(w.x - SLAB_AT.x, w.z - SLAB_AT.z) < 1.6 && tmp.z < 1 && y - 30 > headBottom;
+        let y = (-tmp.y * 0.5 + 0.5) * H + 50; // 아이콘의 아래쪽
+        const hw = (slabTag.offsetWidth || 40) / 2 + 3; // 흰 테 3px 까지
+        const st = $('stick').getBoundingClientRect(); // 폰의 걷기 막대에 닿지 않게 위로
+        if (st.width && x - hw < st.right + 8 && x + hw > st.left - 8) y = Math.min(y, st.top - 12);
+        let show = !!w && Math.hypot(w.x - SLAB_AT.x, w.z - SLAB_AT.z) < 1.6 && tmp.z < 1 && y - 46 > headBottom;
         if (w && show) {
           const me = room.chars.findIndex((c) => c.id === chosen);
           const head = tmp.set(w.x, room.chars[me].tagY, w.z).project(camera).y;
           const mx = (tmp.x * 0.5 + 0.5) * W;
           const feet = tmp.set(w.x, 0, w.z).project(camera).y;
           const half = ((head - feet) * H * 0.5) / 3 + 6; // 몸 폭은 키의 2/3 쯤
-          const over = y > (-head * 0.5 + 0.5) * H - 28 && y - 28 < (-feet * 0.5 + 0.5) * H + 8;
+          const over = y > (-head * 0.5 + 0.5) * H - 28 && y - 46 < (-feet * 0.5 + 0.5) * H + 8;
           if (over && Math.abs(x - mx) < hw + half) x = mx + (x <= mx ? -1 : 1) * (hw + half);
         }
         show &&= x > hw && x < W - hw;
-        const hit = obs.some((r) => x + hw > r.left && x - hw < r.right && y > r.top && y - 26 < r.bottom);
+        const hit = obs.some((r) => x + hw > r.left && x - hw < r.right && y + 3 > r.top && y - 43 < r.bottom);
         slabTag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         slabTag.style.visibility = show && !hit ? 'visible' : 'hidden';
       }

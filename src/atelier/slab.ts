@@ -6,6 +6,7 @@ import data from './slab-town.json' with { type: 'json' };
    slab-town.json: Slab 의 여의도 자료(© OpenStreetMap contributors, ODbL)를 줄인 것. 출처는 2층 카드에 적는다. 한 변이 -1000~1000, 북쪽이 +y */
 
 export const SLAB_URL = 'https://slab.brainchild.studio';
+export const SLAB_ICON = '/apps/slab/icon.png'; // Slab 레포의 public/icon.svg 를 128px 로
 export const SLAB_AT = { x: 2.3, z: 2.95 };
 const HALF = 0.56; // 탁자 반폭 (m). 부딪힘 상자는 layout-up.json 의 slab-table
 const TOP = 0.5; // 탁자 윗면 높이
