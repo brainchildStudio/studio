@@ -160,28 +160,45 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       list.push(b);
     }
   });
+  /* 표지 하나: 누르면 상세(없으면 그 앱 페이지)로 간다. 카드 단추와 같은 곳이라 탭 순서에서는 뺀다 */
+  const makeMark = (cls: string, size: number) => {
+    const a = document.createElement('a');
+    a.className = cls;
+    a.tabIndex = -1;
+    a.draggable = false;
+    const img = document.createElement('img');
+    img.alt = '';
+    img.width = img.height = size;
+    img.decoding = 'async';
+    img.draggable = false;
+    a.appendChild(img);
+    tagsEl.appendChild(a);
+    return a;
+  };
+  const linkMark = (a: HTMLAnchorElement, to: { detail?: string; open?: string }) => {
+    const href = to.detail ?? to.open;
+    if (href) a.href = href;
+    else a.removeAttribute('href');
+    if (to.detail) {
+      a.dataset.detail = to.detail;
+      a.removeAttribute('target');
+    } else {
+      delete a.dataset.detail;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+  };
   /* 작업대 표지: 자리마다 그 작업·앱의 아이콘. 카드(왼쪽)와 작업대를 잇는 눈표 */
-  const markEls: (HTMLImageElement | null)[] = SPOTS.map((sp) => {
+  const markEls: (HTMLAnchorElement | null)[] = SPOTS.map((sp) => {
     if (sp.kind !== 'work' && sp.kind !== 'app') return null;
     if (sp.id === 'menchi-walk') return null; // 아이콘이 없다
-    const m = document.createElement('img');
-    m.className = sp.id === 'fettle' ? 'at-mark big' : 'at-mark'; // Fettle 표식은 더 크게
-    m.alt = '';
-    m.width = m.height = sp.id === 'fettle' ? 40 : 30;
-    m.decoding = 'async';
-    tagsEl.appendChild(m);
-    return m;
+    return sp.id === 'fettle' ? makeMark('at-mark big', 40) : makeMark('at-mark', 30); // Fettle 표식은 더 크게
   });
   /* 앱 선반 표지: 타일마다 그 앱의 아이콘. 선반 자리에 있을 때만 */
   const RACK = SPOTS.findIndex((sp) => sp.kind === 'rack');
   const appMarks = SHELF_APPS.map((a) => {
-    const m = document.createElement('img');
-    m.className = 'at-mark sm';
-    m.alt = '';
-    m.width = m.height = 22;
-    m.src = a.icon;
-    m.decoding = 'async';
-    tagsEl.appendChild(m);
+    const m = makeMark('at-mark sm', 22);
+    (m.firstChild as HTMLImageElement).src = a.icon;
     return m;
   });
   /* 2층 종이 동네(Slab) 이름표. 정거장이 아니라 바로 여는 링크다 */
@@ -890,10 +907,15 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         if (!m) return;
         const t = content.spots[i];
         const src = (darkNow && t.iconDark) || t.icon || '';
-        if (m.getAttribute('src') !== src) m.src = src;
+        const img = m.firstChild as HTMLImageElement;
+        if (img.getAttribute('src') !== src) img.src = src;
+        linkMark(m, t);
         m.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius));
       });
-      appMarks.forEach((m) => m.classList.toggle('on', RACK === idx && (mode === 'tour' || walkInRadius)));
+      appMarks.forEach((m, k) => {
+        linkMark(m, content.spots[RACK].rows?.[k] ?? {});
+        m.classList.toggle('on', RACK === idx && (mode === 'tour' || walkInRadius));
+      });
       const floor = SPOTS[idx].floor;
       railBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
       tabBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
@@ -917,6 +939,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       syncUi();
     };
 
+    on(tagsEl, 'click', (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[data-detail]') as HTMLElement | null;
+      if (!a) return;
+      e.preventDefault();
+      opts.onDetail(a.dataset.detail!);
+    });
     on(card, 'click', async (e: MouseEvent) => {
       const el = e.target as HTMLElement;
       const d = el.closest('a[data-detail]') as HTMLElement | null;
