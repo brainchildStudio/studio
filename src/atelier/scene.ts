@@ -5,7 +5,7 @@ import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
 import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
-import { addSlab, SLAB_AT, SLAB_BOX, SLAB_ICON, SLAB_URL } from './slab.ts';
+import { addSlab, SLAB_BOX, SLAB_URL } from './slab.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
@@ -200,13 +200,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     (m.firstChild as HTMLImageElement).src = a.icon;
     return m;
   });
-  /* 2층 종이 동네(Slab) 표지. 정거장이 아니라 바로 여는 링크다 */
-  const slabTag = makeMark('at-mark at-slab on', 40);
-  (slabTag.firstChild as HTMLImageElement).src = SLAB_ICON;
-  slabTag.href = SLAB_URL;
-  slabTag.target = '_blank';
-  slabTag.rel = 'noopener';
-  slabTag.style.visibility = 'hidden';
+  const SLAB = SPOTS.findIndex((sp) => sp.id === 'slab');
+  const slabMark = markEls[SLAB]!;
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -237,8 +232,6 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tabs.setAttribute('aria-label', ui.spots);
     floorHosts.forEach((h) => h.setAttribute('aria-label', ui.floors));
     floorBtns.forEach((b) => (b.textContent = b.dataset.f === '1' ? ui.floor1 : ui.floor2));
-    slabTag.title = ui.slab;
-    slabTag.setAttribute('aria-label', ui.slabOpen);
     prevB.setAttribute('aria-label', ui.prevSpot);
     nextB.setAttribute('aria-label', ui.nextSpot);
     $('help').setAttribute('aria-label', ui.help);
@@ -889,11 +882,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
         const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
         const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
-        const day = s.id === 'subway' ? `<a class="at-btn" href="https://subway24.brainchild.studio" target="_blank" rel="noopener" aria-label="${esc(ui.subway24Open)}">${esc(ui.subway24)}</a>` : '';
         const dark = document.documentElement.dataset.theme === 'dark';
         const src = dark && t.iconDark ? t.iconDark : t.icon;
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
-        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}${day}</div>`;
+        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}</div>${t.rows ? list(t.rows) : ''}`;
       }
       if (s.floor === 2 && upState === 'loading') html += `<p class="at-wait">${esc(ui.upLoading)}</p>`;
       card.innerHTML = html;
@@ -1263,7 +1255,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       }
       /* 작업대 표지: 기물 위 (높이는 자리 맞춤 높이까지), 카드·머리줄 밑이면 숨김 */
       markEls.forEach((m, i) => {
-        if (!m) return;
+        if (!m || (i === SLAB && mode === 'walk')) return; // 걸을 때 종이 동네는 아래에서 따로
         const sp = SPOTS[i];
         if (sp.floor !== shown) return void (m.style.visibility = 'hidden');
         const top = Math.min(sp.bbox.max[1], FOCUS[sp.id]?.top ?? FOCUS_TOP) + 0.15;
@@ -1283,16 +1275,16 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
-      /* 종이 동네 표지: 다른 자리 표지처럼 걷다가 가까이 갔을 때만. 탁자 아래에 띄우고, 고른 캐릭터와 겹치면 옆으로 비킨다 */
-      {
-        const w = mode === 'walk' && shown === 2 ? walker() : null;
+      /* 걸을 때 종이 동네 표지: 모형을 가리지 않게 탁자 아래에 띄우고, 고른 캐릭터와 겹치면 옆으로 비킨다 */
+      if (mode === 'walk') {
+        const w = shown === 2 ? walker() : null;
         tmp.set(SLAB_BOX.max.x, 0, SLAB_BOX.max.z).project(camera);
         let x = (tmp.x * 0.5 + 0.5) * W;
         let y = (-tmp.y * 0.5 + 0.5) * H + 50; // 아이콘의 아래쪽
-        const hw = (slabTag.offsetWidth || 40) / 2 + 3; // 흰 테 3px 까지
+        const hw = (slabMark.offsetWidth || 40) / 2 + 3; // 흰 테 3px 까지
         const st = $('stick').getBoundingClientRect(); // 폰의 걷기 막대에 닿지 않게 위로
         if (st.width && x - hw < st.right + 8 && x + hw > st.left - 8) y = Math.min(y, st.top - 12);
-        let show = !!w && Math.hypot(w.x - SLAB_AT.x, w.z - SLAB_AT.z) < 1.6 && tmp.z < 1 && y - 46 > headBottom;
+        let show = shown === 2 && tmp.z < 1 && y - 46 > headBottom;
         if (w && show) {
           const me = room.chars.findIndex((c) => c.id === chosen);
           const head = tmp.set(w.x, room.chars[me].tagY, w.z).project(camera).y;
@@ -1304,8 +1296,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         }
         show &&= x > hw && x < W - hw;
         const hit = obs.some((r) => x + hw > r.left && x - hw < r.right && y + 3 > r.top && y - 43 < r.bottom);
-        slabTag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-        slabTag.style.visibility = show && !hit ? 'visible' : 'hidden';
+        slabMark.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        slabMark.style.visibility = show && !hit ? 'visible' : 'hidden';
       }
       const boxes = CHARS.map((c, i) => ({ c, i }))
         .filter(({ c }) => charFloor[c.id] === shown)

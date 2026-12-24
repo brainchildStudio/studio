@@ -4,7 +4,7 @@ import { WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Lang } from '../content/types.ts';
 import { outHref, withLang } from '../lib/lang.ts';
 import { PAST, PAST_NOTE } from '../content/home.ts';
-import { APPS, MENCHI_WALK, SHELF_APPS, type App } from '../content/apps.ts';
+import { APPS, MENCHI_WALK, SHELF_APPS, SLAB, SUBWAY24, type App } from '../content/apps.ts';
 import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, RACK, SHELF, SPOT_NAMES } from './copy.ts';
 import { SPOTS } from './data.ts';
 
@@ -36,7 +36,7 @@ export interface SpotText {
   copy?: string; // 설치 한 줄 (Fettle 만)
   lead?: string; // 카드 맨 위 한 줄 (Fettle, 멘치 산책)
   title?: string; // 선반 카드 제목
-  rows?: ShelfRow[]; // 선반 카드의 세 줄, 앱 선반 카드의 네 줄
+  rows?: ShelfRow[]; // 선반 카드의 세 줄, 앱 선반 카드의 네 줄, 지하철 카드 아래 지하철 24시
 }
 
 export interface Content {
@@ -82,9 +82,9 @@ export function buildContent(lang: Lang): Content {
       return { ...base, name: m.name[lang], nameEn: m.name[lang], short: m.note[lang], lead: m.team[lang], color: m.color, icon: m.icon, open: m.url };
     }
     if (s.kind === 'app') {
-      const a = APPS.find((x) => x.id === s.id);
+      const a = [...APPS, SLAB].find((x) => x.id === s.id);
       if (!a) throw new Error('2층 자리에 맞는 앱이 없다: ' + s.id);
-      return { ...base, name: a.name[lang], nameEn: a.name[lang], short: a.note[lang], color: a.color, icon: a.icon, open: a.url };
+      return { ...base, name: a.name[lang], nameEn: a.name[lang], short: a.note[lang], color: a.color, icon: a.icon, open: a.url, rows: a.id === 'subway' ? [appRow(SUBWAY24)] : undefined };
     }
     const w = workBySlug(s.id);
     if (!w) throw new Error('공방 자리에 맞는 작업이 없다: ' + s.id);
@@ -105,7 +105,7 @@ export function buildContent(lang: Lang): Content {
   });
   const chars = Object.fromEntries(Object.entries(CHAR_NAMES).map(([id, l]) => [id, l[lang]]));
   const m = MENCHI_WALK;
-  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], icon: m.icon, open: m.url }, ...APPS.map(appRow)];
+  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], icon: m.icon, open: m.url }, ...[...APPS, SLAB, SUBWAY24].map(appRow)];
   return { lang, ui, spots, chars, appList };
 }
 

@@ -69,6 +69,7 @@ const META: SpotMeta[] = [
   { id: 'fillo', kind: 'app', floor: 2 },
   { id: 'runpop', kind: 'app', floor: 2 },
   { id: 'akasha', kind: 'app', floor: 2 },
+  { id: 'slab', kind: 'app', floor: 2 }, // 탁자는 slab.ts 가 웹에서 붙인다
   { id: 'app-shelf', kind: 'rack', floor: 2 },
   { id: 'end', kind: 'end', floor: 2 },
 ];

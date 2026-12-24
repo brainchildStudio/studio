@@ -1,12 +1,12 @@
 import * as THREE from 'three';
+import { SLAB } from '../content/apps.ts';
 import data from './slab-town.json' with { type: 'json' };
 
-/* 2층 앞쪽 바닥의 낮은 탁자와 종이 동네(Slab, 여의도). 투어 정거장이 아니라 누르면 열리는 소품이다.
+/* 2층 앞쪽 바닥의 낮은 탁자와 종이 동네(Slab, 여의도). 자리는 data.ts 의 slab, 모형을 누르면 바로 열린다.
    구운 방이 아니라 웹에서 붙인다. 빛은 면 방향마다 정한 밝기를 꼭짓점 색에 곱해 흉내 낸다.
    slab-town.json: Slab 의 여의도 자료(© OpenStreetMap contributors, ODbL)를 줄인 것. 출처는 2층 카드에 적는다. 한 변이 -1000~1000, 북쪽이 +y */
 
-export const SLAB_URL = 'https://slab.brainchild.studio';
-export const SLAB_ICON = '/apps/slab/icon.png'; // Slab 레포의 public/icon.svg 를 128px 로
+export const SLAB_URL = SLAB.url;
 export const SLAB_AT = { x: 2.3, z: 2.95 };
 const HALF = 0.56; // 탁자 반폭 (m). 부딪힘 상자는 layout-up.json 의 slab-table
 const TOP = 0.5; // 탁자 윗면 높이

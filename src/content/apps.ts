@@ -105,6 +105,32 @@ export const APPS: App[] = [
 /* 2층 앱 선반에 올린 앱 (타일 왼쪽부터) */
 export const SHELF_APPS = APPS.slice(4);
 
+/* 2층 종이 탁자. 글은 slab.brainchild.studio 소개 그대로의 사실 */
+export const SLAB: App = {
+  id: 'slab',
+  name: { en: 'Slab', ko: '종이 동네' },
+  note: {
+    en: 'Bukchon, Yeouido and Marine City as 3D paper models built from real maps. Turn them around, change the hour and season, and save a picture.',
+    ko: '실제 지도로 북촌, 여의도, 마린시티를 만든 3D 종이 모형이에요. 돌려 보고, 시각과 계절을 바꾸고, 그림으로 저장해요.'
+  },
+  url: 'https://slab.brainchild.studio',
+  icon: '/apps/slab/icon.png', // Slab 레포의 public/icon.svg 를 128px 로
+  color: '#2f86bd'
+};
+
+/* 지하철대통합과 선로 자리를 같이 쓴다 (카드 아래 줄) */
+export const SUBWAY24: App = {
+  id: 'subway24',
+  name: { en: 'Subway 24h', ko: '지하철 24시' },
+  note: {
+    en: 'Replay a day of Seoul-area trains on the subway map, first train to last. Positions are worked out from the timetable.',
+    ko: '수도권 전철의 하루를 노선도 위에서 되감아 봐요. 시간표로 계산한 열차 위치를 첫차부터 막차까지 볼 수 있어요.'
+  },
+  url: 'https://subway24.brainchild.studio',
+  icon: '/apps/subway24/icon.png', // 사이트의 favicon.svg 를 128px 로
+  color: '#ff7a2f'
+};
+
 /* 2층 가운데 탁자. 팀(brainchildworks) 작업이라 함께 만들었다고 적는다 (brainchild-work content/data.ts 의 소개) */
 export const MENCHI_WALK = {
   id: 'menchi-walk',

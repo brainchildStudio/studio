@@ -81,9 +81,7 @@ export const AT = {
   github: { en: 'GitHub', ko: 'GitHub' },
   slab: { en: 'Paper town', ko: '종이 동네' },
   slabOpen: { en: 'Paper town, open Slab in a new tab', ko: '종이 동네, Slab 새 탭으로 열기' },
-  slabMap: { en: 'map data', ko: '지도 자료' },
-  subway24: { en: 'Subway 24h', ko: '지하철 24시' },
-  subway24Open: { en: 'Subway 24h, a day of Seoul-area trains, opens in a new tab', ko: '지하철 24시, 수도권 전철의 하루를 새 탭으로 열기' }
+  slabMap: { en: 'map data', ko: '지도 자료' }
 } satisfies Record<string, L>;
 
 /* 자리 이름(IA 4절)과 폰 탭의 짧은 이름. 2층 레일은 자리 이름만으로는 어떤 앱인지 몰라 작품 이름(rail)을 쓴다. 순서는 data.ts 의 SPOTS 와 같다 */
@@ -101,6 +99,7 @@ export const SPOT_NAMES: Record<string, { place: L; tab: L; rail?: L }> = {
   fillo: { place: { en: 'Jar bench', ko: '통 자리' }, tab: { en: 'Fillo', ko: 'Fillo' }, rail: { en: 'Fillo', ko: 'Fillo' } },
   runpop: { place: { en: 'Beat bench', ko: '박자 자리' }, tab: { en: 'Runpop', ko: 'Runpop' }, rail: { en: 'Runpop', ko: 'Runpop' } },
   akasha: { place: { en: 'Moon bench', ko: '달 자리' }, tab: { en: 'Akasha', ko: '아카샤' }, rail: { en: 'Akasha', ko: '아카샤' } },
+  slab: { place: { en: 'Paper table', ko: '종이 탁자' }, tab: { en: 'Slab', ko: '종이 동네' }, rail: { en: 'Slab', ko: '종이 동네' } },
   'app-shelf': { place: { en: 'App shelf', ko: '앱 선반' }, tab: { en: 'Shelf', ko: '선반' }, rail: { en: 'App shelf', ko: '앱 선반' } },
   end: { place: { en: "That's the tour", ko: '한 바퀴 끝' }, tab: { en: 'End', ko: '끝' } }
 };
