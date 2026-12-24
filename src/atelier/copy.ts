@@ -78,7 +78,10 @@ export const AT = {
   upFailed: { en: 'The upstairs view could not load, so here is the list.', ko: '2층 화면을 불러오지 못해 목록으로 보여 드려요.' },
   endTitle: { en: "That's the whole studio", ko: '한 바퀴 다 돌았어요' },
   backFettle: { en: 'Back to Fettle', ko: 'Fettle 로 돌아가기' },
-  github: { en: 'GitHub', ko: 'GitHub' }
+  github: { en: 'GitHub', ko: 'GitHub' },
+  slab: { en: 'Paper town', ko: '종이 동네' },
+  slabOpen: { en: 'Paper town, open Slab in a new tab', ko: '종이 동네, Slab 새 탭으로 열기' },
+  slabMap: { en: 'Paper town map data', ko: '종이 동네 지도 자료' }
 } satisfies Record<string, L>;
 
 /* 자리 이름(IA 4절)과 폰 탭의 짧은 이름. 2층 레일은 자리 이름만으로는 어떤 앱인지 몰라 작품 이름(rail)을 쓴다. 순서는 data.ts 의 SPOTS 와 같다 */

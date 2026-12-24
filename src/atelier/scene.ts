@@ -5,6 +5,7 @@ import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
 import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
+import { addSlab, SLAB_AT, SLAB_BOX, SLAB_URL } from './slab.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
@@ -183,6 +184,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tagsEl.appendChild(m);
     return m;
   });
+  /* 2층 종이 동네(Slab) 이름표. 정거장이 아니라 바로 여는 링크다 */
+  const slabTag = document.createElement('a');
+  slabTag.className = 'at-tag at-slab';
+  slabTag.href = SLAB_URL;
+  slabTag.target = '_blank';
+  slabTag.rel = 'noopener';
+  slabTag.style.visibility = 'hidden';
+  tagsEl.appendChild(slabTag);
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -213,6 +222,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tabs.setAttribute('aria-label', ui.spots);
     floorHosts.forEach((h) => h.setAttribute('aria-label', ui.floors));
     floorBtns.forEach((b) => (b.textContent = b.dataset.f === '1' ? ui.floor1 : ui.floor2));
+    slabTag.textContent = ui.slab;
+    slabTag.setAttribute('aria-label', ui.slabOpen);
     prevB.setAttribute('aria-label', ui.prevSpot);
     nextB.setAttribute('aria-label', ui.nextSpot);
     $('help').setAttribute('aria-label', ui.help);
@@ -288,6 +299,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     if (disposed) return;
     if (up) {
       upScene = buildUpstairs(up.root, !!rigs);
+      addSlab(upScene);
       const upFx = addEffects(upScene, reduced, LAYOUT_UP, null);
       setUpNight = makeNight(upScene);
       setUpNight(isDark());
@@ -781,6 +793,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     let lastY = 0;
     let downX = 0;
     let downY = 0;
+    const ray = new THREE.Raycaster();
+    const aim = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+    };
+    const overSlab = (e: PointerEvent) => shown === 2 && !cutting && (aim(e), ray.ray.intersectsBox(SLAB_BOX));
     on(canvas, 'pointerdown', (e: PointerEvent) => {
       downX = e.clientX;
       downY = e.clientY;
@@ -790,7 +808,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       canvas.setPointerCapture(e.pointerId);
     });
     on(canvas, 'pointermove', (e: PointerEvent) => {
-      if (!dragging) return;
+      if (!dragging) {
+        if (e.pointerType === 'mouse') canvas.style.cursor = overSlab(e) ? 'pointer' : '';
+        return;
+      }
       dragYaw = Math.max(-LIM, Math.min(LIM, dragYaw - (e.clientX - lastX) * 0.004));
       dragPitch = Math.max(-LIM, Math.min(LIM, dragPitch + (e.clientY - lastY) * 0.003));
       lastX = e.clientX;
@@ -802,12 +823,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       f === 1
         ? new THREE.Box3(new THREE.Vector3(6.45, 0, -4.65), new THREE.Vector3(9.42, 3.52, -3.55))
         : new THREE.Box3(new THREE.Vector3(2.0, -0.4, -3.9), new THREE.Vector3(5.2, 0.9, -2.4));
-    const ray = new THREE.Raycaster();
     on(canvas, 'pointerup', (e: PointerEvent) => {
       endDrag();
       if (cutting || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
-      const r = canvas.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+      if (overSlab(e)) return void window.open(SLAB_URL, '_blank', 'noopener');
+      aim(e);
       if (!ray.ray.intersectsBox(stairBox(shown))) return;
       if (mode === 'walk') startClimb();
       else goFloor(shown === 1 ? 2 : 1);
@@ -842,7 +862,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (listCard()) {
         html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.apps)}</span></div><h2>${esc(ui.upTitle)}</h2><p>${esc(ui.upFailed)}</p>${list(content.appList)}`;
       } else if (s.id === 'upstairs') {
-        html = `<h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="up" type="button">${esc(ui.upTour)}</button></div>`;
+        html = `<h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="up" type="button">${esc(ui.upTour)}</button></div><p class="at-credit">${esc(ui.slabMap)} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>`;
       } else if (s.kind === 'overview') {
         html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
@@ -1236,6 +1256,17 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
+      /* 종이 동네 이름표: 2층 전체와 걷기에서만 */
+      {
+        tmp.set(SLAB_AT.x, SLAB_BOX.max.y + 0.42, SLAB_AT.z).project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * W;
+        const y = (-tmp.y * 0.5 + 0.5) * H;
+        const hw = (slabTag.offsetWidth || 80) / 2;
+        const show = shown === 2 && (mode === 'walk' || !isStation(SPOTS[idx])) && tmp.z < 1 && y - 30 > headBottom && x > hw && x < W - hw;
+        const hit = obs.some((r) => x + hw > r.left && x - hw < r.right && y > r.top && y - 26 < r.bottom);
+        slabTag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+        slabTag.style.visibility = show && !hit ? 'visible' : 'hidden';
+      }
       const boxes = CHARS.map((c, i) => ({ c, i }))
         .filter(({ c }) => charFloor[c.id] === shown)
         .map(({ c, i }) => {
