@@ -1,16 +1,18 @@
 import * as THREE from 'three';
-import { SPOTS, ALL, CHARS, LAYOUT, APP_BOWLS, isStation } from './data.ts';
-import { buildRoom, resolve, ROOM, type Collider } from './room.ts';
+import { SPOTS, ALL, CHARS, LAYOUT, LAYOUT_UP, ANNEX, SHELF_TILES, isStation, spotForHash, type Floor } from './data.ts';
+import { buildRoom, buildUpstairs, ROOM } from './room.ts';
+import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
+import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
 import { createMinds, stepMinds, greet, WALK_MS } from './behavior.ts';
-import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB } from './paths.ts';
+import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB, ATELIER_UP_GLB } from './paths.ts';
 import { GITHUB, type Content } from './content.ts';
 import { PAST } from '../content/home.ts';
-import { APPS } from '../content/apps.ts';
+import { SHELF_APPS } from '../content/apps.ts';
 
 /* 공방 3D 와 그 위 화면(카드·레일·탭·조작법·고르기·조이스틱·이름표)을 container 안에 만든다.
    mount() 가 돌려주는 dispose() 로 이벤트·rAF·WebGL 을 모두 정리한다 (React 가 붙였다 뗄 수 있게) */
@@ -38,7 +40,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const SKELETON = `
 <canvas class="at-gl" data-r="gl"></canvas>
 <div class="at-tags" data-r="tags" aria-hidden="true"></div>
-<nav class="at-rail" data-r="rail"></nav>
+<nav class="at-rail" data-r="rail"><div class="at-floor" data-r="railFloor" role="group"></div></nav>
+<div class="at-floor phone" data-r="tabFloor" role="group"></div>
 <nav class="at-tabs" data-r="tabs"></nav>
 <section class="at-card" data-r="card" aria-live="polite"></section>
 <button class="at-step prev" data-r="prev" type="button">‹ <span data-t="prev"></span></button>
@@ -48,6 +51,8 @@ const SKELETON = `
   <button class="at-pill round" data-r="help" type="button">?</button>
 </div>
 <div class="at-stick" data-r="stick" aria-hidden="true"><div class="knob"></div></div>
+<div class="at-cut" data-r="cut" aria-hidden="true"></div>
+<p class="at-sr" data-r="live" role="status"></p>
 <div class="at-toast" data-r="toast" role="status" hidden></div>
 <div class="at-intro" data-r="intro" hidden>
   <div class="at-panel" data-r="introPanel" data-mode="first" role="dialog" aria-modal="true" aria-labelledby="at-h-intro">
@@ -79,6 +84,7 @@ interface Walker {
   x: number;
   z: number;
   rot: number;
+  y?: number; // 계단을 오르내릴 때의 높이
 }
 
 export function mount(container: HTMLElement, opts: MountOpts): Handle {
@@ -120,6 +126,20 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   const tagsEl = $('tags');
   const toast = $('toast');
   const chooseRow = $('chooseRow');
+  const cutEl = $('cut');
+  const live = $('live');
+  const floorHosts = [$('railFloor'), $('tabFloor')];
+  const floorBtns = floorHosts.flatMap((host) =>
+    ([1, 2] as const).map((f) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.f = String(f);
+      host.appendChild(b);
+      return b;
+    }),
+  );
+  /* 2층 glb: 1층이 뜬 뒤 받는다 */
+  let upState: 'loading' | 'ready' | 'failed' = 'loading';
 
   /* 정적 글: 언어가 바뀌면 다시 채운다 */
   const railBtns: HTMLElement[] = [];
@@ -138,9 +158,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       list.push(b);
     }
   });
-  /* 작업대 표지: 자리마다 그 작업의 아이콘. 카드(왼쪽)와 작업대를 잇는 눈표 */
+  /* 작업대 표지: 자리마다 그 작업·앱의 아이콘. 카드(왼쪽)와 작업대를 잇는 눈표 */
   const markEls: (HTMLImageElement | null)[] = SPOTS.map((sp) => {
-    if (sp.kind !== 'work') return null;
+    if (sp.kind !== 'work' && sp.kind !== 'app') return null;
+    if (sp.id === 'menchi-walk') return null; // 아이콘이 없다
     const m = document.createElement('img');
     m.className = sp.id === 'fettle' ? 'at-mark big' : 'at-mark'; // Fettle 표식은 더 크게
     m.alt = '';
@@ -149,9 +170,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     tagsEl.appendChild(m);
     return m;
   });
-  /* 받침대 앱 표지: 그릇마다 그 앱의 아이콘. 받침대 자리에 있을 때만 */
+  /* 앱 선반 표지: 타일마다 그 앱의 아이콘. 선반 자리에 있을 때만 */
   const RACK = SPOTS.findIndex((sp) => sp.kind === 'rack');
-  const appMarks = APPS.map((a) => {
+  const appMarks = SHELF_APPS.map((a) => {
     const m = document.createElement('img');
     m.className = 'at-mark sm';
     m.alt = '';
@@ -189,12 +210,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     canvas.setAttribute('aria-label', ui.canvas);
     rail.setAttribute('aria-label', ui.spots);
     tabs.setAttribute('aria-label', ui.spots);
+    floorHosts.forEach((h) => h.setAttribute('aria-label', ui.floors));
+    floorBtns.forEach((b) => (b.textContent = b.dataset.f === '1' ? ui.floor1 : ui.floor2));
     prevB.setAttribute('aria-label', ui.prevSpot);
     nextB.setAttribute('aria-label', ui.nextSpot);
     $('help').setAttribute('aria-label', ui.help);
     paintIntro();
     SPOTS.forEach((_, i) => {
-      railBtns[i].innerHTML = `<span>${esc(content.spots[i].place)}</span><span class="dot"></span>`;
+      railBtns[i].innerHTML = `<span>${esc(content.spots[i].rail)}</span><span class="dot"></span>`;
       tabBtns[i].innerHTML = `<span>${esc(content.spots[i].tab)}</span>`;
     });
     CHARS.forEach((c, i) => {
@@ -215,6 +238,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   let renderer: THREE.WebGLRenderer | null = null;
   let built: ReturnType<typeof buildRoom> | null = null;
   let raf = 0;
+  let upScene: THREE.Scene | null = null;
 
   async function init() {
     try {
@@ -245,10 +269,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     addFrame(built.scene);
     const setNight = makeNight(built.scene);
     setNight(isDark());
-    const themeWatch = new MutationObserver(() => (setNight(isDark()), sync())); // 표지·카드 아이콘도 테마 따라
+    let setUpNight: ((night: boolean) => void) | null = null;
+    const themeWatch = new MutationObserver(() => (setNight(isDark()), setUpNight?.(isDark()), sync())); // 표지·카드 아이콘도 테마 따라
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     undo.push(() => themeWatch.disconnect());
-    boot(renderer, built, baked, fx);
+    const upper = boot(renderer, built, baked, fx);
     ready = true;
     pChars = 1;
     paint();
@@ -256,9 +281,28 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     sync();
     const first = container.querySelector<HTMLElement>('.at-intro:not([hidden]) .at-panel:not([hidden]) button');
     first?.focus();
+
+    /* 2층은 뒤에서 받는다. 못 받으면 2층 자리는 앱 목록 카드가 된다 */
+    const up = await loadBaked(ATELIER_UP_GLB, ATELIER_DRACO);
+    if (disposed) return;
+    if (up) {
+      upScene = buildUpstairs(up.root, !!rigs);
+      const upFx = addEffects(upScene, reduced, LAYOUT_UP, null);
+      setUpNight = makeNight(upScene);
+      setUpNight(isDark());
+      upper({ scene: upScene, baked: up, fx: upFx });
+    } else upper(null);
   }
 
-  function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: NonNullable<Awaited<ReturnType<typeof loadBaked>>>, fx: ReturnType<typeof addEffects>) {
+  type Loaded = NonNullable<Awaited<ReturnType<typeof loadBaked>>>;
+  interface Upper {
+    scene: THREE.Scene;
+    baked: Loaded;
+    fx: ReturnType<typeof addEffects>;
+  }
+
+  /* 돌려주는 함수에 2층을 넘긴다 (못 받았으면 null) */
+  function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: Loaded, fx: ReturnType<typeof addEffects>): (u: Upper | null) => void {
     const OV = LAYOUT.camera.overview;
     const camera = new THREE.PerspectiveCamera(OV.fov, 1, 0.5, 120);
     let W = 1;
@@ -274,10 +318,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     /* 화면에서 UI 에 안 가리는 칸 (NDC). 데스크톱: 왼쪽 아래 카드·오른쪽 레일·위 머리줄·아래 단추.
        폰: 위 탭·아래 시트·양옆 ‹ › 버튼 */
     function safeWindow(): { x0: number; x1: number; y0: number; y1: number } {
-      /* 폰: 지난 작업 선반 카드는 세 줄이라 키가 커서(화면의 절반쯤), 선반이 카드 위 칸에 오게 아래 경계를 올림 */
-      /* 받침대는 그릇 위 앱 표지(약 40px)까지 탭 줄 밑에 들어와야 해서 윗선을 탭 줄 아래 176px 로 내린다 (짧은 폰에서 표지가 숨던 것) */
-      if (W < 761 && SPOTS[idx].kind === 'rack') return { x0: -0.7, x1: 0.7, y0: -0.02, y1: Math.min(0.7, 1 - (2 * 176) / H) };
-      if (W < 761) return { x0: -0.7, x1: 0.7, y0: SPOTS[idx].kind === 'shelf' ? -0.02 : -0.42, y1: 0.7 };
+      /* 폰: 선반 카드(지난 작업, 앱 선반, 2층 목록)는 줄이 많아 키가 커서, 자리가 카드 위 칸에 오게 아래 경계를 올림 */
+      if (W < 761) return { x0: -0.7, x1: 0.7, y0: tallCard() ? -0.02 : -0.42, y1: 0.7 };
       return { x0: -0.7, x1: 0.68, y0: -0.4, y1: 0.8 };
     }
 
@@ -322,12 +364,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     /* 데스크톱 전체·끝: 방 전체가 들어오는 칸 (오른쪽 레일 왼쪽까지) */
     const WIDE = { x0: -0.92, x1: 0.8, y0: -0.94, y1: 0.94 };
 
-    const roomPts = (() => {
-      const r = ROOM;
+    const pointsOf = (r: { x0: number; x1: number; z0: number; z1: number; wallH: number }) => {
       const p = corners([r.x0, 0, r.z0], [r.x1, 0, r.z1]); // 바닥 네 모서리 (y 0 이 두 번씩 들어가도 무방)
       p.push(new THREE.Vector3(r.x0, r.wallH, r.z0), new THREE.Vector3(r.x1, r.wallH, r.z0), new THREE.Vector3(r.x0, r.wallH, r.z1));
       return p;
-    })();
+    };
+    const roomPts = pointsOf(ROOM);
+    /* 데스크톱 1층 전체는 계단칸까지 */
+    const annexPts = pointsOf({ ...ROOM, x1: ANNEX.room.x1 });
+    /* 2층 전체는 마루 단면(바닥 아래)까지 넣고, 위아래 여백을 1층 전체만큼 둔다 */
+    const u = LAYOUT_UP.room;
+    const upPts = [...pointsOf(u), ...corners([u.x0, -u.floorT, u.z0], [u.x1, -u.floorT, u.z1])];
+    const WIDE_UP = { ...WIDE, y0: -0.74, y1: 0.74 };
+    const upFloorPts = corners([LAYOUT_UP.room.x0, 0, LAYOUT_UP.room.z0], [LAYOUT_UP.room.x1, 0, LAYOUT_UP.room.z1]);
 
     const floorPts = corners([ROOM.x0, 0, ROOM.z0], [ROOM.x1, 0, ROOM.z1]);
     /* 폰 전체·끝: 좌우는 거의 끝까지, 위는 탭 아래, 아래는 시트 위 */
@@ -342,12 +391,24 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       radar: { top: 4.15, fit: 1.0 },
       'icon-pack': { top: 2.95, fit: 1.15 },
       shelf: { top: 3.0, fit: 1.0, dir: [0.9, 0.5, 0.3], minDist: 4.8 }, // 왼쪽 벽을 거의 정면(법선에서 18도)으로
-      apps: { top: 1.6, fit: 1.0, dir: [0.2, 0.55, 0.8], minDist: 4.2 }, // 앞벽 받침대: 위 판 그릇이 보이게 위에서 앞으로
+      'app-shelf': { fit: 1.0, dir: [0.2, 0.42, 0.9], minDist: 4.8 }, // 뒷벽 앱 선반: 타일이 보이게 거의 정면
     };
+
+    /* 다른 층으로 가려고 계단을 보는 시점 (2층을 받는 동안에는 여기서 기다린다) */
+    function stairPose(): { pos: THREE.Vector3; target: THREE.Vector3 } {
+      const [mn, mx] =
+        shown === 1
+          ? [[ANNEX.stair.mount[0] - 0.5, 0, ANNEX.room.z0], [ANNEX.room.x1, 3.2, ANNEX.room.z1]]
+          : [[1.6, -0.6, -3.9], [5.2, 1.4, -1.4]];
+      const target = new THREE.Vector3((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2);
+      const d = Math.max(MIN_DIST, fitDist(target, DIR, corners(mn, mx), 1.1));
+      return { pos: target.clone().addScaledVector(DIR, d), target };
+    }
 
     function pose(i: number): { pos: THREE.Vector3; target: THREE.Vector3 } {
       const a = W / H;
       const s = SPOTS[i];
+      if (s.floor !== shown) return stairPose();
       if (isStation(s)) {
         /* 굴뚝·높은 판처럼 위로 솟은 것은 빼고 기물 높이까지만 맞춤 (자리 bbox 그대로면 멀어짐) */
         const mn = s.bbox.min;
@@ -362,18 +423,22 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const d = Math.max(f?.minDist ?? MIN_DIST, fitDist(target, dir, corners(mn, mx), f?.fit ?? WORK_FIT)); // 1 보다 크면 자리 상자 가장자리가 살짝 잘려도 됨
         return { pos: target.clone().addScaledVector(dir, d), target };
       }
-      const t = OV.target;
+      const up = shown === 2;
+      const wide = !up && a >= 1; // 폰 세로는 원래 방 중심 (계단칸은 층 단추로 잇는다)
+      const view = up ? LAYOUT_UP.camera.overview : wide ? ANNEX.camera : OV;
+      const t = view.target;
       const target = new THREE.Vector3(t[0], t[1], t[2]);
       const end = s.kind === 'end';
+      const pts = up ? upPts : wide ? annexPts : roomPts;
       if (a >= 1.2) {
         /* 데스크톱 전체: layout 전체 시점 그대로 */
-        const d = fitDist(target, DIR, roomPts, 1, WIDE);
-        return { pos: target.clone().addScaledVector(DIR, Math.max(OV.dist, d) * (end ? 1.06 : 1)), target };
+        const d = fitDist(target, DIR, pts, 1, up ? WIDE_UP : WIDE);
+        return { pos: target.clone().addScaledVector(DIR, Math.max(view.dist, d) * (end ? 1.06 : 1)), target };
       }
       const dir = a < 1 ? DIR_TOP : DIR;
       /* 폰 세로: 벽 꼭대기까지 넣으면 방이 가운데 작게 뜸. 바닥만 화면 폭 가득 맞추고 벽 위는 잘려도 됨 */
-      const d = a < 1 ? fitDist(target, dir, floorPts, 1, PHONE_FULL) : fitDist(target, dir, roomPts, 1);
-      return { pos: target.clone().addScaledVector(dir, end ? Math.max(d, OV.dist * 1.1) : d), target };
+      const d = a < 1 ? fitDist(target, dir, up ? upFloorPts : floorPts, 1, PHONE_FULL) : fitDist(target, dir, pts, 1);
+      return { pos: target.clone().addScaledVector(dir, end ? Math.max(d, view.dist * 1.1) : d), target };
     }
 
     function resize() {
@@ -388,8 +453,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     function applyOffset() {
       /* 안전 칸 가운데가 화면 가운데에 오도록 장면을 옮김 */
       const sw = safeWindow();
-      const wideFull = W >= 761 && !isStation(SPOTS[idx]) && mode === 'tour'; // 데스크톱 전체·끝: layout 시점 그대로, 살짝만 비킴
-      const phoneFull = narrow() && !isStation(SPOTS[idx]) && mode === 'tour';
+      const full = !isStation(SPOTS[idx]) && SPOTS[idx].floor === shown && mode === 'tour';
+      const wideFull = W >= 761 && full; // 데스크톱 전체·끝: layout 시점 그대로, 살짝만 비킴
+      const phoneFull = narrow() && full;
       const win = phoneFull ? PHONE_FULL : sw;
       const cx = wideFull ? (WIDE.x0 + WIDE.x1) / 2 : (win.x0 + win.x1) / 2;
       const cy = wideFull ? 0 : (win.y0 + win.y1) / 2;
@@ -407,6 +473,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     let cardClosed = false;
     let started = opts.seenIntro; // 조작법 한 장을 지났는지
     let chosen: string | null = null;
+    let shown: Floor = 1; // 화면에 보이는 층. 받기 전의 2층 자리를 고르면 1층에 머문다
+    let upper: Upper | null = null;
+    /* 캐릭터는 1층에 산다. 걷기로 데려간 캐릭터만 2층에 있다 */
+    const charFloor: Record<string, Floor> = Object.fromEntries(CHARS.map((c) => [c.id, 1]));
+    const listCard = () => upState === 'failed' && SPOTS[idx].floor === 2 && SPOTS[idx].kind !== 'end';
+    const tallCard = () => SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack' || listCard();
 
     const curPos = new THREE.Vector3();
     const curTarget = new THREE.Vector3();
@@ -419,15 +491,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     /* 첫 자리와 끝 자리, 지난 작업 선반 */
     const FETTLE = SPOTS.findIndex((s) => s.id === 'fettle');
-    const SHELF = SPOTS.findIndex((s) => s.kind === 'shelf');
-    /* 옛 해시: 가마·반죽대·손빚기대는 정거장이 아니라 선반 한 줄이 됐다. 공유된 링크가 깨지지 않게 선반으로 보내고 그 줄을 강조 */
-    const SHELF_ALIAS = new Set(PAST);
+    /* 옛 해시(#kiln, #apps)와 선반 앱 해시는 data.ts 의 spotForHash 가 푼다 */
+    const UPSTAIRS = SPOTS.findIndex((s) => s.id === 'upstairs');
+    const overviewOf = (f: Floor) => (f === 2 ? UPSTAIRS : 0);
     let shelfRow: string | null = null;
 
     function parseHash(): { i: number; row: string | null } {
-      const h = decodeURIComponent(location.hash.slice(1));
-      if (SHELF_ALIAS.has(h)) return { i: SHELF, row: h };
-      return { i: SPOTS.findIndex((s) => s.id === h), row: null };
+      return spotForHash(decodeURIComponent(location.hash.slice(1)), PAST, SHELF_APPS.map((a) => a.id));
     }
 
     function setHash(i: number, push: boolean) {
@@ -441,8 +511,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     function goTo(i: number, o: { push?: boolean; instant?: boolean; row?: string | null } = {}) {
       i = Math.max(0, Math.min(END, i));
       const push = o.push ?? true;
-      shelfRow = SPOTS[i].kind === 'shelf' ? (o.row ?? null) : null;
-      if (mode === 'walk' && !isStation(SPOTS[i])) mode = 'tour'; // 전체·끝은 투어 시점
+      shelfRow = SPOTS[i].kind === 'shelf' || SPOTS[i].kind === 'rack' ? (o.row ?? null) : null;
+      climb = null;
+      waiting = false;
+      for (const w of Object.values(walkers)) w.y = 0;
+      /* 전체·끝은 투어 시점. 아직 못 받은 2층도 투어로 계단 앞에서 기다린다 */
+      if (mode === 'walk' && (!isStation(SPOTS[i]) || (SPOTS[i].floor === 2 && upState !== 'ready'))) mode = 'tour';
       if (mode === 'walk') {
         const c = walker();
         if (c) {
@@ -459,8 +533,142 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       idx = i;
       cardClosed = false;
       setHash(i, push);
-      if (!reduced && isStation(SPOTS[i])) greet(minds, walkers, mode === 'walk' ? chosen : null, SPOTS[i].x, SPOTS[i].z);
+      if (!reduced && isStation(SPOTS[i]) && SPOTS[i].floor === 1) greet(onFloor1(minds), walkers, mode === 'walk' ? chosen : null, SPOTS[i].x, SPOTS[i].z);
       syncUi();
+    }
+
+    const onFloor1 = <T>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([id]) => charFloor[id] === 1));
+
+    /* 캐릭터를 그 층 장면으로 옮긴다 */
+    function place(id: string, f: Floor) {
+      charFloor[id] = f;
+      const body = room.chars.find((c) => c.id === id)!;
+      (f === 2 ? upper!.scene : room.scene).add(body.group);
+    }
+
+    /* ---------- 층 넘기기 ---------- */
+    let cutting = false;
+    let cutTimers: number[] = [];
+    undo.push(() => cutTimers.forEach((t) => window.clearTimeout(t)));
+    /* 마루 단면이 화면을 덮는 순간 swap. 동작 줄이기면 바로 */
+    function cut(to: Floor, swap: () => void) {
+      if (reduced) return swap();
+      cutting = true;
+      cutEl.dataset.dir = to === 2 ? 'up' : 'down';
+      cutEl.classList.add('on');
+      cutTimers = [
+        window.setTimeout(swap, 320),
+        window.setTimeout(() => {
+          cutEl.classList.remove('on');
+          cutting = false;
+        }, 680),
+      ];
+    }
+
+    function swapTo(f: Floor) {
+      if (f === shown || (f === 2 && !upper)) return;
+      shown = f;
+      if (mode === 'walk' && chosen) place(chosen, f);
+      else if (f === 1)
+        for (const c of CHARS)
+          if (charFloor[c.id] === 2) {
+            place(c.id, 1);
+            walkers[c.id] = { x: c.home[0], z: c.home[1], rot: workRot(c.id, c.home[0], c.home[1]) };
+          }
+      tween = 1;
+      dragYaw = dragPitch = 0;
+      if (mode === 'tour') {
+        const p = pose(idx);
+        curPos.copy(p.pos);
+        curTarget.copy(p.target);
+      } else {
+        const w = walker()!;
+        curTarget.set(w.x, 0.8, w.z);
+        curPos.copy(curTarget).addScaledVector(CAM_WALK, narrow() ? 1.6 : 1.2);
+      }
+      live.textContent = f === 2 ? content.ui.floor2 : content.ui.floor1;
+      syncUi();
+    }
+
+    /* 층 단추·계단 누르기. 걷는 중이면 캐릭터도 함께 옮긴다 */
+    function goFloor(f: Floor) {
+      if (mode === 'walk' && chosen && (f === 1 || upState === 'ready')) {
+        const w = walker()!;
+        [w.x, w.z] = f === 2 ? ARRIVE : LANDING;
+        w.y = 0;
+        climb = null;
+        waiting = false;
+        walkInRadius = false;
+        idx = overviewOf(f);
+        setHash(idx, false);
+        syncUi();
+        return;
+      }
+      goTo(overviewOf(f));
+    }
+
+    /* ---------- 계단 ---------- */
+    const CLIMB_MS = 1.6;
+    let climb: { to: Floor; path: Point[]; wipeAt: number; next: Point[]; dist: number; phase: 'out' | 'cut' | 'in' } | null = null;
+    let waiting = false; // 2층을 받는 동안 계단 앞
+    let holdInput = false; // 도착한 뒤 누르고 있던 키를 한 번 뗄 때까지 멈춘다 (안 그러면 곧바로 되돌아간다)
+    let stairArmed = true; // 올라선 뒤에는 계단에서 한 번 벗어나야 다시 탄다
+
+    function startClimb() {
+      const w = walker();
+      if (!w || climb) return;
+      const to: Floor = shown === 1 ? 2 : 1;
+      if (to === 2 && upState === 'failed') {
+        setMode('tour');
+        goTo(UPSTAIRS);
+        return;
+      }
+      if (to === 2 && upState === 'loading') {
+        if (!waiting) showToast(content.ui.upLoading);
+        waiting = true;
+        return;
+      }
+      waiting = false;
+      stairArmed = false;
+      holdInput = true;
+      const p = climbPath(shown, w.x, w.z, obstacles());
+      climb = { to, path: p.out, wipeAt: p.wipeAt, next: p.in, dist: 0, phase: 'out' };
+      walkInRadius = false;
+      syncUi();
+      if (reduced) arrive(climb);
+    }
+
+    /* 층이 바뀌는 순간: 새 층의 길 처음에 세운다 */
+    function arrive(c: NonNullable<typeof climb>) {
+      const w = walker()!;
+      const end = reduced ? c.next[c.next.length - 1] : c.next[0];
+      [w.x, w.y, w.z] = end;
+      idx = overviewOf(c.to);
+      shelfRow = null;
+      setHash(idx, false);
+      c.phase = 'in';
+      c.dist = 0;
+      if (reduced) climb = null;
+      swapTo(c.to);
+    }
+
+    function stepClimb(dt: number) {
+      const c = climb!;
+      const w = walker()!;
+      c.dist += dt * CLIMB_MS;
+      const q = samplePath(c.phase === 'in' ? c.next : c.path, c.dist);
+      w.x = q.x;
+      w.y = q.y;
+      w.z = q.z;
+      if (q.dx || q.dz) w.rot = Math.atan2(q.dx, q.dz);
+      walkSpeed = q.done ? 0 : 1;
+      if (c.phase === 'out' && q.seg >= c.wipeAt && !cutting) {
+        c.phase = 'cut';
+        cut(c.to, () => climb === c && arrive(c));
+      } else if (c.phase === 'in' && q.done) {
+        climb = null;
+        w.y = 0;
+      }
     }
 
     /* ---------- 걷기 ---------- */
@@ -485,8 +693,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const walker = (): Walker | null => (chosen ? walkers[chosen] : null);
 
     function obstacles(): Collider[] {
-      const extra: Collider[] = CHARS.filter((c) => c.id !== chosen).map((c) => ({ t: 'circle', x: walkers[c.id].x, z: walkers[c.id].z, r: 0.4 }));
-      return room.colliders.concat(extra);
+      const extra: Collider[] = CHARS.filter((c) => c.id !== chosen && charFloor[c.id] === shown).map((c) => ({ t: 'circle', x: walkers[c.id].x, z: walkers[c.id].z, r: 0.4 }));
+      return COLLIDERS[shown].concat(extra);
     }
 
     const keys = new Set<string>();
@@ -505,16 +713,23 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       let iy = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
       ix += stick.x;
       iy += stick.y;
-      const m = Math.hypot(ix, iy);
+      let m = Math.hypot(ix, iy);
       const body = room.chars.find((c) => c.id === chosen)!;
+      if (climb) return stepClimb(dt);
+      if (cutting || SPOTS[idx].floor !== shown) return; // 층이 바뀌는 중
+      if (holdInput) {
+        if (m > 0.05) m = 0;
+        else holdInput = false;
+      }
       if (m > 0.05) {
+        waiting = false;
         const k = m > 1 ? 1 / m : 1;
         ix *= k;
         iy *= k;
         const dx = RIGHT.x * ix + FWD.x * iy;
         const dz = RIGHT.y * ix + FWD.y * iy;
         const sp = USER_MS * dt;
-        const [nx, nz] = resolve(w.x + dx * sp, w.z + dz * sp, R, obstacles());
+        const [nx, nz] = resolve(w.x + dx * sp, w.z + dz * sp, R, obstacles(), AREAS[shown]);
         w.x = nx;
         w.z = nz;
         const target = Math.atan2(dx, dz);
@@ -527,11 +742,15 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         walkSpeed = 0;
         if (!body.rig) body.body.position.y = 0.67;
       }
+      /* 계단에 닿으면 탄다. 기다리던 2층이 오면 그대로 올라간다 */
+      const at = onStairs(shown, w.x, w.z);
+      if (!at) stairArmed = true;
+      if ((waiting && upState !== 'loading') || (stairArmed && at && m > 0.05)) return startClimb();
       /* 자리 반경 */
       let best = -1;
       let bd = Infinity;
       SPOTS.forEach((s, i) => {
-        if (!isStation(s)) return;
+        if (!isStation(s) || s.floor !== shown) return;
         const d = Math.hypot(w.x - s.x, w.z - s.z);
         if (d < s.radius && d < bd) {
           bd = d;
@@ -559,7 +778,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
+    let downX = 0;
+    let downY = 0;
     on(canvas, 'pointerdown', (e: PointerEvent) => {
+      downX = e.clientX;
+      downY = e.clientY;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -573,25 +796,36 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       lastY = e.clientY;
     });
     const endDrag = () => (dragging = false);
-    on(canvas, 'pointerup', endDrag);
+    /* 계단 누르기: 끌지 않고 뗀 곳이 계단이면 걷기는 올라가고, 투어는 층을 넘긴다 */
+    const stairBox = (f: Floor) =>
+      f === 1
+        ? new THREE.Box3(new THREE.Vector3(6.45, 0, -4.65), new THREE.Vector3(9.42, 3.52, -3.55))
+        : new THREE.Box3(new THREE.Vector3(2.0, -0.4, -3.9), new THREE.Vector3(5.2, 0.9, -2.4));
+    const ray = new THREE.Raycaster();
+    on(canvas, 'pointerup', (e: PointerEvent) => {
+      endDrag();
+      if (cutting || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+      if (!ray.ray.intersectsBox(stairBox(shown))) return;
+      if (mode === 'walk') startClimb();
+      else goFloor(shown === 1 ? 2 : 1);
+    });
     on(canvas, 'pointercancel', endDrag);
 
     /* ---------- UI ---------- */
     railBtns.forEach((b, i) => on(b, 'click', () => goTo(i)));
     tabBtns.forEach((b, i) => on(b, 'click', () => goTo(i)));
+    floorBtns.forEach((b) => on(b, 'click', () => goFloor(Number(b.dataset.f) as Floor)));
 
     function renderCard() {
       const s = SPOTS[idx];
       const t = content.spots[idx];
       const ui = content.ui;
-      let html = '';
-      if (s.kind === 'overview') {
-        html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
-      } else if (s.kind === 'end') {
-        html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
-      } else if (s.kind === 'shelf' || s.kind === 'rack') {
+      /* 줄 카드의 목록 (선반, 앱 선반, 2층을 못 받았을 때) */
+      const list = (items: NonNullable<typeof t.rows>) => {
         const dark = document.documentElement.dataset.theme === 'dark';
-        const rows = (t.rows ?? [])
+        const rows = items
           .map((r) => {
             const src = dark && r.iconDark ? r.iconDark : r.icon;
             const ic = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : '';
@@ -601,7 +835,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
             return `<li${r.id === shelfRow ? ' class="on"' : ''} data-w="${esc(r.id)}">${main}${go}</li>`;
           })
           .join('');
-        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(s.kind === 'rack' ? ui.apps : ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><ul class="at-shelf">${rows}</ul>`;
+        return `<ul class="at-shelf">${rows}</ul>`;
+      };
+      let html = '';
+      if (listCard()) {
+        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.apps)}</span></div><h2>${esc(ui.upTitle)}</h2><p>${esc(ui.upFailed)}</p>${list(content.appList)}`;
+      } else if (s.id === 'upstairs') {
+        html = `<h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="up" type="button">${esc(ui.upTour)}</button></div>`;
+      } else if (s.kind === 'overview') {
+        html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
+      } else if (s.kind === 'end') {
+        html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
+      } else if (s.kind === 'shelf' || s.kind === 'rack') {
+        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(s.kind === 'rack' ? ui.apps : ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p>${list(t.rows ?? [])}`;
       } else {
         const lead = t.lead ? `<div class="at-lead">${esc(t.lead)}</div>` : '';
         const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
@@ -612,6 +858,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
         html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}</div>`;
       }
+      if (s.floor === 2 && upState === 'loading') html += `<p class="at-wait">${esc(ui.upLoading)}</p>`;
       card.innerHTML = html;
     }
 
@@ -626,6 +873,10 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius));
       });
       appMarks.forEach((m) => m.classList.toggle('on', RACK === idx && (mode === 'tour' || walkInRadius)));
+      const floor = SPOTS[idx].floor;
+      railBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
+      tabBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
+      floorBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.f) === floor)));
       const showCard = !cardClosed && (mode === 'tour' || walkInRadius);
       card.classList.toggle('off', !showCard || !started);
       railBtns.forEach((b, i) => b.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius)));
@@ -638,7 +889,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       nextB.disabled = idx === END;
       modeB.textContent = mode === 'tour' ? content.ui.modeWalk : content.ui.modeTour;
       container.classList.toggle('walk', mode === 'walk');
-      container.classList.toggle('tall', SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack');
+      container.classList.toggle('tall', tallCard());
     }
     sync = () => {
       applyStatic();
@@ -657,6 +908,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (!t) return;
       const a = t.dataset.act;
       if (a === 'start' || a === 'fettle') goTo(FETTLE);
+      else if (a === 'up') goTo(idx + 1);
       else if (a === 'list') opts.onList();
       else if (a === 'copy') {
         try {
@@ -680,11 +932,27 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       setMode('walk');
     }
 
+    /* 걷기를 보이는 층에서 시작한다. 캐릭터가 다른 층에 있으면 데려온다 */
+    function joinFloor(id: string) {
+      if (SPOTS[idx].floor !== shown) {
+        idx = overviewOf(shown);
+        setHash(idx, false);
+      }
+      const w = walkers[id];
+      const s = SPOTS[idx];
+      if (charFloor[id] !== shown) {
+        place(id, shown);
+        [w.x, w.z] = shown === 2 ? ARRIVE : LANDING;
+      }
+      if (isStation(s)) [w.x, w.z] = s.stand;
+      w.y = 0;
+    }
+
     /* 걷기에 들어갈 때 조작 안내를 5초 보여 준다 */
     let toastTimer = 0;
-    function showToast() {
+    function showToast(text?: string) {
       const touch = matchMedia('(hover:none),(pointer:coarse)').matches;
-      toast.textContent = touch ? content.ui.walkTouch : content.ui.walkKbd;
+      toast.textContent = text ?? (touch ? content.ui.walkTouch : content.ui.walkKbd);
       toast.hidden = false;
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => (toast.hidden = true), 5000);
@@ -693,7 +961,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     function setMode(m: Mode) {
       if (m === mode) return;
       mode = m;
+      climb = null;
+      waiting = false;
+      for (const w of Object.values(walkers)) w.y = 0;
       if (m === 'walk') {
+        if (chosen) joinFloor(chosen);
         walkInRadius = false;
         stepWalk(0);
         showToast();
@@ -777,12 +1049,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         $('choosePanel').hidden = true;
         $('introPanel').hidden = false;
         closeIntro();
-        const w = walkers[id];
-        const s = SPOTS[idx];
-        if (isStation(s)) {
-          w.x = s.stand[0];
-          w.z = s.stand[1];
-        }
+        if (mode === 'walk') joinFloor(id);
         setMode('walk');
         stepWalk(0);
         syncUi();
@@ -818,7 +1085,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         e.preventDefault();
       }
     });
-    on(window, 'keyup', (e: KeyboardEvent) => keys.delete(e.key.toLowerCase()));
+    on(window, 'keyup', (e: KeyboardEvent) => {
+      if (keys.delete(e.key.toLowerCase()) && !climb) holdInput = false;
+    });
     on(window, 'blur', () => keys.clear());
 
     /* 조이스틱 */
@@ -849,6 +1118,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     });
     const stickEnd = () => {
       stickId = -1;
+      if (!climb) holdInput = false;
       stick.x = stick.y = 0;
       knob.style.transform = '';
     };
@@ -875,10 +1145,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
+      /* 고른 자리가 다른 층이면 층을 넘긴다 (2층은 받은 뒤에) */
+      const want = SPOTS[idx].floor;
+      if (!climb && !cutting && want !== shown && (want === 1 || upState === 'ready')) cut(want, () => swapTo(SPOTS[idx].floor));
+
       if (mode === 'walk') {
         stepWalk(dt);
         const w = walker()!;
-        tmp.set(w.x, 0.8, w.z);
+        tmp.set(w.x, 0.8 + (w.y ?? 0), w.z);
         tmp2.copy(tmp).addScaledVector(CAM_WALK, narrow() ? 1.6 : 1.2);
         const k = reduced ? 1 : 1 - Math.exp(-dt * 4);
         curTarget.lerp(tmp, k);
@@ -913,25 +1187,26 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       /* 캐릭터 */
       const driving = mode === 'walk' ? chosen : null;
       if (!reduced)
-        stepMinds(minds, walkers, driving, dt, {
+        stepMinds(onFloor1(minds), walkers, driving, dt, {
           colliders: (self) =>
-            room.colliders.concat(CHARS.filter((c) => c.id !== self).map((c) => ({ t: 'circle' as const, x: walkers[c.id].x, z: walkers[c.id].z, r: 0.42 }))),
+            COLLIDERS[1].concat(CHARS.filter((c) => c.id !== self && charFloor[c.id] === 1).map((c) => ({ t: 'circle' as const, x: walkers[c.id].x, z: walkers[c.id].z, r: 0.42 }))),
           camXZ: [camera.position.x, camera.position.z],
           faceCam: (spotId, x, z) => lookRot(spotId, x, z),
         });
       for (const c of room.chars) {
         const w = walkers[c.id];
-        c.group.position.set(w.x, 0, w.z);
+        c.group.position.set(w.x, w.y ?? 0, w.z);
         c.group.rotation.y = w.rot;
         if (!c.rig) continue;
         if (c.id === driving) animate(c.rig, dt, 'idle', walkSpeed * USER_MS, reduced);
+        else if (charFloor[c.id] === 2) animate(c.rig, dt, 'idle', 0, reduced);
         else {
           const m = minds[c.id];
           animate(c.rig, dt, m.action, m.action === 'walk' ? m.speed * WALK_MS : 0, reduced);
         }
       }
       camera.updateMatrixWorld();
-      const headBottom = Math.max(siteBar(), getComputedStyle(tabs).display === 'none' ? 0 : tabs.getBoundingClientRect().bottom);
+      const headBottom = Math.max(siteBar(), ...[tabs, floorHosts[1]].map((el) => (getComputedStyle(el).display === 'none' ? 0 : el.getBoundingClientRect().bottom)));
       /* 이름표: 화면 안쪽으로 들이고, 레일·화살표·카드를 피하고, 서로 겹치면 위로 민다 */
       const obs: DOMRect[] = [];
       for (const el of [rail, prevB, nextB, card]) {
@@ -942,6 +1217,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       markEls.forEach((m, i) => {
         if (!m) return;
         const sp = SPOTS[i];
+        if (sp.floor !== shown) return void (m.style.visibility = 'hidden');
         const top = Math.min(sp.bbox.max[1], FOCUS[sp.id]?.top ?? FOCUS_TOP) + 0.15;
         tmp.set(sp.x, top, sp.z).project(camera);
         const x = (tmp.x * 0.5 + 0.5) * W;
@@ -951,16 +1227,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
       appMarks.forEach((m, k) => {
-        tmp.set(APP_BOWLS.xs[k], APP_BOWLS.y + APP_BOWLS.h + 0.12, APP_BOWLS.z).project(camera);
+        if (shown !== 2) return void (m.style.visibility = 'hidden');
+        tmp.set(SPOTS[RACK].x + (k - 1.5) * SHELF_TILES.dx, SHELF_TILES.y, SHELF_TILES.z).project(camera);
         const x = (tmp.x * 0.5 + 0.5) * W;
         const y = (-tmp.y * 0.5 + 0.5) * H;
         const hidden = tmp.z > 1 || y - 28 < headBottom || obs.some((r) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 28);
         m.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         m.style.visibility = hidden ? 'hidden' : 'visible';
       });
-      const boxes = CHARS.map((c, i) => {
+      const boxes = CHARS.map((c, i) => ({ c, i }))
+        .filter(({ c }) => charFloor[c.id] === shown)
+        .map(({ c, i }) => {
         const w = walkers[c.id];
-        tmp.set(w.x, room.chars[i].tagY, w.z).project(camera);
+        tmp.set(w.x, room.chars[i].tagY + (w.y ?? 0), w.z).project(camera);
         const tw = tagEls[i].offsetWidth || 60;
         const th = 24;
         let x = (tmp.x * 0.5 + 0.5) * W;
@@ -973,7 +1252,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
           }
         }
         return { i, x, y: y0, tw, th, y0 };
-      }).sort((a, b) => b.y - a.y);
+        })
+        .sort((a, b) => b.y - a.y);
+      CHARS.forEach((c, i) => {
+        if (charFloor[c.id] !== shown) tagEls[i].style.visibility = 'hidden';
+      });
       for (let a = 1; a < boxes.length; a++)
         for (let b = 0; b < a; b++) {
           const A = boxes[a];
@@ -988,12 +1271,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       }
 
       const t = reduced ? 0 : now / 1000;
-      baked.update(reduced ? 0 : dt, t);
+      const view = shown === 2 ? upper! : { scene: room.scene, baked, fx };
+      view.baked.update(reduced ? 0 : dt, t);
       const s = SPOTS[idx];
-      fx.setSpot(s.x, s.z, isStation(s) && (mode === 'tour' || walkInRadius));
-      fx.update(dt, t);
+      view.fx.setSpot(s.x, s.z, isStation(s) && s.floor === shown && (mode === 'tour' || walkInRadius));
+      view.fx.update(dt, t);
       applyOffset();
-      rd.render(room.scene, camera);
+      rd.render(view.scene, camera);
     }
 
     /* ---------- 시작 ---------- */
@@ -1006,6 +1290,11 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     curTarget.copy(p.target);
     intro.hidden = started;
     syncUi();
+    const takeUpper = (u: Upper | null) => {
+      upper = u;
+      upState = u ? 'ready' : 'failed';
+      syncUi();
+    };
     onPause = () => {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -1025,6 +1314,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const t = window.setTimeout(() => idx === 0 && goTo(FETTLE, { push: false }), reduced ? 0 : 900);
       undo.push(() => window.clearTimeout(t));
     }
+    return takeUpper;
   }
 
   init().catch(fail);
@@ -1051,8 +1341,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       disposed = true;
       cancelAnimationFrame(raf);
       undo.forEach((f) => f());
-      if (built) {
-        built.scene.traverse((o) => {
+      for (const scene of [built?.scene, upScene]) {
+        scene?.traverse((o) => {
           const m = o as THREE.Mesh;
           if (!m.isMesh) return;
           m.geometry?.dispose();

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildContent, SPOT_WORK_SLUGS, WORK_SLUGS } from '../src/atelier/content.ts';
 import { existsSync } from 'node:fs';
-import { ALL, ANCHORS, APP_BOWLS, LAYOUT, SPOTS, isStation } from '../src/atelier/data.ts';
-import { APPS } from '../src/content/apps.ts';
+import { ALL, ANCHORS, ANNEX, SHELF_TILES, SPOTS, isStation, spotForHash } from '../src/atelier/data.ts';
+import { AREAS, COLLIDERS, resolve } from '../src/atelier/walk.ts';
+import { ARRIVE, ENTRY, LANDING, climbPath, onStairs, samplePath, type Point } from '../src/atelier/stairs.ts';
+import { APPS, MENCHI_WALK, SHELF_APPS } from '../src/content/apps.ts';
 import { SPOT_NAMES } from '../src/atelier/copy.ts';
 import { PAST, PAST_NOTE } from '../src/content/home.ts';
 import { homeAction, parseEntry } from '../src/atelier/entry.ts';
@@ -29,8 +31,10 @@ describe('atelier spots', () => {
     for (const s of SPOT_WORK_SLUGS) expect(WORK_SLUGS).toContain(s);
   });
 
-  it('tour order: Fettle first, shelf and apps before the end, old stations are anchors only', () => {
-    expect(SPOTS.map((x) => x.id)).toEqual(['overview', 'fettle', 'type-to-make', 'livery', 'radar', 'icon-pack', 'shelf', 'apps', 'end']);
+  it('tour order: Fettle first, 1F tools then 2F apps, end upstairs, old stations are anchors only', () => {
+    expect(SPOTS.filter((x) => x.floor === 1).map((x) => x.id)).toEqual(['overview', 'fettle', 'type-to-make', 'livery', 'radar', 'icon-pack', 'shelf']);
+    expect(SPOTS.filter((x) => x.floor === 2).map((x) => x.id)).toEqual(['upstairs', 'menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'app-shelf', 'end']);
+    expect(SPOTS.map((x) => x.floor)).toEqual([...SPOTS.map((x) => x.floor)].sort());
     expect(ANCHORS.map((x) => x.id)).toEqual(['wedge', 'pinch', 'kiln']);
     expect(ALL).toHaveLength(SPOTS.length + ANCHORS.length);
     for (const id of ['wedge', 'pinch', 'kiln']) expect(SPOTS.some((x) => x.id === id)).toBe(false);
@@ -53,46 +57,150 @@ describe('atelier spots', () => {
   });
 });
 
-describe('apps on the bowl rack', () => {
-  it('rack is a station but not a work, and its stand is walkable', () => {
-    const rack = SPOTS.find((x) => x.id === 'apps')!;
-    expect(rack.kind).toBe('rack');
-    expect(isStation(rack)).toBe(true);
-    expect(SPOT_WORK_SLUGS).not.toContain('apps');
-    const [sx, sz] = rack.stand!;
-    expect(Math.hypot(sx - rack.x, sz - rack.z)).toBeLessThan(rack.radius!);
-    const R = 0.3;
-    for (const c of LAYOUT.colliders) expect(Math.abs(sx - c.x) < c.hx + R && Math.abs(sz - c.z) < c.hz + R).toBe(false);
-    for (const o of SPOTS) {
-      if (o === rack || !isStation(o)) continue;
-      expect(Math.hypot(o.x - rack.x, o.z - rack.z)).toBeGreaterThanOrEqual(o.radius! + rack.radius!);
-    }
-  });
-  it('four apps, one bowl each inside the top board, no old baked pots in the way', () => {
-    expect(APPS.map((a) => a.id)).toEqual(['subway', 'fillo', 'runpop', 'akasha']);
-    expect(APP_BOWLS.xs).toHaveLength(APPS.length);
-    const baked = [1.96, 2.32, 2.68, 3.04]; // 구운 항아리 가운데 x (z 4.25), 맨 위 판 반지름 최대 0.168
-    for (const x of APP_BOWLS.xs) {
-      expect(x - APP_BOWLS.r).toBeGreaterThan(1.72);
-      expect(x + APP_BOWLS.r).toBeLessThan(3.28);
-      for (const b of baked) expect(Math.hypot(x - b, APP_BOWLS.z - 4.25)).toBeGreaterThan(APP_BOWLS.r + 0.168 * 0.5);
-    }
-    expect(APP_BOWLS.z + APP_BOWLS.r).toBeLessThan(4.52);
-    expect(APP_BOWLS.h).toBeGreaterThanOrEqual(0.15);
-    expect(APP_BOWLS.h).toBeLessThanOrEqual(0.25);
-  });
-  it('card rows: name, one line, open link and an icon file that exists, both languages', () => {
-    for (const lang of ['ko', 'en'] as const) {
-      const rack = buildContent(lang).spots.find((x) => x.id === 'apps')!;
-      expect(rack.rows?.map((r) => r.id)).toEqual(APPS.map((a) => a.id));
-      for (const r of rack.rows!) {
-        expect(r.name && r.note).toBeTruthy();
-        expect(r.open).toMatch(/^https:\/\//);
-        expect(existsSync(new URL('../public' + r.icon, import.meta.url))).toBe(true);
-        expect(r.name + r.note).not.toContain('\u2014');
+describe('apps upstairs', () => {
+  it('every station stand is walkable on its floor and station radii do not overlap', () => {
+    for (const x of SPOTS.filter(isStation)) {
+      const [sx, sz] = x.stand;
+      expect(Math.hypot(sx - x.x, sz - x.z), x.id).toBeLessThan(x.radius);
+      const [rx, rz] = resolve(sx, sz, 0.3, COLLIDERS[x.floor], AREAS[x.floor]);
+      expect(Math.hypot(rx - sx, rz - sz), x.id).toBeLessThan(1e-6);
+      for (const o of SPOTS) {
+        if (o === x || !isStation(o) || o.floor !== 2 || x.floor !== 2) continue;
+        expect(Math.hypot(o.x - x.x, o.z - x.z), x.id + ' ' + o.id).toBeGreaterThanOrEqual(o.radius + x.radius - 1e-6);
       }
     }
   });
+  it('app shelf is a station but not a work, with one tile per app inside its width', () => {
+    const shelf = SPOTS.find((x) => x.id === 'app-shelf')!;
+    expect(shelf.kind).toBe('rack');
+    expect(isStation(shelf)).toBe(true);
+    expect(SPOT_WORK_SLUGS).not.toContain('app-shelf');
+    expect(SHELF_APPS.map((a) => a.id)).toEqual(['ttokuoka', 'menchikana', 'menchivoca', 'soonsak']);
+    for (let k = 0; k < SHELF_APPS.length; k++) {
+      const x = shelf.x + (k - 1.5) * SHELF_TILES.dx;
+      expect(x).toBeGreaterThan(shelf.bbox.min[0]);
+      expect(x).toBeLessThan(shelf.bbox.max[0]);
+    }
+  });
+  it('cards: eight apps and the walk, open links and icon files that exist, both languages', () => {
+    expect(APPS.map((a) => a.id)).toEqual(['subway', 'fillo', 'runpop', 'akasha', 'ttokuoka', 'menchikana', 'menchivoca', 'soonsak']);
+    for (const lang of ['ko', 'en'] as const) {
+      const c = buildContent(lang);
+      const rows = c.spots.find((x) => x.id === 'app-shelf')!.rows!;
+      expect(rows.map((r) => r.id)).toEqual(SHELF_APPS.map((a) => a.id));
+      expect(c.appList.map((r) => r.id)).toEqual(['menchi-walk', ...APPS.map((a) => a.id)]);
+      for (const r of c.appList) {
+        expect(r.name && r.note).toBeTruthy();
+        expect(r.open).toMatch(/^https:\/\//);
+        if (r.icon) expect(existsSync(new URL('../public' + r.icon, import.meta.url))).toBe(true);
+        expect(r.name + r.note + r.state).not.toContain('\u2014');
+      }
+      for (const a of APPS.slice(0, 4)) expect(c.spots.find((x) => x.id === a.id)!.open).toBe(a.url);
+      const walk = c.spots.find((x) => x.id === 'menchi-walk')!;
+      expect(walk.open).toBe(MENCHI_WALK.url);
+      expect(walk.lead).toContain('Brainchild Works');
+    }
+  });
+});
+
+describe('hash aliases', () => {
+  const at = (h: string) => {
+    const r = spotForHash(h, PAST, SHELF_APPS.map((a) => a.id));
+    return [SPOTS[r.i]?.id ?? null, r.row];
+  };
+  it('old shelf stations, #apps and per-app hashes', () => {
+    for (const id of PAST) expect(at(id)).toEqual(['shelf', id]);
+    expect(at('apps')).toEqual(['upstairs', null]);
+    for (const a of SHELF_APPS) expect(at(a.id)).toEqual(['app-shelf', a.id]);
+    for (const id of ['menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'app-shelf']) expect(at(id)).toEqual([id, null]);
+    expect(at('')).toEqual([null, null]);
+  });
+});
+
+describe('floor bounds and stairs', () => {
+  const R = 0.3;
+  const go = (x: number, z: number, floor: 1 | 2 = 1) => resolve(x, z, R, COLLIDERS[floor], AREAS[floor]);
+  it('1F is L shaped: the annex is reachable through the gap, the corner outside stays closed', () => {
+    for (let x = 5.0; x <= 6.3; x += 0.05) {
+      const [nx, nz] = go(x, -2.8);
+      expect(Math.hypot(nx - x, nz + 2.8), 'x=' + x.toFixed(2)).toBeLessThan(1e-6);
+    }
+    expect(go(8, 3.5)[0]).toBeLessThan(5.9); // 계단칸 앞쪽은 방 밖
+    expect(go(12, -2.6)[0]).toBeCloseTo(ANNEX.room.x1 - R);
+    expect(go(6.0, -9)[1]).toBeGreaterThanOrEqual(ANNEX.room.z0 + R - 1e-6);
+  });
+  it('2F keeps walkers out of the stair hole', () => {
+    const [x, z] = go(3.6, -3.1, 2);
+    expect(x < 2.0 - R + 1e-6 || x > 5.2 - R - 1e-6 || z >= -2.4 + R - 1e-6).toBe(true);
+  });
+  it('stair triggers are reachable, and arrival spots do not trigger again', () => {
+    for (const [floor, x, z] of [[1, 6.2, -3.3], [2, 4.8, -2.1]] as const) {
+      expect(onStairs(floor, ...go(x, z, floor))).toBe(true);
+    }
+    expect(onStairs(2, ...ARRIVE)).toBe(false);
+    expect(onStairs(1, ...LANDING)).toBe(false);
+    for (const [floor, p] of [[2, ARRIVE], [1, LANDING]] as const) expect(go(p[0], p[1], floor)).toEqual(p);
+  });
+  it('climbing goes up step by step and ends on the other floor', () => {
+    const up = climbPath(1, 6.2, -3.1);
+    const rising = up.out.slice(-11).map((p) => p[1]);
+    expect(rising).toHaveLength(11);
+    for (let i = 1; i < rising.length; i++) expect(rising[i]).toBeGreaterThan(rising[i - 1]);
+    expect(up.wipeAt).toBeLessThan(up.out.length - 1);
+    const end = (path: Point[]) => samplePath(path, 1000);
+    expect([end(up.in).x, end(up.in).y, end(up.in).z]).toEqual([ARRIVE[0], 0, ARRIVE[1]]);
+    const down = climbPath(2, 4.8, -2.1);
+    expect(down.out[down.out.length - 1][1]).toBeLessThan(0);
+    expect([end(down.in).x, end(down.in).y, end(down.in).z]).toEqual([LANDING[0], 0, LANDING[1]]);
+    expect(samplePath(up.out, 0).done).toBe(false);
+  });
+});
+
+describe('walking to the stairs from far away', () => {
+  /* 어떤 충돌체 안에도 들어가지 않는지, 몸 반지름 없이 점으로 본다 */
+  const inside = (floor: 1 | 2, x: number, z: number) =>
+    COLLIDERS[floor].some((c) => (c.t === 'circle' ? Math.hypot(x - c.x, z - c.z) < c.r : Math.abs(x - c.x) < c.hx && Math.abs(z - c.z) < c.hz));
+  for (const floor of [1, 2] as const) {
+    it(`${floor}F paths pass no collider from anywhere on the floor`, () => {
+      /* 출발점: 올라선(내려선) 자리에서 몸 반지름 0.3 으로 걸어 닿을 수 있는 곳. 가구로 막힌 틈은 애초에 못 간다 */
+      const G = 0.1;
+      const [sx, sz] = floor === 1 ? LANDING : ARRIVE;
+      const seen = new Set(['0,0']);
+      const queue: [number, number][] = [[0, 0]];
+      const starts: [number, number][] = [];
+      for (let q = 0; q < queue.length; q++) {
+        const [i, j] = queue[q];
+        if (i % 7 === 0 && j % 7 === 0) starts.push([sx + i * G, sz + j * G]);
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const [x, z] = [sx + (i + di) * G, sz + (j + dj) * G];
+          const key = `${i + di},${j + dj}`;
+          if (seen.has(key)) continue;
+          const [nx, nz] = resolve(x, z, 0.3, COLLIDERS[floor], AREAS[floor]);
+          if (Math.hypot(nx - x, nz - z) > 1e-6) continue;
+          seen.add(key);
+          queue.push([i + di, j + dj]);
+        }
+      }
+      expect(starts.length).toBeGreaterThan(40);
+      let detours = 0;
+      for (const [x, z] of starts) {
+        const { out } = climbPath(floor, x, z);
+        const end = out.findIndex((p) => p[0] === ENTRY[floor][0] && p[2] === ENTRY[floor][1]);
+        expect(end, `no entry from ${x},${z}`).toBeGreaterThan(0);
+        if (end > 1) detours++;
+        for (let i = 1; i <= end; i++) {
+          const [a, b] = [out[i - 1], out[i]];
+          const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.02) || 1;
+          for (let k = 0; k <= n; k++) {
+            const px = a[0] + ((b[0] - a[0]) * k) / n;
+            const pz = a[2] + ((b[2] - a[2]) * k) / n;
+            expect(inside(floor, px, pz), `from ${x.toFixed(2)},${z.toFixed(2)} at ${px.toFixed(2)},${pz.toFixed(2)}`).toBe(false);
+          }
+        }
+      }
+      expect(detours).toBeGreaterThan(0); // 곧장 가면 걸리는 출발점이 있고, 거기서는 돌아간다
+    });
+  }
 });
 
 describe('past work shelf shares the list copy', () => {

@@ -16,8 +16,8 @@ export const ABOUT_META = {
 export const ATELIER_META = {
   title: { en: 'Atelier', ko: '공방' },
   desc: {
-    en: 'One lap of the studio, from the tools I use now to the shelf of past work. Every tool has its own spot.',
-    ko: '지금 쓰는 도구부터 지난 작업 선반까지, 공방을 한 바퀴 돌아봐요. 도구마다 자기 자리가 있어요.'
+    en: 'One lap of a two-floor studio: tools downstairs, apps upstairs. Each has its own spot.',
+    ko: '1층의 도구부터 2층의 앱까지, 공방을 한 바퀴 돌아봐요. 도구와 앱마다 자기 자리가 있어요.'
   }
 } satisfies Record<string, L>;
 export const DOCS_META = {

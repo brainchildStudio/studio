@@ -3,10 +3,10 @@ import type { L } from '../content/types.ts';
 
 /* 공방 전체 자리 문구 */
 export const DOOR = {
-  /* 공방 전체 자리 카드의 한 줄. 투어의 처음(지금 쓰는 도구)과 끝(지난 작업 선반)을 말한다 */
+  /* 공방 전체 자리 카드의 한 줄. 1층의 도구와 2층의 앱을 말한다 */
   studioSub: {
-    en: 'From the tools I use now to the shelf of past work, one lap of the studio.',
-    ko: '지금 쓰는 도구부터 지난 작업 선반까지, 한 바퀴 돌아봐요.'
+    en: 'Tools and the shelf of past work downstairs, apps upstairs. One lap of the studio.',
+    ko: '1층의 도구와 지난 작업 선반, 2층의 앱까지 한 바퀴 돌아봐요.'
   }
 } satisfies Record<string, L>;
 
@@ -47,7 +47,7 @@ export const AT = {
     ko: '‹ › 또는 위 탭으로 자리 이동 · 걷기에선 왼쪽 아래 막대로 이동'
   },
   walkTouch: { en: 'Move with the stick at bottom left', ko: '왼쪽 아래 막대로 걸어요' },
-  walkKbd: { en: 'W A S D to walk · Esc to close the card', ko: 'W A S D로 걸어요 · Esc로 카드를 닫아요' },
+  walkKbd: { en: 'W A S D to walk · take the stairs to change floors · Esc to close the card', ko: 'W A S D로 걸어요 · 계단에 닿으면 층이 바뀌어요 · Esc로 카드를 닫아요' },
   tour: { en: 'Guided tour', ko: '안내 따라 보기' },
   walk: { en: 'Walk around', ko: '걸어서 보기' },
   toList: { en: 'See the list', ko: '목록으로 보기' },
@@ -67,13 +67,21 @@ export const AT = {
   copyLine: { en: 'Copy install line', ko: '설치 한 줄 복사' },
   past: { en: 'Past work', ko: '지난 작업' },
   apps: { en: 'Apps', ko: '앱' },
+  floors: { en: 'Floor', ko: '층' },
+  floor1: { en: '1F', ko: '1층' },
+  floor2: { en: '2F', ko: '2층' },
+  upLoading: { en: 'Loading upstairs', ko: '2층 불러오는 중' },
+  upTitle: { en: 'Apps upstairs', ko: '2층 앱' },
+  upDesc: { en: 'Apps and things to play with. Each one has its own spot.', ko: '만든 앱과 놀거리를 모은 층이에요. 앱마다 자리가 있어요.' },
+  upTour: { en: 'Look around upstairs', ko: '2층 둘러보기' },
+  upFailed: { en: 'The upstairs view could not load, so here is the list.', ko: '2층 화면을 불러오지 못해 목록으로 보여 드려요.' },
   endTitle: { en: "That's the whole studio", ko: '한 바퀴 다 돌았어요' },
   backFettle: { en: 'Back to Fettle', ko: 'Fettle 로 돌아가기' },
   github: { en: 'GitHub', ko: 'GitHub' }
 } satisfies Record<string, L>;
 
-/* 자리 이름(IA 4절)과 폰 탭·레일의 짧은 이름. 순서는 data.ts 의 SPOTS 와 같다 */
-export const SPOT_NAMES: Record<string, { place: L; tab: L }> = {
+/* 자리 이름(IA 4절)과 폰 탭의 짧은 이름. 2층 레일은 자리 이름만으로는 어떤 앱인지 몰라 작품 이름(rail)을 쓴다. 순서는 data.ts 의 SPOTS 와 같다 */
+export const SPOT_NAMES: Record<string, { place: L; tab: L; rail?: L }> = {
   overview: { place: { en: 'The studio', ko: '공방 전체' }, tab: { en: 'All', ko: '전체' } },
   fettle: { place: { en: 'Wheel bench', ko: '물레 작업대' }, tab: { en: 'Fettle', ko: 'Fettle' } },
   'type-to-make': { place: { en: 'Starter desk', ko: '입문 책상' }, tab: { en: 'Starter', ko: '입문' } },
@@ -81,7 +89,13 @@ export const SPOT_NAMES: Record<string, { place: L; tab: L }> = {
   radar: { place: { en: 'Notice board', ko: '창가 게시판' }, tab: { en: 'Board', ko: '게시판' } },
   'icon-pack': { place: { en: 'Sample cabinet', ko: '견본장' }, tab: { en: 'Samples', ko: '견본' } },
   shelf: { place: { en: 'Past work shelf', ko: '지난 작업 선반' }, tab: { en: 'Past work', ko: '지난 작업' } },
-  apps: { place: { en: 'Bowl rack', ko: '그릇 받침대' }, tab: { en: 'Apps', ko: '앱' } },
+  upstairs: { place: { en: 'Upstairs', ko: '2층 전체' }, tab: { en: 'All', ko: '전체' } },
+  'menchi-walk': { place: { en: 'Town table', ko: '동네 탁자' }, tab: { en: 'Walk', ko: '산책' }, rail: { en: "Menchi's Walk", ko: '멘치 산책' } },
+  subway: { place: { en: 'Track bench', ko: '선로 자리' }, tab: { en: 'Subway', ko: '지하철' }, rail: { en: 'Seoul Subway', ko: '지하철대통합' } },
+  fillo: { place: { en: 'Jar bench', ko: '통 자리' }, tab: { en: 'Fillo', ko: 'Fillo' }, rail: { en: 'Fillo', ko: 'Fillo' } },
+  runpop: { place: { en: 'Beat bench', ko: '박자 자리' }, tab: { en: 'Runpop', ko: 'Runpop' }, rail: { en: 'Runpop', ko: 'Runpop' } },
+  akasha: { place: { en: 'Moon bench', ko: '달 자리' }, tab: { en: 'Akasha', ko: '아카샤' }, rail: { en: 'Akasha', ko: '아카샤' } },
+  'app-shelf': { place: { en: 'App shelf', ko: '앱 선반' }, tab: { en: 'Shelf', ko: '선반' }, rail: { en: 'App shelf', ko: '앱 선반' } },
   end: { place: { en: "That's the tour", ko: '한 바퀴 끝' }, tab: { en: 'End', ko: '끝' } }
 };
 
@@ -100,13 +114,12 @@ export const SHELF = {
   }
 } satisfies Record<string, L>;
 
-/* 앞벽 그릇 받침대 카드. 줄의 글(이름·한 줄)은 content/apps.ts 를 읽는다.
-   제목 다른 안: 「구워 낸 앱 넷」 */
+/* 2층 앱 선반 카드. 줄의 글(이름·한 줄)은 content/apps.ts 를 읽는다 */
 export const RACK = {
-  title: { en: 'Four apps on the rack', ko: '받침대에 올린 앱 넷' },
+  title: { en: 'Four apps on the shelf', ko: '선반에 올린 앱 넷' },
   desc: {
-    en: 'Apps I made, each fired as a small bowl. Open one to look around.',
-    ko: '내가 만든 앱을 작은 그릇 하나씩으로 구워 올렸어요. 눌러서 열어 볼 수 있어요.'
+    en: 'Apps for a Fukuoka trip, Japanese and puzzles. Open one to look around.',
+    ko: '후쿠오카 여행과 일본어, 퍼즐 앱이에요. 눌러서 열어 볼 수 있어요.'
   }
 } satisfies Record<string, L>;
 

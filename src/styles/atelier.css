@@ -27,6 +27,24 @@ html[data-theme=dark] .atelier{background:#16171c}
 .atelier .at-rail button.on{color:var(--ink)}
 .atelier .at-rail button.on .dot{background:var(--ink);transform:scale(1.45)}
 
+/* 층 단추: 데스크톱은 레일 맨 위, 폰은 탭 줄 아래 가운데 */
+.atelier .at-floor{display:flex;gap:2px;padding:2px;border-radius:99px;background:var(--s2)}
+.atelier .at-rail .at-floor{margin-bottom:6px}
+.atelier .at-floor button{min-height:36px;justify-content:center;padding:0 13px;border-radius:99px;color:var(--mut);font-size:13px;font-weight:650}
+.atelier .at-floor button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.atelier .at-rail .at-floor button[aria-pressed=true]:hover{color:var(--bg)}
+.atelier .at-floor.phone{display:none}
+
+/* 층을 넘길 때 화면을 덮고 지나가는 마루 단면 */
+.atelier .at-cut{position:absolute;inset:-12px 0;z-index:4;visibility:hidden;pointer-events:none;background:linear-gradient(#c8a77c 0 12px,#a98a62 12px calc(100% - 12px),#c8a77c calc(100% - 12px))}
+html[data-theme=dark] .atelier .at-cut{filter:brightness(.55)}
+.atelier .at-cut.on{visibility:visible;animation:at-cut-up .68s cubic-bezier(.6,0,.4,1) both}
+.atelier .at-cut.on[data-dir=down]{animation-name:at-cut-down}
+@keyframes at-cut-up{0%{transform:translateY(-102%)}42%,56%{transform:translateY(0)}100%{transform:translateY(102%)}}
+@keyframes at-cut-down{0%{transform:translateY(102%)}42%,56%{transform:translateY(0)}100%{transform:translateY(-102%)}}
+.atelier .at-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.atelier .at-card .at-wait{margin-top:10px;color:var(--ink);font-size:13px;font-weight:600}
+
 /* 위 탭 (폰) */
 .atelier .at-tabs{display:none;position:absolute;left:0;right:0;top:76px;padding:0 14px;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
 .atelier .at-tabs::-webkit-scrollbar{display:none}
@@ -127,18 +145,20 @@ html[data-theme=dark] .atelier{background:#16171c}
   .atelier .at-step.prev{top:50%;bottom:auto;transform:translateY(-50%);left:12px}
   .atelier .at-step.next{top:50%;bottom:auto;transform:translateY(-50%);left:auto;right:12px}
   /* 줄 카드(선반·받침대)는 키가 커서 화면 높이 비율로 두면 짧은 폰(사파리 주소창)에서 카드 위에 얹힌다. 탭 줄 바로 아래에 고정하고 카드는 그 밑에서 멈춘다 */
-  .atelier.tall .at-step.prev,.atelier.tall .at-step.next{top:128px;transform:none}
-  .atelier .at-card:has(.at-shelf){max-height:calc(100% - 192px)}
+  .atelier .at-floor.phone{display:flex;position:absolute;left:50%;top:124px;transform:translateX(-50%);background:var(--s1);box-shadow:0 1px 4px rgb(0 0 0/.1)}
+  .atelier.tall .at-step.prev,.atelier.tall .at-step.next{top:124px;transform:none}
+  .atelier .at-card:has(.at-shelf){max-height:calc(100% - 188px)}
   .atelier .at-card:has(.at-shelf) .at-eyebrow{display:none}
   .atelier .at-card:has(.at-shelf) p{line-height:1.5}
   .atelier .at-shelf{margin-top:10px}
   .atelier .at-rm{padding:7px 4px 7px 10px}
   .atelier .at-rt span{line-height:1.4}
-  .atelier .at-toast{bottom:auto;top:130px}
+  .atelier .at-toast{bottom:auto;top:176px}
   .atelier .at-card{left:12px;right:12px;bottom:12px;width:auto;padding:16px 18px 18px}
   .atelier .at-dock{right:12px;bottom:auto;top:74px;gap:6px}
   .atelier .at-pill{padding:0 14px}
   .atelier .at-stick{bottom:244px}
+  .atelier.walk .at-card:has(.at-shelf){max-height:220px}
   .atelier .at-card h2{font-size:19px}
   .atelier .at-card p{font-size:14px}
 }

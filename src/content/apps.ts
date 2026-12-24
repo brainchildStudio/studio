@@ -1,7 +1,7 @@
 import type { L } from './types.ts';
 
-/* 스토어 앱 넷. 공방 앞벽 그릇 받침대의 그릇 하나씩(앱 하나 = 그릇 하나). 작업(works)이 아니라 상세 페이지는 없다.
-   color: 앱 주색(그릇 유약에 은은하게 섞음). 한 줄 소개는 각 앱 스토어 등록 문구·README 의 사실만 */
+/* 만든 앱. 공방 2층의 자리(앞 넷)와 앱 선반(뒤 넷, 왼쪽부터). 작업(works)이 아니라 상세 페이지는 없다.
+   한 줄 소개는 각 앱 스토어 등록 문구·소개 페이지의 사실만 */
 export interface App {
   id: string;
   name: L;
@@ -55,5 +55,65 @@ export const APPS: App[] = [
     url: 'https://akasha.brainchild.studio',
     icon: '/apps/akasha/icon.png',
     color: '#b48cf0' // 아카샤 소개 페이지 --violet (apps/akasha site/about/assets/site.css)
+  },
+  {
+    id: 'ttokuoka',
+    name: { en: 'Ttokuoka', ko: '또쿠오카' },
+    note: {
+      en: 'Weather, exchange rates, eats and yatai, and tax-refund math for a Fukuoka trip.',
+      ko: '후쿠오카 여행의 날씨, 환율, 맛집과 야타이, 면세 계산을 한 앱에 담았어요.'
+    },
+    url: 'https://ttokuoka.brainchild.studio',
+    icon: '/apps/ttokuoka/icon.png',
+    color: '#d9481f'
+  },
+  {
+    id: 'menchikana',
+    name: { en: 'Menchi Kana', ko: '멘치카나' },
+    note: {
+      en: 'Learn hiragana and katakana along the Fukuoka subway lines, with stroke-by-stroke handwriting checks.',
+      ko: '후쿠오카 지하철 노선을 따라 히라가나와 가타카나를 배워요. 손으로 쓰면 획마다 채점해요.'
+    },
+    url: 'https://menchikana.brainchild.studio',
+    icon: '/apps/menchikana/icon.png',
+    color: '#b8264c'
+  },
+  {
+    id: 'menchivoca',
+    name: { en: 'Menchi Voca', ko: '멘치보카' },
+    note: {
+      en: '200 Japanese words for a Fukuoka trip, grouped by scene: eating, shopping, transit and more.',
+      ko: '식당, 쇼핑, 교통처럼 장면별로 후쿠오카 여행 단어 200개를 익혀요.'
+    },
+    url: 'https://menchivoca.brainchild.studio',
+    icon: '/apps/menchivoca/icon.png',
+    color: '#b8264c'
+  },
+  {
+    id: 'soonsak',
+    name: { en: 'Soonsak', ko: '시간순삭' },
+    note: {
+      en: 'Five offline puzzles in one app: Boomdoku, Minesweeper, Sudoku, Nonogram and Subway Link.',
+      ko: '붐도쿠, 지뢰찾기, 스도쿠, 노노그램, 지하철 잇기를 모은 오프라인 퍼즐 앱이에요.'
+    },
+    url: 'https://soonsak.brainchild.studio',
+    icon: '/apps/soonsak/icon.png',
+    color: '#7557ff'
   }
 ];
+
+/* 2층 앱 선반에 올린 앱 (타일 왼쪽부터) */
+export const SHELF_APPS = APPS.slice(4);
+
+/* 2층 가운데 탁자. 팀(brainchildworks) 작업이라 함께 만들었다고 적는다 (brainchild-work content/data.ts 의 소개) */
+export const MENCHI_WALK = {
+  id: 'menchi-walk',
+  name: { en: "Menchi's Ttokuoka Walk", ko: '멘치의 또쿠오카 산책' },
+  team: { en: 'Made together with the Brainchild Works team.', ko: 'Brainchild Works 팀과 함께 만들었어요.' },
+  note: {
+    en: 'A browser 3D walk as Menchi from Fukuoka airport through Hakata and Nakasu to Tenjin. Stand at a landmark to collect its stamp.',
+    ko: '멘치가 되어 후쿠오카 공항에서 하카타, 나카스, 텐진까지 걷는 3D 웹이에요. 명소에 서면 도장이 찍혀요.'
+  },
+  url: 'https://brainchild-menchi-fukuoka.pages.dev',
+  color: '#e8a13a'
+};

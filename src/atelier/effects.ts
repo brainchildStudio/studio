@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LAYOUT } from './data.ts';
+import { LAYOUT, type FloorLayout } from './data.ts';
 
 /* 구운 공방 위에 얹는 작은 움직임 둘.
    - 창빛 먼지: 뒷벽 창 둘에서 바닥 쪽으로 비스듬히 떨어지는 빛줄기 안에 떠도는 먼지
@@ -25,7 +25,7 @@ function softDot(): THREE.CanvasTexture {
 const DUST_PER_WINDOW = 55;
 const HOME_GLOW = 0.1; // Fettle 바닥 빛 (선택 빛 0.22 와 겹치면 더 환함)
 /* 빛줄기: 창 가운데 높이에서 바닥 해 무늬 쪽으로 (구운 a 빛의 해 높이 34도 근사) */
-const BEAM_TOP = { y: 2.95, dz: 0.25 };
+const BEAM_TOP = { under: 0.75, dz: 0.25 }; // under: 창 윗변에서 아래로
 const BEAM_BOT = { y: 0.35, dz: 3.9 };
 
 export interface Effects {
@@ -33,12 +33,13 @@ export interface Effects {
   setSpot: (x: number, z: number, on: boolean) => void;
 }
 
-export function addEffects(scene: THREE.Scene, still: boolean): Effects {
+/* layout: 그 층의 방과 창. home: 늘 켜 두는 바닥 빛의 자리 (1층은 Fettle, 2층은 없음) */
+export function addEffects(scene: THREE.Scene, still: boolean, layout: FloorLayout = LAYOUT, home: string | null = 'fettle'): Effects {
   const dot = softDot();
-  const z0 = LAYOUT.room.z0;
+  const z0 = layout.room.z0;
 
   /* ---------- 창빛 먼지 ---------- */
-  const wins = LAYOUT.room.windows;
+  const wins = layout.room.windows;
   const n = wins.length * DUST_PER_WINDOW;
   const base = new Float32Array(n * 3);
   const phase = new Float32Array(n);
@@ -52,7 +53,7 @@ export function addEffects(scene: THREE.Scene, still: boolean): Effects {
       const across = (rnd() - 0.5) * w.w * 0.9;
       const thick = (rnd() - 0.5) * 0.9; // 줄기 두께 (위아래)
       base[i * 3] = w.x + across;
-      base[i * 3 + 1] = THREE.MathUtils.lerp(BEAM_TOP.y, BEAM_BOT.y, s) + thick;
+      base[i * 3 + 1] = THREE.MathUtils.lerp(w.y1 - BEAM_TOP.under, BEAM_BOT.y, s) + thick;
       base[i * 3 + 2] = z0 + THREE.MathUtils.lerp(BEAM_TOP.dz, BEAM_BOT.dz, s);
       phase[i] = rnd() * Math.PI * 2;
     }
@@ -77,16 +78,16 @@ export function addEffects(scene: THREE.Scene, still: boolean): Effects {
   pool.renderOrder = 1;
   pool.name = 'spot_pool';
   scene.add(pool);
-  const fet = LAYOUT.spots.find((s) => s.id === 'fettle');
-  const home = new THREE.Mesh(
+  const fet = layout.spots.find((s) => s.id === home);
+  const glow = new THREE.Mesh(
     new THREE.CircleGeometry(2.0, 48),
     new THREE.MeshBasicMaterial({ map: dot, color: '#ffe9c4', transparent: true, opacity: HOME_GLOW, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
   );
-  home.rotation.x = -Math.PI / 2;
-  home.position.set(fet?.x ?? 0, 0.011, fet?.z ?? 0);
-  home.renderOrder = 1;
-  home.name = 'fettle_glow';
-  scene.add(home);
+  glow.rotation.x = -Math.PI / 2;
+  glow.position.set(fet?.x ?? 0, 0.011, fet?.z ?? 0);
+  glow.renderOrder = 1;
+  glow.name = 'fettle_glow';
+  if (fet) scene.add(glow);
   const goal = new THREE.Vector3();
   let goalOn = false;
   let placed = false;

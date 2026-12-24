@@ -1,5 +1,5 @@
 import { ALL } from './data.ts';
-import { resolve, type Collider } from './room.ts';
+import { resolve, type Collider } from './walk.ts';
 
 /* 결·톡·굽이 스스로 지내는 틀.
    쉬기 → (버릇 또는 걷기) → 도착하면 그 자리를 보며 쉬기/버릇 → … 를 되풀이한다.
