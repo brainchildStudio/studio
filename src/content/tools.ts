@@ -69,6 +69,6 @@ export const TOOLS: Tool[] = [
     name: { en: '100 People Now', ko: '지금 100명' },
     line: { en: 'See what 100 people in Korea are doing at this hour. In Korean.', ko: '지금 이 시각, 한국 사람 100명이 무엇을 하는지 보여 줘요' },
     cta: { en: 'Look in', ko: '들여다보기' },
-    icon: '<path d="M4 28V12l12-8 12 8v16z"/><path d="M4 20h24M16 12v16"/><circle cx="10" cy="15" r="1.6"/><circle cx="22" cy="15" r="1.6"/><path d="M8 25h4M22 23v3"/>'
+    icon: '<circle cx="8" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><path d="M3 24v-4a5 5 0 0 1 5-5M29 24v-4a5 5 0 0 0-5-5"/><circle cx="16" cy="13" r="4"/><path d="M9 28v-2a7 7 0 0 1 14 0v2z"/>'
   }
 ];

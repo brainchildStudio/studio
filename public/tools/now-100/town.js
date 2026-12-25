@@ -1,320 +1,306 @@
-// 동네 단면. 자리 셈(plan, seats)은 화면 없이도 돌고, 그리기(house, person)는 캔버스에 그린다.
-// 사람 크기의 단위: 발밑 가운데가 (0, 0), 너비 11, 키 18. 여기에 s 를 곱한다.
-import { crowd, hours, GROUPS } from './engine.js'
+// 고무판에 판 사람 100명과 그 자리. 한 사람의 칸은 80 x 108, 발바닥은 y=106.
+// 얼굴은 모두 같은 종이색이고, 콧날에서 갈라 한쪽에 분홍 판을 한 번 더 찍은 것이 그늘이다. 피부색을 나타내지 않는다.
+import { IDS } from './data.js'
+import { crowd, DAYS, AGES } from './engine.js'
+const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+const P = (pts, fill, extra = '') => `<path d="M${pts.map((p) => p.map((n) => +n.toFixed(1)).join(' ')).join('L')}Z" fill="${fill}" ${extra}/>`
+const L = (pts, c, w, extra = '') => `<path d="M${pts.map((p) => p.map((n) => +n.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${extra}/>`
+let uid = 0
 
-export const HUE = { sleep: '#41679a', wash: '#93d6d4', eat: '#ef8a45', move: '#b8b6a8', work: '#2b8c8a', study: '#f3c847', home: '#b7628c', meet: '#a9c967', fun: '#c9493a' }
-export const UNIT = { w: 11, h: 18.4 }
-const INK = '#112b38', DAYS = [1, 2, 3]
-const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
-const mix = (a, b, t) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join('')}` }
-const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296 }
-
-/* ---------- 자리 ---------- */
-const most = (key, id) => Math.max(...hours(+key[0], key.slice(1), id))
-const labelW = (id, fs) => Math.max(46, GROUPS[id].name.length * fs * .9 + fs * 1.5 + 21)
-// 층마다 [방, 줄 수, 칸 수]. 폰은 한 채, 넓은 화면은 세 채로 짓는다
-const PHONE = [
-  [[['work', 'study'], 3, 26], [['fun'], 2, 27], [['eat', 'meet'], 2, 26], [['home', 'wash'], 2, 26], [['move'], 1, 30]],
-  [[['work', 'study'], 4, 21], [['fun'], 3, 20], [['eat', 'meet'], 3, 20], [['home', 'wash'], 3, 20], [['move'], 2, 15]],
+// 얼굴 윤곽 여섯 가지. 가운데 (0,0), 대략 48 x 50
+const HEADS = [
+  [[-14, -25], [12, -25], [23, -13], [24, 7], [15, 23], [-1, 27], [-16, 22], [-24, 6], [-23, -14]],
+  [[-22, -24], [21, -25], [24, -8], [23, 18], [13, 25], [-14, 25], [-23, 17], [-24, -8]],
+  [[-13, -27], [12, -27], [20, -16], [20, 12], [11, 28], [-9, 29], [-20, 13], [-20, -16]],
+  [[-13, -24], [12, -25], [21, -12], [26, 10], [19, 24], [-18, 24], [-26, 10], [-21, -12]],
+  [[-20, -24], [19, -25], [26, -10], [20, 10], [3, 29], [-4, 29], [-20, 10], [-26, -10]],
+  [[-16, -22], [15, -23], [26, -10], [27, 8], [17, 21], [-17, 21], [-27, 7], [-26, -10]],
 ]
 
-function floor(L, key, b, [ids, rows, base], x, w, top) {
-  const { rh, slab, fs } = L, need = ids.map((id) => Math.ceil(most(key, id) / rows)), sum = (v) => v.reduce((a, n) => a + n, 0), least = Math.max(base, sum(need))
-  // 이름이 들어갈 너비를 먼저 지키고, 좁아서 안 되면 사람 자리만 지킨다. 어떤 폭에서도 멈추지 않는다
-  const fit = L.W < 350 ? [.93, 0] : [1, .93, 0]; let C = least; const at = () => ids.map((id, i) => Math.max(need[i], Math.ceil(Math.max(44, labelW(id, fs) * fit[0]) / (w / C))))
-  while (sum(at()) > C) if (++C > 60) { C = least; if (fit.length > 1) fit.shift(); else break }
-  const cols = at(); let left = C - sum(cols)
-  while (left-- > 0) { const i = ids.length > 1 && cols[1] / need[1] < cols[0] / need[0] ? 1 : 0; cols[i]++ }
-  const p = w / C; let cx = x
-  ids.forEach((id, i) => {
-    const r = { id, b, x: cx, y: top, w: cols[i] * p, h: slab + rows * rh, slab, rows, cols: cols[i], p, rh, slots: [] }
-    for (let k = 0; k < rows; k++) for (let c = 0; c < cols[i]; c++) r.slots.push({ x: cx + (c + .5) * p, y: top + slab + (k + 1) * rh - 1.5, c, k, b })
-    // 띄엄띄엄 앉다가 붐비면 사이를 채운다. 어울리기는 둘씩 마주 본다
-    const rank = (s, n) => id === 'meet' ? (((s.c >> 1) + s.k) % 2) * 10 + hash(s.k * 50 + (s.c >> 1) + 7) : ((s.c + s.k) % 2) * 10 + hash(n * 7 + id.charCodeAt(0))
-    r.order = r.slots.map((s, n) => [rank(s, n), n]).sort((a, z) => a[0] - z[0] || a[1] - z[1]).map((v) => v[1])
-    L.rooms.push(r); cx += cols[i] * p
-  })
-  L.pitch = Math.min(L.pitch, p); return top + slab + rows * rh
-}
-function beds(L, b, cols, x, w, bh, top) {
-  const rows = 100 / cols, p = w / cols, r = { id: 'sleep', b, x, y: top, w, h: L.slab + rows * bh, slab: L.slab, rows, cols, p, rh: bh, slots: [], order: [] }
-  for (let k = 0; k < rows; k++) for (let c = 0; c < cols; c++) r.slots.push({ x: x + (c + .5) * p, y: top + L.slab + (k + 1) * bh, c, k, b })
-  L.rooms.push(r); return top + r.h
+// 밥, 국수, 주먹밥, 국 마시기, 젓가락 반찬, 컵, 빵. 밥때 그림이라 컵과 빵은 드물게
+const MEAL = [0, 1, 2, 3, 4, 0, 5, 2, 1, 6]
+export function person(i) {
+  const r = rng(i * 7919 + 17), pick = (a) => a[Math.floor(r() * a.length)]
+  return {
+    i, head: (i * 5 + Math.floor(i / 6)) % 6, hair: (i * 7 + Math.floor(i / 14) * 3) % 14, side: r() < 0.5 ? 1 : -1, old: r() < 0.17,
+    eye: Math.floor(r() * 4), glasses: r() < 0.2, beard: r() < 0.16, pat: Math.floor(r() * 8), tone: Math.floor(r() * 3), wide: 21 + r() * 8, tall: r() * 10,
+    bottom: Math.floor(r() * 3), v: Math.floor(r() * 3), eat: MEAL[(i * 7 + Math.floor(i / 10) * 3) % 10], nose: 6 + r() * 6, tilt: (r() - 0.5) * 9, seed: r(),
+  }
 }
 
-/** 화면 크기와 요일·나이대에 맞춘 집. { rooms, ladders, street, s, … } */
-export function plan(W, H, key, wide) {
-  const make = (kind) => {
-    const L = { W, H, wide, key, rooms: [], ladders: [], homes: [], pitch: 99, slab: wide ? 25 : W < 350 ? 15 : 17, fs: wide ? 15 : W < 350 ? 12.5 : 13 }
-    if (!wide) {
-      const thin = W < 350, x = thin ? 3 : 5, lad = thin ? 10 : 14, w = W - x * 2 - lad, F = PHONE[kind], n = F.reduce((a, f) => a + f[1], 0), roof = thin ? 13 : 17, foot = H < 400 ? 11 : 8, room = H - roof - 6 * L.slab - foot
-      const pitch = w / Math.max(...F.map((f) => f[2])); L.rh = Math.min(room / (n + 4 * .74), pitch * 2.1); const bh = Math.min(L.rh * .92, (room - n * L.rh) / 4)
-      let y = H - foot - 6 * L.slab - n * L.rh - 4 * bh; const top = y
-      y = beds(L, 0, 25, x, w, bh, y); for (const f of F.slice(0, -1)) y = floor(L, key, 0, f, x, w, y)
-      L.homes.push({ x, w: w + lad, top, bottom: y, roof }); L.ladders.push({ x: x + w + lad / 2, w: lad, top, bottom: y }); y = floor(L, key, 0, F.at(-1), 0, W, y); L.street = y - 1.5
-      L.s = Math.min(L.pitch / UNIT.w, (L.rh - 2) / UNIT.h)
-    } else {
-      const lad = 26, gap = W * .04, side = W * .03, pw = (W - lad * 3 - gap * 2 - side * 2) / 48, slab = L.slab
-      L.rh = Math.min(pw * 1.66, (H - 64 - 5 * slab) / 11); const rh = L.rh, ground = H - 6 - slab - rh, bh = Math.min(rh * .8, pw * 1.12)
-      const put = (b, x, w, floors, roof) => { let y = ground - floors.reduce((a, f) => a + slab + f[1] * (f[0][0] === 'sleep' ? bh : rh), 0); const top = y; for (const f of floors) y = f[0][0] === 'sleep' ? beds(L, b, 10, x, w, bh, y) : floor(L, key, b, f, x, w, y); L.homes.push({ x, w: w + lad, top, bottom: y, roof }); L.ladders.push({ x: x + w + lad / 2, w: lad, top, bottom: y }) }
-      let x = side
-      put(0, x, pw * 17, [[['work', 'study'], 5, 17]], 24); x += pw * 17 + lad + gap
-      put(1, x, pw * 18, [[['fun'], 3, 18], [['eat', 'meet'], 3, 18], [['home', 'wash'], 3, 18]], 52); x += pw * 18 + lad + gap
-      put(2, x, pw * 13, [[['sleep'], 10, 10]], 34)
-      floor(L, key, -1, [['move'], 1, 34], 0, W, ground); L.street = ground + slab + rh - 1.5
-      L.s = Math.min(L.pitch / UNIT.w, (rh - 3) / UNIT.h)
+function hairBack(p, c) {
+  const h = p.hair, f = c.hair
+  if (h === 0) return P([[-29, -8], [-22, -30], [0, -36], [22, -31], [29, -8], [31, 22], [-31, 23]], f)
+  if (h === 6) return P([[-27, -10], [-16, -32], [14, -33], [28, -10], [33, 38], [-33, 39]], f)
+  if (h === 5) return P([[-24, -20], [-34, -30], [-43, -18], [-38, -5], [-25, -8]], f) + P([[24, -20], [34, -31], [43, -18], [38, -5], [25, -8]], f)
+  if (h === 8) return P([[-23, -14], [-42, -10], [-39, 20], [-30, 8]], f) + P([[23, -14], [42, -11], [40, 19], [30, 8]], f)
+  if (h === 4) return P([[-11, -28], [-13, -42], [0, -49], [13, -42], [10, -28]], f)
+  if (h === 7) { let s = []; for (let a = 0; a < 22; a++) { const t = Math.PI * (0.86 + (a / 21) * 1.28), q = a % 2 ? 40 : 33; s.push([Math.cos(t) * q, Math.sin(t) * q * 0.94 + 1]) } return P(s, f) }
+  return ''
+}
+function hairFront(p, c) {
+  const s = p.side, f = c.hair, m = (a) => a.map(([x, y]) => [x * s, y])
+  switch (p.hair) {
+    case 0: return P([[-27, -6], [-22, -29], [0, -35], [22, -30], [27, -6], [18, -11], [-18, -10]], f)
+    case 1: return P(m([[-26, 0], [-25, -22], [-8, -34], [18, -31], [27, -16], [26, -2], [21, -13], [-6, -14], [-20, -10]]), f)
+    case 2: return P([[-25, -2], [-33, -20], [-21, -22], [-23, -38], [-7, -31], [1, -43], [9, -31], [23, -37], [21, -22], [33, -19], [25, -2], [19, -14], [-19, -14]], f)
+    case 3: return P(m([[-25, 6], [-27, -16], [-16, -33], [14, -33], [28, -18], [26, 0], [20, -8], [6, -21], [-14, -7]]), f)
+    case 4: return P([[-26, -4], [-20, -27], [0, -31], [20, -27], [26, -4], [14, -17], [0, -20], [-14, -17]], f)
+    case 5: return P([[-26, -4], [-21, -27], [0, -31], [21, -27], [26, -4], [17, -12], [2, -24], [-2, -24], [-17, -12]], f)
+    case 6: return P(m([[-28, 14], [-25, -18], [-10, -32], [14, -32], [27, -16], [29, 14], [22, -2], [8, -22], [-12, -8], [-21, 4]]), f)
+    case 7: return P([[-27, 0], [-26, -18], [-12, -30], [12, -30], [26, -18], [27, 0], [20, -11], [12, -8], [5, -14], [-3, -9], [-11, -13], [-19, -8]], f)
+    case 8: return P([[-26, -4], [-22, -26], [0, -31], [22, -26], [26, -4], [20, -9], [-20, -9]], f)
+    case 9: return P([[-29, 10], [-29, -8], [-21, -14], [-21, 4]], f) + P([[29, 10], [29, -8], [21, -14], [21, 4]], f) // 옆머리만
+    case 10: return P(m([[-27, -9], [-24, -29], [-4, -36], [20, -30], [26, -13], [44, -10], [44, -3], [-27, -4]]), c.hat) // 챙모자
+    case 11: return P([[-27, -6], [-25, -24], [-8, -36], [9, -36], [25, -24], [27, -6]], c.hat) + P([[-29, -13], [29, -14], [29, -4], [-29, -3]], f) + P([[-6, -35], [-5, -45], [6, -45], [7, -35]], f) // 털모자
+    case 12: return P(m([[-24, -8], [-23, -22], [-12, -28], [-16, -40], [4, -36], [22, -42], [26, -22], [25, -6], [19, -15], [-18, -14]]), f)
+    default: return P([[-25, -5], [-21, -23], [-10, -29], [10, -29], [21, -24], [25, -6], [21, -15], [-21, -14]], f)
+  }
+}
+
+/** 머리. mode: awake 반쪽, lit 온 얼굴 밝음, dark 잠듦, back 뒷모습 */
+function head(p, c, mode, mouth) {
+  const H = HEADS[p.head], id = 'h' + uid++, s = p.side, clip = P(H, '#000')
+  const dead = mode === 'dark'
+  if (mode === 'back') {
+    let o = hairBack(p, c) + P(H, c.hair) + (p.hair === 9 ? P(H, c.skin) : '') + hairFront(p, c)
+    const g = c.groove
+    if (p.hair === 9) o += L([[-21, 6], [21, 6]], c.hair, 9)
+    else if (p.hair === 10 || p.hair === 11) o += L([[-20, 6], [20, 5]], g, 2.5)
+    else o += [-12, 0, 12].map((x) => L([[x * 0.5, -20], [x, -4], [x * 1.1, 12 + (x ? 0 : 5)]], g, 2.4)).join('')
+    return o
+  }
+  // 콧날: 이마에서 내려와 밝은 쪽으로 나왔다가 턱으로 돌아간다
+  const split = [[0, -40], [0, -6], [s * p.nose, 7], [s * 1, 9], [s * 1, 40], [-s * 60, 40], [-s * 60, -40]]
+  const eye = (x) => {
+    if (dead) return `<path d="M${x - 7} 1Q${x} 11 ${x + 7} 1" fill="none" stroke="currentColor" stroke-width="4"/>`
+    if (mouth === 'yum') return L([[x - 6, 0], [x, 4], [x + 6, 0]], 'currentColor', 3.4)
+    if (p.eye === 0) return `<circle cx="${x}" cy="0" r="4.1" fill="currentColor"/>`
+    if (p.eye === 1) return P([[x - 7, 0], [x, -5], [x + 7, 0], [x, 4.5]], 'currentColor')
+    if (p.eye === 2) return P([[x - 3.4, -6], [x + 3.4, -6], [x + 3.4, 5], [x - 3.4, 5]], 'currentColor')
+    return `<circle cx="${x}" cy="1" r="3.9" fill="currentColor"/>` + L([[x - 7, -7], [x + 6, -8]], 'currentColor', 3)
+  }
+  let m
+  if (dead) m = p.v === 0 ? P([[-4, 15], [4, 15], [3, 21], [-3, 21]], 'currentColor') : L([[-5, 17], [5, 17]], 'currentColor', 4)
+  else if (mouth === 'open') m = P([[-6, 12], [7, 12], [5, 20], [-4, 20]], 'currentColor')
+  else if (mouth === 'yum') m = L([[-8, 13], [-3, 18], [4, 18], [9, 13]], 'currentColor', 3.4)
+  else m = [L([[-7, 15], [7, 15]], 'currentColor', 3.4), L([[-8, 13], [0, 17], [8, 13]], 'currentColor', 3.4), L([[-4, 16], [6, 14]], 'currentColor', 3.4)][p.v]
+  let f = eye(-12) + eye(12) + m
+  if (p.glasses && !dead) f += `<circle cx="-12" cy="0" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="0" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/>`
+  const beard = p.beard && p.hair !== 0 && p.hair !== 6 && p.hair !== 8 ? `<g clip-path="url(#${id})">${P([[-30, 8], [-14, 9], [-9, 11], [9, 11], [14, 9], [30, 8], [30, 40], [-30, 40]], c.hair)}</g>` + (dead ? '' : L([[-6, 17], [6, 17]], c.skin, 3.4)) : ''
+  return `<clipPath id="${id}">${clip}</clipPath>` + hairBack(p, c) + P(H, dead ? c.face : c.skin)
+    + (dead ? '' : `<g clip-path="url(#${id})">${P(split, c.shade)}</g>`) + (c.plain ? '' : `<g color="${dead ? c.eye : c.ink}">${f}</g>`)
+    + beard + hairFront(p, c)
+}
+
+function pattern(p, c, w, y0) {
+  const k = c.trim
+  switch (p.pat) {
+    case 0: return [0, 1, 2].map((n) => L([[-w - 6, y0 + 14 + n * 10], [w + 6, y0 + 13 + n * 10]], k, 3.6)).join('')
+    case 1: return [[-12, 14], [4, 12], [14, 22], [-4, 23], [-14, 32], [8, 33]].map(([x, y]) => `<circle cx="${x}" cy="${y0 + y}" r="3" fill="${k}"/>`).join('')
+    case 2: return P([[-10, y0 - 2], [10, y0 - 2], [0, y0 + 16]], k)
+    case 3: return L([[0, y0 + 2], [0, y0 + 40]], k, 3) + [12, 22, 32].map((y) => `<circle cx="6" cy="${y0 + y}" r="2.2" fill="${k}"/>`).join('')
+    case 4: return L([[-12, y0], [-10, y0 + 14], [10, y0 + 14], [12, y0]], k, 4.4) + P([[-12, y0 + 13], [12, y0 + 13], [13, y0 + 27], [-13, y0 + 27]], k)
+    case 5: return [-14, -5, 4, 13].map((x) => L([[x, y0], [x + 1, y0 + 40]], k, 2.8)).join('')
+    case 6: return P([[-12, y0 - 2], [-1, y0 + 9], [-10, y0 + 15]], k) + P([[12, y0 - 2], [1, y0 + 9], [10, y0 + 15]], k)
+    default: return L([[-9, y0 + 1], [0, y0 + 7], [9, y0 + 1]], k, 4)
+  }
+}
+const arm = (pts, c) => L(pts, c.groove, 13.5) + L(pts, c.cloth, 9.5) + hand(pts.at(-1), c)
+const hand = ([x, y], c) => P([[x - 5.5, y - 3], [x, y - 6], [x + 5.5, y - 2.5], [x + 5, y + 4], [x - 1, y + 6], [x - 5.5, y + 3]], c.skin, `stroke="${c.groove}" stroke-width="1.6"`)
+
+export function draw(p, act, c, { flip = false, mode } = {}) {
+  const at = (x, y, t, s) => `<g transform="translate(${x} ${y})${t ? ` rotate(${t.toFixed(1)})` : ''}${s ? ` scale(${s})` : ''}">`
+  if (p.old) c.hair = c.grey
+  if (act === 'sleep') return sleeper(p.hair === 10 || p.hair === 11 ? { ...p, hair: 13 } : p, c, at)
+  const w = p.wide, top = 58 + p.tall * 0.5, hy = top - 26, mir = flip ? 'transform="translate(80 0) scale(-1 1)"' : ''
+  const walk = act === 'move', v = p.v
+  // 다리와 발
+  const lx = walk ? 9 : 0, pant = p.bottom === 1 ? c.cloth : c.leg
+  let legs = P([[24 - lx, 84], [39, 84], [36 - lx, 107], [21 - lx * 1.6, 107]], pant) + P([[41, 84], [56 + lx, 84], [59 + lx * 1.6, 107], [44 + lx, 107]], pant)
+  if (p.bottom === 1) legs += P([[17 - lx, 102], [36 - lx, 101], [36 - lx, 108], [17 - lx, 108]], c.ink) + P([[44 + lx, 101], [63 + lx, 102], [63 + lx, 108], [44 + lx, 108]], c.ink)
+  const hem = p.bottom === 2 ? w + 5 : w - 1, by = p.bottom === 2 ? 99 : 93
+  const torso = [[40 - w + 7, top - 2], [40 + w - 7, top - 3], [40 + w, top + 8], [40 + hem, by], [40 - hem, by + 1], [40 - w, top + 8]]
+  const id = 't' + uid++
+  let body = P(torso, c.cloth) + `<clipPath id="${id}">${P(torso, '#000')}</clipPath><g clip-path="url(#${id})">${at(40, 0)}${pattern(p, c, w, top)}</g></g>`
+  const L0 = 40 - w + 3, R0 = 40 + w - 3, sh = top + 8, A = c.accent, K = c.ink, W = c.white
+  if (mode === 'back') return `<g ${mir}>${legs}${body}${L([[L0, sh], [L0 - 5, 90]], c.groove, 12.5)}${L([[L0, sh], [L0 - 5, 90]], c.cloth, 9)}${L([[R0, sh], [R0 + 5, 90]], c.groove, 12.5)}${L([[R0, sh], [R0 + 5, 90]], c.cloth, 9)}${at(40, hy, p.tilt)}${head(p, c, 'back')}</g></g>`
+  let front = '', back = '', mouth = '', over = ''
+  if (act === 'eat') {
+    const e = p.eat, out = `stroke="${K}" stroke-width="2.4"`, rice = c.rice
+    mouth = e === 1 || e === 6 ? 'yum' : e === 3 ? '' : 'open'
+    const bowl = P([[14, 78], [46, 78], [42, 92], [35, 97], [24, 97], [17, 92]], W, out) + P([[17, 78], [22, 70], [30, 67], [39, 70], [43, 78]], e === 4 ? A : rice, out) + L([[18, 86], [42, 86]], c.hot, 3.6)
+    const left = arm([[L0, sh], [L0 - 5, 84], [17, 91]], c)
+    if (e === 5) { // 컵
+      front = arm([[L0, sh], [L0 - 5, 88], [24, 92]], c) + arm([[R0, sh], [R0 + 10, 82], [55, 64]], c)
+      over = P([[31, 46], [54, 46], [51, 70], [34, 70]], A, out) + L([[33, 57], [53, 57]], W, 4)
+    } else if (e === 1) { // 국수
+      front = left + arm([[R0, sh], [R0 + 9, 80], [59, 68]], c) + bowl
+      over = L([[64, 74], [38, 53]], K, 3) + L([[67, 69], [41, 49]], K, 3) + [34, 39, 44].map((x) => L([[x, 52], [x - 2, 74]], rice, 4)).join('')
+    } else if (e === 2) { // 주먹밥을 두 손으로
+      front = arm([[L0, sh], [L0 - 10, 80], [25, 68]], c) + arm([[R0, sh], [R0 + 10, 80], [55, 68]], c)
+      over = P([[40, 44], [58, 70], [54, 75], [26, 75], [22, 70]], W, out) + P([[33, 62], [47, 62], [48, 75], [32, 75]], K) + hand([24, 71], c) + hand([56, 71], c)
+    } else if (e === 3) { // 그릇째 들이켜기
+      front = arm([[L0, sh], [L0 - 11, 74], [15, 54]], c) + arm([[R0, sh], [R0 + 11, 74], [65, 54]], c)
+      over = P([[14, 40], [66, 40], [60, 55], [49, 62], [49, 68], [31, 68], [31, 62], [20, 55]], A, out) + L([[31, 62], [49, 62]], K, 2.4) + hand([16, 54], c) + hand([64, 54], c)
+    } else if (e === 4) { // 반찬을 집어 드는 젓가락
+      front = left + bowl + arm([[R0, sh], [R0 + 14, 66], [72, 44]], c)
+      over = L([[76, 40], [52, 56]], K, 3) + L([[72, 36], [50, 51]], K, 3) + P([[43, 49], [53, 47], [56, 58], [46, 61]], c.hot, out)
+    } else if (e === 6) { // 빵 한 입
+      front = arm([[L0, sh], [L0 - 5, 88], [22, 94]], c) + arm([[R0, sh], [R0 + 11, 78], [62, 62]], c)
+      over = P([[45, 44], [66, 38], [74, 46], [70, 62], [50, 66], [51, 59], [46, 56], [49, 50]], A, out) + L([[56, 48], [58, 56]], K, 2.4) + L([[63, 46], [65, 54]], K, 2.4)
+    } else { // 숟가락
+      front = left + bowl + arm([[R0, sh], [R0 + 11, 78], [66, 60]], c)
+      over = L([[70, 66], [54, 50]], K, 3.6) + `<ellipse cx="51" cy="${hy + 17}" rx="7.5" ry="5" fill="${rice}" stroke="${K}" stroke-width="2.2" transform="translate(51 ${hy + 17}) rotate(38) translate(-51 ${-hy - 17})"/>`
     }
-    L.look = looks(key.slice(1)); return L
+  } else if (act === 'work') {
+    if (v === 2) { front = arm([[L0, sh], [L0 - 4, 82], [24, 86]], c) + arm([[R0, sh], [R0 + 11, 74], [66, 48]], c) + P([[62, 28], [70, 26], [73, 50], [65, 52]], K, `stroke="${W}" stroke-width="2"`) + P([[12, 74], [32, 72], [34, 96], [14, 98]], W, `stroke="${K}" stroke-width="2"`) + L([[17, 81], [28, 80]], K, 2) + L([[17, 87], [28, 86]], K, 2) }
+    else front = arm([[L0, sh], [L0 - 4, 84], [24, 90]], c) + arm([[R0, sh], [R0 + 4, 84], [56, 90]], c) + P([[17, 70], [63, 70], [66, 97], [14, 97]], W, `stroke="${K}" stroke-width="2.6"`) + `<circle cx="40" cy="83" r="4" fill="${K}"/>`
+  } else if (act === 'study') {
+    front = arm([[L0, sh], [L0 - 5, 80], [16, 84]], c) + arm([[R0, sh], [R0 + 5, 80], [64, 84]], c) + P([[12, 70], [40, 75], [68, 70], [68, 92], [40, 98], [12, 92]], A, `stroke="${K}" stroke-width="2.4"`) + L([[40, 75], [40, 98]], K, 2.4) + L([[19, 79], [33, 82]], K, 2.2) + L([[47, 82], [61, 79]], K, 2.2)
+  } else if (act === 'move') {
+    if (v === 0) front = arm([[L0, sh], [L0 - 9, 76], [6, 88]], c) + arm([[R0, sh], [R0 + 8, 74], [73, 82]], c) + P([[64, 86], [82, 86], [83, 104], [63, 104]], A, `stroke="${K}" stroke-width="2.2"`) + L([[68, 86], [69, 80], [77, 80], [78, 86]], K, 2.4)
+    else if (v === 1) { back = P([[10, 60], [70, 60], [73, 92], [7, 92]], A); front = L([[30, top], [28, 86]], A, 6) + L([[50, top], [52, 86]], A, 6) + arm([[L0, sh], [L0 - 9, 76], [2, 70]], c) + arm([[R0, sh], [R0 + 8, 80], [75, 88]], c) }
+    else front = arm([[L0, sh], [L0 - 9, 76], [4, 86]], c) + L([[73, -2], [73, 12]], K, 3) + `<circle cx="73" cy="18" r="6" fill="none" stroke="${A}" stroke-width="4"/>` + arm([[R0, sh], [R0 + 11, 54], [73, 26]], c)
+  } else if (act === 'home') {
+    if (v === 0) front = P([[26, 70], [54, 70], [58, 97], [22, 97]], W) + L([[26, 70], [30, top]], W, 3) + L([[54, 70], [50, top]], W, 3) + L([[70, 28], [73, 108]], K, 3.4) + P([[63, 92], [80, 91], [84, 108], [60, 108]], A) + arm([[L0, sh], [L0 - 6, 82], [26, 86]], c) + arm([[R0, sh], [R0 + 9, 80], [71, 66]], c)
+    else if (v === 1) front = arm([[L0, sh], [L0 - 7, 80], [12, 86]], c) + arm([[R0, sh], [R0 + 7, 80], [68, 86]], c) + P([[14, 80], [22, 67], [34, 72], [44, 64], [58, 70], [66, 80]], A, `stroke="${K}" stroke-width="2.2"`) + P([[10, 80], [70, 80], [65, 99], [15, 99]], W, `stroke="${K}" stroke-width="2.4"`) + L([[24, 83], [26, 97]], K, 2) + L([[40, 83], [40, 97]], K, 2) + L([[56, 83], [54, 97]], K, 2)
+    else front = `<circle cx="27" cy="72" r="12.5" fill="${c.skin}" stroke="${K}" stroke-width="2.4"/>` + P([[16, 67], [19, 60], [27, 56], [36, 60], [39, 68], [31, 64], [27, 66], [23, 63]], c.hair) + `<circle cx="20" cy="76" r="2.6" fill="${c.shade}"/><circle cx="34" cy="76" r="2.6" fill="${c.shade}"/>` + L([[24, 77], [27, 79], [30, 77]], K, 1.8) + P([[16, 80], [38, 78], [48, 96], [22, 100]], A, `stroke="${K}" stroke-width="2.2"`) + `<circle cx="23" cy="71" r="1.5" fill="${K}"/><circle cx="31" cy="71" r="1.5" fill="${K}"/>` + arm([[R0, sh], [R0 + 3, 88], [36, 92]], c) + arm([[L0, sh], [L0 - 5, 82], [20, 94]], c)
+  } else if (act === 'wash') {
+    if (v !== 1) { front = arm([[L0, sh], [L0 - 4, 82], [18, 92]], c) + arm([[R0, sh], [R0 + 11, 76], [66, 52]], c); over = L([[70, 54], [46, 50]], A, 4) + [[40, 52, 5], [34, 56, 3.6], [45, 57, 3.6]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${W}" stroke="${K}" stroke-width="1.4"/>`).join('') }
+    else { front = arm([[L0, sh], [L0 - 10, 50], [16, 18]], c) + arm([[R0, sh], [R0 + 10, 50], [64, 18]], c); over = [[24, 12, 9], [38, 5, 11], [53, 11, 9], [32, 17, 7], [46, 17, 7]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${W}" stroke="${K}" stroke-width="1.8"/>`).join('') }
+  } else if (act === 'meet') {
+    mouth = 'yum'
+    front = arm([[L0, sh], [L0 - 9, 78], [6, 90]], c) + arm([[R0, sh], [R0 + 12, 52], [73, 24]], c) + (v ? P([[66, 4], [82, 4], [80, 22], [68, 22]], A, `stroke="${K}" stroke-width="2.2"`) : '')
+  } else { // 놀고 쉬기
+    if (v === 0) front = arm([[L0, sh], [L0 - 5, 82], [30, 84]], c) + arm([[R0, sh], [R0 + 5, 84], [50, 86]], c) + P([[31, 66], [49, 66], [49, 92], [31, 92]], K, `stroke="${W}" stroke-width="2.4"`) + P([[35, 71], [45, 71], [45, 84], [35, 84]], A)
+    else if (v === 1) { front = arm([[L0, sh], [L0 - 7, 80], [14, 86]], c) + arm([[R0, sh], [R0 + 7, 80], [66, 86]], c) + P([[12, 76], [68, 76], [72, 94], [62, 97], [54, 90], [26, 90], [18, 97], [8, 94]], W, `stroke="${K}" stroke-width="2.4"`) + L([[18, 84], [28, 84]], K, 3) + L([[23, 79], [23, 89]], K, 3) + `<circle cx="58" cy="83" r="3.4" fill="${A}" stroke="${K}" stroke-width="1.6"/>` }
+    else { front = arm([[L0, sh], [L0 - 9, 78], [10, 90]], c) + arm([[R0, sh], [R0 + 9, 78], [70, 90]], c); over = L([[13, hy], [16, hy - 24], [40, hy - 36], [64, hy - 24], [67, hy]], A, 5) + P([[7, hy - 8], [18, hy - 8], [18, hy + 11], [7, hy + 11]], A) + P([[62, hy - 8], [73, hy - 8], [73, hy + 11], [62, hy + 11]], A) }
   }
-  if (wide) return make()
-  const [a, b] = [make(0), make(1)]; return b.s > a.s ? b : a
+  return `<g ${mir}>${back}${legs}${body}${at(40, hy, p.tilt)}${head(p, c, 'awake', mouth)}</g>${front}${over}</g>`
 }
 
-/** 하루 동안 100명의 자리 [시간][사람] = { g, n }. 같은 묶음에 남는 사람은 자리를 지킨다 */
-export function seats(L) {
-  const C = crowd(+L.key[0], L.key.slice(1)), room = Object.fromEntries(L.rooms.map((r) => [r.id, r])), out = Array(24); let prev = null
-  for (let t = 0; t < 24; t++) {
-    const h = (3 + t) % 24, now = Array(100).fill(null), used = Object.fromEntries(L.rooms.map((r) => [r.id, new Set()]))
-    for (let i = 0; i < 100; i++) { const g = C[h][i]; if (g === 'sleep') now[i] = { g, n: (i * 37 + 11) % 100 }; else if (prev?.[i].g === g) { now[i] = prev[i]; used[g].add(prev[i].n) } }
-    for (let i = 0; i < 100; i++) if (!now[i]) { const g = C[h][i], n = room[g].order.find((v) => !used[g].has(v)); if (n === undefined) throw Error(`자리가 모자라요 ${L.key} ${h}시 ${g}`); used[g].add(n); now[i] = { g, n } }
-    out[h] = prev = now
+// 이불을 덮고 누운 사람. 온 얼굴이 잉크에 잠기고 감은 눈만 남는다
+function sleeper(p, c, at) {
+  if (p.seed < 0.88) { // 반듯이 누워 이불을 턱까지 덮은 사람
+    const id = 'q' + uid++, k = c.trim, d = (p.nose - 9) * 1.2, B = [[5, 74 + d], [75, 74 - d], [79, 107], [1, 107]]
+    const pats = [
+      [14, 27, 40, 53, 66].map((x) => L([[x, 70], [x, 110]], k, 4)).join(''), [92, 101].map((y) => L([[0, y + d / 2], [80, y - d / 2]], k, 3.6)).join(''),
+      [[13, 93], [27, 99], [40, 92], [54, 99], [67, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${k}"/>`).join(''),
+      [8, 28, 48, 68].map((x) => L([[x - 8, 110], [x + 8, 80]], k, 4)).join(''), L([[40, 74], [40, 110]], k, 4) + L([[0, 96], [80, 96]], k, 4),
+    ][p.pat % 5]
+    const paw = p.v === 1 ? hand([18, 80], c) + hand([62, 80], c) : p.v === 2 ? hand([57, 79], c) : ''
+    return `<g>${P([[7, 42], [73, 40], [77, 72], [3, 74]], c.pillow)}${at(40, 53, p.tilt * 3.4, 0.94)}${head(p, c, 'dark')}</g>${P(B, c.blanket)}<clipPath id="${id}">${P(B, '#000')}</clipPath><g clip-path="url(#${id})">${pats}${L([[-4, 78 + d], [84, 78 - d]], c.fold, 9)}</g>${paw}</g>`
   }
-  return out
+  const flip = p.side < 0 ? 'transform="translate(80 0) scale(-1 1)"' : '', v = Math.floor(p.seed * 5), q = c.blanket, k = c.trim, id = 'b' + uid++
+  const B = [
+    [[42, 74], [52, 62], [66, 58], [82, 74], [85, 107], [34, 107]],
+    [[42, 70], [54, 72], [65, 52], [76, 70], [86, 88], [86, 107], [34, 107]],
+    [[41, 68], [58, 60], [84, 70], [86, 107], [34, 107]],
+    [[42, 72], [50, 56], [63, 60], [74, 78], [86, 82], [85, 107], [34, 107]],
+    [[42, 76], [58, 66], [74, 56], [86, 74], [86, 107], [34, 107]],
+  ][v]
+  const pats = [
+    [44, 56, 68].map((x) => L([[x, 56], [x + 3, 110]], k, 4)).join(''),
+    [80, 90, 100].map((y) => L([[28, y + 2], [88, y - 2]], k, 3.4)).join(''),
+    [[44, 82], [58, 76], [72, 84], [50, 96], [66, 97], [79, 97]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${k}"/>`).join(''),
+    L([[36, 60], [42, 110]], k, 9), [46, 62, 78].map((x) => L([[x - 14, 110], [x + 10, 56]], k, 3)).join(''),
+  ][p.pat % 5]
+  const foot = p.pat > 5 ? P([[78, 98], [86, 94], [90, 100], [86, 107], [78, 107]], c.ink) : ''
+  return `<g ${flip}>${P([[-8, 94], [-2, 86], [40, 88], [44, 107], [-8, 107]], c.pillow)}${foot}${at(21, 77, -66 + p.tilt * 2, 0.98)}${head(p, c, 'dark')}</g>${P(B, q)}<clipPath id="${id}">${P(B, '#000')}</clipPath><g clip-path="url(#${id})">${pats}</g></g>`
 }
-export const allKeys = () => DAYS.flatMap((d) => ['00', '10', '20', '30', '40', '50', '60'].map((a) => d + a))
-/** 사람 하나가 차지하는 네모 */
-export const box = (L, r, slot) => r.id === 'sleep' ? { x: slot.x - r.p / 2 + 1, y: slot.y - r.rh + 1, w: r.p - 2, h: r.rh - 2 } : { x: slot.x - UNIT.w / 2 * L.s, y: slot.y - UNIT.h * L.s, w: UNIT.w * L.s, h: UNIT.h * L.s }
 
-/** 걸어가는 길. 옆 사다리로 나가 층을 옮기고, 다른 집은 길로 건너간다 */
-export function route(L, a, b) {
-  if (Math.abs(a.y - b.y) < 1 && a.b === b.b) return [a, b]
-  const la = L.ladders[a.b], lb = L.ladders[b.b], pts = [a]
-  if (a.b === b.b) pts.push({ x: la.x, y: a.y }, { x: la.x, y: b.y }); else { if (la) pts.push({ x: la.x, y: a.y }, { x: la.x, y: L.street }); if (lb) pts.push({ x: lb.x, y: L.street }, { x: lb.x, y: b.y }) }
-  pts.push(b); return pts
+/* ---------- 색 ---------- */
+const K = '#0d3a2b', RED = '#cc200c', SUN = '#ffd22e', PINK = '#ffa9b8', W = '#ffffff'
+export const isNight = (h) => h >= 22 || h < 6
+export const phase = (h) => isNight(h) ? 'night' : h < 10 ? 'morning' : h < 17 ? 'day' : 'evening'
+/** 시각마다 종이 빛깔: 짙은 숲, 물기 어린 아침 풀빛, 한낮 노랑, 저녁 분홍. 한 시간씩 이어진다 */
+export const PAPER = ['#06281d', '#06281d', '#06281d', '#06281d', '#082e21', '#0c3828', '#a3d9c5', '#b2e0cf', '#c1e6d2', '#d9eab6', '#efe58c', '#fbdf66', '#ffdb4f', '#ffdb4f', '#ffdb55', '#ffd96c', '#fed48a', '#fdcba6', '#fbc0b8', '#fabcc5', '#f8b4c0', '#f7aebb', '#0c3828', '#082e21']
+const CLOTH = { morning: [[RED, W], [RED, SUN], [W, RED]], day: [[RED, W], [W, RED], [RED, PINK]], evening: [[RED, W], [RED, SUN], [W, RED]], night: [[RED, W], [W, RED], [RED, PINK]] }
+function inks(p, kind, ph) {
+  const night = ph === 'night'
+  if (kind !== 'ink') { const k = night ? '#cdeedd' : ph === 'morning' ? '#1d7a58' : RED; return { ink: k, hair: k, grey: k, hat: k, cloth: k, trim: 'cut', leg: k, accent: k, white: W, hot: 'cut', rice: W, skin: W, shade: 'none', face: W, eye: k, groove: 'cut', blanket: k, fold: W, pillow: W, plain: 1 } }
+  const [cloth, trim] = CLOTH[ph][p.tone], accent = night || ph === 'day' ? PINK : SUN
+  return { ink: K, hair: K, grey: '#8db5a3', hat: accent, cloth, trim, leg: K, accent, white: W, hot: RED, rice: night || ph === 'day' ? W : SUN, skin: W, shade: PINK, groove: night ? SUN : 'cut', eye: K, face: PINK, blanket: cloth, fold: cloth === W ? RED : W, pillow: W,
+    ...(night ? { bed: { hair: '#0f4733', grey: '#7fa896', hat: '#0f4733', face: '#c38d97', eye: '#06281d', ink: '#06281d', groove: '#06281d', skin: '#c38d97', blanket: '#1c6146', trim: '#2f7a59', fold: '#3f9b72', pillow: '#0d3f2e' } } : {}) }
 }
 
-/* ---------- 사람 ---------- */
-// 나이대마다 [키, 키 차이, 머리 모양들, 머리 색들]. 전체는 나이대를 섞고, 고른 나이대는 그 나이만 나온다
-const TYPES = {
-  10: [.76, .2, ['short', 'pony', 'bob', 'crop', 'long', 'cap'], ['#1d1a22', '#2b2026']],
-  20: [.92, .08, ['short', 'long', 'bun', 'bob', 'crop', 'pony', 'cap', 'curl'], ['#1d1a22', '#6b3f28', '#2b2026', '#9a6236']],
-  30: [.92, .08, ['short', 'bob', 'long', 'crop', 'bun', 'pony'], ['#1d1a22', '#2b2026', '#55331f']],
-  40: [.92, .08, ['short', 'bob', 'crop', 'curl', 'bun', 'long'], ['#1d1a22', '#2b2026', '#4a3026']],
-  50: [.9, .08, ['crop', 'curl', 'short', 'bob', 'bald', 'curl'], ['#33302f', '#4d4844', '#2b2026']],
-  60: [.84, .1, ['curl', 'bald', 'crop', 'bun', 'curl', 'hat', 'short'], ['#e4e6e4', '#b9bdbd', '#d3d6d4', '#8d9294']],
+/* ---------- 찍기: 위 그림 글을 캔버스에 옮기고 잉크 자국을 낸다. 한 번 찍은 사람은 다시 쓰므로 움직일 때 필터가 없다 ---------- */
+const ATTR = /([\w-]+)="([^"]*)"/g
+function press(x, src) {
+  const clips = {}, stack = [{ color: K }]; let inClip = null
+  for (const m of src.matchAll(/<(\/?)(\w+)([^>]*?)(\/?)>/g)) {
+    const [, close, tag, rest, self] = m
+    if (close) { if (tag === 'clipPath') inClip = null; else { stack.pop(); x.restore() } continue }
+    const a = {}; for (const [, k, v] of rest.matchAll(ATTR)) a[k] = v
+    if (tag === 'clipPath') { inClip = a.id; continue }
+    if (inClip) { clips[inClip] = new Path2D(a.d); continue }
+    const move = () => { for (const [, f, v] of (a.transform ?? '').matchAll(/(\w+)\(([^)]*)\)/g)) { const n = v.trim().split(/[ ,]+/).map(Number); f === 'translate' ? x.translate(n[0], n[1] ?? 0) : f === 'rotate' ? x.rotate(n[0] * Math.PI / 180) : x.scale(n[0], n[1] ?? n[0]) } }
+    if (tag === 'g') { x.save(); move(); if (a['clip-path']) x.clip(clips[a['clip-path'].slice(5, -1)]); stack.push({ color: a.color ?? stack.at(-1).color }); if (self) { stack.pop(); x.restore() } continue }
+    let d; if (tag === 'path') d = new Path2D(a.d); else { d = new Path2D(); d.ellipse(+a.cx, +a.cy, +(a.r ?? a.rx), +(a.r ?? a.ry), 0, 0, 7) }
+    const put = (c, fn) => { if (!c || c === 'none') return; if (c === 'currentColor') c = stack.at(-1).color; if (c === 'cut') { x.globalCompositeOperation = 'destination-out'; c = '#000' } fn(c); x.globalCompositeOperation = 'source-over' }
+    if (a.transform) { x.save(); move() }
+    put(a.fill, (c) => { x.fillStyle = c; x.fill(d) }); put(a.stroke, (c) => { x.strokeStyle = c; x.lineWidth = +a['stroke-width']; x.lineJoin = 'round'; x.stroke(d) })
+    if (a.transform) x.restore()
+  }
 }
-const TOPS = ['#e0573d', '#f2b63c', '#2a7a82', '#ffffff', '#1f4257', '#6faabf', '#d57f8c', '#6c8d4a'], BOTTOMS = ['#1b3442', '#3b5d72', '#6b5646', '#1b3442', '#8b7a66'], SKIN = ['#f9cfa9', '#eebb8f', '#ffdcc0']
-const MIXED = [[10, 12], [20, 14], [30, 15], [40, 17], [50, 18], [60, 24]].flatMap(([a, n]) => Array(n).fill(a))
-const looks = (key) => Array.from({ length: 100 }, (_, i) => {
-  const age = +key || MIXED[(i * 41 + 17) % 100], [t, dt, hairs, tints] = TYPES[age], of = (list, n) => list[hash(i * 13 + n) * list.length | 0], hair = of(hairs, 3), lady = ['long', 'bob', 'pony', 'bun', 'curl'].includes(hair)
-  return { age, hair, tint: of(tints, 5), t: t + hash(i + 401) * dt, w: age === 10 ? .84 : .9 + hash(i + 77) ** 1.5 * .42, skin: of(SKIN, 91), top: TOPS[(i * 5 + (i / 8 | 0)) % TOPS.length], low: of(BOTTOMS, 57), cut: lady && hash(i + 11) > .42 ? 'skirt' : hash(i + 19) > .76 ? 'coat' : 'pants', v: hash(i + 29) * 6 | 0, dir: hash(i + 71) > .5 ? 1 : -1 }
-})
-const line = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke() }
-const block = (c, col, x, y, w, h, r = 0) => { c.fillStyle = col; c.beginPath(); r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); c.fill() }
-const dot = (c, col, x, y, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
-const poly = (c, col, ...p) => { c.fillStyle = col; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill() }
-
-/** 머리. 머리 모양이 실루엣을 가른다. 모자는 밖에서만(out) 쓴다 */
-function head(c, k, x, y, d, r = 2.75, out) {
-  const q = r / 2.75, h = !out && (k.hair === 'cap' || k.hair === 'hat') ? 'crop' : k.hair, t = k.tint
-  if (h === 'long') block(c, t, x - 3.1 * q - d * .5 * q, y - 1.4 * q, 6 * q, 6.6 * q, 2 * q)
-  else if (h === 'bob') block(c, t, x - 3.4 * q - d * .3 * q, y - 1.8 * q, 6.6 * q, 4.6 * q, 1.7 * q)
-  else if (h === 'pony') line(c, t, 1.9 * q, x - d * 2 * q, y - 1.4 * q, x - d * 4 * q, y - .4 * q, x - d * 3.8 * q, y + 3 * q)
-  else if (h === 'bun') dot(c, t, x - d * 1.3 * q, y - 3.1 * q, 1.6 * q)
-  else if (h === 'curl') for (const [a, b] of [[-2.4, .8], [-2.3, -1.3], [-.6, -2.5], [1.5, -2]]) dot(c, t, x + a * d * q, y + b * q, 1.7 * q)
-  if (h === 'bald') { dot(c, t, x - d * 1.3 * q, y + .7 * q, 2 * q); dot(c, k.skin, x + d * .3 * q, y - .1 * q, 2.6 * q); return }
-  dot(c, t, x, y, r * (h === 'crop' ? .96 : 1.04)); dot(c, k.skin, x + d * .8 * q, y + .75 * q, r * (h === 'crop' ? .84 : .78))
-  if (h === 'cap') { block(c, k.top === '#ffffff' ? '#e0573d' : '#f2b63c', x - 2.9 * q, y - 2.9 * q, 5.8 * q, 2.7 * q, [2.6 * q, 2.6 * q, 0, 0]); block(c, '#1f4257', d > 0 ? x : x - 4.2 * q, y - .9 * q, 4.2 * q, .9 * q, .4 * q) }
-  else if (h === 'hat') { block(c, '#6b5646', x - 2.3 * q, y - 3.3 * q, 4.6 * q, 2.6 * q, 1.2 * q); block(c, '#6b5646', x - 4 * q, y - 1.3 * q, 8 * q, 1 * q, .5 * q) }
+let dust
+/** 잉크가 덜 묻은 자국. 숫자와 사람이 같은 것을 쓴다. mask 면 자국만 뚫린 판 */
+export function grain(mask) {
+  if (mask) { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'destination-out'; x.drawImage(grain(), 0, 0); return c }
+  if (dust) return dust
+  const c = document.createElement('canvas'), x = c.getContext('2d'), r = rng(7); c.width = c.height = 256
+  for (let i = 0; i < 520; i++) { const s = .5 + r() ** 3 * 1.9, a = r() * 256, b = r() * 256; x.globalAlpha = .45 + r() * .5; x.beginPath(); for (let k = 0; k < 5; k++) { const t = k / 5 * 6.3 + r(), q = s * (.6 + r() * .7); x.lineTo(a + Math.cos(t) * q * 1.3, b + Math.sin(t) * q) } x.fill() }
+  return dust = c
 }
-/** 앉은 몸. 방석 높이는 같고 윗몸 길이만 사람마다 다르다. 어깨 높이를 돌려준다 */
-function torso(c, k, x, hip) { const h = 6.3 * k.t, w = 4.6 * k.w; block(c, k.top, x - w / 2, hip - h, w, h + .8, 1.9); return hip - h }
+export const BOX = { x: -16, y: -26, w: 112, h: 138 }
+const folk = Array.from({ length: 100 }, (_, i) => person(i))
+/** i 번 사람을 k 배로 찍은 캔버스. kind: ink 여러 잉크, pale 한 잉크, back 뒷모습 */
+export function stamp(i, act, kind, ph, k) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), p = folk[i], set = inks(p, kind, ph), bed = act === 'sleep' && set.bed; c.width = Math.ceil(BOX.w * k); c.height = Math.ceil(BOX.h * k)
+  x.scale(k, k); x.translate(-BOX.x, -BOX.y)
+  if (kind === 'ink' && ph === 'night' && !bed) { const q = (p.seed - .5) * 5; press(x, P([[-5 + q, -17], [84, -19 - q], [86 - q, 110], [-4, 109 + q / 2]], SUN)) }
+  press(x, draw(p, act, bed ? { ...set, ...bed } : set, { flip: p.side < 0 && kind === 'ink', mode: kind === 'back' ? 'back' : undefined }))
+  if (kind === 'ink') { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; const z = Math.max(1, k * .8), g = grain(); x.scale(z, z); x.drawImage(g, -(i * 53 % 100), -(i * 31 % 80)) }
+  return c
+}
 
-/** 하는 일이 몸짓으로 읽히게. k 는 생김새, pose 는 묶음 이름이나 'walk' */
-export function person(c, k, pose, x, y, s, slot, phase = 0, dir) {
-  const { skin, top, low, v } = k, side = slot.c % 2 ? -1 : 1, d = ['meet', 'work', 'study'].includes(pose) ? side : dir ?? k.dir
-  c.save(); c.translate(x, y); c.scale(s, s); c.lineCap = c.lineJoin = 'round'
-  if (pose === 'work' || pose === 'study') {
-    // 옆모습으로 의자에 앉아 책상을 본다. 이웃한 둘은 책상을 맞댄다
-    line(c, low, 2, -d * 1.6, -5.3, d * 1.3, -5.3, d * 1.5, -.9); const sh = torso(c, k, -d * 1.6, -5), lean = pose === 'study' ? 1.1 : .5
-    desk(c, pose, d, '#1f4257', pose === 'work' ? '#ffffff' : '#ffffff', v)
-    head(c, k, d * (lean - 1.6), sh - 2.4 + (pose === 'study' && v ? .7 : 0), d)
-    if (pose === 'work' && v === 1) { line(c, skin, 1.4, -d * 1.2, sh + 1.4, d * 1.4, sh + .8, d * .4, sh - 1.6); block(c, INK, d * .5 - .5, sh - 3.4, 1, 2.4, .3) }
-    else if (pose === 'study' && !v) line(c, skin, 1.5, -d * 1.4, sh + 1.2, d * 1.2, sh - 1.2, d * 1.4, Math.max(-17.2, sh - 5))
-    else line(c, skin, 1.4, -d * 1.4, sh + 1.6, d * .4, sh + 3.8, d * 2.8, -8)
-  } else if (pose === 'eat') {
-    line(c, low, 1.9, -1.3, -4, -1.3, -.9); line(c, low, 1.9, 1.3, -4, 1.3, -.9); const sh = torso(c, k, 0, -5.4); head(c, k, .3 * d, sh - 2.4, d)
-    block(c, '#a5552a', -5.5, -6.9, 11, 1.5); poly(c, '#ffffff', d * 1.2 - 2, -8.7, d * 1.2 + 2, -8.7, d * 1.2 + 1.2, -6.9, d * 1.2 - 1.2, -6.9)
-    if (v < 4) line(c, skin, 1.4, d * 1.7, sh + 1.6, d * 4, sh + 2.6, d * 2.7, sh - .9); else { line(c, skin, 1.4, -d * 1.7, sh + 1.6, -d * 4, sh + 2.2, -d * 2.6, sh - .6); block(c, '#e0573d', -d * 2.7 - .9, sh - 2.2, 1.8, 2, .3) }
-  } else if (pose === 'fun') {
-    // 기대어 다리를 뻗고 쉰다: 책, 폰, 게임, 기지개
-    line(c, low, 2.1, -d * 1, -4.9, d * 2.4, -5, d * 4.1, -1); const sh = torso(c, k, -d * 1.6, -4.4); head(c, k, -d * 1.7, sh - 2.3, d)
-    if (!v) { line(c, skin, 1.4, -d * 3, sh + 1.2, -d * 4.6, sh - 3.6); line(c, skin, 1.4, 0, sh + 1.2, d * 2.2, sh - 3.8) }
-    else if (v < 3) { line(c, skin, 1.4, -d * 1, sh + 2, d * 2.2, -7.6); poly(c, '#ffffff', d * 1.2, -9.6, d * 4.6, -10.6, d * 4.8, -7.6, d * 1.4, -6.8) }
-    else if (v < 5) { line(c, skin, 1.4, -d * 1, sh + 2, d * 2.4, -8.2); block(c, INK, d * 2.9 - .7, -11, 1.4, 3.1, .3) }
-    else { line(c, skin, 1.4, -d * 1, sh + 2, d * 2.2, -7.4); block(c, '#1f4257', d * 2.6 - 1.7, -8.6, 3.4, 1.9, .9) }
+/* ---------- 자리 ---------- */
+export const allKeys = () => Object.keys(DAYS).flatMap((d) => Object.keys(AGES).map((a) => d + a))
+// 0~99번이 앉는 차례. 고루 섞되, 새벽에도 깨어 있는 94~99번은 서로 떨어뜨린다
+const ORDER = Array.from({ length: 100 }, (_, i) => i).sort((a, b) => Math.sin(a * 127.1 + 3) * 43758 % 1 - Math.sin(b * 127.1 + 3) * 43758 % 1)
+;[13, 27, 41, 65, 78, 92].forEach((k, j) => { const a = ORDER.indexOf(94 + j); [ORDER[a], ORDER[k]] = [ORDER[k], ORDER[a]] })
+const wob = (i, n) => Math.sin(i * 12.9 + n * 78.2)
+/** n 명을 W x H 안에 줄지어 세운다. 되도록 크게. at[k] = 발끝 { x, y } */
+function rows(W, H, n, { cap = 9, tight = 72, tall = 86, side = 6 } = {}) {
+  let best; for (let cols = 1; cols <= Math.min(n, 25); cols++) { const r = Math.ceil(n / cols), cw = (W - side * 2) / cols, s = Math.min(cap, cw / tight, (H - 6) / (tall * (r - 1) + 122)); if (!best || s > best.s + 1e-6) best = { cols, r, cw, s } }
+  const { cols, r, s } = best, cw = Math.min(best.cw, s * 104), top = 116 * s, step = r > 1 ? Math.min((H - 6 - top) / (r - 1), s * 122) : 0, y0 = H - 6 - step * (r - 1)
+  return { s, cw, at: Array.from({ length: n }, (_, k) => { const a = Math.floor(k / cols), m = a === r - 1 ? n - a * cols : cols; return { x: W / 2 + (k % cols - (m - 1) / 2) * cw, y: y0 + a * step } }) }
+}
+/** 모두 보기: 늘 같은 자리. seat[i] = { x, y }, big 세는 사람 크기, small 나머지. 넓은 화면은 스무 명씩 다섯 줄을 엇갈려 세운다 */
+export function plan(W, H, wide = false) {
+  const seat = Array(100); let big, small, cw
+  if (wide) {
+    cw = (W - 12) / 20; const free = H - 10; big = Math.min(cw * 2 / 104, free / 700, 1.25); small = Math.max(.36, big * .8)
+    const step = (free - 118 * big) / 4.5
+    ORDER.forEach((i, k) => { const c = k % 20, r = Math.floor(k / 20); seat[i] = { x: Math.max(40 * big, Math.min(W - 40 * big, 6 + (c + .5) * cw + wob(i, 1) * cw * .06)), y: 4 + 118 * big + (r + (c % 2) * .5) * step } })
   } else {
-    const walk = pose === 'walk' || pose === 'move', leg = 5.7 * k.t, a = walk ? (pose === 'walk' ? Math.sin(phase) : (v % 2 ? .9 : -.8)) : .45, up = pose === 'walk' ? Math.abs(Math.cos(phase)) * .4 : 0, hip = -leg - .5 - up, w = 4.7 * k.w, sh = hip - 6.2 * k.t, old = k.age === 60
-    const shin = k.cut === 'skirt' ? skin : low, f = a * (old ? 1.9 : 2.7); line(c, shin, 1.9, 0, hip, f, -.9); line(c, shin, 1.9, 0, hip, -f, -.9)
-    if (walk) line(c, skin, 1.4, 0, sh + 1.4, -a * 2.9 * d, sh + 4.6)
-    if (walk && (k.age === 10 || v === 0)) block(c, k.top === '#f2b63c' ? '#e0573d' : '#f2b63c', -d * 2.6 - 1.6, sh + .3, 3.2, 4.8, 1.3)
-    if (k.cut === 'skirt') poly(c, low === '#1b3442' ? top : low, -w * .4, hip - 1.6, w * .4, hip - 1.6, w * .72, hip + leg * .56, -w * .72, hip + leg * .56)
-    block(c, top, -w / 2, sh, w, 6.2 * k.t + (k.cut === 'coat' ? leg * .5 : .6), 1.9); head(c, k, .35 * d, sh - 2.4, d, 2.75, walk || pose === 'meet')
-    if (walk) { line(c, skin, 1.4, .2 * d, sh + 1.5, a * 3.1 * d, sh + 4.5); if (old && v < 3) line(c, '#6b5646', .9, d * 3.4, sh + 4.4, d * 4, -.8); else if (v === 3) block(c, '#ffffff', a * 3.1 * d - 1.5, sh + 4.6, 3, 2.7, .5) }
-    else if (pose === 'wash') {
-      if (v < 3) { line(c, skin, 1.4, -1.8, sh + 1.2, -4.4, sh - .6, -2.4, sh - 3.4); line(c, skin, 1.4, 1.8, sh + 1.2, 4.4, sh - .6, 2.4, sh - 3.4); for (const [p, q, r] of [[-3.9, -4.4, .8], [-1.2, -5.2, 1], [3.6, -3.9, 1.1]]) dot(c, '#ffffff', p, sh + q, r) }
-      else if (v < 5) { line(c, skin, 1.4, d * 1.4, sh + 1.4, d * 4.2, sh + 1.6, d * 3, sh - 1.4); line(c, '#e0573d', .9, d * 4.6, sh - 1.5, d * 2.2, sh - 1.5) }
-      else { line(c, skin, 1.4, -d * 1.4, sh + 1.3, -d * 4.3, sh, -d * 3.9, sh - 2.2); block(c, '#1f4257', -d * 4 - 1.3, sh - 3.4, 2.6, 1.6, .6) }
-    } else if (pose === 'meet') { line(c, skin, 1.4, -d * 1.6, sh + 1.4, -d * 2.9, sh + 4.6); if (v < 3) line(c, skin, 1.4, d * 1.6, sh + 1.4, d * 4, sh + 1.6, d * 4.4, sh - 1.4); else { line(c, skin, 1.4, d * 1.4, sh + 1.6, d * 3.8, sh + 1.6); block(c, '#f2b63c', d * 3.9 - .9, sh - 1, 1.8, 2.6, .4) } }
-    else if (v < 2) { line(c, '#6b5646', .9, d * 4.4, sh - .4, d * 3.4, -2.2); poly(c, '#f2b63c', d * 3.4 - .8, -2.9, d * 3.4 + .8, -2.9, d * 3.4 + 1.8, -.5, d * 3.4 - 1.8, -.5); line(c, skin, 1.4, -d, sh + 1.6, d * 3.8, sh + 4); line(c, skin, 1.4, d, sh + 1.4, d * 4.2, sh + 1.8) }
-    else if (v < 4) { block(c, '#ffffff', d * 2.4 - 2.6, sh + 2, 5.2, 3.6, .9); dot(c, '#6faabf', d * 2.4 - .8, sh + 2, 1.3); dot(c, '#d57f8c', d * 2.4 + 1, sh + 2, 1.2); line(c, skin, 1.4, -d, sh + 1.8, d * 2, sh + 5) }
-    else if (v === 4) { line(c, skin, 1.4, d * 1.2, sh + 1.6, d * 3, sh + 3.6); line(c, INK, 1.2, d * 2.8, sh + 3.4, d * 5, sh + 3.4); block(c, INK, d * 4 - 1.4, sh + 2.6, 2.8, 1.3, .5) }
-    else { block(c, '#ffffff', d * 1.6 - 1.7, sh + 1.6, 3.4, 4.2, 1.6); dot(c, skin, d * 2.4, sh + 1.4, 1.6); line(c, skin, 1.4, -d * 1.2, sh + 1.8, d * .8, sh + 5, d * 3, sh + 4.4) }
+    const L = rows(W, H, 100); cw = L.cw; big = L.s; small = Math.max(.36, big * .86)
+    ORDER.forEach((i, k) => { seat[i] = { x: L.at[k].x + wob(i, 1) * cw * .04, y: L.at[k].y - 2 + wob(i, 2) * 2 } })
   }
-  c.restore()
+  return { W, H, seat, big, small, bed: Math.min(big, (wide ? cw * 2 : cw) / 80), cw }
 }
-/** 책상 하나와 의자. 빈자리에도 놓인다 */
-function desk(c, pose, d, dark, light, v = 0) {
-  line(c, dark, .9, -d * 4.3, -9, -d * 4, -4.2, d * .2, -4.2); line(c, dark, .9, -d * 1.8, -4, -d * 1.8, -.6)
-  block(c, dark, d > 0 ? 1.7 : -5.5, -7.4, 3.8, 1.1); block(c, dark, d * 4.7 - .5, -7, 1, 6.6)
-  if (pose === 'work') { block(c, dark, d * 4.4 - .6, -12.4, 1.2, 4.6, .3); block(c, light, d * 3.7 - .3, -12, .6, 3.8) } else { poly(c, light, d * 1.8, -8.4, d * 3.4, -7.7, d * 5.2, -8.6, d * 5.2, -7.4, d * 1.8, -7.4); if (v % 3 === 2) block(c, '#e0573d', d * 4.5 - .9, -10.4, 1.8, 1.9) }
+/** 고르기: 고른 사람들은 앞으로 크게, 나머지는 뒤로 물러나 돌아선다. see = 조작판에 가리지 않는 높이. 낮은 화면에서는 고른 사람들이 위에 선다 */
+export function gather(L, group, see = L.H) {
+  const { W } = L, on = ORDER.filter((i) => group.has(i)), off = ORDER.filter((i) => !group.has(i)), seat = Array(100)
+  if (!on.length) return { ...L, front: L.big, back: L.small }
+  const b = Math.max(.36, Math.min(.56, W / 1500)), cols = Math.floor((W - 8) / (b * 80)), n = Math.ceil(off.length / cols), low = see < 400, under = low ? Math.min(L.H * .55, Math.max(L.H - see, b * 112 + 9 + (n - 1) * b * 32)) : 0
+  const step = Math.min(b * 60, low ? (under - b * 112 - 9) / Math.max(1, n - 1) : 99), deep = n ? b * 112 + (n - 1) * step : 0, y0 = low ? 0 : Math.max(0, deep - b * 44), F = rows(W, (low ? Math.min(see, L.H - under) : see) - y0, on.length, { cap: Math.min(1.5, W / 330), tight: 78, tall: 98 })
+  on.forEach((i, k) => { seat[i] = { x: F.at[k].x, y: y0 + F.at[k].y } })
+  const cw = W >= 700 ? Math.min((W - 8) / cols, b * 100) : (W - 8) / cols, top = low ? L.H - under + 6 : 2
+  off.forEach((i, k) => { const r = Math.floor(k / cols), m = r === n - 1 ? off.length - r * cols : cols; seat[i] = { x: W / 2 + (k % cols - (m - 1) / 2) * cw, y: top + b * 112 + r * step } })
+  return { ...L, seat, front: F.s, back: b }
 }
-/** 누운 머리 자리. 칸이 세로로 길어도 칸 너비를 넘지 않고 바닥에 붙는다 */
-export function pillow(q) { const h = Math.min(q.h, q.w * .85), r = Math.min(h * .27, q.w * .2); return { h, r, x: q.x + q.w * .24, y: q.y + q.h - h * .44 } }
-const QUILT = ['#6f9db4', '#4d7f9b', '#a9c6d0', '#dfe9e8', '#e2a08c', '#e9c274', '#7fa58d', '#5b8ba8']
-function sleeper(c, k, i, q) {
-  const { h, r, x, y } = pillow(q), left = x + r * .55, right = q.x + q.w * (.8 + (k.t - .76) * .6), foot = q.y + q.h - h * .1, up = y - r * .72
-  block(c, '#f4f7f5', q.x + q.w * .06, y - r * .7, r * 2.4, r * 1.9, r * .6); head(c, k, x, y - r * .05, 1, r * .86)
-  c.fillStyle = QUILT[i * 5 % 8]; c.beginPath(); c.moveTo(left, foot); c.lineTo(left, up + r * .7); c.quadraticCurveTo(left + r * .3, up, left + r * 1.3, up); c.quadraticCurveTo((left + right) / 2 + r, up + r * .7, right - r * .7, up + r * .45); c.quadraticCurveTo(right, up + r * .5, right, foot); c.fill()
-}
-
-/* ---------- 집 ---------- */
-export const isNight = (h) => h < 6 || h >= 19
-// 낮에는 흰 집에 옅은 방 빛깔, 밤에는 집이 어둠에 잠기고 사람이 있는 방만 등불 빛깔
-const DAY = { body: '#ffffff', inset: '#f1f6f4', dim: '#e3ecea', rail: '#c3d2cf', roof: '#e0573d', cap: '#b9402b', leaf: '#6f9f63', trunk: '#8b7a66', walk: '#e6ece6', road: '#cbd6d1', mark: '#ffffff', far: 'rgba(255,255,255,.5)', metal: '#7d959b' }
-const NIGHT = { body: '#1f3c4b', inset: '#152f3d', dim: '#234352', rail: '#3b5f70', roof: '#7d3d35', cap: '#5f2e2b', leaf: '#2d5a52', trunk: '#3a4a4b', walk: '#2a4857', road: '#19333f', mark: '#3d5c69', far: 'rgba(8,24,34,.42)', metal: '#5b7f8d' }
-const wallOf = (id, night) => night ? mix(HUE[id], '#ffdf9c', .66) : mix(HUE[id], '#ffffff', .7)
-
-/** 방의 물건. 이름을 가려도 무슨 방인지 알 수 있게 몇 개만 크게. 좌표는 사람 크기 단위, 바닥이 0 */
-function furnish(c, id, kind, B, top, a, b, lt, night, lit) {
-  const mid = B / 2, glow = lit ? (night ? '#fff6dc' : '#ffffff') : a, frame = (x, y, w, h) => { block(c, b, x, y, w, h, .6); block(c, glow, x + .8, y + .8, w - 1.6, h - 1.6) }
-  const plant = (x, z = 1) => { block(c, b, x - 1.6 * z, -3.4 * z, 3.2 * z, 3.4 * z, .5); for (const [p, q] of [[-2.4, -8], [0, -10], [2.4, -7.6]]) line(c, lit ? '#6f9f63' : a, 1.9 * z, x, -3 * z, x + p * z, q * z) }
-  const shelf = (x, w, y) => { block(c, b, x, y, w, .9); for (let i = 0, p = x + .8; p < x + w - 2; i++) { const t = 1.5 + hash(i + x * 7) * .9, h = 2.6 + hash(i * 3 + x) * 1.6; block(c, i % 4 === 1 ? glow : a, p, y - h, t, h); p += t + .35 } }
-  if (id === 'work') {
-    if (kind === 0) { frame(mid - 12, top + 1.2, 24, 7.4); if (lit) line(c, HUE.fun, 1, mid - 9, top + 6.4, mid - 4, top + 4.6, mid + 1, top + 5.6, mid + 8, top + 2.8) }
-    else if (kind === 1) { shelf(mid - 11, 22, top + 6); shelf(mid - 11, 22, top + 11) } else { frame(mid - 13, top + 1.2, 26, 9); block(c, b, mid - .5, top + 1.2, 1, 9); for (let i = 1; i < 4; i++) block(c, a, mid - 12, top + 1.2 + i * 1.6, 24, .5); plant(2.5, .9) }
-  } else if (id === 'study') {
-    if (kind === 1) { block(c, b, mid - 13, top + 1, 26, 9, .6); block(c, lit ? '#2f6a5c' : a, mid - 12, top + 1.9, 24, 7.2); if (lit) { line(c, '#ffffff', .8, mid - 9, top + 4.4, mid - 1, top + 4.4); line(c, '#ffffff', .8, mid - 9, top + 6.8, mid + 5, top + 6.8) } }
-    else { const w = Math.min(26, B - 4), x = mid - w / 2; block(c, a, x - 1, top + 1, 1, -top - 1); block(c, a, x + w, top + 1, 1, -top - 1); for (let y = top + 5.6; y < -5; y += 5.2) shelf(x, w, y) }
-  } else if (id === 'eat') {
-    if (kind === 0) { shelf(mid - 9, 18, top + 5.4) } else if (kind === 1) { frame(mid - 6, top + 2, 12, 6.6); if (lit) dot(c, HUE.study, mid, top + 5.4, 2) } else { block(c, a, mid - 9, top + 2, 18, 5.8, .6); for (let i = 0; i < 3; i++) block(c, glow, mid - 7.6 + i * 5.3, top + 3, 4.2, 3.8) }
-    for (const x of B > 34 ? [B * .16, B * .84] : [B * .5]) { line(c, b, .6, x, top, x, top + 2.6); poly(c, lit ? HUE.eat : b, x - 1, top + 2.4, x + 1, top + 2.4, x + 3.4, top + 5.4, x - 3.4, top + 5.4); if (lit) block(c, glow, x - 2, top + 5.4, 4, .9, .4) }
-    block(c, lit ? '#a5552a' : b, 1, -6.9, B - 2, 1.5, .6); for (const x of [3, B - 4.2]) block(c, lit ? '#a5552a' : b, x, -5.6, 1.2, 5.6); for (let x = 7; x < B - 5; x += 9) block(c, glow, x, -7.6, 3.6, .7, .3)
-  } else if (id === 'fun') {
-    if (kind === 0) { const w = Math.min(20, B * .5); block(c, lit ? '#1f4257' : b, mid - w / 2, top + 1.6, w, 9.4, .8); if (lit) { block(c, '#8fd0dd', mid - w / 2 + 1, top + 2.6, w - 2, 7.4); poly(c, '#ffffff', mid - 1.6, top + 4, mid + 2, top + 6.2, mid - 1.6, top + 8.4) } }
-    else if (kind === 1) { line(c, b, .9, B - 6, 0, B - 6, -14); poly(c, lit ? HUE.study : b, B - 7.6, -17, B - 4.4, -17, B - 2.8, -12.6, B - 9.2, -12.6); frame(mid - 10, top + 2, 8, 6); frame(mid - .5, top + 2, 6, 6) } else { plant(5.5, 1.35); shelf(mid - 4, 16, top + 6.4) }
-    const w = Math.min(B - 4, 40), x = kind === 1 ? 2 : (B - w) / 2; block(c, a, x + 1, -9.4, w - 2, 7, 2.4); block(c, b, x, -5, w, 3.8, 1.6); block(c, b, x, -7.8, 3, 6, 1.4); block(c, b, x + w - 3, -7.8, 3, 6, 1.4)
-  } else if (id === 'home') {
-    if (kind === 0) { block(c, a, 2, top + 1.2, B * .3, 5); block(c, b, 2, -7.6, B * .56, 1.2); block(c, a, 2.6, -6.4, B * .56 - 1.2, 6.4); poly(c, b, B * .4, top + 1.2, B * .5, top + 1.2, B * .58, top + 5, B * .32, top + 5); block(c, lit ? '#1f4257' : b, B * .38, -10.2, 7, 2.6, .8); block(c, b, B - 14, -15.6, 11, 15.6, 1.2); block(c, glow, B - 13, -14.6, 9, 5, .6); block(c, glow, B - 13, -8.8, 9, 7.6, .6) }
-    else if (kind === 1) { for (const x of [3, 14.5]) { block(c, b, x, -10.6, 10.4, 10.6, 1); dot(c, glow, x + 5.2, -4.9, 3.4); dot(c, a, x + 5.2, -4.9, 2.2) } line(c, b, .6, 27, top + 3, B - 1, top + 3); for (let i = 0, x = 29; x < B - 5; x += 6.4, i++) block(c, lit ? [HUE.wash, '#ffffff', HUE.study][i % 3] : a, x, top + 3, 5, i % 2 ? 7 : 5, .5) }
-    else { line(c, b, .6, 9, top, 9, top + 3); for (const x of [5.4, 9, 12.6]) dot(c, lit ? HUE.study : a, x, top + 4, 1.2); block(c, b, 2, -8, 15, 1); block(c, b, 2, -3, 15, 1.2); for (let x = 2.4; x < 17; x += 2.6) block(c, b, x, -8, .9, 8); shelf(mid + 2, Math.min(17, mid - 5), top + 6); dot(c, lit ? HUE.fun : a, B - 6, -2.4, 2.4); block(c, lit ? HUE.wash : a, B - 14, -4, 4, 4, .4) }
-  } else if (id === 'wash') {
-    for (let x = 4; x < B; x += 5) block(c, lt, x, top, .4, -top); for (let y = -5; y > top; y -= 5) block(c, lt, 0, y, B, .4)
-    if (kind === 0) { line(c, b, .9, 5, 0, 5, top + 2.4, 10, top + 2.4); block(c, b, 8, top + 2.4, 5, 1.2, .5); if (lit) for (const x of [8.4, 10.4, 12.4]) line(c, '#ffffff', .7, x, top + 5, x, top + 8); block(c, a, B * .62, top + 1, B * .3, -top - 3, 1) ; block(c, b, B * .5, top + 1, B * .46, .8) }
-    else if (kind === 1) { for (const x of B > 34 ? [B * .27, B * .73] : [mid]) { block(c, b, x - 5.4, top + 1.4, 10.8, 9.4, 4); block(c, glow, x - 4.5, top + 2.3, 9, 7.6, 3.4); block(c, glow, x - 5.6, -7.6, 11.2, 2.4, 1); block(c, b, x - 1, -5.2, 2, 5.2) } }
-    else { block(c, glow, mid - 13, -7.4, 26, 6.4, [1, 1, 4, 4]); block(c, b, mid - 14, -8, 28, 1.3, .6); for (const [p, q, r] of [[-8, -8.6, 1.9], [-5, -9.4, 2.3], [-1.6, -8.6, 1.7]]) dot(c, lt, mid + p, q, r); line(c, b, 1, mid + 10, -8, mid + 10, -11.4, mid + 7.4, -11.4) }
-  } else {
-    c.strokeStyle = b; c.lineWidth = .5; c.beginPath(); c.moveTo(0, top + .6); c.quadraticCurveTo(mid, top + 5, B, top + .6); c.stroke()
-    for (let i = 1; i < 6; i++) { const t = i / 6, y = top + .6 + 4.4 * 2 * t * (1 - t); lit ? dot(c, [HUE.study, HUE.fun, '#ffffff'][i % 3], B * t, y + 1, 1.15) : dot(c, a, B * t, y + 1, 1) }
-    if (kind === 0) { block(c, b, mid - 8, -7.6, 16, 1.4, .6); block(c, b, mid - .8, -6.4, 1.6, 6.4); block(c, glow, mid - 3, -10.6, 6, 3, .6); if (lit) dot(c, HUE.fun, mid, -11.4, 1) } else if (kind === 1) { plant(4, 1.1); block(c, b, mid - 9, -5, 20, 1.4, .5); block(c, b, mid - 7, -4, 1.2, 4); block(c, b, mid + 8, -4, 1.2, 4) } else for (const [p, q, h] of [[-5, -13, HUE.fun], [0, -15, HUE.study], [5, -12.6, HUE.wash]]) { line(c, b, .4, mid + p, q, mid, -3); dot(c, lit ? h : a, mid + p, q + 1, 2.6) }
-  }
-}
-const tree = (c, T, x, y, z) => { block(c, T.trunk, x - 1.2 * z, y - 11 * z, 2.4 * z, 11 * z); dot(c, T.leaf, x, y - 17 * z, 8 * z); dot(c, T.leaf, x - 5 * z, y - 12.5 * z, 5.4 * z); dot(c, T.leaf, x + 5.4 * z, y - 12.5 * z, 5 * z) }
-function lamp(c, T, x, y, h, d, night) { if (night) { const g = c.createLinearGradient(0, y - h, 0, y); g.addColorStop(0, 'rgba(255,214,132,.5)'); g.addColorStop(1, 'rgba(255,214,132,.04)'); poly(c, g, x + d * h * .2, y - h, x + d * h * .55, y, x - d * h * .15, y) } line(c, T.metal, Math.max(1.2, h * .04), x, y, x, y - h, x + d * h * .2, y - h); block(c, night ? '#ffe3a3' : '#ffffff', x + d * h * .2 - h * .08, y - h, h * .16, h * .06, 1) }
-function bus(c, T, x, y, h, night) { const w = h * 2.5; block(c, night ? '#3d7180' : '#5fa3a8', x, y - h, w, h * .84, h * .14); for (let i = 0; i < 5; i++) block(c, night ? '#ffdf9c' : '#ffffff', x + w * (.05 + i * .19), y - h * .86, w * .15, h * .34, h * .04); block(c, night ? '#7fa9b0' : '#ffffff', x, y - h * .4, w, h * .07); for (const p of [.2, .8]) { dot(c, INK, x + w * p, y - h * .13, h * .14); dot(c, T.rail, x + w * p, y - h * .13, h * .06) } }
-
-function roofs(c, L, T, h, n, night) {
-  const x = h.x - 4, w = h.w + 8, y = h.top
-  if (!L.wide || n === 0) {
-    const z = L.wide ? 1.15 : .72; block(c, T.roof, x, y - 6, w, 8, [3, 3, 0, 0]); const t = x + w * .72, q = h.roof - 6
-    for (const p of [.08, .115, .5, .6]) dot(c, T.leaf, x + w * p, y - 7, (L.wide ? 8 : 5) * (.8 + p)); block(c, T.metal, t, y - 6 - q, q * 2, q, [q * .3, q * .3, 0, 0]); block(c, T.rail, t, y - 6 - q * .5, q * 2, q * .14)
-    line(c, T.metal, 1.2, x + w * .3, y - 6, x + w * .3, y - h.roof + 1); line(c, T.metal, 1.2, x + w * .3 - 5, y - h.roof + 3, x + w * .3 + 5, y - h.roof + 3); line(c, T.metal, 1.2, x + w * .3 - 3, y - h.roof + 6, x + w * .3 + 3, y - h.roof + 6)
-    const k = x + w * .92; c.fillStyle = night ? '#0c1c26' : INK; c.beginPath(); c.ellipse(k, y - 6 - 3 * z, 4.6 * z, 3.4 * z, 0, 0, 7); c.fill(); dot(c, c.fillStyle, k + 4.4 * z, y - 6 - 6.6 * z, 2.6 * z); poly(c, c.fillStyle, k + 2 * z, y - 6 - 7 * z, k + 2.6 * z, y - 6 - 10.6 * z, k + 4.6 * z, y - 6 - 8.6 * z); poly(c, c.fillStyle, k + 4.4 * z, y - 6 - 8.6 * z, k + 6.4 * z, y - 6 - 10.6 * z, k + 7 * z, y - 6 - 7 * z); line(c, c.fillStyle, 1.3 * z, k - 4 * z, y - 6 - 2 * z, k - 7.6 * z, y - 6 - 4 * z, k - 7 * z, y - 6 - 7.4 * z)
-  } else if (n === 1) {
-    block(c, T.cap, x + w * .74, y - h.roof - 16, 24, 40); block(c, T.rail, x + w * .74 - 3, y - h.roof - 20, 30, 6, 1); poly(c, T.roof, x - 12, y + 1, x + w * .12, y - h.roof, x + w * .88, y - h.roof, x + w + 12, y + 1)
-    for (const p of [.24, .44, .64]) { const q = x + w * p; poly(c, T.cap, q - 21, y - 26, q, y - 45, q + 21, y - 26); block(c, T.body, q - 14, y - 27, 28, 21); block(c, p === .44 && night ? '#ffdf9c' : night ? T.inset : '#8fc9cf', q - 10, y - 23, 20, 15); block(c, T.body, q - 1, y - 23, 2, 15) }
-  } else { const m = 3; for (let i = 0; i < m; i++) { const q = x - 3 + (w + 6) / m * i, z = (w + 6) / m; poly(c, i % 2 ? T.cap : T.roof, q, y + 1, q + z / 2, y - h.roof, q + z, y + 1); dot(c, night ? T.inset : '#8fc9cf', q + z / 2, y - h.roof * .4, 6) } block(c, T.cap, x - 3, y - 2, w + 6, 5) }
-}
-
-/** 집과 가만히 있는 사람을 그린다. still = [{ i, g, slot, q }], look = { hour, pick, night, all }. all 은 걸어오는 사람까지 더한 100명(불빛에 쓴다) */
-export function house(c, L, still, { hour, pick, night, all = still }) {
-  const T = night ? NIGHT : DAY, full = new Set(all.map((p) => p.g + ':' + p.n)), s = L.s
-  c.clearRect(0, 0, L.W, L.H); c.lineCap = c.lineJoin = 'round'
-  if (L.wide) sky(c, L, hour, night, T)
-  L.homes.forEach((h, n) => { roofs(c, L, T, h, n, night); block(c, T.body, h.x - 4, h.top, h.w + 8, h.bottom - h.top) })
-  // 계단실: 층마다 한 번씩 꺾인다. 폰은 좁아서 난간 한 줄로 줄인다
-  L.ladders.forEach((l, n) => {
-    const w = l.w - 4, x = l.x - w / 2, y = l.top + L.slab; block(c, T.inset, x, y, w, l.bottom - y, 2)
-    const steps = [...new Set(L.rooms.filter((r) => r.b === n).flatMap((r) => Array.from({ length: r.rows }, (_, k) => Math.round(r.y + r.slab + (k + 1) * r.rh))))].sort((a, b) => a - b)
-    steps.forEach((v, i) => { const u = i ? steps[i - 1] : y; if (!L.wide) { const q = i % 2 ? 2 : w - 2; line(c, T.rail, 1.4, x + q, Math.max(u, v - L.rh) + 2, x + w - q, v - 1); return } const m = 6, d = i % 2 ? 1 : -1; let a = d > 0 ? x + 2 : x + w - 2, b = Math.max(u, v - L.rh) + 2; const g = (w - 4) / m * d, z = (v - b) / m, p = [a, b]; for (let j = 0; j < m; j++) { a += g; p.push(a, b); b += z; p.push(a, b) } line(c, T.rail, 1.8, ...p) })
-  })
-  for (const r of L.rooms) {
-    const y0 = r.y + r.slab; r.off = pick && pick !== r.id
-    if (r.id === 'move') { street(c, L, T, r, y0, full, night); continue }
-    if (r.id === 'sleep') { r.slots.forEach((p, n) => bed(c, box(L, r, p), full.has('sleep:' + n), night, T)); continue }
-    const bays = Math.max(1, Math.round(r.cols / (L.wide ? 3.4 : 5))), edge = (v) => Math.round(v * r.cols / bays), wall = wallOf(r.id, night), deep = mix(HUE[r.id], INK, .3), U = -(r.rh - 3) / s
-    for (let k = 0; k < r.rows; k++) {
-      const top = y0 + k * r.rh + .75, h = r.rh - 1.5, base = top + h - .75, on = Array.from({ length: bays }, (_, v) => { for (let j = edge(v); j < edge(v + 1); j++) if (full.has(`${r.id}:${k * r.cols + j}`)) return true; return !night })
-      // 불 켜진 칸이 이어지면 한 방이 된다. 켜진 방은 둘레까지 빛이 번진다
-      for (let v = 0; v < bays;) {
-        let e = v; while (e < bays && on[e] === on[v]) e++
-        const x = r.x + edge(v) * r.p + .75, w = (edge(e) - edge(v)) * r.p - 1.5
-        if (on[v] && night) { const up = k ? 4 : 1, down = k < r.rows - 1 ? 4 : 1; c.globalAlpha = .13; block(c, '#ffd584', x - 5, top - up, w + 10, h + up + down, 5); block(c, '#ffd584', x - 2.5, top - up / 2, w + 5, h + (up + down) / 2, 3); c.globalAlpha = 1; const g = c.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, mix(wall, '#fff3cd', .55)); g.addColorStop(1, wall); block(c, g, x, top, w, h, 1.5) } else block(c, on[v] ? wall : T.inset, x, top, w, h, 1.5)
-        block(c, on[v] ? mix(wall, deep, .38) : T.dim, x, base, w, 1.5); v = e
-      }
-      for (let v = 0; v < bays; v++) {
-        const lit = on[v], a0 = edge(v), n = edge(v + 1) - a0, a = lit ? mix(wall, deep, .2) : mix(T.inset, '#7fa9b8', .1), b = lit ? mix(wall, deep, .42) : mix(T.inset, '#7fa9b8', .18)
-        c.save(); c.translate(r.x + a0 * r.p, base); c.scale(s, s); c.beginPath(); c.rect(1, U - 1, n * r.p / s - 2, -U + 1); c.clip(); furnish(c, r.id, (v + k * 2 + (r.id.charCodeAt(0) & 1)) % 3, n * r.p / s, U, a, b, lit ? mix(wall, '#ffffff', .5) : a, night, lit); c.restore()
-        if (r.id === 'work' || r.id === 'study') for (let j = a0; j < a0 + n; j++) if (!full.has(`${r.id}:${k * r.cols + j}`)) { const p = r.slots[k * r.cols + j]; c.save(); c.translate(p.x, p.y); c.scale(s, s); c.globalAlpha = .6; desk(c, r.id, p.c % 2 ? -1 : 1, b, lit ? '#ffffff' : a, 0); c.restore() }
-      }
-    }
-  }
-  seat(c, L, still)
-  // 고르지 않은 방은 물러난다
-  if (pick) for (const r of L.rooms) if (r.off) { c.globalAlpha = night ? .72 : .78; block(c, night ? T.body : '#ffffff', r.x + .5, r.y + r.slab, r.w - 1, r.id === 'move' ? L.H - r.y - r.slab : r.h - r.slab); c.globalAlpha = 1 }
-}
-/** 침대. 비면 벽에 가까운 빛깔로 물러나고, 누가 자면 밤의 주인공 */
-function bed(c, q, on, night, T) {
-  const h = Math.min(q.h, q.w * .85), y = q.y + q.h
-  block(c, on ? (night ? '#12303f' : mix(HUE.sleep, '#ffffff', .5)) : T.inset, q.x, q.y, q.w, q.h, 2)
-  const wood = on ? (night ? '#456e82' : '#5c81a3') : T.dim; block(c, wood, q.x + q.w * .02, y - h * .66, q.w * .06, h * .66, 1); block(c, wood, q.x + q.w * .04, y - h * .16, q.w * .92, h * .11, 1); block(c, wood, q.x + q.w * .9, y - h * .3, q.w * .06, h * .3, 1)
-  if (!on) block(c, T.dim, q.x + q.w * .1, y - h * .34, q.w * .24, h * .16, 1.5)
-}
-function street(c, L, T, r, y0, full, night) {
-  block(c, T.walk, 0, r.y, L.W, r.slab); block(c, T.road, 0, y0, L.W, L.H - y0)
-  const y = y0 + r.rh, big = r.rh, z = big / 34; for (let x = L.W * .03; x < L.W; x += big * 1.5) block(c, T.mark, x, L.H - (L.wide ? 4 : 4.5), big * .7, 1.8)
-  for (let x = 0; x < 6; x++) block(c, T.mark, L.W * .46 + x * big * .22, y0 + 1, big * .11, L.H - y0 - 2)
-  if (L.wide) { bus(c, T, L.W * .24, y - 1, big * .96, night); const ends = L.homes.map((h) => h.x + h.w + 4); [[ends[0] + 9, 1.8], [ends[1] + 9, 1.6], [ends[2] + L.W * .016, 1.7], [L.W * .012, 1.6]].forEach(([x, q]) => tree(c, T, x, r.y, q)); for (const e of ends.slice(0, 2)) lamp(c, T, e + L.W * .021, r.y, 66, -1, night) }
-  else { bus(c, T, L.W * .62, y - 1, big * .98, night); lamp(c, T, L.W * .3, y, big + r.slab * .7, 1, night); lamp(c, T, L.W * .95, y, big + r.slab * .7, -1, night); tree(c, T, L.W * .4, y, .95 * z); tree(c, T, L.W * .56, y, .8 * z) }
-  if (night) for (let j = 0; j < r.cols; j++) if (full.has('move:' + j) || r.rows > 1 && full.has('move:' + (j + r.cols))) { c.globalAlpha = .3; c.fillStyle = '#ffd584'; c.beginPath(); c.ellipse(r.slots[j].x, y - 1, 9 * L.s, 2.2 * L.s, 0, 0, 7); c.fill(); c.globalAlpha = 1 }
-}
-/** 자리에 앉힌다. pick 을 주면 다른 묶음은 흐리게 */
-export function seat(c, L, list, pick) { for (const p of list) { const k = L.look[p.i]; c.globalAlpha = pick && pick !== p.g ? .24 : 1; p.g === 'sleep' ? sleeper(c, k, p.i, p.q) : person(c, k, p.g, p.slot.x, p.slot.y, L.s, p.slot) } c.globalAlpha = 1 }
-/** 넓은 화면의 하늘과 먼 동네. 글이 놓이는 왼쪽 위는 비워 둔다 */
-function sky(c, L, h, night, T) {
-  const x = L.W * (night ? .8 : .44 + (h - 6) / 13 * .4), y = 84 + (night ? 0 : Math.abs(h - 12.5) * 7), g = L.street
-  if (!night) dot(c, h < 8 || h > 16 ? '#f6b04e' : '#f8d35f', x, y, 34)
-  else { c.save(); c.beginPath(); c.rect(x - 46, y - 46, 92, 92); c.arc(x + 14, y - 9, 27, 0, 7); c.clip('evenodd'); dot(c, '#ffe7b0', x, y, 31); c.restore(); for (let i = 0; i < 34; i++) { c.globalAlpha = .3 + hash(i + 5) * .5; dot(c, '#ffffff', L.W * (.36 + hash(i) * .64), hash(i + 200) * L.H * .42, .7 + hash(i + 300)) } c.globalAlpha = 1 }
-  if (!night) for (const [a, b, z] of [[.41, .2, 1], [.9, .27, .8]]) { const q = L.W * a, w = L.H * b; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(q, w, 96 * z, 17 * z, 9 * z); c.roundRect(q + 22 * z, w - 13 * z, 48 * z, 26 * z, 13 * z); c.fill() }
-  // 뒷산과 먼 집들. 창 몇 개만 켜져 있다
-  c.fillStyle = T.far; c.beginPath(); c.moveTo(0, g); c.lineTo(0, g - L.H * .24); c.quadraticCurveTo(L.W * .16, g - L.H * .4, L.W * .34, g - L.H * .3); c.quadraticCurveTo(L.W * .5, g - L.H * .2, L.W * .68, g - L.H * .42); c.quadraticCurveTo(L.W * .84, g - L.H * .58, L.W, g - L.H * .4); c.lineTo(L.W, g); c.fill()
-  for (let i = 0, q = -10; q < L.W; i++) { const w = 38 + hash(i + 60) * 46, t = L.H * (.2 + hash(i + 80) * (q < L.W * .36 ? .16 : .3)); block(c, T.far, q, g - t, w, t); if (night) for (let k = 0; k < 9; k++) if (hash(i * 20 + k) > (h > 5 && h < 23 ? .45 : .86)) { c.globalAlpha = .55; block(c, '#ffdf9c', q + 8 + k % 3 * (w - 22) / 2, g - t + 12 + (k / 3 | 0) * 20, 6, 8); c.globalAlpha = 1 } q += w + 4 + hash(i + 90) * 26 }
-}
-/** 목록에 쓰는 작은 방. 그 방에 있는 사람 둘까지 들어간다 */
-export function tile(c, L, id, now, night) {
-  const W = 64, H = 52, list = now.map((p, i) => ({ ...p, i })).filter((p) => p.g === id), some = list.length > 0, wall = some ? wallOf(id, night) : night ? '#1a3241' : '#eef4f2', deep = mix(HUE[id], INK, .3), a = mix(wall, some ? deep : '#7fa9b8', .2), b = mix(wall, some ? deep : '#7fa9b8', .4), s = 1.95, base = H - 5
-  c.lineCap = c.lineJoin = 'round'; block(c, wall, 0, 0, W, H); block(c, b, 0, base - 1, W, H)
-  if (id === 'sleep') { const q = { x: 5, y: 8, w: 54, h: base - 9 }; bed(c, q, some, night, night ? NIGHT : DAY); if (some) sleeper(c, L.look[list[0].i], 5, q); return }
-  if (id === 'move') { const T = night ? NIGHT : DAY; block(c, some ? mix(HUE.move, night ? INK : '#ffffff', .5) : wall, 0, 0, W, base); tree(c, T, 55, base, 1.7) } else { c.save(); c.translate(0, base); c.scale(s, s); furnish(c, id, 0, W / s, -(base - 1) / s, a, b, mix(wall, '#ffffff', .5), night, some); c.restore() }
-  list.slice(0, 2).forEach((p, n) => person(c, L.look[p.i], id, list.length > 1 ? 19 + n * 25 : 30, base, s, { c: n }))
-}
+/** 얼굴이 놓이는 네모. 서로 가리지 않는지 보는 데 쓴다 */
+export const face = ({ x, y }, s) => ({ x: x - 23 * s, y: y - 96 * s, w: 46 * s, h: 44 * s })
+export const seats = (key) => crowd(key[0], key.slice(1))
