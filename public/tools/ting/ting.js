@@ -574,7 +574,8 @@ const ORG = /([가-힣A-Za-z]{2,20}(?:청|부|원|처|은행|연구소|연구원
 const FIGURE = new RegExp(`(?:${NUM})\\s*(?:%|퍼센트)|(?:${NUM})\\s?${U}\\s?(?:명|가구|건|대|톤)`)
 // 통계처럼 말하는 문장만 묻는다. 「밝기를 50%로 낮추세요」 같은 말은 지나간다
 const STAT = /응답(?!\s?(?:시간|속도|값|코드))|비율|비중|평균|시장|인구|점유율|성인|직장인|국민|가구|사람|환자|확률|위험|효과|이용자|사용자|소비자|기업|[가-힣]의\s*(?:약\s*)?\d[\d.,]*\s*(?:%|퍼센트)(?:가|는|이|은|를)/
-const STAT_WORD = new RegExp(STAT.source.slice(0, STAT.source.lastIndexOf('|[가-힣]의')))
+// 표나 식이 있는 글에서 그 금액으로 셈한 비율
+const OWN = /(?:비용|매출|예산|금액|수입|지출|총액|합계|경비|고객)(?:의|이|은|는)?\s*(?:약\s*)?\d[\d.,]*\s*(?:%|퍼센트)/
 const NOT_STAT = /100\s*%(?:로|를|가)|(?:%|퍼센트)로\s*(?:두|놓|잡)|표준편차|정규분포|%\s*에서\s*(?:약\s*)?[\d.]+\s*%|%p?\s*(?:넘게|이상|이하|미만|초과)[^.]{0,20}(?:때|면)|[=×]|예를 들|예시|가정|만약|라면|주신|질문|확실|(?:하|으|주|추|이|리)?세요[.!]?\s*$|출처|자료\s*[:：]|https?:|\[\d+\]/
 function claims(s, add) {
   // 직접 조사한 결과를 정리한 글, 표나 식으로 셈해 보인 글
@@ -594,7 +595,7 @@ function claims(s, add) {
     } else if (vague) {
       const p = m.index + vague.index
       add(p, p + vague[0].length, { kind: 'ask', type: '근거', title: '누구의 말인지 적혀 있지 않아요', detail: '어느 기관이 언제 낸 자료인지 AI에게 되물어 보세요.' })
-    } else if (fig && !survey && (worked ? STAT_WORD : STAT).test(t) && !NOT_STAT.test(t) && !/^\s*[(（]?\s*출처/.test(s.slice(end, end + 12))) {
+    } else if (fig && !survey && STAT.test(t) && !(worked && OWN.test(t)) && !NOT_STAT.test(t) && !/^\s*[(（]?\s*출처/.test(s.slice(end, end + 12))) {
       const p = m.index + fig.index
       add(p, p + fig[0].length, { kind: 'ask', type: '숫자', title: '어디서 나온 숫자인지 적혀 있지 않아요', detail: '내가 준 숫자가 아니라면 출처를 되물어 보세요.' })
     }
