@@ -30,3 +30,4 @@ order: 2
 - [Ting](/docs/tools/ting): finds wrong sums and claims to look up in a Korean AI answer.
 - [100 Talks](/docs/tools/talk100): shows what Korea talks to Claude about, as 100 bubbles.
 - [Same Answer](/docs/tools/same-answer): answer six questions about AI and see how many people said the same.
+- [That Night's Sky](/docs/tools/that-night): shows the night sky for any date and city, and saves it as a picture.

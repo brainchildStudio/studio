@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>그날 밤하늘 | BrainChild Studio</title>
+<meta name="description" content="날짜와 장소를 고르면 그날 그곳에서 올려다본 하늘을 보여 드려요. 한 줄을 적어 그림으로 간직할 수 있어요.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/that-night/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="그날 밤하늘">
+<meta property="og:description" content="날짜와 장소를 고르면 그날 그곳에서 올려다본 하늘을 보여 드려요. 한 줄을 적어 그림으로 간직할 수 있어요.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/that-night/">
+<meta property="og:image" content="https://www.brainchild.studio/tools/that-night/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13222e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23112c54'/%3E%3Ccircle cx='20' cy='11' r='4.5' fill='%23fff1cc'/%3E%3Cpath d='M2 24q14-3 28 0l-5-7q-9-2-18 0z' fill='%2354666c'/%3E%3Cpath d='M5 24h22v8H5z' fill='%23ffcb72'/%3E%3Cpath d='M12 24v8m8-8v8' stroke='%237a4f35' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/fonts/pretendard.css">
+<link rel="stylesheet" href="./app.css">
+<noscript><style>.js { display: none !important } .play { display: block; min-height: 0; padding-bottom: 8px } .off { display: block !important }</style></noscript>
+<script src="./vendor/astronomy.js"></script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <div class="play" id="play">
+    <canvas class="js" id="sky" role="img" aria-label="올려다본 하늘 그림" aria-describedby="desc"></canvas>
+    <button type="button" class="tip js" id="tip" hidden></button>
+    <h1>그날 밤하늘</h1>
+    <div class="off" hidden>
+      <p>날짜와 장소를 고르면 그날 그곳에서 올려다본 하늘을 보여 드려요.</p>
+      <p>하늘을 그리려면 브라우저에서 자바스크립트를 켜 주세요. 읽는 법과 출처는 아래에서 바로 볼 수 있어요.</p>
+    </div>
+    <div class="stage js" id="stage"></div>
+    <div class="set js">
+      <p class="line" id="line" hidden></p>
+      <form id="when" novalidate autocomplete="off">
+        <div class="date" role="group" aria-label="날짜">
+          <label class="y"><input id="y" inputmode="numeric" aria-label="년" aria-describedby="err"><span aria-hidden="true">년</span></label>
+          <label><input id="m" inputmode="numeric" aria-label="월" aria-describedby="err"><span aria-hidden="true">월</span></label>
+          <label><input id="d" inputmode="numeric" aria-label="일" aria-describedby="err"><span aria-hidden="true">일</span></label>
+        </div>
+        <div class="spot">
+          <span class="place"><select id="place" aria-label="장소"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+          <span class="time" role="group" aria-label="시각"><label><input id="hh" inputmode="numeric" aria-label="시" aria-describedby="err"><span aria-hidden="true">시</span></label><label><input id="mm" inputmode="numeric" aria-label="분" aria-describedby="err"><span aria-hidden="true">분</span></label></span>
+          <span class="clock" id="clock"></span>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <div class="flow">
+        <div class="bar"><i id="track"></i><input type="range" id="range" min="0" max="1439" step="1" aria-label="시간"><span class="tick" aria-hidden="true"><b>0시</b><b>6시</b><b>12시</b><b>18시</b><b>24시</b></span></div>
+        <button type="button" class="go" id="go" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8.5 5.5 18.5 12l-10 6.5z"/><path class="i-stop" d="M8.5 6v12M15.5 6v12"/></svg></button>
+      </div>
+      <p class="hint"><span id="hint"></span><button type="button" class="link" id="nine" hidden>그날 밤 9시로</button></p>
+    </div>
+  </div>
+
+  <section class="facts js" aria-labelledby="facts-h">
+    <h2 id="facts-h">그날의 하늘</h2>
+    <div class="cols">
+      <ul id="facts"></ul>
+      <div>
+        <h3 id="up-h">이 시각 눈에 보이는 것</h3>
+        <div class="up" id="up" role="group" aria-labelledby="up-h"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="keep js" aria-labelledby="keep-h">
+    <canvas id="preview" aria-hidden="true"></canvas>
+    <div class="make">
+      <h2 id="keep-h">그림으로 간직하기</h2>
+      <label class="word" for="text">한 줄 적기 <small id="count">0/40</small></label>
+      <input id="text" type="text" autocomplete="off" enterkeyhint="done" placeholder="우리 처음 만난 날">
+      <p class="small">안 적으면 날짜가 크게 들어가요.</p>
+      <fieldset>
+        <legend>그림 크기</legend>
+        <label><input type="radio" name="kind" value="phone" checked><span>폰 배경<small>1080x1920</small></span></label>
+        <label><input type="radio" name="kind" value="insta"><span>인스타<small>1080x1350</small></span></label>
+      </fieldset>
+      <div class="acts">
+        <button type="button" class="main" id="save">그림으로 저장</button>
+        <button type="button" class="link" id="copy">링크 복사</button>
+        <button type="button" class="link" id="send" hidden>보내기</button>
+      </div>
+      <p class="said" id="said" role="status"></p>
+      <input class="url" id="url" readonly aria-label="이 하늘의 링크" hidden>
+      <img class="shot" id="shot" alt="저장할 그림. 길게 누르면 저장할 수 있어요." hidden>
+    </div>
+  </section>
+
+  <section class="read" aria-labelledby="read-h">
+    <h2 id="read-h">읽는 법</h2>
+    <dl>
+      <div><dt>어느 쪽이 북쪽인가요?</dt><dd>마당에 누워 올려다본 모습이에요. 가운데가 머리 위, 둘레가 지평선이에요. 위가 북쪽, 아래가 남쪽, 왼쪽이 동쪽이라 땅 지도와는 좌우가 반대예요.</dd></div>
+      <div><dt>정말 이렇게 보였나요?</dt><dd>해와 달, 행성과 별의 자리는 계산한 값이에요. 날씨는 넣지 않아서, 그날 구름이나 비가 있었을 수 있어요. 맨눈으로 볼 수 있는 6등급 별까지 그려서 도시에서 본 것보다 별이 많아요. 해와 달은 알아보기 쉽게 실제보다 크게 그렸어요.</dd></div>
+      <div><dt>둘레의 동네는 어디인가요?</dt><dd>상상해서 그린 동네예요. 고른 도시의 실제 모습이 아니에요. 나무 빛깔과 창에 켜진 불도 계절과 시각에 어울리게 꾸몄어요.</dd></div>
+      <div><dt>별의 자리는 얼마나 맞나요?</dt><dd>2000년의 별 목록에 지구 축이 천천히 도는 움직임(세차)을 더했어요. 별이 저마다 조금씩 움직이는 것은 넣지 않았어요. 1900년부터 2100년까지 볼 수 있어요.</dd></div>
+      <div><dt>시각은 어느 시계인가요?</dt><dd>고른 도시의 그날 시계예요. 서머타임이나 옛 표준시를 쓰던 때는 그때 시계에 맞췄어요.</dd></div>
+      <div><dt>적은 글은 어디로 가나요?</dt><dd>날짜와 글은 이 기기에서만 쓰고 서버로 보내지 않아요. 링크에는 들어 있어서, 링크를 받은 사람은 볼 수 있어요.</dd></div>
+    </dl>
+    <p class="src">출처: 별과 별자리 선은 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD-3-Clause), 별 목록은 XHIP(Anderson, Francis 2012), 하늘 계산은 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>(Don Cross, MIT)이에요.</p>
+    <p class="src home">만든 곳: <a href="/">BrainChild Studio</a></p>
+  </section>
+  <p class="sr" id="desc"></p>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+</body>
+</html>

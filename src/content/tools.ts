@@ -52,5 +52,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Answer six questions about AI and see who said the same. In Korean.', ko: 'AI에 대한 질문 여섯 개, 몇 명이 나와 같은 답인지 보여 줘요' },
     cta: { en: 'Answer', ko: '답하기' },
     icon: '<circle cx="8" cy="15" r="3.5"/><path d="M2.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><circle cx="21" cy="15" r="3.5"/><path d="M15.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><path d="M26.5 24.5L28.5 9M28.5 9l-2-3.5M28.5 9V4.5M28.5 9l2-3"/>'
+  },
+  {
+    id: 'that-night',
+    status: 'live',
+    href: '/tools/that-night/',
+    name: { en: "That Night's Sky", ko: '그날 밤하늘' },
+    line: { en: 'Pick a date and a city, and keep the sky of that night as a picture. In Korean.', ko: '태어난 날, 처음 만난 날의 밤하늘을 보고 그림으로 저장해요' },
+    cta: { en: 'Look up', ko: '올려다보기' },
+    icon: '<path d="M4 28h24M8 28v-7l8-6 8 6v7M14 28v-4h4v4"/><path d="M26 11.5A5 5 0 1 1 20.5 5a4 4 0 0 0 5.5 6.5z"/><path d="M8 5v5M5.5 7.5h5"/>'
   }
 ];

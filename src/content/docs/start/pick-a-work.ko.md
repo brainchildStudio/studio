@@ -30,3 +30,4 @@ order: 2
 - [Ting](/docs/tools/ting): AI 답에서 셈이 틀린 곳과 원문을 열어 볼 곳을 짚어 줘요.
 - [대화 100개](/docs/tools/talk100): 한국에서 Claude와 나눈 대화를 말풍선 100개로 보여 줘요.
 - [나랑 같은 답](/docs/tools/same-answer): 질문 여섯 개에 답하면 몇 명이 같은 답을 했는지 보여 줘요.
+- [그날 밤하늘](/docs/tools/that-night): 날짜와 장소를 넣으면 그날의 밤하늘을 보여 주고 그림으로 저장해 줘요.
