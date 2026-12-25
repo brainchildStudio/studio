@@ -1,22 +1,30 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, use, useEffect, useState, type ComponentType } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { TopBar } from "./components/TopBar.tsx";
 import { WORK_INDEX } from "./content/lite.ts";
 import { UI } from "./content/ui.ts";
 import { prefetchAtelier, setAtelierLang } from "./atelier/host.ts";
 import { LangProvider, useLang } from "./lib/i18n.tsx";
+import { PAGES } from "./lib/pages.ts";
 import { PALETTE_EVENT } from "./lib/palette.ts";
 import { TokenProvider } from "./tokens/store.tsx";
 import { fitWorkColor } from "./tokens/studio.ts";
 import { useTokens } from "./tokens/useTokens.ts";
 
-const Home = lazy(() => import("./pages/Home.tsx"));
-const WorkDetail = lazy(() => import("./pages/WorkDetail.tsx"));
-const Log = lazy(() => import("./pages/Log.tsx"));
-const Atelier = lazy(() => import("./pages/Atelier.tsx"));
-const About = lazy(() => import("./pages/About.tsx"));
-const Docs = lazy(() => import("./pages/Docs.tsx"));
-const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+/* lazy() 는 이미 받은 조각도 한 번 기다린다. use() 는 main 이 미리 받아 둔 것을 바로 그린다 */
+const page = (load: () => Promise<{ default: ComponentType }>) =>
+  function Page() {
+    const C = use(load()).default;
+    return <C />;
+  };
+
+const Home = page(PAGES.home);
+const WorkDetail = page(PAGES.work);
+const Log = page(PAGES.log);
+const Atelier = page(PAGES.atelier);
+const About = page(PAGES.about);
+const Docs = page(PAGES.docs);
+const NotFound = page(PAGES.notFound);
 const Palette = lazy(() => import("./components/Palette.tsx"));
 const TokenChrome = lazy(() => import("./tokens/ui/Chrome.tsx"));
 import TokenDock from "./components/TokenDock.tsx";

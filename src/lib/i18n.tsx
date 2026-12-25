@@ -12,7 +12,7 @@ interface Ctx {
 
 const LangCtx = createContext<Ctx | null>(null);
 
-function stored(): string | null {
+export function stored(): string | null {
   try {
     return localStorage.getItem(LANG_KEY);
   } catch {

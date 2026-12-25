@@ -78,6 +78,8 @@ function servePrerendered(): Plugin {
 export default defineConfig({
   plugins: [react(), docsIndex(), servePrerendered()],
   build: {
+    /* 어느 화면이 어느 조각을 쓰는지. scripts/prerender.ts 가 읽고 지운다 */
+    manifest: 'manifest.json',
     /* three 는 공방에서만 늦게 불러온다. 공방 코드와 떼어 두면 공방만 고쳐 배포해도 three 는 캐시에서 온다.
        three 한 덩어리(약 640kB, gzip 약 160kB)는 줄일 수 없어 경고 한도를 그 크기에 맞춘다 */
     chunkSizeWarningLimit: 700,
