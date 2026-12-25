@@ -19,7 +19,7 @@ Checks run in the browser. No AI call, no key. The pasted text stays on your dev
 
 ## What it finds
 
-- **Wrong**: weekdays, impossible dates, date spans, arithmetic, percent changes, shares, table totals, ISBNs, law articles that do not exist, case numbers that contradict themselves
+- **Wrong**: weekdays, impossible dates, date spans, arithmetic, discounts, unit conversions, percent changes, shares, table totals, ISBNs, law articles that do not exist, case numbers that contradict themselves
 - **To look up**: law articles, court cases, papers, books, statistics, links, quotes
 - **No source**: "studies show" with no name attached, numbers with no source
 

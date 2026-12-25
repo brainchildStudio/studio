@@ -50,7 +50,7 @@ export function qty(s) {
 const COUNTER = '(?:원|명|개월|개|건|곳|대|권|시간|분|초|일|주|년|박|인분|km|kg|kcal|cm|mm|mg|ml|mL|m|g|L|㎡|평|달러|엔|유로|회|점|표|가구|마리|병|잔|통|장|세대|톤|GWh|MWh|kWh)(?![a-zA-Z])'
 
 // ---------- 검사 ----------
-const RULES = [weekdays, badDates, periods, equations, changes, shares, tables, lists, ages, isbn, cases, laws, papers, urls, quotes, claims]
+const RULES = [weekdays, badDates, periods, equations, converts, discounts, changes, shares, tables, lists, ages, agesAt, isbn, cases, laws, papers, urls, quotes, claims]
 
 export function check(text, { today = new Date() } = {}) {
   const src = String(text ?? '').replace(/\r\n?/g, '\n')
@@ -74,7 +74,7 @@ export function check(text, { today = new Date() } = {}) {
 }
 
 /** 앞뒤 말로 보아 진짜 날짜를 말하는 게 아니면 참 */
-const notDate = (s, at, end) => /음력[^\n.]{0,12}$/.test(s.slice(Math.max(0, at - 16), at)) || /^[^\n.]{0,12}(?:없는|없어|없습|존재하지|아닌|아니|이라고|을 넣|입력)/.test(s.slice(end, end + 24))
+const notDate = (s, at, end) => /음력[^\n.]{0,12}$/.test(s.slice(Math.max(0, at - 16), at)) || /^[^\n.]{0,12}(?:없는|없어|없습|존재하지|아닌|아니|이라고|라고|라는|적힌|적혀|오타|있는지|을 넣|입력)/.test(s.slice(end, end + 24))
 
 function weekdays(s, add, now) {
   const re = /(?:(\d{4})\s*(?:년|[-./])\s*(\d{1,2})\s*(?:월|[-./])|(\d{1,2})\s*(?:월|\/))\s*(\d{1,2})\s*(?:일|\.)?\s*(?:\(\s*([월화수목금토일])(?:요일)?\s*\)|,?\s*([월화수목금토일])요일)/g
@@ -114,6 +114,16 @@ function badDates(s, add) {
       detail: max ? `${m[1] ? m[1] + '년 ' : ''}${mo}월은 ${max}일까지 있어요.` : `${mo}월은 없어요.`,
     })
   }
+  // 「2026-02-30」. 29~31일이 없는 달만 본다(번호나 판 이름과 헷갈리지 않게)
+  for (const m of s.matchAll(/(?<![\w./-])((?:19|20)\d{2})([-./])(\d{1,2})\2(\d{1,2})(?![\w/-]|\.\d)/g)) {
+    const y = +m[1], mo = +m[3], d = +m[4], end = m.index + m[0].length
+    if (mo < 1 || mo > 12 || d > 31 || d <= lastDay(y, mo) || notDate(s, m.index, end)) continue
+    const line = s.slice(s.lastIndexOf('\n', m.index) + 1, (s.indexOf('\n', end) + 1 || s.length + 1) - 1)
+    if (/잘못|틀린|형식|유효|무효|오류|에러|예외|검증|테스트|error|invalid|버전|품번|번호|윤년|보정|거절|불가|못하|대신|저장|넘어|당겨|자바스크립트|파이썬|엑셀|SQL|Date\(|→/i.test(line)) continue
+    // 날짜를 두고 하는 말이 아니라 그날을 정해 말하는 꼴일 때만 본다
+    if (!/^\**\s*(?:$|[.,)|~\n]|까지(?!라)|부터|에(?!는|서)|입니다|이에요|예요|\(|(?:마감|예정|시작|종료|출발|도착|발표|오픈)(?!이라))/.test(s.slice(end, end + 12))) continue
+    add(m.index, end, { kind: 'bad', type: '날짜', title: '달력에 없는 날짜예요', detail: `${y}년 ${mo}월은 ${lastDay(y, mo)}일까지 있어요.` })
+  }
 }
 
 function periods(s, add) {
@@ -129,7 +139,10 @@ function periods(s, add) {
     let work = 0
     for (let i = 0; i <= n; i++) work += (a.getUTCDay() + i) % 7 % 6 ? 1 : 0
     if (said < n && (said === work || /제외|빼고|평일|영업일|근무|출근/.test(s.slice(m.index, m.index + m[0].length + 30)))) continue
-    add(m.index, m.index + m[0].length, { kind: said < n ? 'open' : 'bad', type: '기간', title: `이 기간은 ${n + 1}일이에요`, detail: `첫날을 빼고 세면 ${n}일이에요. 글에는 ${said}일로 적혀 있어요.` })
+    // 기간 안에서 며칠만 채우는 글(「31일까지 7일 동안 매일 접속하면」)이 많다. 총 며칠이라 하고 거의 같은 수일 때만 틀렸다고 한다
+    const rest = s.slice(m.index + m[0].length).match(/^[^\n]{0,60}/)[0]
+    const sure = (said > n && /^\s*(?:$|[.,)]|이에요|예요|입니다|이다|매일|내내|연속|계속|진행|운영|이어|열[리립려])/.test(rest) && !/쓸 수 있|유효|이용권|쿠폰|쉬는/.test(rest)) || (/총/.test(m[0]) && said >= (n + 1) * 0.9 && /^\s*(?:매일|내내|연속|쉬지 않고)/.test(rest) && !/하면|남기면|쉬[는고며]|쉽|휴강|휴무|휴관|닫|성공/.test(rest))
+    add(m.index, m.index + m[0].length, { kind: sure ? 'bad' : 'open', type: '기간', title: `이 기간은 ${n + 1}일이에요`, detail: `첫날을 빼고 세면 ${n}일이에요. 글에는 ${said}일로 적혀 있어요.` })
   }
 }
 
@@ -276,6 +289,74 @@ function one(line, base, at, sign, add) {
   const show = amount(v, unit), was = out[2].trim() + spaced(out[2].trim(), u)
   add(base + from, base + end, { kind: 'bad', type: '계산', title: `계산하면 ${show}${josa(show)}`, detail: `글에는 ${was}${ro(was)} 적혀 있어요.` })
 }
+// 크기가 정해진 단위. 하루는 8시간일 수도 있어 「일」은 넣지 않는다. 길이는 지도 축척(1cm = 500m)과 헷갈려 뺀다
+const SIZE = { 톤: ['무게', 1e6], kg: ['무게', 1e3], g: ['무게', 1], mg: ['무게', 1e-3], L: ['부피', 1e3], mL: ['부피', 1], ml: ['부피', 1], 시간: ['시간', 60], 분: ['시간', 1], 초: ['시간', 1 / 60] }
+/** 단위가 바뀌는 셈: 「90분 = 1시간 30분」, 「30분 × 5일 = 2시간 30분」, 「2kg + 500g = 2.5kg」, 그리고 분수 더하기 */
+function converts(s, add) {
+  const u = '(톤|kg|mg|g|mL|ml|L|시간|분|초)(?![a-zA-Z]|(?!이에요|예요|입니다)[가-힣])', q = `(${NUM})[ \\t]?${u}`
+  const re = new RegExp(`(?<![\\d.,])${q}(?:[ \\t]+${q})?(?:[ \\t]*([+×xX*-])[ \\t]*(?:${q}|(${NUM})[ \\t]?(?:일|회|번|개|명|세트|잔|병|인분)?))?[ \\t]*=[ \\t]*${q}(?:[ \\t]?${q})?`, 'g')
+  for (const m of s.matchAll(re)) {
+    const line = s.slice(s.lastIndexOf('\n', m.index) + 1, m.index), after = s.slice(m.index + m[0].length, m.index + m[0].length + 12)
+    // 앞뒤로 셈이 이어지거나 어림한 말이 붙으면 반만 읽은 것이다
+    const lead = line.slice(line.lastIndexOf('=') + 1).replace(/^\s*[-*•]\s+/, '')
+    if (/[+×*÷−–~(]|[xX/-]\s*$|약\s*$|\d\s*(?:톤|kg|mg|g|mL|ml|L|시간|분|초)/.test(lead) || /\d\s*$/.test(lead) || /왕복|편도|씩|[\d한두세네섯]\s?(?:번|회|명|사람|세트)/.test(lead)) continue
+    // 「1시간 = 50분 공부 + 10분 휴식」처럼 뒤에 말이 이어지면 나눈 내용이나 다른 양이다
+    if (!/^(?:이에요|예요|입니다)?\**\s*(?:$|[.!?)])/.test(after.split('\n')[0])) continue
+    const [, a, au, a2, a2u, op, b, bu, times, c, cu, c2, c2u] = m, units = [au, a2u, bu, cu, c2u].filter(Boolean)
+    // 곱한 날수가 따로 적혀 있지 않은데 「하루」라고 하면 며칠 치를 셈한 것이다
+    if (!times && /하루|매일/.test(lead)) continue
+    // 「강의 4개, 45분 = 3시간」처럼 앞에 말이 있으면 무엇을 곱했는지 알 수 없다. 배속과 환산은 단위 셈이 아니다
+    if (!op && (/[^\s*:：>「"'.]/.test(lead.replace(/^.*[:：.]\s/, '')) || /[\d한두세네]\s?[가-힣]*\s*[:：]/.test(lead) || /배속|기준|바꾸면|환산/.test(s.slice(Math.max(0, m.index - 300), m.index).split('\n').slice(-5).join('\n')))) continue
+    const kind = SIZE[au][0]
+    if (units.some((x) => SIZE[x][0] !== kind) || new Set(units).size < 2 || (op && /[+-]/.test(op) !== !!b)) continue
+    const size = (n, x) => (n ? +n.replace(/,/g, '') * SIZE[x][1] : 0)
+    const left = size(a, au) + size(a2, a2u), calc = !op ? left : op === '+' ? left + size(b, bu) : op === '-' ? left - size(b, bu) : left * +times.replace(/,/g, '')
+    const said = size(c, cu) + size(c2, c2u)
+    // 「2시간 × 60 = 120분」의 60은 단위를 바꾸는 수다
+    if (times && +a.replace(/,/g, '') * +times.replace(/,/g, '') === +c.replace(/,/g, '')) continue
+    // 「55kg × 1.6 = 88g」의 1.6은 1kg 당 g 이다
+    if (times && kind === '무게' && /[\d.]\s*=/.test(m[0]) && SIZE[cu][1] < SIZE[au][1]) continue
+    if (said > calc * 100 || said * 100 < calc) continue
+    // 큰 단위로 적으면서 끝을 다듬은 글은 봐준다
+    if (calc <= 0 || Math.abs(calc - said) <= calc * (c2 ? 0.01 : 0.1)) continue
+    const show = kind === '시간' && (cu === '시간' || c2) ? clock(calc) : `${fmt(calc / SIZE[cu][1])}${cu}`, was = m[0].slice(m[0].indexOf('=') + 1).trim()
+    add(m.index, m.index + m[0].length, { kind: 'bad', type: '계산', title: `계산하면 ${show}${josa(show)}`, detail: `글에는 ${was}${ro(was)} 적혀 있어요.` })
+  }
+  for (const m of s.matchAll(/(?<![\d.,/+×*÷-]|[+×*÷-]\s)(\d{1,3})\/(\d{1,3})\s*([+-])\s*(\d{1,3})\/(\d{1,3})\s*=\s*(\d{1,4})\/(\d{1,4})(?![\d/.]|\s*[+×*÷=-])/g)) {
+    const [a, b, , c, d, e, f] = m.slice(1).map(Number), top = m[3] === '+' ? a * d + c * b : a * d - c * b
+    if (!b || !d || !f || top * f === e * b * d) continue
+    // 「1 1/2 - 3/4」 같은 대분수, 곱셈 뒤, 빼기표 뒤는 반만 읽은 것이다
+    if (/(?:\d|과|와|[xX×−–])\s*$/.test(s.slice(Math.max(0, m.index - 4), m.index))) continue
+    // 「8/10 + 9/10 = 17/20」은 점수를 모은 것이다
+    if (m[3] === '+' && e === a + c && f === b + d && (Math.min(b, d) >= 10 || a === b || c === d || /타율|합산|맞힌|맞춘|점수|퀴즈|경기|정답|성공/.test(s.slice(s.lastIndexOf('\n', m.index) + 1, m.index)))) continue
+    const gcd = (x, y) => (y ? gcd(y, x % y) : Math.abs(x)), g = gcd(top, b * d), show = top % (b * d) ? `${top / g}/${(b * d) / g}` : `${top / (b * d)}`
+    add(m.index, m.index + m[0].length, { kind: 'bad', type: '계산', title: `계산하면 ${show}${josa(show.split('/')[0])}`, detail: `글에는 ${e}/${f}${ro(String(e))} 적혀 있어요.` })
+  }
+}
+const clock = (min) => {
+  const sec = Math.round(min * 60), h = Math.floor(sec / 3600), rest = Math.floor((sec % 3600) / 60)
+  return [h && `${fmt(h)}시간`, rest && `${rest}분`, sec % 60 && `${sec % 60}초`].filter(Boolean).join(' ')
+}
+
+/** 「50,000원에서 20% 할인하면 40,000원」. 깎은 돈을 적은 글도 있어 둘 다 맞는 것으로 본다 */
+function discounts(s, add) {
+  const re = new RegExp(`(${QTY})\\s*원(?:에서|의|짜리를|을)?[ \\t]*(${NUM})[ \\t]*%[ \\t]*(할인|인하|인상)(?:[ \\t]*(?:가격|금액|가|액)(?:은|는|이|가)?[ \\t]*[=:→]?|[ \\t]*(?:된|한|하면|되면|되어|해서|해|시|받으면|받아)(?:[ \\t]*(?:가격|금액)(?:은|는|이|가)?)?[ \\t]*[=:→]?|[ \\t]*[=:→])[ \\t]*(약\\s*)?(${QTY})\\s*원(?![^\\s.,)!?]*(?:당|씩|이상|이하|미만|초과|까지|할인|쿠폰))`, 'g')
+  for (const m of s.matchAll(re)) {
+    const a = qty(m[1]), p = qty(m[2]).v / 100, b = qty(m[5]), off = a.v * p, calc = m[3] === '인상' ? a.v + off : a.v - off
+    if (!a.v || p <= 0 || p >= 1 || /^\s*(?:추가|더|중복|쿠폰|적립|한도|이상|이하|미만|초과|까지|상당|[+×*÷-])/.test(s.slice(m.index + m[0].length, m.index + m[0].length + 8))) continue
+    // 「월 1만 원에서 20% 할인된 96,000원」처럼 여러 번 낼 돈을 한꺼번에 적은 글
+    // 「74% 할인」은 74.6%를 버리고 적은 것일 수 있어 1%p 까지 봐준다
+    const near = (x) => Math.abs(x - calc) <= a.v * (m[2].includes('.') ? 0.001 : 0.01) || Math.abs(x - off) <= a.v * (m[2].includes('.') ? 0.001 : 0.01)
+    if (near(b.v) || (b.v > a.v * 1.5 && [...Array(11).keys(), 22, 34].some((k) => near(b.v / (k + 2))))) continue
+    // 배송비, 추가 할인, 할인 한도, 여러 번 치가 뒤에 적힌 값
+    if (/포함|추가|까지만|한도|배송|쿠폰|최대|\d\s?(?:회|개월|장|개|인)/.test(s.slice(m.index + m[0].length, m.index + m[0].length + 40).split('\n')[0])) continue
+    if (/부가세|VAT/i.test(s.slice(m.index, m.index + m[0].length + 20)) || b.v > calc * 50 || b.v * 50 < off) continue
+    // 끝자리를 다듬은 값은 봐준다
+    if ([calc, off].some((v) => Math.abs(v - b.v) <= Math.max(b.half * 2, v * (m[4] ? 0.05 : 0.015)))) continue
+    const show = amount(calc, '원'), was = m[5].trim() + spaced(m[5].trim(), '원')
+    add(m.index, m.index + m[0].length, { kind: 'bad', type: '계산', title: `계산하면 ${show}${josa(show)}`, detail: `${m[3] === '인상' ? '오르는' : '깎이는'} 돈은 ${amount(off, '원')}이에요. 글에는 ${was}${ro(was)} 적혀 있어요.` })
+  }
+}
 const lastDigit = (n) => { let d = 1; while (n && Number.isInteger(n) && n % (d * 10) === 0) d *= 10; return d }
 /** 6000000 → 600만. 딱 떨어지지 않으면 쉼표 숫자 */
 function won(n) {
@@ -304,11 +385,32 @@ function changes(s, add) {
   for (const m of s.matchAll(say)) judge(m, m[1], m[2], m[3], m[4], m[5], m[6], m[7], new RegExp(DOWN).test(m[8]))
   for (const m of s.matchAll(arrow)) judge(m, m[1], m[2], m[3], m[4], m[5], m[7], '%', m[6] ? m[6] !== '+' : m[8] ? new RegExp(DOWN).test(m[8]) : null)
 
+  // 「100억에서 120억으로 증가해 20% 성장」
+  const then = new RegExp(`${head}에서\\s*${year}(${QTY})\\s*(${COUNTER}|%)?\\s*(?:으로|로)\\s*(?:늘어|늘면서|증가해|증가하며|증가하여|성장해|성장하며|올라|오르며|줄어|줄면서|감소해|감소하며|감소하여|하락해|하락하며|떨어져|떨어지며),?\\s*(약\\s*)?(${NUM})\\s*(%p|%포인트|%)\\s*(?:의\\s*)?(${UP}|${DOWN})[가-힣]*`, 'g')
+  for (const m of s.matchAll(then)) if (said(m)) judge(m, m[1], m[2], m[3], m[4], m[5], m[6], m[7], new RegExp(DOWN).test(m[8]))
+  // 「30% 성장 목표를 넘겼다」, 「10% 성장한 경쟁사」처럼 뒤의 %가 이 변화를 말하지 않으면 뺀다
+  function said(m) {
+    const word = m[0].match(/[가-힣]+$/)[0], after = s.slice(m.index + m[0].length, m.index + m[0].length + 6)
+    return (/(?:했|됐|되었|었|았|랐|렸|졌)(?:습니다|어요|다|고|으며|지만|는데)$/.test(word) || (new RegExp(`^(?:${UP}|${DOWN})$`).test(word) && /^\s*(?:$|[.!?)])/.test(after.split('\n')[0]))) && qty(m[3]).v < qty(m[1]).v === new RegExp(DOWN).test(m[8])
+  }
+  // 「전년 100억 원 대비 20% 늘어난 120억 원」. 앞 수에 단위가 있어야 한다(「Q1 대비」, 「2024 대비」는 이름이다)
+  const versus = new RegExp(`(${QTY})\\s*(${COUNTER})\\s*(?:대비|보다|에\\s*비해)\\s*(약\\s*)?(${NUM})\\s*%\\s*(늘어난|늘린|증가한|성장한|오른|상승한|줄어든|줄인|감소한|하락한|내린|떨어진)\\s*(약\\s*)?(${QTY})\\s*(${COUNTER})`, 'g')
+  for (const m of s.matchAll(versus)) {
+    // 「월 100명 대비 20% 늘어난 1,440명」처럼 여러 달 치를 적은 글
+    const a = qty(m[1]).v, k = qty(m[7]).v / (a * (1 + (/줄|감소|하락|내린|떨어/.test(m[5]) ? -1 : 1) * qty(m[4]).v / 100))
+    if (k > 1.5 && Math.abs(k - Math.round(k)) < 0.02 * k) continue
+    judge(m, m[1], m[2], m[7], m[8], (m[3] ?? '') + (m[6] ?? ''), m[4], '%', /줄|감소|하락|내린|떨어/.test(m[5]))
+  }
+
   function judge(m, ta, ua, tb, ub, near, tn, unit, down) {
     // 음수, 해(2023년에서 2024년으로), 나이대(20대에서 30대로)는 비율을 셈할 수가 아니다
     // 줄 맨 앞의 「- 」는 글머리표고, 「10일에서 7일로 단축」은 날짜가 아니라 기간이다
     const before = s.slice(Math.max(0, m.index - 12), m.index)
     if ((/[-−–△▲]\s?$/.test(before) && !/(?:^|\n)\s*- $/.test(before)) || (/^[년주월일]$/.test(ua ?? ub ?? '') && !((ua ?? ub) === '일' && m[8] === '단축'))) return
+    // 「1시간 20분에서」, 「줄어든 6시간 24분」은 시간을 반만 읽은 것이다
+    const after = s.slice(m.index + m[0].length, m.index + m[0].length + 12)
+    if (/\d\s*(?:시간|분)\s*$/.test(before) || /^\s*\d+\s*(?:분|초)/.test(after)) return
+    if (/(?:연|월|주|하루|매[년월달주일])\s*(?:에\s*)?$/.test(before) && /^[을를]?\s*(?:매[년월달주일]|하루|한 달)/.test(after)) return
     let a = qty(ta)
     const b = qty(tb), said = qty(tn)
     const year4 = (v, t) => v >= 1900 && v <= 2100 && v % 1 === 0 && !t.includes(',')
@@ -341,8 +443,14 @@ function changes(s, add) {
 function shares(s, add) {
   const head = `(${QTY})\\s*(${COUNTER})\\s*`
   // 「200명 중 50명(25%)」, 「200명 중 50명으로 25%예요」
-  const a1 = new RegExp(`${head}(?:중|가운데)(?:에서)?\\s*(?:약\\s*)?(${QTY})\\s*(${COUNTER})\\s*(?:\\(\\s*(약\\s*)?(${NUM})\\s*%\\s*\\)|(?:으로|로|,)\\s*(?:전체의\\s*)?(약\\s*)?(${NUM})\\s*%(?=\\s*(?:이에|예요|입니|였|이었|를 차지|[.,)\\n]|$)))`, 'g')
+  const a1 = new RegExp(`${head}(?:중|가운데)(?:에서)?\\s*(?:약\\s*)?(${QTY})\\s*(${COUNTER})\\s*(?:\\(\\s*(약\\s*)?(${NUM})\\s*%\\s*\\)|(?:으로|로|,)\\s*(?:전체의\\s*)?(약\\s*)?(${NUM})\\s*%(?=\\s*(?:이에|예요|입니|(?:이었|였)(?!던)|를 차지|[.,)\\n]|$)))`, 'g')
   for (const m of s.matchAll(a1)) if (m[2] === m[4]) judge(m, m[1], m[3], m[6] ?? m[8], m[5] ?? m[7])
+  // 「1,000명 중 350명이 응답해 응답률은 35%」, 「전체 80명 중 여성은 20명(25%)」
+  const a3 = new RegExp(`${head}(?:중|가운데)\\s*(${QTY})\\s*(${COUNTER})(?:이|가)\\s*([가-힣]{2})(?:해|하여|했고|했으며|해서),?\\s*\\5[율률](?:은|이)?\\s*(약\\s*)?(${NUM})\\s*%(?=\\s*(?:이에|예요|입니|(?:이었|였)(?!던)|이고|이며|를 기록(?!한)|[.,)\\n]|$))`, 'g')
+  for (const m of s.matchAll(a3)) if (m[2] === m[4]) judge(m, m[1], m[3], m[7], m[6])
+  const a4 = new RegExp(`${head}(?:중|가운데)\\s*[가-힣]{1,10}(?:은|는)\\s*(약\\s*)?(${QTY})\\s*(${COUNTER})\\s*\\(\\s*(약\\s*)?(${NUM})\\s*%\\s*\\)`, 'g')
+  // 돈 뒤 괄호의 작은 %는 금리나 수익률일 때가 많다
+  for (const m of s.matchAll(a4)) if (m[2] === m[5] && !(m[2] === '원' && (qty(m[7]).v <= 20 || /예금|적금|대출|채권|투자|펀드|주식|부채|빚|융자/.test(m[0])))) judge(m, m[1], m[4], m[7], m[3] ?? m[6])
   // 「1억 원의 4%는 400만 원」, 「1,000명 중 30%인 300명」
   const a2 = new RegExp(`${head}(?:의|중|가운데)\\s*(${NUM})\\s*%(?:는|인|이면|면)\\s*(약\\s*)?(${QTY})\\s*(${COUNTER})(?=[^가-힣\\d]|이에|예요|입니|이고|이며|이|$)(?!\\s*(?:이상|이하|미만|초과|까지|씩|[×÷+*/-]))`, 'g')
   for (const m of s.matchAll(a2)) {
@@ -360,17 +468,19 @@ function shares(s, add) {
     const lo = ((b.v - wide(b, tb)) / (a.v + wide(a, ta))) * 100, hi = ((b.v + wide(b, tb)) / (a.v - wide(a, ta))) * 100
     const slack = said.half * 2.0001 + (near || /약/.test(m[0]) ? Math.max(1, calc * 0.05) : 0)
     if (said.v + slack >= lo && said.v - slack <= hi) return
-    add(m.index, m.index + m[0].length, { kind: 'bad', type: '비율', title: `계산하면 ${fmt(+calc.toFixed(1))}%예요`, detail: `${ta.trim()}${spaced(ta, m[2])} 중 ${tb.trim()}${spaced(tb, m[4])}의 비율이에요. 글에는 ${tn}%로 적혀 있어요.` })
+    add(m.index, m.index + m[0].length, { kind: 'bad', type: '비율', title: `계산하면 ${fmt(+calc.toFixed(1))}%예요`, detail: `${ta.trim()}${spaced(ta.trim(), m[2])} 중 ${tb.trim()}${spaced(tb.trim(), m[2])}의 비율이에요. 글에는 ${tn}%로 적혀 있어요.` })
   }
 }
 
 const TOTAL = /^\**\s*(?:총\s*)?(?:합계|총계|계|전체|합|총합|총액|총합계|총\s?(?:경비|비용|금액|예산)|total|sum)\s*(?:\((?![^)]*(?:인|당|평균|년|개월|명|박|일))[^)]*\))?\s*\**$/i
 // 더하면 안 되는 칸과 줄
 const NOT_SUM = /1인|횟수|세트|반복|휴식|율|률|금리|이자|평점|별점|만족도|점수|잔액|잔고|누적|증감|등급|학점|단가|평균|순위|연도|년도|나이|비고|당\b|당$|시세|온도/
-const NOT_ADD = /^(?:월|매월|매달|매주|연간?|1인|인당)\s|소\s*계|[가-힣]\s계$|^\(|그중|이 중|합계|전체|공제|할인|차감|환불|지출|수입|수익|이익|매출|└|ㄴ\s|^[-–·]|제외|이상|평균/
+const NOT_ADD = /^(?:월|매월|매달|매주|연간?|1인|인당)\s|소\s*계|[가-힣]\s계$|^\(|그중|이 중|합계|전체|공제|할인|차감|환불|지출|수입|수익|이익|매출|└|ㄴ|^[-–·]|제외|이상|평균/
 function tables(s, add) {
   let at = 0, rows = []
-  const flush = () => { if (rows.length >= 4) sumTable(rows, add); rows = [] }
+  const flush = () => { if (rows.length >= 4) sumTable(rows, add, around()); rows = [] }
+  // 표 바로 앞뒤 두 줄
+  const around = () => { const lines = (x) => x.split('\n').filter((l) => l.trim()); return [...lines(s.slice(Math.max(0, rows[0][0].start - 300), rows[0][0].start)).slice(-3), ...lines(s.slice(rows.at(-1).at(-1).end, rows.at(-1).at(-1).end + 300)).slice(0, 3)].join('\n') }
   for (const line of [...s.split('\n'), '']) {
     const bar = /^\s*\|.*\|\s*$/.test(line), tab = !bar && line.includes('\t')
     if (bar || tab) {
@@ -398,7 +508,7 @@ function offSum(nums, total, label, text) {
   const off = nums.filter((n) => /연금|보험|세금|소득세|주민세|쿠폰|포인트|적립|할인|공제|차감|환급|지원/.test(n.name)), minus = sum - 2 * off.reduce((a, n) => a + n.v, 0)
   return near(sum) || near(minus) || off.some((n) => near(sum - 2 * n.v)) ? null : sum
 }
-function sumTable(rows, add) {
+function sumTable(rows, add, near) {
   const ti = rows.findIndex((r, i) => i > 1 && TOTAL.test(name(r)))
   if (ti < 3) return
   const body = rows.slice(1, ti)
@@ -413,13 +523,15 @@ function sumTable(rows, add) {
     // 머리에 「만 원」을 적고 칸에는 숫자만 쓴 표
     if (new RegExp(U).test(c.t) && !nums.some((n) => n.man)) return
     // 단가·평균처럼 더하지 않는 칸
-    if (NOT_SUM.test(rows[0][i]?.t ?? '')) return
+    if (NOT_SUM.test(rows[0][i]?.t ?? '') && !(total.u === '%' && /^(?:비율|비중|구성비|점유율)\s*(?:\(%\))?$/.test(rows[0][i]?.t ?? ''))) return
     // 머리에 「만 원」을 적은 표의 숫자도 줄여 적은 값이다
     if (/[천만억조]/.test(rows[0][i]?.t ?? '')) total.rough = true
     const sum = offSum(nums, total, name(rows[ti]), c.t)
     if (sum === null) return
     // 비율은 합이 100 언저리일 때만 본다(복수 응답은 100을 넘는다)
     if (total.u === '%' && (Math.abs(total.v - 100) > 1e-6 || Math.abs(sum - 100) > 15)) return
+    // 여러 개를 고른 설문, 일부만 적은 표, 다른 줄에 든 항목이 있는 표
+    if (total.u === '%' && (/복수|중복|여러 개|고른|고를|골[라랐]|나머지|남은|무응답|빈칸|이상 고른|상위|주요|만 적|뺐|제외|일부/.test(near) || body.some((r) => / 중 /.test(name(r)) || body.some((q) => q !== r && name(q) && (name(r).includes(`(${name(q)}`) || (name(r).startsWith(name(q)) && /^(?:\s*[-/·>(]|\s)/.test(name(r).slice(name(q).length)))))))) return
     const w = new RegExp(U).test(c.t) ? won(sum) : fmt(sum), same = w + (/[만억조]$/.test(w) && total.u ? ' ' : '') + total.u
     add(c.start, c.end, { kind: 'bad', type: '합계', title: `더하면 ${same}${josa(same)}`, detail: `표의 「${rows[0][i]?.t || i + 1 + '번째 칸'}」 줄을 더한 값이에요. 글에는 ${c.t}${ro(c.t)} 적혀 있어요.` })
   })
@@ -429,9 +541,11 @@ function sumTable(rows, add) {
 function lists(s, add) {
   const row = new RegExp(`^(\\s*)(?:[-*•]\\s+|\\d{1,2}[.)]\\s+)?\\**([^:：\\n]{1,30}?)\\**\\s*[:：]\\s*\\**(.*)$`)
   const only = new RegExp(`^(약\\s*)?(${QTY})\\s*원\\**\\s*(?:\\((?![^)]*(?:당|포함|\\d\\s?인|\\d\\s?박|\\d\\s?(?:년|개월|명|일)|별도|선택))[^)]*\\))?\\s*$`)
-  let at = 0, items = [], totals = 0, before = 0, sec = -1
+  // 「- 항공 60만 원」처럼 쌍점 없이 이름과 돈만 적은 줄
+  const plain = new RegExp(`^(\\s*)(?:[-*•]|\\d{1,2}[.)])\\s+\\**([가-힣][가-힣 /·]{0,18}?)\\**\\s+\\**((?:${QTY})\\s*원\\**)\\s*$`)
+  let at = 0, items = [], totals = 0, before = 0, sec = -1, intro = ''
   for (const line of s.split('\n')) {
-    const m = line.length < 300 && /[:：]/.test(line) ? line.match(row) : null, start = at
+    const m = line.length < 300 ? line.match(/[:：]/.test(line) ? row : plain) : null, start = at
     at += line.length + 1
     if (!line.trim()) continue
     // 제목이 나오면 새 묶음. 앞 묶음까지 더한 합계일 수도 있어 앞 것도 남겨 둔다
@@ -440,10 +554,12 @@ function lists(s, add) {
     if (!m && /^\s{2,}[^\s\d*•-]/.test(line) && !/\d/.test(line)) continue
     const last = m?.[3].slice(m[3].lastIndexOf('=') + 1).trim(), v = last?.match(only)
     // 못 읽은 줄에 더할 것이 있었을 수 있다. 앞에 모은 것이 있으면 이 묶음은 셈하지 않는다
-    if (!m || !v) { if (m || /^\s*(?:[-*•]|\d{1,2}[.)])/.test(line) || items.some((x) => !x.gap)) items.push({ stop: true, gap: true }); else items = []; if (items.every((x) => x.gap) && !/^\s*(?:[-*•]\s|\d{1,2}[.)])/.test(line)) items = []; continue }
+    if (!m || !v) { if (!m) intro = line; if (m || /^\s*(?:[-*•]|\d{1,2}[.)])/.test(line) || items.some((x) => !x.gap)) items.push({ stop: true, gap: true }); else items = []; if (items.every((x) => x.gap) && !/^\s*(?:[-*•]\s|\d{1,2}[.)])/.test(line)) items = []; continue }
     const label = m[2].trim(), val = { ...qty(v[2]), man: new RegExp(U).test(v[2]), rough: /[억조]|\./.test(v[2]) }
-    if (TOTAL.test(label)) {
+    if (TOTAL.test(label) || label === '총') {
       const part = sec < 0 ? items : items.slice(sec), clean = (l) => !l.some((x) => x.stop || x.indent !== part[0].indent)
+      // 「어른 2명, 아이 3명입니다」 아래 적은 값은 하나 값일 수 있다
+      const each = val.v > part.reduce((a, x) => a + (x.v ?? 0), 0) && /[\d한두세네]\s?(?:명|개|장|잔|권|병|인분|그릇|줄|판|박|일|조각|마리|벌|켤레|봉지)|(?:하나|둘|셋|넷|다섯)(?=[,을를이\s]|$)/.test(intro)
       if (part.length > 1 && !(totals && sec < 0 && /총/.test(label)) && clean(part)) {
         let sum = offSum(part, val, label, line)
         // 제목 위 묶음이나 앞 합계까지 더한 값과 맞으면 틀린 것이 아니다
@@ -453,11 +569,13 @@ function lists(s, add) {
           const top = prev.reduce((t, x) => t + (x.v ?? 0), 0)
           if (prev.some((x) => x.stop) || all(sum + top) || all(sum + before) || all(sum + top + before) || all(top - sum)) sum = null
         }
+        // 쌍점 없이 적은 목록은 몇 개를 샀는지, 며칠 치인지 말로 적는 일이 많다. 그렇게 맞아떨어지면 틀렸다고 하지 않고 살펴보라고만 한다
+        const many = sum !== null && (each || part.some((x) => x.plain) && [sum, ...part.map((x) => x.v)].some((x) => x && Math.abs((val.v - sum) / x - Math.round((val.v - sum) / x)) < 1e-6))
         const p = start + line.lastIndexOf(v[2].trim())
-        if (sum !== null) { const show = amount(sum, '원'), was = v[2].trim() + spaced(v[2].trim(), '원'); add(p, p + v[2].trim().length, { kind: 'bad', type: '합계', title: `더하면 ${show}${josa(show)}`, detail: `위에 적힌 ${part.length}가지를 더한 값이에요. 글에는 ${was}${ro(was)} 적혀 있어요.` }) }
+        if (sum !== null) { const show = amount(sum, '원'), was = v[2].trim() + spaced(v[2].trim(), '원'); add(p, p + v[2].trim().length, { kind: many ? 'open' : 'bad', type: '합계', title: `더하면 ${show}${josa(show)}`, detail: `위에 적힌 ${part.length}가지를 더한 값이에요. 글에는 ${was}${ro(was)} 적혀 있어요.${many ? ' 여러 개나 며칠 치를 셈한 값인지 확인해 보세요.' : ''}` }) }
       }
       items = []; totals++; before += val.v; sec = -1
-    } else items.push({ ...val, name: label, indent: m[1].length, stop: NOT_ADD.test(label) || NOT_SUM.test(label) || /약/.test(v[1] ?? '') })
+    } else items.push({ ...val, plain: !/[:：]/.test(line), name: label, indent: m[1].length, stop: (!/[:：]/.test(line) && /(?:^|\s)(?:하루|매일|매달|매월|매주|매년|월|주|연|왕복|편도|최소|최대)(?:\s|$)/.test(label)) || NOT_ADD.test(label) || NOT_SUM.test(label) || /약/.test(v[1] ?? '') })
   }
 }
 
@@ -466,6 +584,16 @@ function ages(s, add, now) {
     const n = now.y - +m[1], a = +m[3]
     if (a === n || a === n - 1 || (!m[2] && a === n + 1)) continue
     add(m.index, m.index + m[0].length, { kind: 'open', type: '나이', title: `올해 만 ${n - 1}세나 ${n}세예요`, detail: `글에는 ${a}세로 적혀 있어요. 예전 시점을 말하는 글이면 맞을 수 있어요.` })
+  }
+}
+
+/** 「1990년생은 2026년에 만 36세」. 견줄 해가 적혀 있으면 바로 셈할 수 있다 */
+function agesAt(s, add) {
+  for (const m of s.matchAll(/((?:19|20)\d{2})년\s*생(?:은|이|이면|인 사람은)?,?\s*((?:19|20)\d{2})년(?:에|에는|이면|엔|\s*기준)?\s*(만\s*)?(\d{1,3})세(?=예요|이에요|입니다|이다|가 (?:됩니다|돼요|된다(?!고|면)|되어)|로(?! 나온다면| 보면| 적)[ .,]|\s*(?:$|[.)\n]))/g)) {
+    const n = +m[2] - +m[1], a = +m[4]
+    if (/틀[린렸]|틀리|잘못|아니|착각|오해|생각|쉽/.test(s.slice(m.index, m.index + m[0].length + 24).split('\n')[0])) continue
+    if (n < 1 || a === n || a === n - 1 || (!m[3] && a === n + 1)) continue
+    add(m.index, m.index + m[0].length, { kind: 'bad', type: '나이', title: `${m[2]}년에 만 ${n - 1}세나 ${n}세예요`, detail: `글에는 ${a}세로 적혀 있어요. 생일이 지났으면 ${n}세예요.` })
   }
 }
 
