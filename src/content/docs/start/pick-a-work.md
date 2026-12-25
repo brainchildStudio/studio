@@ -31,3 +31,4 @@ order: 2
 - [100 Talks](/docs/tools/talk100): shows what Korea talks to Claude about, as 100 bubbles.
 - [Same Answer](/docs/tools/same-answer): answer six questions about AI and see how many people said the same.
 - [That Night's Sky](/docs/tools/that-night): shows the night sky for any date and city, and saves it as a picture.
+- [100 People Now](/docs/tools/now-100): shows what 100 people in Korea are doing at this hour. In Korean.
