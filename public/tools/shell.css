@@ -1,4 +1,4 @@
-/* 작은 도구 세 화면(Stamp, Tone, Measure)이 함께 쓰는 틀.
+/* 작은 도구 화면(Stamp, Tone, Measure, Ting)이 함께 쓰는 틀.
    사이트와 같은 상단 바, 언어, 밝은/어두운 테마, 첫 화면 글자 체계. 각 도구 스타일 뒤에 싣는다.
    상단 바 값은 src/styles/nav.css 와 맞춘다 */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/plus-jakarta-sans.woff2") format("woff2-variations");font-weight:200 800;font-display:swap}

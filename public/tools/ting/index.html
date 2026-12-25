@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-tool="ting" data-i18n="own" data-title-en="Ting | BrainChild Studio" data-title-ko="Ting AI 답 확인 | BrainChild Studio" data-desc-en="Paste a Korean AI answer. Ting marks the sums that don't add up and gathers the sources to open. Runs in the browser." data-desc-ko="AI 답을 붙여 넣으면 셈이 틀린 곳을 짚고, 원문을 열어 볼 곳을 모아 드려요. 글은 브라우저 밖으로 나가지 않아요.">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0b0e">
+<title>Ting | BrainChild Studio</title>
+<meta name="description" content="Paste a Korean AI answer. Ting marks the sums that don't add up and gathers the sources to open. Runs in the browser.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/ting/">
+<link rel="alternate" hreflang="en" href="https://www.brainchild.studio/tools/ting/">
+<link rel="alternate" hreflang="ko" href="https://www.brainchild.studio/tools/ting/?lang=ko">
+<link rel="alternate" hreflang="x-default" href="https://www.brainchild.studio/tools/ting/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:title" content="Ting | BrainChild Studio">
+<meta property="og:description" content="Paste a Korean AI answer. Ting marks the sums that don't add up and gathers the sources to open. Runs in the browser.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/ting/">
+<meta property="og:image" content="https://www.brainchild.studio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ting | BrainChild Studio">
+<meta name="twitter:description" content="Paste a Korean AI answer. Ting marks the sums that don't add up and gathers the sources to open. Runs in the browser.">
+<meta name="twitter:image" content="https://www.brainchild.studio/og.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts/pretendard.css">
+<link rel="stylesheet" href="ting.css">
+<link rel="stylesheet" href="/tools/shell.css">
+</head>
+<body>
+<script src="/tools/shell.js"></script>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><b>Ting</b> <span data-i="eyebrow">/ Small tool</span></p>
+      <h1 data-i="h1"><em>Got an AI answer?</em><br>Tap it before use.</h1>
+      <div class="hero-row">
+        <div>
+          <p class="lead" data-i="lead">Paste it in. Ting marks the sums that don't add up and gathers the places where you should open the source.</p>
+          <p class="fine" data-i="privacy">Your text never leaves this browser. When you open a source link, only that search term goes to that site.</p>
+        </div>
+        <!-- 그릇을 두드리면 소리 결이 번지고 금 간 데가 드러난다. 소리는 내지 않는다 -->
+        <svg class="bowl" id="bowl" viewBox="0 0 250 146" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="b-air"><path d="M200 34a18 18 0 0 1 16 16"/><path d="M203 20a32 32 0 0 1 28 28"/><path d="M206 6a46 46 0 0 1 40 40"/></g>
+          <path class="b-body" d="M26 54c2 48 36 74 62 78h44c26-4 60-30 62-78"/>
+          <path class="b-body" d="M88 132l-3 12h50l-3-12"/>
+          <ellipse class="b-body" cx="110" cy="54" rx="84" ry="16"/>
+          <g class="b-wave"><path d="M31 76c30 20 128 20 158 0"/><path d="M41 97c28 16 110 16 138 0"/><path d="M59 116c22 11 80 11 102 0"/></g>
+          <path class="b-crack" d="M72 68.5l9 13-8 9 12 12-6 10 8 9"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap work" id="work">
+    <section class="paper" id="paper" aria-labelledby="paperT">
+      <div class="paper-h">
+        <h2 id="paperT" data-i="text">Pasted text</h2>
+        <div class="acts">
+          <button type="button" class="sm" id="edit" data-i="edit">Edit</button>
+          <button type="button" class="sm" id="again" data-i="paste">Paste</button>
+          <button type="button" class="sm" id="clear" data-i="clear">Clear</button>
+        </div>
+      </div>
+      <div class="paper-b" id="paperB">
+        <textarea id="src" lang="ko" spellcheck="false" autocomplete="off" aria-labelledby="paperT"></textarea>
+        <div class="doc" id="doc" lang="ko" hidden></div>
+      </div>
+      <div class="paper-f">
+        <button type="button" class="btn btn-w" id="paste" data-i="paste">Paste</button>
+        <button type="button" class="btn btn-line" id="sample" data-i="sample">Load sample</button>
+        <button type="button" class="btn btn-line" id="undo" data-i="undo" hidden>Bring back</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="list" id="list" aria-labelledby="listT">
+      <div class="list-h">
+        <h2 id="listT" tabindex="-1" data-i="list">Places to check</h2>
+        <p class="prog-t" id="progT"></p>
+        <div class="prog" id="prog" aria-hidden="true"><i></i></div>
+        <p class="how" id="how" data-i="how">Mark each place: right if the text holds, wrong if it needs fixing.</p>
+      </div>
+      <div class="list-b" id="listB"></div>
+      <div class="list-f" id="listF">
+        <p id="progS" class="prog-s" aria-hidden="true"></p>
+        <button type="button" class="btn btn-w" id="ask"></button>
+      </div>
+    </section>
+  </div>
+
+  <section class="wrap kinds" aria-labelledby="kindsT">
+    <h2 id="kindsT" data-i="kinds">What Ting marks</h2>
+    <ul>
+      <li>
+        <p class="scrap" lang="ko"><span class="hit bad">40명에서 52명으로 25% 늘면</span></p>
+        <h3 data-i="k_bad">Wrong</h3>
+        <p data-i="k_bad_d">Weekdays, periods, growth rates and table totals: places where the math itself shows the error.</p>
+      </li>
+      <li>
+        <p class="scrap" lang="ko"><span class="hit open">상가건물 임대차보호법 제10조</span></p>
+        <h3 data-i="k_open">Open the source</h3>
+        <p data-i="k_open_d">Laws, rulings, papers and statistics that must be compared with the original. Ting links you to where to look.</p>
+      </li>
+      <li>
+        <p class="scrap" lang="ko"><span class="hit ask">한 조사에 따르면</span></p>
+        <h3 data-i="k_ask">No source given</h3>
+        <p data-i="k_ask_d">The text does not say who published it, or where the number came from.</p>
+      </li>
+    </ul>
+    <div class="blind">
+      <h2 data-i="blind">What Ting can't see</h2>
+      <p data-i="blind_d">Ting cannot tell whether a statement is true. A place it leaves unmarked can still be wrong.</p>
+    </div>
+  </section>
+
+  <p class="wrap foot" data-i="foot">Ting only marks places to check. The final call is yours.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <div class="dlg-h">
+    <h2 id="dlgT" data-i="ask">Ask the AI again</h2>
+    <p data-i="ask_d">Places you marked right are left out. Paste this into the chat where you got the answer.</p>
+  </div>
+  <div class="dlg-b" id="ask-text" lang="ko" tabindex="0" role="region" aria-labelledby="dlgT"></div>
+  <div class="dlg-f">
+    <p class="dlg-m" id="dlgM" role="status"></p>
+    <button type="button" class="btn btn-line" id="dlgClose" data-i="close">Close</button>
+    <button type="button" class="btn btn-w" id="copy" data-i="copy">Copy</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

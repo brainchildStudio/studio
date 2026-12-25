@@ -27,3 +27,4 @@ order: 2
 - [Stamp](/docs/tools/stamp): one icon in, favicon, OG card and head code out.
 - [Tone](/docs/tools/tone): checks Korean UI copy line by line.
 - [Measure](/docs/tools/measure): measures a live site and turns it into design tokens.
+- [Ting](/docs/tools/ting): finds wrong sums and claims to look up in a Korean AI answer.

@@ -27,3 +27,4 @@ order: 2
 - [Stamp](/docs/tools/stamp): 아이콘 하나로 파비콘, OG 카드, head 코드를 만들어 줘요.
 - [Tone](/docs/tools/tone): 한국어 화면 문구를 줄마다 검사해 줘요.
 - [Measure](/docs/tools/measure): 실제 사이트를 재서 디자인 토큰으로 바꿔 줘요.
+- [Ting](/docs/tools/ting): AI 답에서 셈이 틀린 곳과 원문을 열어 볼 곳을 짚어 줘요.

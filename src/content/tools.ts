@@ -26,5 +26,13 @@ export const TOOLS: Tool[] = [
     line: { en: 'Measures a live site and turns it into design tokens.', ko: '사이트를 실측해서 디자인 토큰으로 정리해 줘요' },
     cta: { en: 'See a result', ko: '결과 보기' },
     icon: '<rect x="4" y="10.5" width="24" height="11" rx="2.5"/><path d="M9 10.5v4M13.7 10.5v5.5M18.3 10.5v4M23 10.5v5.5"/>'
+  },
+  {
+    id: 'ting',
+    status: 'live',
+    href: '/tools/ting/',
+    name: { en: 'Ting', ko: 'Ting' },
+    line: { en: 'Taps a Korean AI answer to find wrong sums and claims to look up.', ko: 'AI 답에서 셈이 틀린 곳과 원문을 열어 볼 곳을 짚어 줘요' },
+    icon: '<path d="M4 13.5h19.5"/><path d="M4 13.5c.3 6.5 4 10.5 7.5 11.5H16c3.5-1 7.2-5 7.5-11.5"/><path d="M10.5 25l-.5 2.5h7.5L17 25"/><path d="M11.5 13.5l2 3-2 2 2.5 3"/><path d="M23.5 8.5a4 4 0 0 1 2.5 2.5"/><path d="M24 4.5a8 8 0 0 1 6 6"/>'
   }
 ];

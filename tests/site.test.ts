@@ -87,7 +87,7 @@ test('없는 경로 화면은 noindex 이고 canonical 이 없다', () => {
 });
 
 test('도구 화면의 canonical 이 자기 주소다', () => {
-  for (const path of ['/tools/stamp/', '/tools/tone/', '/tools/measure/sample/']) {
+  for (const path of ['/tools/stamp/', '/tools/tone/', '/tools/measure/sample/', '/tools/ting/']) {
     const html = readFileSync(new URL(`../public${path}index.html`, import.meta.url), 'utf8');
     expect(canonicalOf(html), path).toBe(SITE + path);
     expect(html, path).toMatch(/<meta name="description" content="[^"]{20,}"/);
