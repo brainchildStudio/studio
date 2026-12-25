@@ -34,5 +34,14 @@ export const TOOLS: Tool[] = [
     name: { en: 'Ting', ko: 'Ting' },
     line: { en: 'Taps a Korean AI answer to find wrong sums and claims to look up.', ko: 'AI 답에서 셈이 틀린 곳과 원문을 열어 볼 곳을 짚어 줘요' },
     icon: '<path d="M4 13.5h19.5"/><path d="M4 13.5c.3 6.5 4 10.5 7.5 11.5H16c3.5-1 7.2-5 7.5-11.5"/><path d="M10.5 25l-.5 2.5h7.5L17 25"/><path d="M11.5 13.5l2 3-2 2 2.5 3"/><path d="M23.5 8.5a4 4 0 0 1 2.5 2.5"/><path d="M24 4.5a8 8 0 0 1 6 6"/>'
+  },
+  {
+    id: 'talk100',
+    status: 'live',
+    href: '/tools/talk100/',
+    name: { en: '100 Talks', ko: '대화 100개' },
+    line: { en: 'Shows what Korea talks to Claude about, as 100 bubbles. In Korean.', ko: '한국에서 Claude와 나눈 대화를 말풍선 100개로 보여 줘요' },
+    cta: { en: 'Watch', ko: '보기' },
+    icon: '<path d="M11 6h10a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-7l-3 3v-3a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path d="M6 19.5h5a2.5 2.5 0 0 1 0 5H8l-2 2v-2a2.5 2.5 0 0 1 0-5zM21 19.5h5a2.5 2.5 0 0 1 0 5h-3l-2 2v-2a2.5 2.5 0 0 1 0-5z"/>'
   }
 ];
