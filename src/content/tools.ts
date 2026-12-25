@@ -43,5 +43,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Shows what Korea talks to Claude about, as 100 bubbles. In Korean.', ko: '한국에서 Claude와 나눈 대화를 말풍선 100개로 보여 줘요' },
     cta: { en: 'Watch', ko: '보기' },
     icon: '<path d="M11 6h10a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-7l-3 3v-3a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path d="M6 19.5h5a2.5 2.5 0 0 1 0 5H8l-2 2v-2a2.5 2.5 0 0 1 0-5zM21 19.5h5a2.5 2.5 0 0 1 0 5h-3l-2 2v-2a2.5 2.5 0 0 1 0-5z"/>'
+  },
+  {
+    id: 'same-answer',
+    status: 'live',
+    href: '/tools/same-answer/',
+    name: { en: 'Same Answer', ko: '나랑 같은 답' },
+    line: { en: 'Answer six questions about AI and see who said the same. In Korean.', ko: 'AI에 대한 질문 여섯 개, 몇 명이 나와 같은 답인지 보여 줘요' },
+    cta: { en: 'Answer', ko: '답하기' },
+    icon: '<circle cx="8" cy="15" r="3.5"/><path d="M2.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><circle cx="21" cy="15" r="3.5"/><path d="M15.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><path d="M26.5 24.5L28.5 9M28.5 9l-2-3.5M28.5 9V4.5M28.5 9l2-3"/>'
   }
 ];

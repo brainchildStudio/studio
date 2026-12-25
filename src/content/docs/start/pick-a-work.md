@@ -29,3 +29,4 @@ order: 2
 - [Measure](/docs/tools/measure): measures a live site and turns it into design tokens.
 - [Ting](/docs/tools/ting): finds wrong sums and claims to look up in a Korean AI answer.
 - [100 Talks](/docs/tools/talk100): shows what Korea talks to Claude about, as 100 bubbles.
+- [Same Answer](/docs/tools/same-answer): answer six questions about AI and see how many people said the same.
