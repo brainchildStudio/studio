@@ -80,15 +80,16 @@ describe('apps upstairs', () => {
     expect(shelf.kind).toBe('rack');
     expect(isStation(shelf)).toBe(true);
     expect(SPOT_WORK_SLUGS).not.toContain('app-shelf');
-    expect(SHELF_APPS.map((a) => a.id)).toEqual(['ttokuoka', 'menchikana', 'menchivoca', 'soonsak']);
-    for (let k = 0; k < SHELF_APPS.length; k++) {
-      const x = shelf.x + (k - 1.5) * SHELF_TILES.dx;
+    expect(SHELF_APPS.map((a) => a.id)).toEqual(['menchikana', 'menchivoca', 'soonsak']);
+    expect(SHELF_APPS.map((a) => a.tile)).toEqual([1, 2, 3]);
+    for (const { tile } of SHELF_APPS) {
+      const x = shelf.x + (tile - 1.5) * SHELF_TILES.dx;
       expect(x).toBeGreaterThan(shelf.bbox.min[0]);
       expect(x).toBeLessThan(shelf.bbox.max[0]);
     }
   });
-  it('cards: eight apps and the walk, open links and icon files that exist, both languages', () => {
-    expect(APPS.map((a) => a.id)).toEqual(['subway', 'fillo', 'runpop', 'akasha', 'ttokuoka', 'menchikana', 'menchivoca', 'soonsak']);
+  it('cards: seven apps and the walk, open links and icon files that exist, both languages', () => {
+    expect(APPS.map((a) => a.id)).toEqual(['subway', 'fillo', 'runpop', 'akasha', 'menchikana', 'menchivoca', 'soonsak']);
     for (const lang of ['ko', 'en'] as const) {
       const c = buildContent(lang);
       const rows = c.spots.find((x) => x.id === 'app-shelf')!.rows!;

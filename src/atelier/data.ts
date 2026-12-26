@@ -107,7 +107,7 @@ export const isStation = (s: Spot) => s.kind === 'work' || s.kind === 'shelf' ||
    웹 타일은 만들지 않는다. 이 자리의 항아리 셋은 소품이 들어올 때 함께 치운다 */
 export const SHELF_SLOTS = { x: -5.72, y: 2.5, z: { kiln: 0.81, wedge: 0.37, pinch: -0.07 } } as const;
 
-/* 2층 앱 선반의 타일 넷 (왼쪽부터 또쿠오카, 멘치카나, 멘치보카, 시간순삭). 아이콘 표지를 이 위에 띄운다.
+/* 2층 앱 선반의 타일 넷 (왼쪽부터 또쿠오카(내림, 빈 타일), 멘치카나, 멘치보카, 시간순삭). 아이콘 표지를 이 위에 띄운다.
    x 는 app-shelf 가운데에서 dx 간격, y 는 타일 윗변, z 는 타일 앞면 */
 export const SHELF_TILES = { dx: 0.44, y: 1.22, z: -3.52 } as const;
 

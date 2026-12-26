@@ -1268,7 +1268,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       });
       appMarks.forEach((m, k) => {
         if (shown !== 2) return void (m.style.visibility = 'hidden');
-        tmp.set(SPOTS[RACK].x + (k - 1.5) * SHELF_TILES.dx, SHELF_TILES.y, SHELF_TILES.z).project(camera);
+        tmp.set(SPOTS[RACK].x + (SHELF_APPS[k].tile - 1.5) * SHELF_TILES.dx, SHELF_TILES.y, SHELF_TILES.z).project(camera);
         const x = (tmp.x * 0.5 + 0.5) * W;
         const y = (-tmp.y * 0.5 + 0.5) * H;
         const hidden = tmp.z > 1 || y - 28 < headBottom || obs.some((r) => x > r.left - 12 && x < r.right + 12 && y > r.top - 12 && y < r.bottom + 28);

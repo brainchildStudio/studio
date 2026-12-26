@@ -1,6 +1,6 @@
 import type { L } from './types.ts';
 
-/* 만든 앱. 공방 2층의 자리(앞 넷)와 앱 선반(뒤 넷, 왼쪽부터). 작업(works)이 아니라 상세 페이지는 없다.
+/* 만든 앱. 공방 2층의 자리(앞 넷)와 앱 선반(뒤 넷, 왼쪽부터. 순서가 타일 자리라 숨겨도 항목은 남긴다). 작업(works)이 아니라 상세 페이지는 없다.
    한 줄 소개는 각 앱 스토어 등록 문구·소개 페이지의 사실만 */
 export interface App {
   id: string;
@@ -9,9 +9,10 @@ export interface App {
   url: string;
   icon: string; // public/apps/<id>/icon.png (128px)
   color: string;
+  hidden?: true; // 잠시 내린 앱. 목록·선반·링크에서 빠진다
 }
 
-export const APPS: App[] = [
+const ALL_APPS: App[] = [
   {
     id: 'subway',
     name: { en: 'Seoul Subway', ko: '지하철대통합' },
@@ -65,7 +66,8 @@ export const APPS: App[] = [
     },
     url: 'https://ttokuoka.brainchild.studio',
     icon: '/apps/ttokuoka/icon.png',
-    color: '#d9481f'
+    color: '#d9481f',
+    hidden: true // 2026-12-27 App Store 에서 내림. 가치가자가 나오면 정리
   },
   {
     id: 'menchikana',
@@ -102,8 +104,12 @@ export const APPS: App[] = [
   }
 ];
 
-/* 2층 앱 선반에 올린 앱 (타일 왼쪽부터) */
-export const SHELF_APPS = APPS.slice(4);
+export const APPS = ALL_APPS.filter((a) => !a.hidden);
+
+/* 2층 앱 선반에 올린 앱. tile 은 왼쪽부터 센 타일 번호 */
+export const SHELF_APPS = ALL_APPS.slice(4)
+  .map((a, tile) => ({ ...a, tile }))
+  .filter((a) => !a.hidden);
 
 /* 2층 종이 탁자. 글은 slab.brainchild.studio 소개 그대로의 사실 */
 export const SLAB: App = {

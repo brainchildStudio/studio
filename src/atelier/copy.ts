@@ -121,10 +121,10 @@ export const SHELF = {
 
 /* 2층 앱 선반 카드. 줄의 글(이름·한 줄)은 content/apps.ts 를 읽는다 */
 export const RACK = {
-  title: { en: 'Four apps on the shelf', ko: '선반에 올린 앱 넷' },
+  title: { en: 'Three apps on the shelf', ko: '선반에 올린 앱 셋' },
   desc: {
-    en: 'Apps for a Fukuoka trip, Japanese and puzzles. Open one to look around.',
-    ko: '후쿠오카 여행과 일본어, 퍼즐 앱이에요. 눌러서 열어 볼 수 있어요.'
+    en: 'Apps for Japanese and puzzles. Open one to look around.',
+    ko: '일본어와 퍼즐 앱이에요. 눌러서 열어 볼 수 있어요.'
   }
 } satisfies Record<string, L>;
 
