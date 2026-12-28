@@ -25,6 +25,7 @@ You may not
 If you get stuck
 - Try the same problem twice at most, then leave it.
 - Don't make up what you can't confirm. Write "not found".
+- If sources disagree, keep both and tell me in the report.
 - If only a forbidden action would solve it, stop there.
 
 When finished, write [report.md] with
