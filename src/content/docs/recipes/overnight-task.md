@@ -47,7 +47,13 @@ These are the rules behind our automatic AI news reels, rewritten for other jobs
 
 > An AI can still ignore a "do not" in the prompt. Block important files and accounts in the tool's settings too.
 
-In the morning, open the result files yourself, not only the report.
+## It worked if, in the morning
+
+- You have both the file you asked for and report.md.
+- The report says what is unfinished and what you need to check.
+- Your original files are unchanged.
+
+Open the result files yourself, not only the report.
 
 ## More
 
