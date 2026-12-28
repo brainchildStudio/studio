@@ -37,6 +37,27 @@ When finished, write [report.md] with
 
 These are the rules behind our automatic AI news reels, rewritten for other jobs.
 
+## What happened when we tried it
+
+We tested this with Codex on December 28. The longest run took 19 minutes, so we haven't confirmed a job that takes all night.
+
+| Job | Result |
+|---|---|
+| Sort 8 files into a table | One row per file, with "not found" where the file had no answer |
+| Find 100 cases on the web (gpt-5.6-luna, reasoning off) | 100 rows in 6 minutes, all unusable. It reused 10 sentences and made up the dates |
+| Same prompt, 100 cases again (gpt-5.6-sol, high reasoning) | 19 minutes, 100 different cases. We could open 37 sources, and all 37 quotes came from the real posts. The other 63 were blocked or deleted, so we couldn't check them |
+
+The prompt was the same. Changing the model and the reasoning setting changed the result a lot. We ran each only once, so yours may differ.
+
+The first run was also told not to make things up and to stop short if needed. It made them up anyway. Its report called the file an unfinished draft, but did not say the sentences and dates were invented. In the second run, some quotes joined separate sentences or left words out.
+
+For jobs that collect a lot from the web:
+
+- Check which model and reasoning setting will run
+- Ask for 10 first, then more if they look right
+- Ask for the address and an exact quote for each
+- Open the addresses afterwards and look for the quotes
+
 ## Before you sleep
 
 - Is there a separate copy of the originals?
@@ -53,7 +74,7 @@ These are the rules behind our automatic AI news reels, rewritten for other jobs
 - The report says what is unfinished and what you need to check.
 - Your original files are unchanged.
 
-Open the result files yourself, not only the report.
+Open the result files yourself, not only the report. Repeated sentences or dates that run in order can mean they were made up.
 
 ## More
 
