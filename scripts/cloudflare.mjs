@@ -79,6 +79,10 @@ export default {
     const moved = redirect(url);
     if (moved) return moved;
     const res = await page(request, env, url);
+    /* 정적 도구는 css, js 를 상대 경로로 부른다. 끝 / 가 없으면 한 단계 위에서 찾아 깨지므로 / 붙은 주소로 보낸다 */
+    if ((res.ok || res.status === 304) && /^\\/tools\\/[^/.]+$/.test(url.pathname)) {
+      return new Response(null, { status: 308, headers: { Location: url.origin + url.pathname + '/' + url.search } });
+    }
     const out = new Response(res.body, res);
     for (const h of heads) if (h.re.test(url.pathname)) for (const [k, v] of h.set) out.headers.set(k, v);
     if (url.hostname.endsWith('.pages.dev')) out.headers.set('X-Robots-Tag', 'noindex');
