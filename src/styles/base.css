@@ -60,6 +60,11 @@ main:focus{outline:none}
   .sf-col:last-child{grid-column:1/-1}
 }
 .sf-copy a{display:inline-flex;align-items:center;min-height:44px;color:var(--mut)}
+/* 폰: 오른쪽 아래에 떠 있는 조절 단추(.tk-dock)와 겹치지 않게 소셜을 왼쪽 아랫줄로 */
+@media (max-width:760px){
+  .sf-bot{flex-direction:column;align-items:flex-start;gap:0}
+  .sf-soc{margin-left:-13px}
+}
 
 /* 저장된 테마가 어두울 때 토큰이 심기 전 첫 칠의 값(index.html 이 data-theme 를 먼저 건다) */
 html:root[data-theme="dark"]{
