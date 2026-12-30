@@ -4,8 +4,8 @@ import { UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
 
 /* 바닥줄. 킬른·핀치 랜딩과 같은 결: 이름과 한 줄, 칸 셋(작업 · 스튜디오 · 만든 곳), 맨 아래 저작권과 소셜 */
-const IG = 'https://www.instagram.com/brainchild.works.official/';
-const TH = 'https://www.threads.com/@brainchild.works.official';
+const IG = 'https://www.instagram.com/brainchild.studio_official/';
+const TH = 'https://www.threads.com/@brainchild.studio_official';
 const GH = 'https://github.com/brainchildStudio';
 
 const COPY = {

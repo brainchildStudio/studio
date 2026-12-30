@@ -152,11 +152,11 @@ export const SUBWAY24: App = {
   color: '#ff7a2f'
 };
 
-/* 2층 가운데 탁자. 팀(brainchildworks) 작업이라 함께 만들었다고 적는다 (brainchild-work content/data.ts 의 소개) */
+/* 2층 가운데 탁자. 팀(brainchildworks) 작업이라 만든 곳 이름만 적는다 (brainchild-work content/data.ts 의 소개) */
 export const MENCHI_WALK = {
   id: 'menchi-walk',
   name: { en: "Menchi's Ttokuoka Walk", ko: '멘치의 또쿠오카 산책' },
-  team: { en: 'Made together with the Brainchild Works team.', ko: 'Brainchild Works 팀과 함께 만들었어요.' },
+  team: { en: 'Brainchild Works', ko: 'Brainchild Works' },
   note: {
     en: 'A browser 3D walk as Menchi from Fukuoka airport through Hakata and Nakasu to Tenjin. Stand at a landmark to collect its stamp.',
     ko: '멘치가 되어 후쿠오카 공항에서 하카타, 나카스, 텐진까지 걷는 3D 웹이에요. 명소에 서면 도장이 찍혀요.'
