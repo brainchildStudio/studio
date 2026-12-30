@@ -70,5 +70,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'See what 100 people in Korea are doing at this hour. In Korean.', ko: '지금 이 시각, 한국 사람 100명이 무엇을 하는지 보여 줘요' },
     cta: { en: 'Look in', ko: '들여다보기' },
     icon: '<circle cx="8" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><path d="M3 24v-4a5 5 0 0 1 5-5M29 24v-4a5 5 0 0 0-5-5"/><circle cx="16" cy="13" r="4"/><path d="M9 28v-2a7 7 0 0 1 14 0v2z"/>'
+  },
+  {
+    id: 'opened-100',
+    status: 'live',
+    href: '/tools/opened-100/',
+    name: { en: '100 New Restaurants', ko: '문 연 식당 100곳' },
+    line: { en: 'See how many of 100 new Seoul restaurants are still open, year by year. In Korean.', ko: '같은 해 서울에 문 연 식당 100곳이 해마다 몇 곳 남았는지 보여 줘요' },
+    cta: { en: 'Look in', ko: '들여다보기' },
+    icon: '<path d="M6 5h20l2.5 6.5h-25z"/><path d="M3.5 11.5a3.1 3.1 0 0 0 6.2 0 3.1 3.1 0 0 0 6.3 0 3.1 3.1 0 0 0 6.3 0 3.1 3.1 0 0 0 6.2 0"/><path d="M6 15v12h20V15"/><path d="M11 19h10a5 5 0 0 1-10 0z"/>'
   }
 ];
