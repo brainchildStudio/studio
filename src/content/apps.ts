@@ -7,6 +7,7 @@ export interface App {
   name: L;
   note: L;
   url: string;
+  urlKo?: string; // 한국어 주소가 따로 있을 때
   icon: string; // public/apps/<id>/icon.png (128px)
   color: string;
   hidden?: true; // 잠시 내린 앱. 목록·선반·링크에서 빠진다
@@ -122,6 +123,20 @@ export const SLAB: App = {
   url: 'https://slab.brainchild.studio',
   icon: '/apps/slab/icon.png', // Slab 레포의 public/icon.svg 를 128px 로
   color: '#2f86bd'
+};
+
+/* 2층 창가의 하늘 쟁반. 작은 도구(tools.ts)의 그날 밤하늘 */
+export const THAT_NIGHT: App = {
+  id: 'that-night',
+  name: { en: "That Night's Sky", ko: '그날 밤하늘' },
+  note: {
+    en: 'Pick a date and a city to see the sky of that night. Keep the sky of a birthday or a first date as a picture.',
+    ko: '날짜와 도시를 고르면 그날 밤하늘을 보여 줘요. 태어난 날, 처음 만난 날의 하늘을 그림으로 저장해요.'
+  },
+  url: 'https://www.brainchild.studio/tools/that-night/?lang=en',
+  urlKo: 'https://www.brainchild.studio/tools/that-night/?lang=ko',
+  icon: '/apps/that-night/icon.png',
+  color: '#2b3a78'
 };
 
 /* 지하철대통합과 선로 자리를 같이 쓴다 (카드 아래 줄) */

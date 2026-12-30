@@ -100,6 +100,7 @@ export const SPOT_NAMES: Record<string, { place: L; tab: L; rail?: L }> = {
   runpop: { place: { en: 'Beat bench', ko: '박자 자리' }, tab: { en: 'Runpop', ko: 'Runpop' }, rail: { en: 'Runpop', ko: 'Runpop' } },
   akasha: { place: { en: 'Moon bench', ko: '달 자리' }, tab: { en: 'Akasha', ko: '아카샤' }, rail: { en: 'Akasha', ko: '아카샤' } },
   slab: { place: { en: 'Paper table', ko: '종이 탁자' }, tab: { en: 'Slab', ko: '종이 동네' }, rail: { en: 'Slab', ko: '종이 동네' } },
+  'that-night': { place: { en: 'Sky tray', ko: '하늘 쟁반' }, tab: { en: 'Sky', ko: '밤하늘' }, rail: { en: "That Night's Sky", ko: '그날 밤하늘' } },
   'app-shelf': { place: { en: 'App shelf', ko: '앱 선반' }, tab: { en: 'Shelf', ko: '선반' }, rail: { en: 'App shelf', ko: '앱 선반' } },
   end: { place: { en: "That's the tour", ko: '한 바퀴 끝' }, tab: { en: 'End', ko: '끝' } }
 };

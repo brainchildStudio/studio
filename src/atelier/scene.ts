@@ -5,6 +5,7 @@ import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
 import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
+import { loadSky, SKY_BOX } from './sky.ts';
 import { addSlab, SLAB_BOX, SLAB_URL } from './slab.ts';
 import { loadBaked } from './model.ts';
 import { addEffects } from './effects.ts';
@@ -202,6 +203,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
   });
   const SLAB = SPOTS.findIndex((sp) => sp.id === 'slab');
   const slabMark = markEls[SLAB]!;
+  const SKY = SPOTS.findIndex((sp) => sp.id === 'that-night');
   CHARS.forEach((c) => {
     const d = document.createElement('div');
     d.className = 'at-tag';
@@ -303,11 +305,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     first?.focus();
 
     /* 2층은 뒤에서 받는다. 못 받으면 2층 자리는 앱 목록 카드가 된다 */
-    const up = await loadBaked(ATELIER_UP_GLB, ATELIER_DRACO);
+    const [up, sky] = await Promise.all([loadBaked(ATELIER_UP_GLB, ATELIER_DRACO), loadSky()]);
     if (disposed) return;
     if (up) {
       upScene = buildUpstairs(up.root, !!rigs);
       addSlab(upScene);
+      if (sky) upScene.add(sky);
       const upFx = addEffects(upScene, reduced, LAYOUT_UP, null);
       setUpNight = makeNight(upScene);
       setUpNight(isDark());
@@ -806,7 +809,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const r = canvas.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
     };
-    const overSlab = (e: PointerEvent) => shown === 2 && !cutting && (aim(e), ray.ray.intersectsBox(SLAB_BOX));
+    /* 누르면 바로 열리는 모형: 종이 동네와 하늘 쟁반 */
+    const overModel = (e: PointerEvent): string | undefined => {
+      if (shown !== 2 || cutting) return;
+      aim(e);
+      if (ray.ray.intersectsBox(SLAB_BOX)) return SLAB_URL;
+      if (ray.ray.intersectsBox(SKY_BOX)) return content.spots[SKY].open;
+    };
     on(canvas, 'pointerdown', (e: PointerEvent) => {
       downX = e.clientX;
       downY = e.clientY;
@@ -817,7 +826,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     });
     on(canvas, 'pointermove', (e: PointerEvent) => {
       if (!dragging) {
-        if (e.pointerType === 'mouse') canvas.style.cursor = overSlab(e) ? 'pointer' : '';
+        if (e.pointerType === 'mouse') canvas.style.cursor = overModel(e) ? 'pointer' : '';
         return;
       }
       dragYaw = Math.max(-LIM, Math.min(LIM, dragYaw - (e.clientX - lastX) * 0.004));
@@ -834,7 +843,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     on(canvas, 'pointerup', (e: PointerEvent) => {
       endDrag();
       if (cutting || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
-      if (overSlab(e)) return void window.open(SLAB_URL, '_blank', 'noopener');
+      const url = overModel(e);
+      if (url) return void window.open(url, '_blank', 'noopener');
       aim(e);
       if (!ray.ray.intersectsBox(stairBox(shown))) return;
       if (mode === 'walk') startClimb();

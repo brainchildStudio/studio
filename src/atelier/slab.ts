@@ -78,7 +78,7 @@ const ring = (r: number[]): P[] => {
 };
 
 /* 탁자 밑 그늘: 가운데가 짙고 가장자리로 옅어진다 */
-function shadow(w: number): THREE.Mesh {
+export function shadow(w: number): THREE.Mesh {
   const N = 64;
   const c = document.createElement('canvas');
   c.width = c.height = N;

@@ -33,7 +33,7 @@ describe('atelier spots', () => {
 
   it('tour order: Fettle first, 1F tools then 2F apps, end upstairs, old stations are anchors only', () => {
     expect(SPOTS.filter((x) => x.floor === 1).map((x) => x.id)).toEqual(['overview', 'fettle', 'type-to-make', 'livery', 'radar', 'icon-pack', 'shelf']);
-    expect(SPOTS.filter((x) => x.floor === 2).map((x) => x.id)).toEqual(['upstairs', 'menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'slab', 'app-shelf', 'end']);
+    expect(SPOTS.filter((x) => x.floor === 2).map((x) => x.id)).toEqual(['upstairs', 'menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'slab', 'that-night', 'app-shelf', 'end']);
     expect(SPOTS.map((x) => x.floor)).toEqual([...SPOTS.map((x) => x.floor)].sort());
     expect(ANCHORS.map((x) => x.id)).toEqual(['wedge', 'pinch', 'kiln']);
     expect(ALL).toHaveLength(SPOTS.length + ANCHORS.length);
@@ -69,8 +69,8 @@ describe('apps upstairs', () => {
         // 서는 곳이 남의 반경에 들어도 제 탁자가 더 가깝다 (카드는 가장 가까운 자리 것)
         const other = Math.hypot(sx - o.x, sz - o.z);
         if (other < o.radius) expect(Math.hypot(sx - x.x, sz - x.z), x.id + ' ' + o.id).toBeLessThan(other);
-        // 종이 동네는 아카샤와 붙어 있어 반경이 겹친다. 그 한 쌍만 예외
-        if ([x.id, o.id].sort().join() === 'akasha,slab') continue;
+        // 종이 동네와 아카샤, 하늘 쟁반과 선로 자리는 붙어 있어 반경이 겹친다. 그 두 쌍만 예외
+        if (['akasha,slab', 'subway,that-night'].includes([x.id, o.id].sort().join())) continue;
         expect(Math.hypot(o.x - x.x, o.z - x.z), x.id + ' ' + o.id).toBeGreaterThanOrEqual(o.radius + x.radius - 1e-6);
       }
     }
@@ -94,7 +94,7 @@ describe('apps upstairs', () => {
       const c = buildContent(lang);
       const rows = c.spots.find((x) => x.id === 'app-shelf')!.rows!;
       expect(rows.map((r) => r.id)).toEqual(SHELF_APPS.map((a) => a.id));
-      expect(c.appList.map((r) => r.id)).toEqual(['menchi-walk', ...APPS.map((a) => a.id), 'slab', 'subway24']);
+      expect(c.appList.map((r) => r.id)).toEqual(['menchi-walk', ...APPS.map((a) => a.id), 'slab', 'that-night', 'subway24']);
       for (const r of c.appList) {
         expect(r.name && r.note).toBeTruthy();
         expect(r.open).toMatch(/^https:\/\//);
@@ -103,6 +103,7 @@ describe('apps upstairs', () => {
       }
       for (const a of APPS.slice(0, 4)) expect(c.spots.find((x) => x.id === a.id)!.open).toBe(a.url);
       expect(c.spots.find((x) => x.id === 'slab')!.open).toBe('https://slab.brainchild.studio');
+      expect(c.spots.find((x) => x.id === 'that-night')!.open).toBe('https://www.brainchild.studio/tools/that-night/?lang=' + lang);
       expect(c.spots.find((x) => x.id === 'subway')!.rows!.map((r) => r.open)).toEqual(['https://subway24.brainchild.studio']);
       const walk = c.spots.find((x) => x.id === 'menchi-walk')!;
       expect(walk.open).toBe(MENCHI_WALK.url);
@@ -120,7 +121,7 @@ describe('hash aliases', () => {
     for (const id of PAST) expect(at(id)).toEqual(['shelf', id]);
     expect(at('apps')).toEqual(['upstairs', null]);
     for (const a of SHELF_APPS) expect(at(a.id)).toEqual(['app-shelf', a.id]);
-    for (const id of ['menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'slab', 'app-shelf']) expect(at(id)).toEqual([id, null]);
+    for (const id of ['menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'slab', 'that-night', 'app-shelf']) expect(at(id)).toEqual([id, null]);
     expect(at('')).toEqual([null, null]);
   });
 });

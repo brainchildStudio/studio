@@ -4,7 +4,7 @@ import { WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Lang } from '../content/types.ts';
 import { outHref, withLang } from '../lib/lang.ts';
 import { PAST, PAST_NOTE } from '../content/home.ts';
-import { APPS, MENCHI_WALK, SHELF_APPS, SLAB, SUBWAY24, type App } from '../content/apps.ts';
+import { APPS, MENCHI_WALK, SHELF_APPS, SLAB, SUBWAY24, THAT_NIGHT, type App } from '../content/apps.ts';
 import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, RACK, SHELF, SPOT_NAMES } from './copy.ts';
 import { SPOTS } from './data.ts';
 
@@ -51,7 +51,8 @@ export const GITHUB = 'https://github.com/brainchildStudio';
 
 export function buildContent(lang: Lang): Content {
   const ui = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, v[lang]])) as Content['ui'];
-  const appRow = (a: App): ShelfRow => ({ id: a.id, name: a.name[lang], state: '', note: a.note[lang], icon: a.icon, open: a.url });
+  const appUrl = (a: App) => (lang === 'ko' && a.urlKo) || a.url;
+  const appRow = (a: App): ShelfRow => ({ id: a.id, name: a.name[lang], state: '', note: a.note[lang], icon: a.icon, open: appUrl(a) });
   const spots = SPOTS.map<SpotText>((s) => {
     const n = SPOT_NAMES[s.id];
     const base = { id: s.id, place: n.place[lang], tab: n.tab[lang], rail: (n.rail ?? n.place)[lang], name: '', nameEn: '', short: '', color: '' };
@@ -82,9 +83,9 @@ export function buildContent(lang: Lang): Content {
       return { ...base, name: m.name[lang], nameEn: m.name[lang], short: m.note[lang], lead: m.team[lang], color: m.color, icon: m.icon, open: m.url };
     }
     if (s.kind === 'app') {
-      const a = [...APPS, SLAB].find((x) => x.id === s.id);
+      const a = [...APPS, SLAB, THAT_NIGHT].find((x) => x.id === s.id);
       if (!a) throw new Error('2층 자리에 맞는 앱이 없다: ' + s.id);
-      return { ...base, name: a.name[lang], nameEn: a.name[lang], short: a.note[lang], color: a.color, icon: a.icon, open: a.url, rows: a.id === 'subway' ? [appRow(SUBWAY24)] : undefined };
+      return { ...base, name: a.name[lang], nameEn: a.name[lang], short: a.note[lang], color: a.color, icon: a.icon, open: appUrl(a), rows: a.id === 'subway' ? [appRow(SUBWAY24)] : undefined };
     }
     const w = workBySlug(s.id);
     if (!w) throw new Error('공방 자리에 맞는 작업이 없다: ' + s.id);
@@ -105,7 +106,7 @@ export function buildContent(lang: Lang): Content {
   });
   const chars = Object.fromEntries(Object.entries(CHAR_NAMES).map(([id, l]) => [id, l[lang]]));
   const m = MENCHI_WALK;
-  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], icon: m.icon, open: m.url }, ...[...APPS, SLAB, SUBWAY24].map(appRow)];
+  const appList = [{ id: m.id, name: m.name[lang], state: m.team[lang], note: m.note[lang], icon: m.icon, open: m.url }, ...[...APPS, SLAB, THAT_NIGHT, SUBWAY24].map(appRow)];
   return { lang, ui, spots, chars, appList };
 }
 
