@@ -1,12 +1,11 @@
 import { sky as skyAt, day, sunCurve, light, limit, clockNote, toMs, toLocal, toHash, fromHash, cut, letters, validDate, TEXT_MAX } from './engine.js'
 import { PLACES, KOREA } from './places.js'
 import { STARS, STAR_NAMES, CONSTELLATIONS } from './data.js'
-import { drawScene, drawPoster, barColor, planetSeen, hidden, ground, css, POSTER, MOON, FONT } from './draw.js'
-import { season } from './town.js'
+import { TRAY, spot, inside, covered, drawSky, drawPoster, barColor, planetSeen, planetSize, thick, picture as trayPicture, POSTER, MOON, SUN, FONT } from './draw.js'
 
-const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1000px)')
+const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1000px), (min-width: 640px) and (min-aspect-ratio: 5/4)')
 const URL_BASE = 'https://www.brainchild.studio/tools/that-night/', NINE = 21 * 60
-const canvas = $('sky'), ctx = canvas.getContext('2d'), range = $('range'), tip = $('tip')
+const canvas = $('sky'), ctx = canvas.getContext('2d'), range = $('range'), tip = $('tip'), stage = $('stage'), bowl = $('bowl')
 const F = ['y', 'm', 'd', 'hh', 'mm'].map($), dirty = new Set(); let typing = 0 // 날짜 칸과, 그중 사용자가 고치는 중인 칸
 let slid = 0, state, ms, now, view, scale = 1, pick = null, move = null, playing = false, sun24 = { key: '' }
 
@@ -40,19 +39,28 @@ function facts() {
   return out
 }
 
+/** 날짜 아래 두 줄. 지금 무엇이 보이는지 */
+function brief(nine) {
+  const m = now.moon, up = m.alt > 0, seen = now.planets.filter((p) => planetSeen(p, now)).map((p) => p.name), ga = (w) => w + (has(w) ? '이' : '가')
+  if (light(now.sun.alt) === 'day') return nine ? '낮이라 별은 자리만 옅게 그렸어요.' : '이날은 밤 9시에도 해가 떠 있어요.'
+  return `${!up ? '달은 지평선 아래에 있어요.' : m.name === '삭' ? '달은 안 보이는 때(삭)예요.' : `${ga(m.name)} 떠 있어요.`}\n${seen.length ? (up && m.name !== '삭' ? `${join(seen)}도 보여요.` : `${ga(join(seen))} 보여요.`) : '맨눈에 보이는 행성은 없어요.'}`
+}
+const THEN = { '서머타임': '서머타임을 쓰던 때예요.', '옛 표준시': '옛 표준시를 쓰던 때예요.', '표준시 이전': '표준시를 정하기 전이에요.', '옛 표준시와 서머타임': '옛 표준시와 서머타임을 쓰던 때예요.' }
+
 // ---------- 누를 수 있는 것 ----------
-const body = (o, r = 0) => ({ at: (s) => { const b = o(s); return [b.x, b.y] }, r })
+// at 은 하늘 좌표, r 은 쟁반 그림의 칸으로 잰 반지름
+const body = (o, r = () => 0) => ({ at: (s) => { const b = o(s); return [b.x, b.y] }, r })
 /** see 는 맨눈에 보이는지. 이름표, 목록, 읽는 글이 모두 이 값을 쓴다 */
 function things(s) {
   const out = [], lim = limit(s.sun.alt)
-  if (s.sun.alt > -.5) out.push({ id: 'sun', name: '해', see: true, ...body((k) => k.sun, .05) })
-  if (s.moon.alt > 0) out.push({ id: 'moon', name: s.moon.name === '삭' ? '달(삭)' : s.moon.name, see: s.moon.name !== '삭', ...body((k) => k.moon, MOON) })
-  s.planets.forEach((p, i) => { const see = planetSeen(p, s); if (p.alt > 0 && (see || s.sun.alt > -4)) out.push({ id: 'p' + i, name: p.name, see, ...body((k) => k.planets[i]) }) })
+  if (s.sun.alt > -.5) out.push({ id: 'sun', name: '해', see: true, ...body((k) => k.sun, () => view.t.R * SUN) })
+  if (s.moon.alt > 0) out.push({ id: 'moon', name: s.moon.name === '삭' ? '달(삭)' : s.moon.name, see: s.moon.name !== '삭', ...body((k) => k.moon, () => view.t.R * MOON) })
+  s.planets.forEach((p, i) => { const see = planetSeen(p, s); if (p.alt > 0 && (see || s.sun.alt > -4)) out.push({ id: 'p' + i, name: p.name, see, ...body((k) => k.planets[i], (k, q) => planetSize(k.planets[i], q)) }) })
   for (const [i, name] of Object.entries(STAR_NAMES)) if (Math.hypot(s.stars[2 * i], s.stars[2 * i + 1]) < .985 && STARS[i][2] < Math.max(lim, 3.4)) out.push({ id: 's' + i, name, see: STARS[i][2] <= lim, at: (k) => [k.stars[2 * i], k.stars[2 * i + 1]] })
   s.cons.forEach((q, i) => { if (CONSTELLATIONS[i].rank < 3 && Math.hypot(...q.at) < .9) out.push({ id: 'c' + i, name: CONSTELLATIONS[i].name, see: lim >= 3, con: i, spot: (k) => k.cons[i].at }) })
   return out
 }
-const where = (o) => (o.at ?? o.spot)(now)
+const where = (o) => (o.at ?? o.spot)(now), size = (o) => o.r?.(now, thick(view.t, view.u)) ?? 0
 function select(o, scroll) {
   pick = o && pick?.id !== o.id ? o : null; paint(); list()
   if (pick) {
@@ -60,64 +68,86 @@ function select(o, scroll) {
     if (scroll && $('play').getBoundingClientRect().bottom < innerHeight * .75) $('play').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
   }
 }
-canvas.addEventListener('click', (e) => {
-  const b = canvas.getBoundingClientRect(), x = (e.clientX - b.left - view.cx) / view.R, y = (e.clientY - b.top - view.cy) / view.R, px = (d) => d * view.R
-  if (Math.hypot(x, y) > 1) return pick && select(null)
-  const all = things(now), near = all.filter((o) => o.at).map((o) => { const [a, c] = o.at(now); return [px(Math.hypot(a - x, c - y)) - px(o.r ?? 0), o] }).sort((a, c) => a[0] - c[0])[0]
+stage.addEventListener('click', (e) => {
+  // 누른 자리와 그려진 자리를 같은 화면 px 로 견준다
+  const b = canvas.getBoundingClientRect(), { t, u } = view, X = (e.clientX - b.left) / u + t.box[0], Y = (e.clientY - b.top) / u + t.box[1]; if (tip.contains(e.target)) return
+  if (!inside(t, X, Y)) return pick && select(null)
+  const all = things(now), near = all.filter((o) => o.at).map((o) => { const [a, c] = spot(t, ...o.at(now)); return [(Math.hypot(a - X, c - Y) - size(o)) * u, o] }).sort((a, c) => a[0] - c[0])[0]
   if (near && near[0] < 20) return select(near[1])
   // 별자리는 선까지의 거리로 고른다
   let best = [34, null]
   for (const o of all) if (o.con != null) for (const l of now.cons[o.con].lines) for (let i = 1; i < l.length; i++) {
-    const [p, q] = [l[i - 1], l[i]], dx = q[0] - p[0], dy = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1))), d = px(Math.hypot(p[0] + dx * t - x, p[1] + dy * t - y)); if (d < best[0]) best = [d, o]
+    if (Math.max(Math.hypot(...l[i - 1]), Math.hypot(...l[i])) > 1.2) continue
+    const p = spot(t, ...l[i - 1]), q = spot(t, ...l[i]), dx = q[0] - p[0], dy = q[1] - p[1], k = Math.max(0, Math.min(1, ((X - p[0]) * dx + (Y - p[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(p[0] + dx * k - X, p[1] + dy * k - Y) * u; if (d < best[0]) best = [d, o]
   }
   if (best[1] || pick) select(best[1])
 })
 tip.addEventListener('click', () => select(null))
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && pick) select(null) })
 
+// ---------- 이름표 ----------
+// 달과 해, 보이는 행성만 늘 이름을 단다. 자리는 아래, 위, 오른쪽, 왼쪽, 비낀 위아래 가운데 아무것도 안 덮는 곳. 없으면 안 단다. 별과 별자리는 눌렀을 때만 이름이 나온다
+const tags = new Map(), hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
+function tag(name) {
+  let g = tags.get(name); if (g) return g
+  const el = document.createElement('b'); el.textContent = name; $('tags').append(el); g = { el, w: el.offsetWidth, h: el.offsetHeight, spot: 0, shown: true }; tags.set(name, g); return g
+}
+function placeTags(avoid) {
+  const { t, u } = view, at = (o) => { const [x, y] = spot(t, ...where(o)); return [x * u, y * u, size(o) * u] }
+  const all = things(now).filter((o) => o.see && /^(sun|moon|p)/.test(o.id)), balls = all.map(at), used = new Set(), taken = [...t.people.map((p) => p.map((v) => v * u)), ...(avoid ? [avoid] : [])]
+  all.forEach((o, i) => {
+    const g = tag(o.name), [x, y, r] = balls[i], a = r + 3; used.add(o.name)
+    const box = (k) => { const [l, p] = [[x - g.w / 2, y + a], [x - g.w / 2, y - a - g.h], [x + a + 2, y - g.h / 2], [x - a - 2 - g.w, y - g.h / 2], [x - g.w * .85, y - a - g.h], [x - g.w * .85, y + a], [x - g.w * .15, y - a - g.h], [x - g.w * .15, y + a]][k]; return [l, p, l + g.w, p + g.h] }
+    const free = (b) => !taken.some((q) => hit(b, q)) && !balls.some(([p, q, s], j) => j !== i && hit(b, [p - s - 1, q - s - 1, p + s + 1, q + s + 1])) && [[0, 1], [2, 1], [0, 3], [2, 3]].every(([p, q]) => inside(t, b[p] / u, b[q] / u, .975))
+    const k = pick?.id === o.id ? -1 : [g.spot, 0, 1, 2, 3, 4, 5, 6, 7].find((n) => free(box(n))) ?? -1; if (g.shown !== k >= 0) { g.shown = k >= 0; g.el.hidden = !g.shown }
+    if (k >= 0) { const b = box(k); g.spot = k; taken.push(b); g.el.style.transform = `translate(${b[0].toFixed(1)}px, ${b[1].toFixed(1)}px)` }
+  })
+  for (const [name, g] of tags) if (!used.has(name) && g.shown) { g.shown = false; g.el.hidden = true }
+}
 function placeTip() {
   if (pick) pick = things(now).find((o) => o.id === pick.id) ?? null
-  tip.hidden = !pick; if (!pick) return
-  const [x, y] = where(pick), o = azalt([x, y]), X = view.cx + x * view.R, Y = view.cy + y * view.R
-  tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: pick.name }), !pick.see ? `${side(o)}, ${pick.id === 'moon' ? '해와 같은 쪽이라' : '밝아서'} 눈에는 안 보여요` : hidden(view, x, y, scale) ? `${side(o)}, 이 자리에서는 지붕에 가렸어요` : `${side(o)}, 높이 ${Math.round(Math.max(0, o.alt))}도`)
-  const W = tip.offsetWidth, H = tip.offsetHeight, gap = 14 + (pick.r ?? 0) * view.R, left = X + gap + W > canvas.clientWidth - 8
-  tip.classList.toggle('left', left); tip.style.transform = `translate(${Math.round(Math.max(8, Math.min(canvas.clientWidth - W - 8, left ? X - gap - W : X + gap)))}px, ${Math.round(Math.max(8, Math.min(canvas.clientHeight - H - 8, Y + 8)))}px)`
+  tip.hidden = !pick; if (!pick) return null
+  const p = where(pick), o = azalt(p), { t, u, oy, left, right } = view, [X, Y] = spot(t, ...p), x = X * u, y = Y * u + oy
+  tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: pick.name }), !pick.see ? `${side(o)}, ${pick.id === 'moon' ? '해와 같은 쪽이라' : '밝아서'} 눈에는 안 보여요` : covered(t, bowl, X, Y) ? `${side(o)}, 앉은 사람에 가렸어요` : `${side(o)}, 높이 ${Math.round(Math.max(0, o.alt))}도`)
+  const W = tip.offsetWidth, H = tip.offsetHeight, r = size(pick) * u
+  let l, q
+  if (pick.con != null) { // 별자리 그림을 덮지 않게 위나 아래에
+    const ys = now.cons[pick.con].lines.flat().filter((v) => Math.hypot(...v) < 1.1).map((v) => spot(t, ...v)[1] * u + oy), top = Math.min(...ys), low = Math.max(...ys); l = x - W / 2; q = top - H - 12 > (t.box[1] + 14) * u + oy ? top - H - 12 : low + 12
+  } else { const gap = r + 14, over = x + gap + W > right - 8; l = over && x - gap - W > left + 8 ? x - gap - W : x + gap; q = y - H / 2; if (over && l > x) { l = x - W / 2; q = y - r - H - 14 } }
+  l = Math.round(Math.max(left + 8, Math.min(right - W - 8, l))); q = Math.round(Math.max(8 + oy, q)); tip.style.transform = `translate(${l}px, ${q}px)`
+  return [l - 2, q - oy - 2, l + W + 2, q - oy + H + 2]
 }
 
 // ---------- 그리기 ----------
-const trees = () => season(+state.date.slice(5, 7), PLACES[state.place][1])
 function fit() {
-  const s = $('stage').getBoundingClientRect(), p = $('play').getBoundingClientRect(), full = wide.matches, w = Math.ceil(p.width), h = Math.ceil(full ? p.height : s.bottom - p.top), sw = s.width, sh = s.height
-  if (!sw || !sh) return
-  const R = full ? Math.min(sh / 2.27, sw / 2.2) : Math.min(sw * .555, sh / 2.22)
-  const near = (v) => Math.round(v * 8) / 8
-  view = { w, h, cx: near(s.left - p.left + sw / 2), cy: near(s.top - p.top + sh / 2), R: near(R) }
-  scale = 0; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; paint()
+  const s = stage.getBoundingClientRect(), p = $('play').getBoundingClientRect(), t = wide.matches ? TRAY.wide : TRAY.phone, u = s.width / t.size[0]; if (!u) return
+  const oy = wide.matches ? 0 : -34 * u, [x, y, w, h] = t.box, was = view; view = { t, u, oy, w: w * u, h: h * u, left: p.left - s.left, right: p.right - s.left }
+  Object.assign(canvas.style, { left: x * u + 'px', top: y * u + oy + 'px', width: w * u + 'px', height: h * u + 'px' })
+  if (was?.t !== t || was.u !== u) { tags.clear(); $('tags').replaceChildren(...t.rim.map(([a, b], i) => { const e = document.createElement('i'); e.textContent = '북동남서'[i]; e.style.left = a * u + 'px'; e.style.top = b * u + 'px'; return e })) }
+  scale = 0; paint()
 }
-let soilWas = ''
+let night = ''
 function paint() {
   if (!view) return
   // 움직이는 동안은 픽셀을 덜 써서 가볍게, 멈추면 또렷하게
-  const s = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt((playing || move || slid ? 1e6 : 4.4e6) / (view.w * view.h)))
-  if (s !== scale) { scale = s; canvas.width = Math.floor(view.w * s); canvas.height = Math.floor(view.h * s) }
-  now = skyAt(ms, state.place); const soil = css(ground(now.sun.alt))
-  if (soil !== soilWas) { document.documentElement.style.setProperty('--soil', soil); document.querySelector('[name=theme-color]').content = soil.replace(/ \/ 1\)/, ')'); soilWas = soil }
-  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.fillStyle = soil; ctx.fillRect(0, 0, view.w, view.h)
-  drawScene(ctx, view, now, { min: state.min, trees: trees(), scale, pick, moving: !!(playing || move || slid) }); placeTip()
+  const { t, u, w, h } = view, moving = playing || move || slid, s = Math.min(devicePixelRatio || 1, 3, Math.sqrt((moving ? 7e5 : 4e6) / (w * h)))
+  if (s !== scale) { scale = s; canvas.width = Math.round(w * s); canvas.height = Math.round(h * s) }
+  now = skyAt(ms, state.place); const k = u * scale; ctx.setTransform(k, 0, 0, k, -t.box[0] * k, -t.box[1] * k); drawSky(ctx, t, now, { s: u, res: k, pick })
+  const sky = barColor(now.sun.alt); if (sky !== night) { night = sky; $('tags').style.setProperty('--sky', sky); $('tags').classList.toggle('day', now.sun.alt > -2) }
+  placeTags(placeTip())
 }
 /** 숫자 길이에 칸 너비와 밑줄을 맞춘다 */
-const long = (e) => { e.dataset.n = Math.max(1, e.value.length) }
+const long = (e) => { const v = e.value || '0'; if (e.parentNode.dataset.v !== v) e.parentNode.dataset.v = v }
 /** 날짜 칸, 시간 막대, 알림 줄. 움직이는 동안에도 부른다 */
 function labels() {
   const v = values(move?.goal ?? state), w = values(state)
   // 치고 있는 칸은 건드리지 않는다. 커서만 놓인 칸은 흐르는 값이 아니라 끝 값을 보인다
   F.forEach((e, i) => { if (!dirty.has(i)) { if (document.activeElement !== e) e.value = w[i]; else if (+e.value !== +v[i]) e.value = v[i] } long(e) })
-  $('place').value = state.place; range.value = state.min; range.setAttribute('aria-valuetext', `${clock(state.min)}, ${LIGHT[light(now.sun.alt)]}`); range.style.setProperty('--now', barColor(now.sun.alt))
-  $('clock').textContent = clockNote(ms, state.place) ?? ''
+  $('place').value = state.place; range.value = state.min; range.setAttribute('aria-valuetext', `${clock(state.min)}, ${LIGHT[light(now.sun.alt)]}`); const city = PLACES[state.place][0]; if ($('city').textContent !== city) { $('city').textContent = city; $('spot').dataset.n = city.length }
   const key = state.date + state.place
-  if (sun24.key !== key) { const alts = sunCurve(state.date, state.place, 64); sun24 = { key, alts }; $('track').style.background = `linear-gradient(90deg, ${alts.map((a, i) => `${barColor(a)} calc(15px + (100% - 30px) * ${i / 64})`).join()})` }
+  if (sun24.key !== key) { const alts = sunCurve(state.date, state.place, 64); sun24 = { key, alts }; $('track').style.background = `linear-gradient(90deg, ${alts.map((a, i) => `${barColor(a)} calc(13px + (100% - 26px) * ${i / 64})`).join()})` }
   const bright = light(now.sun.alt) === 'day', nine = bright && light(skyAt(toMs(state.date, NINE, state.place), state.place).sun.alt) !== 'day'
-  $('hint').textContent = bright ? (nine ? '낮이라 별은 자리만 옅게 그렸어요.' : '이날은 밤 9시에도 해가 떠 있어요.') : '별이나 달을 누르면 이름이 보여요.'
+  const note = THEN[clockNote(ms, state.place)], text = brief(nine) + (note ? `\n${note}` : ''); if ($('brief').textContent !== text) $('brief').textContent = text
   $('nine').hidden = !nine
 }
 const inSight = (o) => o.see && (o.con == null || CONSTELLATIONS[o.con].rank === 1)
@@ -160,7 +190,7 @@ function glide(from, to, took, then) {
 }
 /** 새 날짜나 장소로. 두 시간 앞에서 흘러 들어온다 */
 function go(next, { hash = true, took = 1100 } = {}) {
-  forget()
+  forget(); if ($('said').textContent === FIX) tell('')
   play(false); if (move) move.end(); const was = state, first = !was; state = { ...was, ...next }
   if (!first && was.date === state.date && was.min === state.min && was.place === state.place) return settle(false)
   const to = toMs(state.date, state.min, state.place), back = first || to > ms ? -1 : 1
@@ -239,13 +269,19 @@ $('place').onchange = (e) => go({ place: e.target.value })
 
 // ---------- 그림 ----------
 const kind = () => document.querySelector('[name=kind]:checked').value
-const words = () => ({ text: state.text, date: dateText(state.date), where: `${clock(state.min)}, ${PLACES[state.place][0]}`, min: state.min, trees: trees() })
+const words = () => ({ text: state.text, date: dateText(state.date), where: `${clock(state.min)}, ${PLACES[state.place][0]}`, img: null })
 /** 캔버스 글꼴은 쓸 글자를 알려 주고 기다려야 온다 */
-const fonts = (w) => Promise.all([`760 60px ${FONT}`, `560 36px ${FONT}`].map((f) => document.fonts.load(f, w.text + w.date + w.where))).catch(() => {})
-let turn = 0
-async function preview() { $('shot').hidden = true; const my = ++turn, w = words(); await fonts(w); if (my === turn && !move && !playing) drawPoster($('preview'), kind(), now, { ...w, scale: 680 / 1080 }) }
+const fonts = (w) => Promise.all([`700 60px ${FONT}`, `500 36px ${FONT}`].map((f) => document.fonts.load(f, w.text + w.date + w.where))).catch(() => {})
+let turn = 0, close = false
+/** 미리 보기는 그 구역이 가까워져야 그린다. 넓은 화면은 그때 폰 쟁반 그림도 받는다 */
+async function preview() {
+  $('shot').hidden = true; if (!close) return
+  const my = ++turn, w = words(); try { [w.img] = await Promise.all([trayPicture('phone'), fonts(w)]) } catch { return }
+  if (my === turn && !move && !playing) drawPoster($('preview'), kind(), now, { ...w, scale: 680 / 1080 })
+}
+new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); close = true; preview() } }, { rootMargin: '700px' }).observe($('preview'))
 async function picture() {
-  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), k = kind(); await fonts(w); drawPoster(cv, k, s, w)
+  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), k = kind(); [w.img] = await Promise.all([trayPicture('phone'), fonts(w)]); drawPoster(cv, k, s, w)
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); if (!blob) throw Error('그림 없음')
   return new File([blob], `그날밤하늘-${state.date}-${POSTER[k].join('x')}.png`, { type: 'image/png' })
 }
@@ -261,6 +297,7 @@ const commit = () => { ime = false; word(); $('line').textContent = state.text; 
 input.addEventListener('change', commit); input.addEventListener('blur', () => { if ($('line').textContent !== cut(input.value)) commit() })
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) input.blur() })
 document.querySelectorAll('[name=kind]').forEach((e) => { e.onchange = preview })
+$('toKeep').onclick = () => { $('keep-h').focus({ preventScroll: true }); document.querySelector('.keep').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) }
 $('save').onclick = async (e) => {
   const b = e.currentTarget; if (b.disabled) return; if (!ready()) return tell(FIX)
   b.disabled = true; tell('그림을 만들고 있어요.')
@@ -298,4 +335,6 @@ function open(first) {
 }
 addEventListener('hashchange', () => open(false))
 open(true)
-new ResizeObserver(fit).observe($('stage')); new ResizeObserver(fit).observe($('play'))
+new ResizeObserver(fit).observe(stage); new ResizeObserver(fit).observe($('play')); wide.addEventListener('change', fit); document.fonts.ready.then(fit)
+// 쟁반 그림이 온 뒤에 하늘까지 함께 나타낸다. 그림이 안 오면 둥근 하늘만 보인다
+bowl.decode().catch(() => stage.classList.toggle('bare', !bowl.naturalWidth)).then(() => stage.classList.add('on'))

@@ -25,4 +25,4 @@ Stars and constellation lines come from [d3-celestial](https://github.com/ofrohn
 
 ## Limits
 
-Weather is not included, so that night may have been cloudy. Stars go down to what the eye can see from a very dark place, which is more than you see in a city. The neighborhood around the sky is imagined and does not show the chosen city.
+Weather is not included, so that night may have been cloudy. Stars go down to what the eye can see from a very dark place, which is more than you see in a city. The sun, moon and planets are drawn larger than they look so they are easy to find.
