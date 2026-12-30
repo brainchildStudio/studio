@@ -169,7 +169,7 @@ html:root{
 .tk-dock{position:fixed;z-index:44;right:14px;top:50%;transform:translateY(-50%)}
 .tk-dock[hidden]{display:none}
 /* 공방 조작법·캐릭터 고르기 창이 떠 있는 동안은 숨김 */
-html:has(.atelier .at-intro:not([hidden])) .tk-dock{display:none}
+html:has(.atelier:not([hidden]) .at-intro:not([hidden])) .tk-dock{display:none}
 .tk-dock button{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px rgb(var(--hi,255 255 255)/.12),0 8px 24px -8px rgb(0 0 0/.45);cursor:pointer;transition:transform .18s}
 .tk-dock button:hover{transform:scale(1.06)}
 .tk-dock svg{width:20px;height:20px}
