@@ -127,11 +127,13 @@ function badDates(s, add) {
 }
 
 function periods(s, add) {
-  const re = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:부터|~|∼|–|-|에서)\s*(?:(\d{4})년\s*)?(?:(\d{1,2})월\s*)?(\d{1,2})일(?:까지)?[\s,]*\(?\s*(?:총|모두|약)?\s*(\d{1,4})일(?:간|\s*동안|\))/g
+  const re = /(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:부터|~|∼|–|-|에서)\s*(?:(\d{4})년\s*)?(?:(\d{1,2})월\s*)?(\d{1,2})일(?:까지)?[\s,]*\(?\s*(?:총|모두|약)?\s*(\d{1,4})일(?:간|\s*동안|\)|(?=입니다|이에요|이다|\s*(?:[.\n]|$)))/g
   for (const m of s.matchAll(re)) {
     const a = real(+m[1], +m[2], +m[3]), b = real(+(m[4] ?? m[1]), +(m[5] ?? m[2]), +m[6])
     if (!a || !b || b < a) continue
     const n = Math.round((b - a) / 864e5), said = +m[7]
+    // 「총 6일입니다」처럼 「간」 없이 끝나면 총 며칠이라 하고 기간보다 길 때만 본다
+    if (/일$/.test(m[0]) && !(/(?:총|모두)\s*\d+일$/.test(m[0]) && said > n)) continue
     // 「3월 2일 ~ 3월 6일, 14일간 심사」의 14일은 다른 기간이다
     if (said === n || said === n + 1 || /일\s*,\s*\d+일/.test(m[0])) continue
     if (/약/.test(m[0]) && Math.abs(said - n) <= Math.max(2, n * 0.05)) continue
@@ -244,12 +246,21 @@ function one(line, base, at, sign, add) {
     if (/[=≈≒;|→!?"“”'「」]/.test(c) || (/[.,:]/.test(c) && /\s/.test(line[from] ?? ''))) break
   }
   // 쉼표 앞에도 셈이 이어지면 반만 읽은 것일 수 있다
-  if (line[from - 1] === ',' && new RegExp(`\\d[^\\s]*(?:\\s?${COUNTER})?$`).test(line.slice(0, from - 1))) return
-  let expr = line.slice(from, at)
+  let expr = line.slice(from, at), prev = null
+  if (line[from - 1] === ',' && new RegExp(`\\d[^\\s]*(?:\\s?${COUNTER})?$`).test(line.slice(0, from - 1))) {
+    // 「숙박비는 … = 48만 원이고, 식비는 …」처럼 앞 셈이 끝나고 새 이름으로 시작하면 따로 읽는다
+    const done = line.slice(0, from - 1).match(new RegExp(`[=≈≒]\\s*(${QTY.replace('(?<![\\d.,])', '')})\\s?${COUNTER}?(?:이고|이며|고|며)$`))
+    if (!done || !/^\s*[가-힣]+(?:\s[가-힣]+)?[은는]\s+\d/.test(expr)) return
+    prev = qty(done[1]).v
+  }
   const mark = from === 0 ? expr.match(/^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)*/)[0].length : 0, minus = /-\s+$/.test(expr.slice(0, mark))
   from += mark; expr = expr.slice(mark)
   from += expr.length - expr.trimStart().length
-  const r = calcExpr(expr), out = line.slice(at + 1).match(RESULT)
+  let r = calcExpr(expr), lead = false
+  // 「1년 월세는 80만 원 × 12」의 1년은 셈에 드는 수가 아니라 이름이다
+  const name = !r && expr.match(/^\d+\s?(?:년|개월|달|주|일|박|시간|명|인)(?:간|치|분)?\s(?:[가-힣]+\s)?[가-힣]+[은는]\s+(?=\d)/)
+  if (name) { from += name[0].length; expr = expr.slice(name[0].length); r = calcExpr(expr); lead = true }
+  const out = line.slice(at + 1).match(RESULT)
   if (!r || !out) return
   const end = at + 1 + out[0].length, tailText = line.slice(end, end + 16)
   if (out[3] && !/%/.test(out[3]) && /^[가-힣]/.test(tailText) && !/^(?:[이가은는을를로의에와과도만씩쯤]|으로|예요|입니|정도|까지|부터|보다|라|였|인데|인\s|밖에)/.test(tailText)) return
@@ -274,6 +285,10 @@ function one(line, base, at, sign, add) {
     return Math.abs(v - said.v) <= slack * 1.0001 + Math.abs(v) * 1e-9
   }
   if (r.v < 0 && same(-r.v)) return
+  // 「3년 이자는 1,000만 원 × 3% = 90만 원」은 이름에 든 햇수까지 곱한 것이다. 크게 다르면 넘어간다
+  if (lead && !(said.v > r.v * 0.5 && said.v < r.v * 1.9)) return
+  // 앞에서 셈한 값을 이어서 더하거나 뺀 글
+  if (prev !== null && [prev + r.v, prev - r.v, prev * r.v].some(same)) return
   // 「- 3 + 5 = 2」의 앞 줄표는 글머리표일 수도, 빼기일 수도 있다
   const neg = minus && calcExpr(`0 - ${expr.trim()}`)
   if (neg && same(neg.v)) return
