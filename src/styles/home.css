@@ -208,6 +208,16 @@ a.tool-b:hover{background:#fff}
 .tool.is-soon .tool-ic{background:none;box-shadow:inset 0 0 0 1px var(--ln2);color:var(--mut)}
 .tool-b:disabled{padding:0 calc(14px*var(--dn,1));background:none;border:1px solid var(--ln);color:var(--faint);font-weight:600;cursor:default}
 
+/* 샘플: 도구와 같은 2단 틀, 오른쪽은 가장 새 샘플 한 장 */
+.samp{padding:0 0 calc(104px*var(--dn,1))}
+.samp-c{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:calc(18px*var(--dn,1)) calc(20px*var(--dn,1));padding:calc(12px*var(--dn,1)) calc(12px*var(--dn,1)) calc(20px*var(--dn,1));border-radius:calc(20px*var(--r,1));border:1px solid var(--ln);background:var(--s1);transition:border-color .2s,transform .2s}
+.samp-c:hover{border-color:var(--ln2);transform:translateY(-3px)}
+.samp-c img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 45%;border-radius:calc(12px*var(--r,1))}
+.samp-tx{padding-left:calc(10px*var(--dn,1))}
+.samp-tx b{display:block;font-size:20px;line-height:1.2;letter-spacing:-.025em;font-weight:750}
+.samp-tx span{display:block;margin-top:6px;font-size:14.5px;line-height:1.55;color:var(--mut)}
+.samp-go{display:inline-flex;align-items:center;gap:6px;height:44px;margin-right:calc(8px*var(--dn,1));padding:0 calc(16px*var(--dn,1));border-radius:99px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:650;white-space:nowrap}
+
 /* 로그와 바닥 */
 .log{padding:0 0 calc(96px*var(--dn,1))}
 .log-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--ln);padding-top:calc(20px*var(--dn,1))}
@@ -294,7 +304,10 @@ a.tool-b:hover{background:#fff}
   .status-row{flex-direction:column;gap:6px}
   .nav-c{display:none}
   .nav-n{padding:0 calc(18px*var(--dn,1));font-size:14.5px}
-  .tools,.tokens{padding-bottom:calc(64px*var(--dn,1))}
+  .tools,.tokens,.samp{padding-bottom:calc(64px*var(--dn,1))}
+  .samp-c{grid-template-columns:1fr;gap:calc(14px*var(--dn,1));border-radius:calc(16px*var(--r,1))}
+  .samp-c:hover{transform:none}
+  .samp-go{justify-self:start;margin-left:calc(10px*var(--dn,1));height:40px}
   .tools-box,.tokens-box{gap:calc(20px*var(--dn,1));padding-top:calc(32px*var(--dn,1))}
   .tgrid{grid-template-columns:1fr;gap:calc(8px*var(--dn,1))}
   .tool{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:calc(14px*var(--dn,1));min-height:0;padding:calc(16px*var(--dn,1)) calc(16px*var(--dn,1)) calc(16px*var(--dn,1));border-radius:calc(16px*var(--r,1))}
@@ -308,6 +321,6 @@ a.tool-b:hover{background:#fff}
 }
 @media (prefers-reduced-motion:reduce){
   &{scroll-behavior:auto}
-  .tile,.tool{transition:none}
+  .tile,.tool,.samp-c{transition:none}
 }
 }

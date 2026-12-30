@@ -36,6 +36,7 @@ export const UI = {
   works: { en: 'Works', ko: '작업' },
   allWorks: { en: 'All works', ko: '작업 전체' },
   tools: { en: 'Tools', ko: '도구' },
+  samples: { en: 'Samples', ko: '샘플' },
   log: { en: 'Log', ko: '로그' },
   about: { en: 'About', ko: '소개' },
   docs: { en: 'Docs', ko: '문서' },

@@ -3,7 +3,8 @@
 import { COUNTS, LOG, SITE, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, plain, type Doc } from '../src/content/docs/parse.ts';
-import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
+import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META, SAMPLES_META } from '../src/content/meta.ts';
+import { SAMPLES } from '../src/content/samples.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang } from '../src/content/types.ts';
 import type { BodyOf } from './body.ts';
@@ -37,6 +38,7 @@ export function buildRoutes(lang: Lang, docs: Doc[]): RouteMeta[] {
     page('/', '', HOME_DESC[lang], DEFAULT_IMAGE, { kind: 'home' }),
     ...WORKS.map((w) => page(workPath(w), w.name.en, w.line[lang], w.meta.og, { kind: 'work', work: w })),
     page('/log', LOG_META.title[lang], LOG_META.desc[lang], DEFAULT_IMAGE, { kind: 'log' }),
+    page('/samples', SAMPLES_META.title[lang], SAMPLES_META.desc[lang], '/samples/flower/og.jpg', { kind: 'samples' }),
     page('/about', ABOUT_META.title[lang], ABOUT_META.desc[lang], DEFAULT_IMAGE, { kind: 'about' }),
     page('/atelier', ATELIER_META.title[lang], ATELIER_META.desc[lang], DEFAULT_IMAGE, { kind: 'atelier' }),
     ...(docs[0] ? [page('/docs', DOCS_META.title[lang], DOCS_META.desc[lang], DEFAULT_IMAGE, { kind: 'docs', docs })] : []),
@@ -139,6 +141,8 @@ export function buildLlms(docs: Doc[]): string {
   }
   out.push('', '## Tools', '');
   for (const t of TOOLS) out.push(`- [${t.name.en}](${SITE + (t.href ?? '/')}): ${t.line.en}`);
+  out.push('', '## Samples', '', `[All samples](${SITE}/samples): ${SAMPLES_META.desc.en}`, '');
+  for (const s of SAMPLES) out.push(`- [${s.name.en}](${SITE + s.href}): ${s.line.en}${s.note ? ' ' + s.note.en : ''}`);
   out.push('', '## Docs', '', `Every doc is a plain Markdown file. All English docs in one file: [llms-full.txt](${SITE}/llms-full.txt)`, '');
   const link = (d: Doc) => `- [${d.title}](${SITE + d.path}.md)${d.summary ? ': ' + d.summary : ''}`;
   const start = docs.filter((d) => d.group === 'start');

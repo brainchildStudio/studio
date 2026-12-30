@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>꽃, 피어나다 | 동네 꽃집</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="꽃집 샘플의 시안 C예요. 연습으로 만든 가상의 꽃집이에요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400&display=swap" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #b4b5ab;
+      color: #262b26;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.6;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled { cursor: default; }
+
+    :focus-visible { outline: 1px solid #262b2699; outline-offset: 4px; border-radius: 3px; }
+
+    .page {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 560px;
+      overflow: hidden;
+    }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+
+    #scene.ready { opacity: 1; }
+    #scene.on-flower { cursor: pointer; }
+    #scene.turning { cursor: grabbing; }
+
+    nav {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 34px clamp(24px, 5vw, 84px);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    nav a { pointer-events: auto; padding: 8px 0; transition: opacity .3s; }
+    nav a:hover { opacity: .55; }
+    .logo { font-size: 16px; font-weight: 400; }
+    .menu { display: flex; gap: 34px; font-size: 13px; }
+
+    .panel {
+      position: absolute;
+      left: clamp(24px, 5vw, 84px);
+      top: 50%;
+      width: 292px;
+      transform: translateY(-46%);
+      pointer-events: none;
+    }
+
+    .panel button { pointer-events: auto; }
+    .status { min-height: 23px; margin-bottom: 22px; }
+    .shelf { list-style: none; }
+
+    .shelf li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+    }
+
+    .pick {
+      display: grid;
+      grid-template-columns: 54px 80px auto;
+      align-items: center;
+      column-gap: 14px;
+      height: 100%;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .thumb {
+      width: 54px;
+      height: 54px;
+      background: center / contain no-repeat;
+      transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .pick:hover:enabled .thumb { transform: translateY(-3px) scale(1.1); }
+    .pick:disabled { opacity: .5; }
+
+    .price, .total, output { font-variant-numeric: tabular-nums; }
+    .price { font-size: 13px; }
+
+    .count {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      transition: opacity .4s;
+    }
+
+    .count.none { opacity: 0; visibility: hidden; }
+    .count button { width: 36px; height: 44px; font-size: 16px; }
+
+    .order {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-height: 44px;
+      margin-top: 22px;
+      white-space: nowrap;
+    }
+
+    .total { min-width: 68px; font-size: 16px; }
+    .order button { height: 44px; font-size: 13px; transition: opacity .4s; }
+    .order button:hover { opacity: .55; }
+    .order button:disabled { opacity: 0; visibility: hidden; }
+
+    @media (max-height: 680px) {
+      .shelf li { height: 52px; }
+      .thumb { width: 44px; height: 44px; justify-self: center; }
+      .status { margin-bottom: 8px; }
+      .order { margin-top: 8px; }
+    }
+
+    @media (max-width: 760px) {
+      .page { min-height: 660px; }
+      nav { padding: 18px 24px; }
+      .menu { gap: 16px; font-size: 12px; }
+      .logo { font-size: 15px; }
+
+      .panel {
+        top: auto;
+        bottom: 12px;
+        right: 24px;
+        width: auto;
+        transform: none;
+      }
+
+      .status { margin-bottom: 4px; font-size: 13px; }
+      .shelf li { height: 46px; }
+      .thumb { width: 40px; height: 40px; justify-self: center; }
+      .order { margin-top: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #scene, .thumb { transition: none; }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    /* 스튜디오가 덧붙인 표시: 가상의 가게라는 말과 샘플로 돌아가는 링크 */
+    .studio-note { position: absolute; right: clamp(24px, 5vw, 84px); bottom: 28px; margin: 0; font: 400 12px/20px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; letter-spacing: 0; color: #3d443d; white-space: nowrap; pointer-events: none; z-index: 3; }
+    .studio-note a { display: inline-block; margin: -12px 0 -12px 10px; padding: 12px 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; pointer-events: auto; }
+    @media (max-width: 760px) { .studio-note { top: 54px; bottom: auto; left: 24px; right: auto; } }
+  </style>
+</head>
+<body>
+  <main class="page" id="page">
+    <canvas id="scene" role="img" aria-label="꽃이 꽂힌 도자기 꽃병"></canvas>
+
+    <nav>
+      <h1 class="logo">꽃, 피어나다</h1>
+      <div class="menu">
+        <a href="#about">우리 가게</a>
+        <a href="#contact">오시는 길</a>
+        <a href="#contact">꽃다발 문의</a>
+      </div>
+    </nav>
+
+    <section class="panel" id="panel" aria-label="오늘 들어온 꽃">
+      <p class="status" id="status" role="status"></p>
+      <ul class="shelf" id="shelf"></ul>
+      <div class="order">
+        <p class="total" id="total">0원</p>
+        <button type="button" id="copyOrder">고른 꽃 복사</button>
+        <button type="button" id="clear">비우기</button>
+      </div>
+    </section>
+    <p class="studio-note">연습으로 만든 가상의 꽃집<a href="/samples">샘플로 돌아가기</a></p>
+  </main>
+
+  <script>
+    // 꽃 이름과 가격은 여기서 바꿉니다.
+    const FLOWERS = [
+      { id: 'tulip', name: '튤립', price: 3000, unit: '송이' },
+      { id: 'rose', name: '장미', price: 4000, unit: '송이' },
+      { id: 'gerbera', name: '거베라', price: 2500, unit: '송이' },
+      { id: 'sunflower', name: '해바라기', price: 4500, unit: '송이' },
+      { id: 'eucalyptus', name: '유칼립투스', price: 2000, unit: '대' }
+    ];
+
+    // 손님이 꽂을 수 있는 최대 개수
+    const MAX = 20;
+
+    // 색은 세 갈래(아이보리, 바랜 살구, 회녹)만 씁니다. deep 은 꽃잎 안쪽의 그늘진 색입니다.
+    const COLORS = {
+      ivory: '#f0e9dc', ivoryDeep: '#cdbb9f',
+      blush: '#dcb3a4', blushDeep: '#ab7566',
+      sage: '#93a08b', sageDeep: '#56644f',
+      seed: '#55543f',
+      studio: '#d6d6cb'
+    };
+
+    // 처음부터 꽂혀 있는 꽃. [종류, 좌우 각도(0이 정면), 높이 각도, 중심에서의 거리]
+    // 장식이라 금액에는 들어가지 않습니다.
+    const OPENING = [
+      ['rose', -16, 22, 1.42], ['rose', 30, 6, 1.38], ['rose', -60, 6, 1.42],
+      ['sunflower', 20, 48, 1.45],
+      ['gerbera', 62, 30, 1.5], ['gerbera', -40, 52, 1.5],
+      ['tulip', -30, 80, 1.9], ['tulip', 50, 74, 1.8], ['tulip', -78, 38, 1.75], ['tulip', 92, 10, 1.6],
+      ['rose', 155, 28, 1.4], ['gerbera', -140, 26, 1.4],
+      ['eucalyptus', -98, 24, 1.6], ['eucalyptus', 90, 42, 1.65], ['eucalyptus', 62, -8, 1.5],
+      ['eucalyptus', -84, -6, 1.5], ['eucalyptus', 5, 86, 1.7], ['eucalyptus', -55, 66, 1.7],
+      ['eucalyptus', 172, 56, 1.6], ['eucalyptus', -165, 4, 1.5]
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const won = (n) => n.toLocaleString('ko-KR') + '원';
+
+    /* ---------- 꽃 고르기 ---------- */
+
+    let picked = [];      // { flower, item }  item 은 3D 꽃병 안의 꽃
+    let bouquet = null;   // 3D 가 준비되면 채워집니다
+
+    const countOf = (flower) => picked.filter((p) => p.flower === flower).length;
+    const chosen = () => FLOWERS.map((flower) => ({ flower, count: countOf(flower) })).filter((l) => l.count);
+    const totalPrice = () => picked.reduce((sum, p) => sum + p.flower.price, 0);
+
+    function add(flower) {
+      if (picked.length >= MAX) return;
+      const entry = { flower, item: null };
+      picked.push(entry);
+      if (bouquet) bouquet.add(entry);
+      update();
+    }
+
+    function remove(entry) {
+      if (!entry) return;
+      picked = picked.filter((p) => p !== entry);
+      if (bouquet) bouquet.remove(entry);
+      update();
+    }
+
+    function clearAll() {
+      const all = picked;
+      picked = [];
+      if (bouquet) all.forEach((entry) => bouquet.remove(entry));
+      update();
+    }
+
+    function update() {
+      const lines = chosen();
+      const full = picked.length >= MAX;
+
+      $('total').textContent = won(totalPrice());
+      $('copyOrder').disabled = $('clear').disabled = !lines.length;
+      $('status').textContent = full ? '꽃병이 가득 찼습니다'
+        : lines.length ? `${picked.length}개를 꽂았습니다` : '꽃을 누르면 꽃병에 꽂힙니다';
+      $('scene').setAttribute('aria-label', lines.length
+        ? '도자기 꽃병에 꽂은 꽃: ' + lines.map((l) => `${l.flower.name} ${l.count}${l.flower.unit}`).join(', ')
+        : '꽃이 꽂힌 도자기 꽃병');
+
+      FLOWERS.forEach((flower) => {
+        const li = $('pick-' + flower.id);
+        const count = countOf(flower);
+        li.querySelector('output').textContent = count;
+        li.querySelector('.count').classList.toggle('none', !count);
+        li.querySelector('.pick').disabled = full;
+      });
+    }
+
+    async function copyOrder() {
+      const text = [
+        '[꽃, 피어나다] 고른 꽃',
+        ...chosen().map(({ flower, count }) => `${flower.name} ${count}${flower.unit} ${won(flower.price * count)}`),
+        `합계 ${won(totalPrice())}`
+      ].join('\n');
+
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        document.body.append(area);
+        area.select();
+        copied = document.execCommand('copy');
+        area.remove();
+      }
+      $('status').textContent = copied ? '복사했습니다' : '복사하지 못했습니다';
+    }
+
+    FLOWERS.forEach((flower) => {
+      const li = document.createElement('li');
+      li.id = 'pick-' + flower.id;
+      li.innerHTML = `
+        <button type="button" class="pick" aria-label="${flower.name} ${won(flower.price)} 꽂기">
+          <span class="thumb"></span><span>${flower.name}</span><span class="price">${won(flower.price)}</span>
+        </button>
+        <div class="count none">
+          <button type="button" class="minus" aria-label="${flower.name} 하나 빼기">−</button>
+          <output aria-label="${flower.name} 꽂은 개수">0</output>
+        </div>`;
+      li.querySelector('.pick').addEventListener('click', () => add(flower));
+      li.querySelector('.minus').addEventListener('click', () =>
+        remove(picked.filter((p) => p.flower === flower).pop()));
+      $('shelf').append(li);
+    });
+
+    $('copyOrder').addEventListener('click', copyOrder);
+    $('clear').addEventListener('click', clearAll);
+    update();
+
+    /* ---------- 3D 꽃병 ---------- */
+
+    async function createBouquet() {
+      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js');
+      const canvas = $('scene');
+      const small = matchMedia('(max-width: 760px)').matches;
+      const { PI, sin, cos, pow, min, max, hypot } = Math;
+      const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+      const UP = V(0, 1, 0);
+      const GOLDEN = PI * (3 - Math.sqrt(5));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smooth = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+      // 새로 고쳐도 늘 같은 모양이 나오는 난수
+      const random = (seed) => () => {
+        seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+
+      const C = Object.fromEntries(Object.entries(COLORS).map(([k, v]) => [k, new THREE.Color(v)]));
+      const blend = (a, b, t) => [lerp(a.r, b.r, t), lerp(a.g, b.g, t), lerp(a.b, b.b, t)];
+
+      /* ----- 꽃잎 빚기 ----- */
+
+      // 꽃잎 너비의 곡선. a 가 크면 끝 쪽이 넓고, b 가 작으면 끝이 둥급니다.
+      const outline = (u, a, b) => pow(max(0, sin(PI * pow(u, a))), b);
+
+      // 여러 꽃잎을 한 덩어리로 모읍니다.
+      class Clay {
+        constructor() { this.pos = []; this.col = []; this.idx = []; }
+
+        // mid(u, s): 꽃잎 가운데 면. u 는 밑동 0 → 끝 1, s 는 왼쪽 -1 → 오른쪽 1.
+        // 그 면의 앞뒤로 살을 붙여, 가장자리가 둥근 도톰한 꽃잎을 만듭니다.
+        petal(mid, thick, color, nu = 14, nt = 14) {
+          const start = this.pos.length / 3;
+          const e = .02;
+          for (let i = 0; i <= nu; i++) {
+            const u = .003 + .994 * (1 - cos(PI * i / nu)) / 2;
+            const body = thick * min(1, 1.35 * Math.sqrt(sin(PI * u)));
+            for (let j = 0; j < nt; j++) {
+              const angle = 2 * PI * j / nt;
+              const s = cos(angle);
+              const nU = min(.96, max(.04, u));
+              const nS = s * .96;
+              const p = mid(u, s);
+              const dS = mid(nU, nS + e).sub(mid(nU, nS - e));
+              const dU = mid(nU + e, nS).sub(mid(nU - e, nS));
+              const normal = dS.cross(dU).normalize();
+              const h = Math.sign(sin(angle)) * pow(Math.abs(sin(angle)), .75) * body;
+              p.addScaledVector(normal, h);
+              this.pos.push(p.x, p.y, p.z);
+              this.col.push(...color(u, s));
+            }
+          }
+          for (let i = 0; i < nu; i++) {
+            for (let j = 0; j < nt; j++) {
+              const k = (j + 1) % nt;
+              const a = start + i * nt + j, b = a + nt;
+              const c = start + i * nt + k, d = c + nt;
+              this.idx.push(a, b, c, b, d, c);
+            }
+          }
+        }
+
+        ball(center, scale, color, w = 7, h = 5) {
+          const start = this.pos.length / 3;
+          const g = new THREE.SphereGeometry(1, w, h);
+          const p = g.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            this.pos.push(center.x + p.getX(i) * scale.x, center.y + p.getY(i) * scale.y, center.z + p.getZ(i) * scale.z);
+            this.col.push(...color);
+          }
+          for (const i of g.index.array) this.idx.push(start + i);
+          g.dispose();
+        }
+
+        // 밑동이 at 에 있고 dir 로 뻗는 잎. 앞면은 up 쪽을 봅니다.
+        leaf(at, dir, up, { L, W, a = 1, b = .7, droop = .2, cup = .25, thick = .012, from, to, nu = 12, nt = 10 }) {
+          const y = dir.clone().normalize();
+          const z = up.clone().addScaledVector(y, -up.dot(y));
+          if (z.lengthSq() < 1e-4) z.set(1, 0, 0).addScaledVector(y, -y.x);
+          z.normalize();
+          const x = y.clone().cross(z);
+          this.petal((u, s) => {
+            const w = W * outline(u, a, b);
+            return at.clone()
+              .addScaledVector(x, s * w)
+              .addScaledVector(y, u * L)
+              .addScaledVector(z, -droop * L * u * u + cup * w * s * s);
+          }, thick, (u) => blend(from, to, smooth(0, .7, u)), nu, nt);
+        }
+
+        build() {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+          g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+          g.setIndex(this.idx);
+          g.computeVertexNormals();
+          return g;
+        }
+      }
+
+      // 활짝 펼쳐지는 꽃(거베라, 해바라기)의 꽃잎 한 겹
+      function daisyRing(clay, rnd, o) {
+        for (let i = 0; i < o.n; i++) {
+          const f = (i + (o.shift || 0)) * 2 * PI / o.n + (rnd() - .5) * .07;
+          const L = o.L * (.94 + rnd() * .12);
+          const rise = o.rise + (rnd() - .5) * .06;
+          const twist = (rnd() - .5) * .35;
+          clay.petal((u, s) => {
+            const w = o.W * outline(u, o.a, o.b);
+            const r = o.r0 + L * u;
+            const x = s * w;
+            const y = o.y0 + rise * u - o.droop * u * u + .4 * w * s * s + twist * x;
+            return V(r * sin(f) + x * cos(f), y, r * cos(f) - x * sin(f));
+          }, o.thick, (u) => blend(o.from, o.to, smooth(0, .6, u)), 12, 10);
+        }
+      }
+
+      const SHAPES = {
+        tulip(clay, rnd) {
+          const open = .02 + rnd() * .07;
+          for (let i = 0; i < 6; i++) {
+            const inner = i % 2;
+            const f = i * PI / 3 + (rnd() - .5) * .1;
+            const k = inner ? .88 : 1;
+            const H = (inner ? 1.04 : 1) * (.97 + rnd() * .06);
+            clay.petal((u, s) => {
+              const r = .42 * k * pow(sin(PI * (.05 + .77 * u)), .7)
+                + open * u * u * u + .02 * s * s + .014 * Math.exp(-s * s * 18);
+              const a = f + s * 1.04 * outline(u, .88, .58);
+              return V(r * sin(a), H * pow(u, 1.25), r * cos(a));
+            }, .02, (u, s) => blend(C.blushDeep, C.blush, .25 + .75 * smooth(0, .55, u) - .12 * (1 - s * s) * (1 - u)), 20, 20);
+          }
+          clay.ball(V(0, .3, 0), V(.06, .2, .06), blend(C.ivoryDeep, C.sage, .4), 12, 8);
+        },
+
+        rose(clay, rnd) {
+          const n = 23;
+          for (let i = 0; i < n; i++) {
+            const t = i / (n - 1);
+            const f = i * GOLDEN + (rnd() - .5) * .2;
+            const R = .045 + .43 * pow(t, .85);
+            const H = .62 - .17 * t + (rnd() - .5) * .03;
+            const wide = lerp(2.2, .84, pow(t, .6));
+            const flare = .27 * pow(t, 2.1) * (.85 + rnd() * .3);
+            const wave = rnd() * 6;
+            clay.petal((u, s) => {
+              const lip = smooth(.72, 1, u) * t;
+              const r = R * pow(sin(u * PI / 2), .6) * (1 - .4 * (1 - t) * (1 - t) * u * u * u)
+                + flare * u * u * u + .03 * s * (.35 + t) * u + .05 * lip;
+              const y = H * pow(u, 1.15) - .07 * lip - .05 * s * s * t * u + .012 * t * u * sin(s * 4 + wave);
+              const a = f + s * wide * outline(u, 1.35, .38);
+              return V(r * sin(a), y, r * cos(a));
+            }, lerp(.011, .017, t), (u) => blend(C.ivoryDeep, C.ivory, smooth(.25, .95, u) * .85 + .15 * t), 18, 20);
+          }
+          for (let i = 0; i < 5; i++) {
+            const a = i * 2 * PI / 5;
+            clay.leaf(V(0, .02, 0), V(sin(a), .1, cos(a)), UP, { L: .5, W: .08, droop: .25, from: C.sageDeep, to: C.sage });
+          }
+        },
+
+        gerbera(clay, rnd) {
+          const base = { a: 1.4, b: .42, thick: .013, from: C.blushDeep, to: C.blush };
+          daisyRing(clay, rnd, { ...base, n: 24, r0: .1, y0: 0, L: .54, W: .063, rise: .1, droop: .13 });
+          daisyRing(clay, rnd, { ...base, n: 24, shift: .5, r0: .1, y0: .035, L: .47, W: .058, rise: .18, droop: .12 });
+          daisyRing(clay, rnd, { ...base, n: 20, shift: .25, r0: .09, y0: .06, L: .23, W: .034, rise: .15, droop: .03, thick: .01 });
+          clay.ball(V(0, .05, 0), V(.16, .06, .16), blend(C.blushDeep, C.seed, .35), 20, 10);
+          for (let i = 0; i < 80; i++) {
+            const q = Math.sqrt((i + .5) / 80), a = i * GOLDEN;
+            clay.ball(V(.15 * q * sin(a), .108 - .035 * q * q, .15 * q * cos(a)), V(.012, .018, .012),
+              blend(C.ivoryDeep, C.blushDeep, 1 - q * .8), 6, 4);
+          }
+          clay.ball(V(0, -.03, 0), V(.13, .07, .13), blend(C.sageDeep, C.sage, .6), 16, 8);
+        },
+
+        sunflower(clay, rnd) {
+          const base = { a: .95, b: .72, thick: .016, from: C.ivoryDeep, to: C.ivory };
+          daisyRing(clay, rnd, { ...base, n: 19, r0: .24, y0: 0, L: .56, W: .108, rise: .14, droop: .2 });
+          daisyRing(clay, rnd, { ...base, n: 19, shift: .5, r0: .24, y0: .035, L: .48, W: .1, rise: .22, droop: .17 });
+          clay.ball(V(0, .04, 0), V(.31, .09, .31), blend(C.seed, C.sageDeep, .3), 28, 12);
+          for (let i = 0; i < 230; i++) {
+            const q = Math.sqrt((i + .5) / 230), a = i * GOLDEN;
+            const size = lerp(.011, .017, q);
+            clay.ball(V(.31 * q * sin(a), .04 + .09 * Math.sqrt(max(0, 1 - q * q * .97)), .31 * q * cos(a)),
+              V(size, size * 1.35, size), blend(C.seed, C.ivoryDeep, q < .45 ? .35 - q * .5 : .1 + .3 * smooth(.75, 1, q)), 6, 4);
+          }
+          for (let i = 0; i < 12; i++) {
+            const a = i * PI / 6;
+            clay.leaf(V(.12 * sin(a), -.03, .12 * cos(a)), V(sin(a), .05, cos(a)), UP, { L: .4, W: .08, from: C.sageDeep, to: C.sage, nu: 8, nt: 8 });
+          }
+          clay.ball(V(0, -.03, 0), V(.2, .06, .2), blend(C.sageDeep, C.sage, .5), 16, 8);
+        },
+
+        eucalyptus(clay, rnd) {
+          const bend = .1 + rnd() * .12;
+          const LENGTH = 1.55;
+          const axis = (y) => V(bend * y * y, y, 0);
+          clay.petal((u, s) => axis(u * LENGTH).add(V(s * .016, 0, 0)), .016,
+            () => blend(C.sageDeep, C.sage, .3), 16, 8);
+          const pairs = 9;
+          for (let i = 0; i < pairs; i++) {
+            const t = i / (pairs - 1);
+            const y = LENGTH * (.14 + .84 * t);
+            const at = axis(y);
+            const tangent = V(2 * bend * y, 1, 0).normalize();
+            const size = lerp(.36, .13, pow(t, .9));
+            for (let side = 0; side < 2; side++) {
+              const a = i * PI / 2 + side * PI + .5 + (rnd() - .5) * .5;
+              const dir = V(sin(a), .35 + t * .9, cos(a));
+              clay.leaf(at, dir, tangent, {
+                L: size * (.92 + rnd() * .16), W: size * .47, a: 1.12, b: .5, droop: .12, cup: .3, thick: .011,
+                from: C.sageDeep, to: C.sage, nu: 12, nt: 12
+              });
+            }
+          }
+        }
+      };
+
+      // scale: 크기, r: 이웃 꽃과 벌어지는 거리, off: 밑동에서 꽃 한가운데까지, up: 위를 보는 정도
+      const SPEC = {
+        tulip: { scale: .74, r: .33, off: .38, up: .95, front: .1 },
+        rose: { scale: .62, r: .44, off: .18, up: .12, front: .4 },
+        gerbera: { scale: .68, r: .39, off: .05, up: .1, front: .5 },
+        sunflower: { scale: .68, r: .47, off: .05, up: .1, front: .5 },
+        eucalyptus: { scale: 1, r: .16, off: .5, up: .15, front: 0 }
+      };
+
+      const heads = {};
+      FLOWERS.forEach(({ id }, n) => {
+        heads[id] = [0, 1].map((variant) => {
+          const clay = new Clay();
+          SHAPES[id](clay, random(n * 31 + variant * 7 + 5));
+          return clay.build();
+        });
+      });
+
+      /* ----- 스튜디오 ----- */
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.toneMapping = THREE.NeutralToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      let ratio = min(devicePixelRatio || 1, small ? 1.75 : 2);
+
+      // 어두운 방에 커다란 조명 판을 세워 둔 환경. 매끈한 면에 은은하게 비칩니다.
+      function studioLight() {
+        const room = new THREE.Scene();
+        const glow = (geometry, power, position) => {
+          const m = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+          m.material.color.setScalar(power);
+          if (position) { m.position.copy(position); m.lookAt(0, 0, 0); }
+          room.add(m);
+        };
+        glow(new THREE.SphereGeometry(12, 32, 16), .26);
+        glow(new THREE.PlaneGeometry(6, 6), 1.1, V(-.5, 5.5, 1));
+        glow(new THREE.PlaneGeometry(4, 7), 2.2, V(-6, 2, 2.5));
+        glow(new THREE.PlaneGeometry(2, 7), 1.4, V(6.5, 1.5, -1));
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const texture = pmrem.fromScene(room, .04).texture;
+        pmrem.dispose();
+        return texture;
+      }
+
+      const environment = studioLight();
+      const scene = new THREE.Scene();
+      scene.environment = environment;
+      scene.environmentIntensity = .85;
+
+      // 주 조명 하나를 조금씩 떨어진 여러 개로 나눠, 그림자 가장자리를 넓게 풀어 줍니다.
+      const spread = small ? [[-.3, 0], [.3, .2], [0, -.35]] : [[-.32, .1], [.3, .28], [.14, -.34], [-.1, -.08]];
+      spread.forEach(([x, z]) => {
+        const light = new THREE.DirectionalLight('#fff5e8', 2.15 / spread.length);
+        light.position.set(-4.4 + x, 9.5, 5.6 + z);
+        light.target.position.set(0, 1.6, 0);
+        light.castShadow = true;
+        light.shadow.mapSize.set(1024, 1024);
+        Object.assign(light.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 26 });
+        light.shadow.radius = 3;
+        light.shadow.bias = -.0006;
+        light.shadow.normalBias = .018;
+        scene.add(light, light.target);
+      });
+      const rim = new THREE.DirectionalLight('#f3f4ff', .35);
+      rim.position.set(5, 4, -4);
+      scene.add(rim);
+
+      // 바닥이 둥글게 말려 벽으로 이어지는 배경. 경계선이 보이지 않습니다.
+      function backdrop() {
+        const line = [];
+        for (let i = 0; i <= 34; i++) line.push([lerp(40, -4, i / 34), 0]);
+        for (let i = 1; i <= 16; i++) line.push([-4 - 4 * sin(i / 16 * PI / 2), 4 - 4 * cos(i / 16 * PI / 2)]);
+        for (let i = 1; i <= 16; i++) line.push([-8, 4 + i * 2.4]);
+        const cols = 70, pos = [], col = [], idx = [];
+        line.forEach(([z, y], i) => {
+          for (let j = 0; j <= cols; j++) {
+            const x = lerp(-48, 48, j / cols);
+            const far = hypot(x * .8, max(0, y - 2) * .9, max(0, z) * .7);
+            const shade = 1.08 - .36 * smooth(1, 17, far);
+            pos.push(x, y, z);
+            col.push(C.studio.r * shade, C.studio.g * shade, C.studio.b * shade);
+            if (i && j) {
+              const a = i * (cols + 1) + j, b = a - cols - 1;
+              idx.push(a, a - 1, b, b, a - 1, b - 1);
+            }
+          }
+        });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+          vertexColors: true, roughness: 1, side: THREE.DoubleSide, dithering: true
+        }));
+        m.receiveShadow = true;
+        return m;
+      }
+      scene.add(backdrop());
+
+      // 꽃병이 바닥에 닿은 자리의 짙은 그늘
+      {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, 'rgba(38,42,34,.6)');
+        g.addColorStop(.38, 'rgba(38,42,34,.42)');
+        g.addColorStop(1, 'rgba(38,42,34,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 128);
+        const texture = new THREE.CanvasTexture(c);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5),
+          new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }));
+        contact.rotation.x = -PI / 2;
+        contact.position.y = .006;
+        scene.add(contact);
+      }
+
+      /* ----- 꽃병과 잎 ----- */
+
+      const porcelain = { roughness: .5, clearcoat: .22, clearcoatRoughness: .42 };
+      const petalMaterial = new THREE.MeshPhysicalMaterial({ ...porcelain, vertexColors: true });
+      const stemMaterial = new THREE.MeshPhysicalMaterial({ ...porcelain, color: C.sageDeep.clone().lerp(C.sage, .35) });
+      const vaseMaterial = new THREE.MeshPhysicalMaterial({ ...porcelain, roughness: .42, clearcoat: .35, color: C.ivory });
+
+      const solid = (geometry, material) => {
+        const m = new THREE.Mesh(geometry, material);
+        m.castShadow = m.receiveShadow = true;
+        return m;
+      };
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      const profile = new THREE.SplineCurve([
+        [.02, 0], [.36, 0], [.42, .03], [.47, .14], [.64, .4], [.76, .74], [.7, 1.08], [.5, 1.34],
+        [.425, 1.48], [.46, 1.6], [.5, 1.645], [.48, 1.665], [.43, 1.6], [.385, 1.46], [.4, 1.2]
+      ].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(110);
+      root.add(solid(new THREE.LatheGeometry(profile, 96), vaseMaterial));
+
+      const HEART = V(0, 1.75, 0);   // 모든 줄기가 모이는 자리
+      const direction = (az, el) => {
+        const a = az * PI / 180, e = el * PI / 180;
+        return V(sin(a) * cos(e), sin(e), cos(a) * cos(e));
+      };
+
+      // 꽃 사이를 메우는 속잎. 틈으로 빈 곳이 보이지 않게 합니다.
+      {
+        const clay = new Clay();
+        const rnd = random(77);
+        for (let i = 0; i < 48; i++) {
+          const d = direction(i * GOLDEN * 180 / PI, lerp(2, 78, rnd()));
+          clay.leaf(HEART.clone().addScaledVector(d, .16), d, UP, {
+            L: .72 + rnd() * .28, W: .15 + rnd() * .05, a: .95, b: .75, droop: .15,
+            from: C.sageDeep, to: C.sageDeep.clone().lerp(C.sage, .3 + rnd() * .4)
+          });
+        }
+        for (let i = 0; i < 13; i++) {
+          const d = direction(i * 360 / 13 + rnd() * 14, 4 + rnd() * 14);
+          clay.leaf(V(d.x * .3, 1.64, d.z * .3), d, UP, {
+            L: .85 + rnd() * .3, W: .17, a: .95, b: .75, droop: .38, from: C.sageDeep, to: C.sage
+          });
+        }
+        root.add(solid(clay.build(), petalMaterial));
+      }
+
+      /* ----- 꽃꽂이 ----- */
+
+      const items = [];
+      const rnd = random(2026);
+      let yaw = calm.matches ? 0 : -.55;
+      let spin = 0, dragging = false, hovered = null;
+
+      // 꽃이 바라보는 쪽
+      function facing(type, at) {
+        const { up, front } = SPEC[type];
+        const d = at.clone().sub(HEART).normalize();
+        d.y += up;
+        d.z += front * max(0, d.z + .4);
+        return d.normalize();
+      }
+
+      function place(type, home, entry, instant) {
+        const spec = SPEC[type];
+        const list = heads[type];
+        const item = {
+          type, entry, home, spec,
+          target: home.clone(),
+          now: home.clone(),
+          size: spec.scale * (.95 + rnd() * .1),
+          roll: new THREE.Quaternion().setFromAxisAngle(UP, rnd() * PI * 2),
+          mesh: solid(list[Math.floor(rnd() * list.length)], petalMaterial),
+          stem: solid(new THREE.BufferGeometry(), stemMaterial),
+          t: instant || calm.matches ? 1 : 0,
+          hover: 0, leaving: false, dirty: true
+        };
+        root.add(item.mesh, item.stem);
+        items.push(item);
+        return item;
+      }
+
+      // 꽃끼리 겹치지 않게 서로 조금씩 비켜 줍니다.
+      function settle() {
+        const live = items.filter((i) => !i.leaving);
+        const gap = V();
+        for (let round = 0; round < 90; round++) {
+          for (let i = 0; i < live.length; i++) {
+            for (let j = i + 1; j < live.length; j++) {
+              const a = live[i], b = live[j];
+              gap.subVectors(a.target, b.target);
+              const d = gap.length() || .001;
+              const need = (a.spec.r + b.spec.r) * .96;
+              if (d < need) {
+                gap.multiplyScalar((need - d) / d * .45);
+                a.target.add(gap);
+                b.target.sub(gap);
+              }
+            }
+          }
+          live.forEach((i) => {
+            i.target.lerp(i.home, .03);
+            i.target.y = max(i.target.y, i.type === 'eucalyptus' ? 1.55 : 1.82);
+          });
+        }
+      }
+
+      // 지금 보이는 쪽에서 가장 비어 있는 자리를 찾습니다.
+      function findSpot(type) {
+        const live = items.filter((i) => !i.leaving);
+        const front = V(sin(-yaw), 0, cos(-yaw));
+        const radius = { tulip: 1.75, eucalyptus: 1.65 }[type] || 1.5;
+        let best = null, bestScore = -Infinity;
+        for (let i = 0; i < 90; i++) {
+          const h = lerp(.06, .97, (i + .5) / 90);
+          const flat = Math.sqrt(1 - h * h), a = i * GOLDEN;
+          const d = V(flat * sin(a), h, flat * cos(a));
+          const at = HEART.clone().addScaledVector(d, radius);
+          let room = Infinity;
+          live.forEach((o) => { room = min(room, at.distanceTo(o.target) - o.spec.r); });
+          const score = room + (type === 'eucalyptus' ? .12 : .4) * d.dot(front) + (type === 'tulip' ? .25 * h : 0);
+          if (score > bestScore) { bestScore = score; best = at; }
+        }
+        return best;
+      }
+
+      const twist = new THREE.Quaternion();
+      function pose(item) {
+        const dir = facing(item.type, item.now);
+        const k = pow(1 - item.t, 3);
+        const lift = item.now.clone().sub(HEART).normalize().multiplyScalar(.7 * k);
+        lift.y += 1.2 * k;
+        const grow = smooth(0, .45, item.t);
+        const at = item.now.clone().add(lift).addScaledVector(dir, .06 * item.hover);
+        const neck = at.clone().addScaledVector(dir, -item.spec.off * item.size / item.spec.scale);
+
+        item.mesh.position.copy(neck);
+        item.mesh.quaternion.copy(twist.setFromUnitVectors(UP, dir)).multiply(item.roll);
+        item.mesh.scale.setScalar(max(.001, item.size * grow * (1 + .04 * item.hover)));
+
+        const foot = V(item.now.x * .12, 1.25, item.now.z * .12).add(lift);
+        const bow = V(item.now.x * .2, 1.85, item.now.z * .2).add(lift);
+        const curve = new THREE.CubicBezierCurve3(foot, bow, neck.clone().addScaledVector(dir, -.45), neck.clone().addScaledVector(dir, .02));
+        item.stem.geometry.dispose();
+        item.stem.geometry = new THREE.TubeGeometry(curve, 16, max(.001, .027 * grow), 8);
+      }
+
+      /* ----- 카메라 ----- */
+
+      const camera = new THREE.PerspectiveCamera(26, 1, .5, 160);
+      let extent = 1, extentGoal = 1;   // 꽃이 많아지면 조금 물러섭니다
+      let width = 0, height = 0;
+
+      function frameCamera() {
+        const box = $('panel').getBoundingClientRect();
+        const page = $('page').getBoundingClientRect();
+        const stacked = matchMedia('(max-width: 760px)').matches;
+        const left = stacked ? 0 : box.right - page.left;
+        const top = stacked ? 58 : 48;
+        const bottom = stacked ? box.top - page.top - 6 : height - 34;
+        const scale = min((bottom - top) / (4.75 * extent), (width - left) / (5 * extent));
+        const distance = height / (2 * scale * Math.tan(camera.fov * PI / 360));
+        const tilt = 9 * PI / 180;
+        const middle = 2.12 + (extent - 1) * 1.6;
+        camera.aspect = width / height;
+        camera.position.set(0, middle + distance * sin(tilt), distance * cos(tilt));
+        camera.lookAt(0, middle, 0);
+        camera.setViewOffset(width, height, width / 2 - (left + width) / 2, height / 2 - (top + bottom) / 2, width, height);
+        camera.updateProjectionMatrix();
+      }
+
+      function resize() {
+        width = $('page').clientWidth;
+        height = $('page').clientHeight;
+        renderer.setPixelRatio(ratio);
+        renderer.setSize(width, height, false);
+        wake();
+      }
+
+      /* ----- 움직임. 움직일 것이 없으면 그리기를 멈춥니다. ----- */
+
+      let running = false, last = 0, slow = 0;
+      let intro = !calm.matches;
+
+      function wake() {
+        if (running) return;
+        running = true;
+        last = 0;
+        requestAnimationFrame(tick);
+      }
+
+      function tick(time) {
+        const elapsed = last ? (time - last) / 1000 : 1 / 60;
+        const dt = min(.05, elapsed);
+        last = time;
+        let busy = dragging;
+
+        // 느린 기기에서는 해상도를 낮춥니다.
+        slow = elapsed > .045 ? slow + 1 : max(0, slow - 1);
+        if (slow > 24 && ratio > 1) {
+          ratio = max(1, ratio * .75);
+          slow = 0;
+          renderer.setPixelRatio(ratio);
+          renderer.setSize(width, height, false);
+        }
+
+        if (intro) {
+          yaw += (0 - yaw) * (1 - Math.exp(-dt * 1.5));
+          if (Math.abs(yaw) < .002) intro = false;
+          busy = true;
+        } else if (!dragging && Math.abs(spin) > .01) {
+          yaw += spin * dt;
+          spin *= Math.exp(-dt * 3);
+          busy = true;
+        }
+        root.rotation.y = yaw;
+
+        const ease = calm.matches ? 1 : 1 - Math.exp(-dt * 4.5);
+        for (const item of [...items]) {
+          let moved = item.dirty;
+          item.dirty = false;
+          if (item.leaving) {
+            item.t -= dt / .55;
+            moved = true;
+            if (item.t <= 0 || calm.matches) {
+              root.remove(item.mesh, item.stem);
+              item.stem.geometry.dispose();
+              items.splice(items.indexOf(item), 1);
+              busy = true;
+              continue;
+            }
+          } else if (item.t < 1) {
+            item.t = min(1, item.t + dt / 1.25);
+            moved = true;
+          }
+          if (item.now.distanceTo(item.target) > .0015) {
+            item.now.lerp(item.target, ease);
+            moved = true;
+          }
+          const goal = item === hovered ? 1 : 0;
+          if (Math.abs(item.hover - goal) > .01) {
+            item.hover += (goal - item.hover) * (calm.matches ? 1 : 1 - Math.exp(-dt * 9));
+            moved = true;
+          }
+          if (moved) { pose(item); busy = true; }
+        }
+
+        if (Math.abs(extent - extentGoal) > .001) {
+          extent += (extentGoal - extent) * (calm.matches ? 1 : 1 - Math.exp(-dt * 2.5));
+          busy = true;
+        }
+        frameCamera();
+        renderer.render(scene, camera);
+
+        if (busy) requestAnimationFrame(tick);
+        else running = false;
+      }
+
+      /* ----- 돌려 보기, 꽃 눌러서 빼기 ----- */
+
+      const ray = new THREE.Raycaster();
+      const ball = new THREE.Sphere();
+      const hit = V();
+
+      function flowerAt(event) {
+        const box = canvas.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(
+          (event.clientX - box.left) / box.width * 2 - 1,
+          1 - (event.clientY - box.top) / box.height * 2), camera);
+        root.updateMatrixWorld();
+        let found = null, nearest = Infinity;
+        items.forEach((item) => {
+          if (item.leaving) return;
+          ball.center.copy(item.now).applyMatrix4(root.matrixWorld);
+          ball.radius = max(.26, item.spec.r);
+          if (!ray.ray.intersectSphere(ball, hit)) return;
+          const d = hit.distanceTo(camera.position);
+          if (d < nearest) { nearest = d; found = item; }
+        });
+        return found && found.entry ? found : null;   // 처음부터 있던 꽃은 빼지 않습니다
+      }
+
+      let grab = null;
+
+      function hover(item) {
+        if (item === hovered) return;
+        hovered = item;
+        canvas.classList.toggle('on-flower', !!item);
+        wake();
+      }
+
+      canvas.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        grab = { x: event.clientX, y: event.clientY, last: event.clientX, time: event.timeStamp, moved: false };
+        canvas.setPointerCapture(event.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (event) => {
+        if (!grab) {
+          if (event.pointerType === 'mouse') hover(flowerAt(event));
+          return;
+        }
+        if (!grab.moved && hypot(event.clientX - grab.x, event.clientY - grab.y) > 6) {
+          grab.moved = dragging = true;
+          intro = false;
+          hover(null);
+          canvas.classList.add('turning');
+        }
+        if (!grab.moved) return;
+        const step = (event.clientX - grab.last) * .007;
+        yaw += step;
+        spin = max(-3, min(3, step / max(.008, (event.timeStamp - grab.time) / 1000)));
+        grab.last = event.clientX;
+        grab.time = event.timeStamp;
+        wake();
+      });
+
+      function release(event) {
+        if (!grab) return;
+        const { moved, time } = grab;
+        grab = null;
+        dragging = false;
+        canvas.classList.remove('turning');
+        if (moved && (event.timeStamp - time > 90 || calm.matches)) spin = 0;
+        if (!moved && event.type === 'pointerup') {
+          const item = flowerAt(event);
+          if (item) { hover(null); remove(item.entry); }
+        }
+        wake();
+      }
+
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', release);
+      canvas.addEventListener('pointerleave', () => { if (!grab) hover(null); });
+
+      /* ----- 목록에 놓을 작은 꽃 ----- */
+
+      function thumbnails() {
+        const tilt = { tulip: [.2, 0], rose: [.8, 0], gerbera: [1.05, 0], sunflower: [1.05, 0], eucalyptus: [.1, -.25] };
+        const booth = new THREE.Scene();
+        booth.environment = environment;
+        booth.environmentIntensity = .85;
+        const light = new THREE.DirectionalLight('#fff5e8', 1.9);
+        light.position.set(-3, 5, 4);
+        booth.add(light);
+        const lens = new THREE.PerspectiveCamera(24, 1, .1, 50);
+        renderer.setPixelRatio(1);
+        renderer.setSize(200, 200, false);
+        FLOWERS.forEach(({ id }) => {
+          const geometry = heads[id][0];
+          geometry.computeBoundingSphere();
+          const { center, radius } = geometry.boundingSphere;
+          const m = new THREE.Mesh(geometry, petalMaterial);
+          m.rotation.set(tilt[id][0], 0, tilt[id][1]);
+          m.position.copy(center).applyQuaternion(m.quaternion).negate();
+          booth.add(m);
+          lens.position.set(0, 0, radius / sin(12 * PI / 180));
+          renderer.render(booth, lens);
+          $('pick-' + id).querySelector('.thumb').style.backgroundImage = `url(${canvas.toDataURL('image/png')})`;
+          booth.remove(m);
+        });
+      }
+
+      /* ----- 시작 ----- */
+
+      const api = {
+        add(entry, instant) {
+          const type = entry.flower.id;
+          entry.item = place(type, findSpot(type), entry, instant);
+          api.refresh();
+        },
+        remove(entry) {
+          if (!entry.item) return;
+          entry.item.leaving = true;
+          entry.item.t = min(entry.item.t, 1);
+          api.refresh();
+        },
+        refresh() {
+          settle();
+          extentGoal = 1 + .009 * items.filter((i) => i.entry && !i.leaving).length;
+          wake();
+        }
+      };
+
+      thumbnails();
+      OPENING.forEach(([type, az, el, r]) =>
+        place(type, HEART.clone().addScaledVector(direction(az, el), r), null, true));
+      settle();
+      items.forEach((item) => item.now.copy(item.target));
+      resize();
+      new ResizeObserver(resize).observe($('page'));
+      canvas.classList.add('ready');
+      return api;
+    }
+
+    createBouquet().then((ready) => {
+      bouquet = ready;
+      picked.forEach((entry) => bouquet.add(entry, true));   // 준비되기 전에 고른 꽃
+    }).catch((error) => {
+      console.error(error);
+      $('status').textContent = '꽃병을 불러오지 못했습니다. 꽃 고르기는 그대로 됩니다';
+    });
+  </script>
+</body>
+</html>

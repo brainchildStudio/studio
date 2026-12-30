@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { ROOT, readDocFiles } from './read-docs.ts';
 import { buildDocs } from '../src/content/docs/parse.ts';
 import type { Lang } from '../src/content/types.ts';
+import { SAMPLES } from '../src/content/samples.ts';
 import { applyBody, pageBody, type BodyOf } from './body.ts';
 import { preloadTags, type Manifest } from './preload.ts';
 import { KO_DIR, applyMeta, buildLlms, buildLlmsFull, buildRobots, buildRoutes, buildRss, buildSitemap, notFoundRoute, pageUrl } from './site.ts';
@@ -44,7 +45,7 @@ for (const [i, d] of docs.en.entries()) {
   write(join(dist, d.path + '.ko.md'), docs.ko[i].md);
 }
 
-write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools/stamp/', '/tools/tone/', '/tools/measure/sample/', '/tools/ting/', '/tools/talk100/', '/tools/same-answer/', '/tools/that-night/', '/tools/now-100/']));
+write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools/stamp/', '/tools/tone/', '/tools/measure/sample/', '/tools/ting/', '/tools/talk100/', '/tools/same-answer/', '/tools/that-night/', '/tools/now-100/', ...SAMPLES.map((s) => s.href)]));
 write(join(dist, 'robots.txt'), buildRobots());
 write(join(dist, 'llms.txt'), buildLlms(docs.en));
 write(join(dist, 'llms-full.txt'), buildLlmsFull(docs.en));

@@ -15,6 +15,7 @@ const PAGE: Record<BodyOf['kind'], string> = {
   home: 'Home',
   work: 'WorkDetail',
   log: 'Log',
+  samples: 'Samples',
   about: 'About',
   atelier: 'Atelier',
   docs: 'Docs',

@@ -45,6 +45,7 @@ export function Footer({ rss }: { rss?: boolean }) {
           <nav className="sf-col" aria-label={t(COPY.studio)}>
             <h2>{t(COPY.studio)}</h2>
             <Link to={href('/') + '#tools'}>{t(UI.tools)}</Link>
+            <Link to={href('/samples')}>{t(UI.samples)}</Link>
             <Link to={href('/log')}>{t(UI.log)}</Link>
             <Link to={href('/docs')}>{t(UI.docs)}</Link>
             <Link to={href('/about')}>{t(UI.about)}</Link>

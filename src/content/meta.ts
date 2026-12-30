@@ -13,6 +13,10 @@ export const ABOUT_META = {
   title: { en: 'About', ko: '소개' },
   desc: { en: 'BrainChild. Design tools, made with AI.', ko: 'BrainChild는 AI와 함께 디자인 도구를 만드는 스튜디오예요.' }
 } satisfies Record<string, L>;
+export const SAMPLES_META = {
+  title: { en: 'Samples', ko: '샘플' },
+  desc: { en: 'Web pages made by talking with Claude. Open one and try it.', ko: 'Claude와 대화하며 만든 웹 화면을 모았어요. 눌러서 직접 만져 보세요.' }
+} satisfies Record<string, L>;
 export const ATELIER_META = {
   title: { en: 'Atelier', ko: '공방' },
   desc: {

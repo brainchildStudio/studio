@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>꽃, 피어나다 | 동네 꽃집</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="꽃집 샘플의 시안 A예요. 연습으로 만든 가상의 꽃집이에요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400&display=swap" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #f7f9f9;
+      color: #47524f;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      line-height: 1.6;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:disabled { cursor: default; }
+
+    :focus-visible { outline: 1px solid #93a49f; outline-offset: 4px; border-radius: 3px; }
+
+    .page {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      min-height: 620px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 60% 70% at 36% 34%, #fff 0%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, #f7f9f9 0%, #f8faf9 70%, #f1f5f4 100%);
+    }
+
+    .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    nav {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 44px 6vw 0;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    nav a { pointer-events: auto; }
+    .logo { font-size: 17px; font-weight: 300; }
+    .menu { display: flex; gap: 34px; }
+    .menu a { padding: 8px 0; transition: color .3s; }
+    .menu a:hover { color: #87968f; }
+
+    /* 오늘 들어온 꽃 */
+    .panel {
+      position: absolute;
+      right: 6vw;
+      top: 54%;
+      width: 264px;
+      transform: translateY(-50%);
+    }
+
+    .shelf { list-style: none; }
+
+    .shelf li {
+      height: clamp(66px, 11.4vh, 96px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pick {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      height: 100%;
+      text-align: left;
+    }
+
+    .pick canvas {
+      width: 62px;
+      height: 66px;
+      transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .pick:hover:enabled canvas { transform: translateY(-4px); }
+    .pick b { display: block; font-weight: 400; font-size: 14px; }
+    .pick .price { display: block; color: #66736f; font-variant-numeric: tabular-nums; }
+
+    .stepper { display: flex; align-items: center; transition: opacity .4s; }
+    .stepper.none { opacity: 0; visibility: hidden; }
+    .stepper button { width: 32px; height: 40px; font-size: 16px; color: #66736f; }
+    .stepper button:hover:enabled { color: #26302d; }
+    .stepper button:disabled { opacity: .35; }
+    .stepper output { min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+
+    .order { padding: 18px 0 0 84px; min-height: 96px; }
+    .status { color: #66736f; white-space: nowrap; }
+    .total { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 20px; }
+    .actions button { padding: 7px 0; transition: color .3s; }
+    .actions button:hover { color: #87968f; }
+    .order.empty .total, .order.empty .actions { visibility: hidden; }
+
+    @media (max-width: 860px) {
+      nav { padding: 20px 22px 0; }
+      .logo { font-size: 15px; }
+      .menu { gap: 16px; font-size: 12px; }
+
+      .panel { left: 0; right: 0; top: auto; bottom: 12px; width: auto; padding: 0 10px; transform: none; }
+      .shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .shelf li { height: auto; flex-direction: column; }
+      .pick { width: 100%; flex-direction: column; gap: 4px; text-align: center; }
+      .pick canvas { width: 48px; height: 51px; }
+      .pick b { font-size: 12.5px; }
+      .pick .price { font-size: 12px; }
+      .stepper button { width: 34px; height: 34px; }
+      .stepper .plus { display: none; }
+
+      .order {
+        min-height: 40px;
+        padding: 2px 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        white-space: nowrap;
+      }
+      .order.empty { justify-content: center; }
+      .order.empty .total, .order.empty .actions { display: none; }
+      .status { font-size: 12px; }
+      .total { font-size: 14px; }
+      .actions { gap: 14px; font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    /* 스튜디오가 덧붙인 표시: 가상의 가게라는 말과 샘플로 돌아가는 링크 */
+    .studio-note { position: absolute; right: 6vw; bottom: 20px; margin: 0; font: 400 12px/20px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; letter-spacing: 0; color: #66736f; white-space: nowrap; pointer-events: none; z-index: 3; }
+    .studio-note a { display: inline-block; margin: -12px 0 -12px 10px; padding: 12px 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; pointer-events: auto; }
+    @media (max-width: 860px) { .studio-note { top: 54px; bottom: auto; left: 22px; right: auto; } }
+  </style>
+</head>
+<body>
+  <main class="page" id="page">
+    <canvas class="scene" id="scene" role="img" aria-label="유리 꽃병에 꽂힌 꽃"></canvas>
+
+    <nav>
+      <h1 class="logo">꽃, 피어나다</h1>
+      <div class="menu">
+        <a href="#about">우리 가게</a>
+        <a href="#contact">오시는 길</a>
+        <a href="#contact">꽃다발 문의</a>
+      </div>
+    </nav>
+
+    <section class="panel" id="panel" aria-label="오늘 들어온 꽃">
+      <ul class="shelf" id="shelf"></ul>
+      <div class="order empty" id="order">
+        <p class="status" id="status" role="status"></p>
+        <p class="total" id="total">0원</p>
+        <div class="actions">
+          <button type="button" id="copyOrder">고른 꽃 복사</button>
+          <button type="button" id="clear">비우기</button>
+        </div>
+      </div>
+    </section>
+    <p class="studio-note">연습으로 만든 가상의 꽃집<a href="/samples">샘플로 돌아가기</a></p>
+  </main>
+
+  <script>
+    // 꽃 이름과 가격은 여기서 바꿉니다.
+    // size: 꽃병에 꽂힌 크기, reach: 다발 중심에서 떨어지기 좋아하는 거리, turn: 줄기를 따라 고개를 돌리는 정도
+    const FLOWERS = [
+      { id: 'tulip', name: '튤립', price: 3000, unit: '송이', size: 84, reach: 330, turn: 1, middle: .6 },
+      { id: 'rose', name: '장미', price: 4000, unit: '송이', size: 86, reach: 110, turn: .55, middle: .3 },
+      { id: 'gerbera', name: '거베라', price: 2500, unit: '송이', size: 82, reach: 220, turn: .6, middle: .1 },
+      { id: 'sunflower', name: '해바라기', price: 4500, unit: '송이', size: 88, reach: 170, turn: .55, middle: .1 },
+      { id: 'eucalyptus', name: '유칼립투스', price: 2000, unit: '대', size: 0, reach: 390, turn: 1, middle: .5 }
+    ];
+
+    // 처음부터 꽂혀 있는 꽃. 금액에는 들어가지 않습니다. [꽃, x, y, 크기]
+    // 좌표는 꽃병 바닥 한가운데가 (0, 0)이고 위로 갈수록 y가 작아집니다.
+    const OPENING = [
+      ['eucalyptus', -330, -800, 1], ['eucalyptus', 130, -915, 1], ['eucalyptus', 385, -590, 1],
+      ['eucalyptus', -290, -400, 1], ['eucalyptus', 235, -385, 1],
+      ['tulip', -205, -690, 1], ['tulip', 45, -775, 1.05], ['tulip', 262, -690, .95],
+      ['rose', -62, -440, 1.22], ['rose', 118, -520, 1.05],
+      ['gerbera', -205, -520, 1.02], ['sunflower', -30, -625, .98]
+    ];
+
+    // 고른 꽃이 들어갈 자리. 자리 수가 담을 수 있는 최대 개수입니다.
+    const SLOTS = [
+      [-130, -600], [200, -610], [-85, -745], [220, -450], [-285, -610],
+      [40, -400], [-150, -400], [150, -760], [-130, -830], [320, -560],
+      [-330, -500], [20, -885], [335, -690], [-255, -770], [70, -650],
+      [270, -370], [-275, -410], [30, -540], [385, -460], [-360, -690]
+    ];
+
+    /* ================= 엑스레이 필름 =================
+       꽃잎은 두께가 있는 얇은 곡면입니다. 빛이 곡면을 지날 때마다 흡수된 양을 필름에
+       더하고, 마지막에 한꺼번에 색으로 바꿉니다. 그래서 겹친 곳과 비스듬한 곳이 깊어집니다. */
+
+    const RAD = Math.PI / 180;
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const line = (x) => { const t = 1 + x * x; return 1 / (t * t); };   // 가는 결 하나의 단면
+
+    function randomFrom(seed) {
+      return () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // 꽃잎 한 장을 지난 빛의 색을 흡수량으로 바꿉니다.
+    const tint = (hex) => [1, 3, 5].map((i) => -Math.log(parseInt(hex.slice(i, i + 2), 16) / 255));
+
+    const INK = {
+      tulipBase: tint('#dfe0cf'), tulip: tint('#dcc9dd'),
+      roseBase: tint('#f0dccb'), rose: tint('#efd0d2'),
+      gerberaBase: tint('#f0d3bd'), gerbera: tint('#f6d9c5'),
+      sunBase: tint('#ecd3a0'), sun: tint('#f2e3b6'), seed: tint('#bba590'),
+      leaf: tint('#c8d8d0'), leafTip: tint('#d3dedb'), green: tint('#cbd8c4'),
+      pollen: tint('#cfb798'),
+      glass: tint('#d6e2e2'), water: tint('#d8e6e8')
+    };
+
+    // box: 필름에 담을 범위 [왼쪽, 오른쪽, 아래, 위], scale: 1단위당 픽셀, tilt: 꽃이 이쪽으로 고개를 숙인 각도
+    function film(box, scale, tilt) {
+      const w = Math.ceil((box[1] - box[0]) * scale);
+      const h = Math.ceil((box[3] - box[2]) * scale);
+      return {
+        w, h, scale, ox: -box[0] * scale, oy: box[3] * scale,
+        cos: Math.cos(tilt * RAD), sin: Math.sin(tilt * RAD),
+        data: new Float32Array(w * h * 3)
+      };
+    }
+
+    const look = (f, p) => [p[0], p[1] * f.cos - p[2] * f.sin, p[1] * f.sin + p[2] * f.cos];
+
+    // 꼭짓점: [x, y, u, v, 비스듬한 정도]
+    function triangle(f, a, b, c, shade, ink0, ink1) {
+      let t;
+      if (a[1] > b[1]) { t = a; a = b; b = t; }
+      if (b[1] > c[1]) { t = b; b = c; c = t; }
+      if (a[1] > b[1]) { t = a; a = b; b = t; }
+
+      const bx = b[0] - a[0], by = b[1] - a[1], cx = c[0] - a[0], cy = c[1] - a[1];
+      const area = bx * cy - cx * by;
+      if (Math.abs(area) < 1e-7) return;
+
+      const slope = (k) => {
+        const p = b[k] - a[k], q = c[k] - a[k];
+        return [(p * cy - q * by) / area, (q * bx - p * cx) / area];
+      };
+      const [ux, uy] = slope(2), [vx, vy] = slope(3), [gx, gy] = slope(4);
+      const data = f.data;
+      const yEnd = Math.min(f.h, Math.ceil(c[1] - .5));
+
+      for (let y = Math.max(0, Math.ceil(a[1] - .5)); y < yEnd; y++) {
+        const yc = y + .5;
+        const x1 = a[0] + (yc - a[1]) * (c[0] - a[0]) / (c[1] - a[1]);
+        const x2 = yc < b[1]
+          ? a[0] + (yc - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+          : b[0] + (yc - b[1]) * (c[0] - b[0]) / (c[1] - b[1]);
+        const from = Math.max(0, Math.ceil(Math.min(x1, x2) - .5));
+        const to = Math.min(f.w, Math.ceil(Math.max(x1, x2) - .5));
+        const dy = yc - a[1];
+        for (let x = from; x < to; x++) {
+          const dx = x + .5 - a[0];
+          const u = clamp(a[2] + ux * dx + uy * dy, 0, 1);
+          const v = clamp(a[3] + vx * dx + vy * dy, -1, 1);
+          const g = Math.max(1, a[4] + gx * dx + gy * dy);
+          const d = shade(u, v, g);
+          const i = (y * f.w + x) * 3;
+          data[i] += d * (ink0[0] + (ink1[0] - ink0[0]) * u);
+          data[i + 1] += d * (ink0[1] + (ink1[1] - ink0[1]) * u);
+          data[i + 2] += d * (ink0[2] + (ink1[2] - ink0[2]) * u);
+        }
+      }
+    }
+
+    // 격자로 된 곡면을 필름에 비춥니다. pts[i][j] = [x, y, z], us[i] = u
+    function surface(f, pts, us, shade, ink0, ink1, limit) {
+      const rows = pts.length - 1, cols = pts[0].length - 1;
+      const seen = pts.map((row) => row.map((p) => look(f, p)));
+      const verts = [];
+      for (let i = 0; i <= rows; i++) {
+        verts.push([]);
+        for (let j = 0; j <= cols; j++) {
+          const a = seen[Math.max(0, i - 1)][j], b = seen[Math.min(rows, i + 1)][j];
+          const c = seen[i][Math.max(0, j - 1)], d = seen[i][Math.min(cols, j + 1)];
+          const ax = b[0] - a[0], ay = b[1] - a[1], az = b[2] - a[2];
+          const bx = d[0] - c[0], by = d[1] - c[1], bz = d[2] - c[2];
+          const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+          const size = Math.hypot(nx, ny, nz);
+          const slant = size > 1e-10 ? 1 / Math.max(Math.abs(nz) / size, 1 / limit)
+            : i ? verts[i - 1][j][4] : 1;
+          const p = seen[i][j];
+          verts[i].push([f.ox + p[0] * f.scale, f.oy - p[1] * f.scale, us[i], j / cols * 2 - 1, slant]);
+        }
+      }
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const a = verts[i][j], b = verts[i][j + 1], c = verts[i + 1][j], d = verts[i + 1][j + 1];
+          triangle(f, a, b, c, shade, ink0, ink1);
+          triangle(f, b, d, c, shade, ink0, ink1);
+        }
+      }
+    }
+
+    /* 꽃잎 한 장
+       a: 축을 도는 각도, L: 길이, W: 폭의 절반, r0·h0: 붙은 자리
+       from→to: 밑동과 위쪽이 축에서 벌어진 각도(도), bend: 그 사이를 꺾는 구간, curl: 끝이 말리는 각도
+       cup: 옆으로 오목한 반지름, base·peak·tip: 윤곽, wave: 가장자리 물결
+       thick: 두께, veins: 결의 수, leaf: 잎맥 모양 */
+    function petal(f, o) {
+      const U = o.rows || 24, V = o.cols || 14;
+      const { L, W, cup, thick, veins, phase = 0, wave = 0, map } = o;
+      const bend = o.bend || .6;
+      const angle = (u) => (o.from + (o.to - o.from) * smooth(0, bend, u) + (o.curl || 0) * smooth(.6, 1, u)) * RAD;
+      const ca = Math.cos(o.a), sa = Math.sin(o.a);
+      const pts = [], us = [];
+      let r = o.r0 || 0, h = o.h0 || 0, last = 0;
+
+      for (let i = 0; i <= U; i++) {
+        const u = 1 - Math.pow(1 - i / U, 1.7);
+        const mid = angle((u + last) / 2);
+        r += Math.sin(mid) * (u - last) * L;
+        h += Math.cos(mid) * (u - last) * L;
+        last = u;
+        const th = angle(u), st = Math.sin(th), ct = Math.cos(th);
+        const w = W * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(mix(o.base, 1, u), o.peak))), o.tip);
+        const row = [];
+        for (let j = 0; j <= V; j++) {
+          const v = j / V * 2 - 1, s = v * w / cup;
+          const side = cup * Math.sin(s);
+          const lift = cup * (1 - Math.cos(s)) + wave * u * u * Math.sin(v * 4.2 + phase) * (.4 + Math.abs(v));
+          const rr = r - lift * ct;
+          const p = [rr * ca - side * sa, h + lift * st, rr * sa + side * ca];
+          row.push(map ? map(p) : p);
+        }
+        pts.push(row);
+        us.push(u);
+      }
+
+      const shade = o.leaf
+        ? (u, v, g) => {
+          const av = Math.abs(v);
+          const w = u * veins - av * 1.5;
+          const side = line((w - Math.round(w)) / .1) * .3 * (1 - av * .6);
+          const rib = line(v / .05) * (1 - u) * .9;
+          const rim = line((1 - av) / .05) * .4;
+          return thick * g * (.85 + side + rib + rim) * Math.min(1, (1 - av) / .04);
+        }
+        : (u, v, g) => {
+          const av = Math.abs(v);
+          // 밑동에서 부챗살처럼 퍼지고, 위로 가며 갈라지는 결
+          const w = v * veins + .22 * Math.sin(u * 5 + phase + v * 3);
+          const main = line((w - Math.round(w)) / .1);
+          const w2 = w + .5;
+          const fork = line((w2 - Math.round(w2)) / .1) * smooth(.25, .65, u);
+          const fibre = Math.sin(w * 25 + u * 3) * .035;
+          const rim = line((1 - av) / .035) * .32;
+          const body = 1.12 - .34 * u;
+          return thick * g * (body + fibre + (main * .42 + fork * .26) * (1.1 - .55 * u) + rim)
+            * Math.min(1, (1 - av) / .03);
+        };
+      surface(f, pts, us, shade, o.ink0, o.ink1, o.limit || 3.6);
+    }
+
+    // 줄기나 꽃술처럼 가느다란 관. hollow 가 있으면 속이 빈 관입니다.
+    function tube(f, points, radius, thick, ink, hollow = 0) {
+      const seen = points.map((p) => look(f, p));
+      const verts = seen.map((p, i) => {
+        const a = seen[Math.max(0, i - 1)], b = seen[Math.min(seen.length - 1, i + 1)];
+        const dx = b[0] - a[0], dy = b[1] - a[1], size = Math.hypot(dx, dy) || 1;
+        const rad = typeof radius === 'function' ? radius(i / (seen.length - 1)) : radius;
+        return [-1, 1].map((v) => [
+          f.ox + (p[0] - dy / size * rad * v) * f.scale,
+          f.oy - (p[1] + dx / size * rad * v) * f.scale,
+          i / (seen.length - 1), v, 1
+        ]);
+      });
+      const shade = (u, v) => thick * (Math.sqrt(Math.max(0, 1 - v * v))
+        - .8 * Math.sqrt(Math.max(0, hollow * hollow - v * v)));
+      for (let i = 0; i + 1 < verts.length; i++) {
+        const [a, b] = verts[i], [c, d] = verts[i + 1];
+        triangle(f, a, b, c, shade, ink, ink);
+        triangle(f, b, d, c, shade, ink, ink);
+      }
+    }
+
+    // 씨앗, 꽃가루, 꽃받침처럼 둥근 덩어리
+    function bead(f, point, radius, thick, ink) {
+      const p = look(f, point);
+      const x0 = f.ox + p[0] * f.scale, y0 = f.oy - p[1] * f.scale, R = radius * f.scale;
+      for (let y = Math.max(0, Math.floor(y0 - R)); y <= Math.min(f.h - 1, y0 + R); y++) {
+        for (let x = Math.max(0, Math.floor(x0 - R)); x <= Math.min(f.w - 1, x0 + R); x++) {
+          const q = 1 - ((x + .5 - x0) ** 2 + (y + .5 - y0) ** 2) / (R * R);
+          if (q <= 0) continue;
+          const d = thick * Math.sqrt(q), i = (y * f.w + x) * 3;
+          for (let k = 0; k < 3; k++) f.data[i + k] += d * ink[k];
+        }
+      }
+    }
+
+    // 물레로 빚은 듯한 회전체. profile(t) = [반지름, 높이]
+    function lathe(f, profile, rows, thick, ink, limit) {
+      const pts = [], us = [];
+      for (let i = 0; i <= rows; i++) {
+        const [r, h] = profile(i / rows);
+        pts.push(Array.from({ length: 73 }, (_, j) => {
+          const a = j / 72 * Math.PI * 2;
+          return [r * Math.cos(a), h, r * Math.sin(a)];
+        }));
+        us.push(i / rows);
+      }
+      surface(f, pts, us, (u, v, g) => thick * g, ink, ink, limit);
+    }
+
+    // 쌓인 흡수량을 색으로. 아주 깊은 곳은 부드럽게 눌러 탁해지지 않게 합니다.
+    function develop(f) {
+      const DEEP = 1.55;
+      const canvas = document.createElement('canvas');
+      canvas.width = f.w;
+      canvas.height = f.h;
+      const ctx = canvas.getContext('2d');
+      const image = ctx.createImageData(f.w, f.h);
+      const out = image.data, c = [0, 0, 0];
+      for (let i = 0, n = f.w * f.h; i < n; i++) {
+        const s = i * 3, d = i * 4;
+        if (f.data[s] + f.data[s + 1] + f.data[s + 2] < .002) continue;
+        for (let k = 0; k < 3; k++) c[k] = Math.exp(-DEEP * (1 - Math.exp(-Math.max(0, f.data[s + k]) / DEEP)));
+        const alpha = 1 - Math.min(c[0], c[1], c[2]);
+        if (alpha <= 0) continue;
+        for (let k = 0; k < 3; k++) out[d + k] = (c[k] - 1 + alpha) / alpha * 255;
+        out[d + 3] = alpha * 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      return { canvas, scale: f.scale, ox: f.ox, oy: f.oy };
+    }
+
+    /* ================= 꽃 다섯 가지 ================= */
+
+    const GOLDEN = 2.399963;
+
+    const GROW = {
+      tulip(rnd, n) {
+        const f = film([-.85, .85, -.25, 1.45], 270, [14, 22, 9][n]);
+        const spin = [.35, 1.1, .75][n], open = [0, 7, 3][n];
+        for (let i = 0; i < 6; i++) {
+          const inner = i % 2;
+          petal(f, {
+            a: spin + i * Math.PI / 3 + (rnd() - .5) * .12,
+            L: (inner ? 1.24 : 1.3) + rnd() * .05, W: inner ? .4 : .44, cup: inner ? .38 : .43,
+            r0: .03, from: 80, to: -9 + open + rnd() * 4, bend: .44, curl: 10 + rnd() * 12,
+            base: .1, peak: 1.18, tip: .72, wave: .02, phase: rnd() * 6,
+            thick: .92, veins: 9, ink0: INK.tulipBase, ink1: INK.tulip
+          });
+        }
+        tube(f, [[0, 0, 0], [0, .2, 0], [0, .44, 0]], (t) => .055 - .012 * t, 1.5, INK.green, .5);
+        bead(f, [0, .46, 0], .062, 1.4, INK.green);
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + .3, x = Math.cos(a), z = Math.sin(a);
+          tube(f, [[x * .04, .02, z * .04], [x * .13, .2, z * .13], [x * .15, .36, z * .15]], .011, .8, INK.green);
+          tube(f, [[x * .15, .34, z * .15], [x * .16, .43, z * .16], [x * .16, .52, z * .16]],
+            (t) => .008 + .02 * Math.sin(Math.PI * t), 2, INK.pollen);
+        }
+        return develop(f);
+      },
+
+      rose(rnd, n) {
+        const f = film([-1.3, 1.3, -1.15, 1.5], 225, [46, 60, 34][n]);
+        const count = 38, spin = rnd() * 6;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          petal(f, {
+            a: spin + i * GOLDEN + (rnd() - .5) * .3,
+            L: mix(.44, 1.02, Math.pow(t, .8)) * (.96 + rnd() * .08),
+            W: mix(.2, .5, Math.pow(t, .7)), cup: mix(.15, .85, t),
+            r0: .03, from: mix(46, 88, Math.pow(t, .6)), to: mix(-22, 60, Math.pow(t, 1.5)) + (rnd() - .5) * 9,
+            curl: mix(0, 48, t * t), base: .2, peak: 1.4, tip: .52, wave: .055 * t, phase: rnd() * 6,
+            thick: mix(.5, .74, t), veins: Math.round(mix(5, 10, t)), ink0: INK.roseBase, ink1: INK.rose
+          });
+        }
+        for (let i = 0; i < 5; i++) {
+          petal(f, {
+            a: spin + i * Math.PI * .4, L: .5, W: .085, cup: .2, r0: .05, h0: -.03, from: 82, to: 108, curl: 25,
+            base: .3, peak: .8, tip: .9, thick: .9, veins: 2, ink0: INK.green, ink1: INK.green, rows: 14, cols: 8
+          });
+        }
+        bead(f, [0, -.05, 0], .1, 1.3, INK.green);
+        return develop(f);
+      },
+
+      gerbera(rnd, n) {
+        const f = film([-1.2, 1.2, -1.15, 1.25], 235, [62, 46][n]);
+        const ring = (count, spin, o) => {
+          for (let i = 0; i < count; i++) {
+            petal(f, {
+              base: .16, peak: 1.45, tip: .48, cup: .16, curl: 8 + rnd() * 16, phase: rnd() * 6,
+              ink0: INK.gerberaBase, ink1: INK.gerbera, rows: 18, cols: 8, veins: 2.5, ...o,
+              a: spin + (i + (rnd() - .5) * .34) * Math.PI * 2 / count,
+              L: o.L * (.95 + rnd() * .09), to: o.to + (rnd() - .5) * 13
+            });
+          }
+        };
+        ring(25, 0, { L: .93, W: .105, r0: .13, from: 68, to: 90, thick: .95 });
+        ring(23, .12, { L: .8, W: .095, r0: .12, h0: .03, from: 58, to: 80, thick: .85 });
+        ring(26, .05, { L: .36, W: .042, r0: .12, h0: .05, from: 40, to: 66, thick: .9, veins: 1.5 });
+        ring(24, .2, { L: .22, W: .028, r0: .09, h0: .05, from: 25, to: 45, thick: .9, veins: 1 });
+        for (let i = 0; i < 110; i++) {
+          const r = .135 * Math.sqrt(i / 110), a = i * GOLDEN;
+          bead(f, [r * Math.cos(a), .1 - r * .15, r * Math.sin(a)], .012, 1.5, INK.pollen);
+        }
+        bead(f, [0, -.03, 0], .17, .9, INK.green);
+        return develop(f);
+      },
+
+      sunflower(rnd, n) {
+        const f = film([-1.25, 1.25, -1.2, 1.3], 235, [64, 48][n]);
+        const ring = (count, spin, o) => {
+          for (let i = 0; i < count; i++) {
+            petal(f, {
+              base: .14, peak: 1.02, tip: .82, cup: .22, wave: .03, phase: rnd() * 6, bend: .7,
+              ink0: INK.sunBase, ink1: INK.sun, rows: 20, cols: 10, veins: 4, ...o,
+              a: spin + (i + (rnd() - .5) * .4) * Math.PI * 2 / count,
+              L: o.L * (.9 + rnd() * .2), to: o.to + (rnd() - .5) * 20, curl: (rnd() - .35) * 45
+            });
+          }
+        };
+        ring(18, 0, { L: .72, W: .15, r0: .33, from: 72, to: 90, thick: 1 });
+        ring(17, .17, { L: .64, W: .135, r0: .33, h0: .02, from: 55, to: 74, thick: .9 });
+        ring(16, .08, { L: .36, W: .075, r0: .26, h0: -.05, from: 95, to: 100, thick: .7, veins: 2, ink0: INK.green, ink1: INK.green });
+        for (let i = 0; i < 380; i++) {
+          const t = Math.sqrt((i + .5) / 380), r = .37 * t, a = i * GOLDEN;
+          bead(f, [r * Math.cos(a), .1 * (1 - t * t) + .02, r * Math.sin(a)],
+            mix(.012, .019, t), mix(.8, 1.7, t), INK.seed);
+        }
+        bead(f, [0, 0, 0], .38, .5, INK.seed);
+        return develop(f);
+      },
+
+      eucalyptus(rnd, n) {
+        const f = film([-.42, .62, -.06, 1.14], 620, 8);
+        const bow = [.16, .26, .08][n];
+        const main = ([x, y, z]) => [x + bow * y * y, y, z];
+
+        const branch = (map, length, pairs, big, small) => {
+          const steps = Array.from({ length: 15 }, (_, i) => map([0, i / 14 * length, 0]));
+          tube(f, steps, (t) => mix(.0085, .003, t) * (length > .7 ? 1 : .7), 1.7, INK.green, .5);
+          for (let i = 0; i < pairs; i++) {
+            const t = i / (pairs - 1);
+            const L = mix(big, small, Math.pow(t, 1.2)) * (.9 + rnd() * .2);
+            for (let k = 0; k < 2; k++) {
+              petal(f, {
+                a: i * Math.PI * .5 + k * Math.PI + .45 + (rnd() - .5) * .5,
+                L, W: L * .52, cup: L * 1.6, h0: mix(.1, .98, t) * length, r0: .003,
+                from: mix(62, 25, t * t), to: mix(84, 34, t * t) + (rnd() - .5) * 26, curl: rnd() * 16,
+                base: .03, peak: .92, tip: .5, thick: .95, veins: 6, leaf: true, limit: 3,
+                ink0: INK.leaf, ink1: INK.leafTip, rows: 14, cols: 10, map
+              });
+            }
+          }
+        };
+        const twig = (at, degrees, length, pairs) => {
+          const [bx, by] = main([0, at, 0]);
+          const c = Math.cos(degrees * RAD), s = Math.sin(degrees * RAD);
+          branch(([x, y, z]) => [bx + x * c + y * s, by - x * s + y * c, z], length, pairs, .1, .045);
+        };
+        branch(main, 1, 10, .175, .06);
+        twig(.3, [34, -28, 30][n], .4, 6);
+        twig(.5, [-30, 38, -34][n], .32, 5);
+        return develop(f);
+      }
+    };
+
+    const VARIANTS = { tulip: 3, rose: 3, gerbera: 2, sunflower: 2, eucalyptus: 3 };
+
+    /* 꽃병: 1단위 = 꽃병 높이 */
+    const VASE = 300, WATER = .6;
+
+    function vaseRadius(h) {
+      const keys = [[0, .205], [.36, .3], [.84, .165], [1, .215]];
+      let i = 0;
+      while (i < 2 && h > keys[i + 1][0]) i++;
+      const [h0, r0] = keys[i], [h1, r1] = keys[i + 1];
+      return mix(r0, r1, (1 - Math.cos(Math.PI * clamp((h - h0) / (h1 - h0), 0, 1))) / 2);
+    }
+
+    function growVase() {
+      const f = film([-.36, .36, -.09, 1.09], 720, 8);
+      lathe(f, (t) => [vaseRadius(t), t], 48, .26, INK.glass, 9);
+      lathe(f, (t) => [vaseRadius(mix(.05, 1, t)) * .94, mix(.05, 1, t)], 48, .14, INK.glass, 9);
+      lathe(f, (t) => [mix(.004, vaseRadius(0), t), 0], 4, .05, INK.glass, 7);
+      lathe(f, (t) => [mix(.004, vaseRadius(.05) * .94, t), .05], 4, .06, INK.glass, 7);
+      lathe(f, (t) => [mix(.004, vaseRadius(WATER) * .94, t), WATER], 4, .07, INK.water, 7);
+      const column = (from, to) => Array.from({ length: 25 }, (_, i) => [0, mix(from, to, i / 24), 0]);
+      tube(f, column(.05, WATER), (t) => vaseRadius(mix(.05, WATER, t)) * .94, .5, INK.water);
+      return develop(f);
+    }
+
+    /* ================= 꽂기 ================= */
+
+    const $ = (id) => document.getElementById(id);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const won = (n) => n.toLocaleString('ko-KR') + '원';
+    const flowerOf = (id) => FLOWERS.find((flower) => flower.id === id);
+
+    const canvas = $('scene'), ctx = canvas.getContext('2d');
+    const sprites = {};
+    const planted = {};       // 종류마다 몇 번째 모양을 쓸지 돌려 가며 고릅니다.
+    let vase = null;
+    let view = { s: 1, x: 0, y: 0, dpr: 1 };
+    let opening = [];         // 처음부터 꽂혀 있는 꽃
+    let picked = [];          // 고른 꽃
+    let leaving = [];         // 빠지는 중인 꽃
+    let nudge = -1e9;         // 마지막으로 다발이 흔들린 때
+    let awakeUntil = 0, frame = 0;
+
+    // 줄기는 꽃병 바닥에서 목을 지나 꽃까지 한 번에 휘어집니다.
+    function plant(flower, x, y, size, slot, delay = 0) {
+      const n = planted[flower.id] = (planted[flower.id] ?? -1) + 1;
+      const neck = [clamp(x * .1, -28, 28) + ((n * 37) % 13 - 6), -258];
+      const foot = [-neck[0] * .9, -22];
+      const branch = flower.id === 'eucalyptus';
+      const reach = Math.hypot(x - neck[0], y - neck[1]);
+      const end = branch ? [mix(neck[0], x, .34), mix(neck[1], y, .34)] : [x, y];
+      const far = Math.hypot(end[0] - neck[0], end[1] - neck[1]);
+      const lean = Math.hypot(neck[0] - foot[0], neck[1] - foot[1]);
+      const pull = .45 * far / lean;
+      const ctrl = [neck[0] + (neck[0] - foot[0]) * pull, neck[1] + (neck[1] - foot[1]) * pull];
+
+      const path = [];
+      for (let i = 0; i < 8; i++) path.push([mix(foot[0], neck[0], i / 8), mix(foot[1], neck[1], i / 8)]);
+      for (let i = 0; i <= 22; i++) {
+        const t = i / 22, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+        path.push([a * neck[0] + b * ctrl[0] + c * end[0], a * neck[1] + b * ctrl[1] + c * end[1]]);
+      }
+      const angle = Math.atan2(end[0] - ctrl[0], ctrl[1] - end[1]);
+      return {
+        flower, slot, end, path, angle, neck,
+        turn: angle * flower.turn,
+        size: branch ? reach * .7 * size : flower.size * size,
+        flip: branch ? x < 0 : n % 2 === 1,
+        variant: n % VARIANTS[flower.id],
+        width: branch ? 2.1 : 2.9,
+        phase: n * 1.7 + x * .01,
+        born: performance.now() + delay
+      };
+    }
+
+    function traceStem(path, width) {
+      const sides = [[], []];
+      path.forEach((p, i) => {
+        const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)];
+        const dx = b[0] - a[0], dy = b[1] - a[1], size = Math.hypot(dx, dy) || 1;
+        const w = width * mix(1.15, .85, i / path.length);
+        sides[0].push([p[0] - dy / size * w, p[1] + dx / size * w]);
+        sides[1].push([p[0] + dy / size * w, p[1] - dx / size * w]);
+      });
+      const draw = (points) => points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.beginPath();
+      draw([...sides[0], ...sides[1].slice().reverse()]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(150, 176, 154, .36)';
+      ctx.fill();
+      ctx.beginPath();
+      draw(sides[0]);
+      draw(sides[1]);
+      draw(path);
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = 'rgba(112, 143, 121, .38)';
+      ctx.stroke();
+    }
+
+    function drawSprite(sprite, unit) {
+      const k = unit / sprite.scale;
+      ctx.drawImage(sprite.canvas, -sprite.ox * k, -sprite.oy * k, sprite.canvas.width * k, sprite.canvas.height * k);
+    }
+
+    function drawItem(item, now) {
+      const sprite = (sprites[item.flower.id] || [])[item.variant];
+      if (!sprite) return;
+      let shown = calm.matches ? 1 : clamp((now - item.born) / 1500, 0, 1);
+      shown = 1 - Math.pow(1 - shown, 3);
+      if (item.left) shown *= calm.matches ? 0 : 1 - smooth(0, 1, (now - item.left) / 600);
+      if (shown <= 0) return;
+
+      const t = now - nudge;
+      const sway = calm.matches || t < 0 ? 0 : smooth(0, 400, t) * Math.exp(-t / 750) * Math.sin(t / 210 + item.phase) * .011;
+      const away = (1 - shown) * 64;
+
+      ctx.save();
+      ctx.globalAlpha = shown;
+      ctx.translate(item.neck[0] + Math.sin(item.angle) * away * .5, item.neck[1] - away);
+      ctx.rotate(sway);
+      ctx.translate(-item.neck[0], -item.neck[1]);
+
+      const surfaceY = -VASE * WATER;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-2000, -3000, 4000, 3000 + surfaceY);
+      ctx.clip();
+      traceStem(item.path, item.width);
+      ctx.restore();
+      ctx.save();                       // 물속 줄기는 조금 굵고 어긋나 보입니다.
+      ctx.beginPath();
+      ctx.rect(-2000, surfaceY, 4000, 3000);
+      ctx.clip();
+      ctx.scale(1.12, 1);
+      traceStem(item.path, item.width);
+      ctx.restore();
+
+      ctx.translate(item.end[0], item.end[1]);
+      ctx.rotate(item.turn);
+      if (item.flip) ctx.scale(-1, 1);
+      drawSprite(sprite, item.size);
+      ctx.restore();
+    }
+
+    function drawShadow() {
+      ctx.save();
+      ctx.translate(26, -3);
+      ctx.scale(1, .1);
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 210);
+      glow.addColorStop(0, 'rgba(112, 134, 132, .3)');
+      glow.addColorStop(.4, 'rgba(126, 146, 144, .13)');
+      glow.addColorStop(1, 'rgba(140, 158, 156, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(-210, -210, 420, 420);
+      ctx.restore();
+    }
+
+    function render(now) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!vase) return;
+      const k = view.s * view.dpr;
+      ctx.setTransform(k, 0, 0, k, view.x * view.dpr, view.y * view.dpr);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.globalCompositeOperation = 'multiply';
+      drawShadow();
+      [...opening, ...picked, ...leaving].forEach((item) => drawItem(item, now));
+      drawSprite(vase, VASE);
+    }
+
+    function tick() {
+      const now = performance.now();
+      leaving = leaving.filter((item) => now - item.left < 620);
+      render(now);
+      frame = now < awakeUntil ? requestAnimationFrame(tick) : 0;
+    }
+
+    // 움직임이 있을 때만 다시 그립니다. 평소에는 사진처럼 멈춰 있습니다.
+    function wake(ms = 0) {
+      awakeUntil = Math.max(awakeUntil, performance.now() + ms);
+      if (!frame) frame = requestAnimationFrame(tick);
+    }
+
+    function layout() {
+      const w = $('page').clientWidth, h = $('page').clientHeight;
+      const narrow = matchMedia('(max-width: 860px)').matches;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      if (narrow) {
+        const floor = $('panel').offsetTop - 22;
+        view = { dpr, x: w / 2, y: floor, s: Math.min((floor - 48) / 990, w / 860) };
+      } else {
+        const floor = h * .94;
+        const room = w - w * .06 - 264;   // 꽃 목록을 뺀 너비
+        view = { dpr, x: room * .54, y: floor, s: Math.min((floor - 20) / 1010, room / 900) };
+      }
+      wake();
+    }
+
+    /* ---------- 고르기 ---------- */
+
+    const countOf = (flower) => picked.filter((p) => p.flower === flower).length;
+    const chosen = () => FLOWERS.map((flower) => ({ flower, count: countOf(flower) })).filter((l) => l.count);
+    const totalPrice = () => picked.reduce((sum, p) => sum + p.flower.price, 0);
+
+    // 장미와 해바라기는 가운데 낮게, 튤립과 유칼립투스는 바깥으로 길게. 같은 꽃끼리는 떨어뜨립니다.
+    function bestSlot(flower) {
+      const same = [...opening, ...picked].filter((p) => p.flower === flower);
+      let best = -1, low = Infinity;
+      SLOTS.forEach(([x, y], i) => {
+        if (picked.some((p) => p.slot === i)) return;
+        const crowd = same.reduce((sum, p) => sum + Math.max(0, 170 - Math.hypot(p.end[0] - x, p.end[1] - y)), 0);
+        const score = Math.abs(Math.hypot(x, y + 470) - flower.reach) + crowd * .9 + i * 3;
+        if (score < low) { low = score; best = i; }
+      });
+      return best;
+    }
+
+    function add(flower) {
+      const slot = bestSlot(flower);
+      if (slot < 0) return;
+      const [x, y] = SLOTS[slot];
+      picked.push(plant(flower, x, y, .96, slot));
+      nudge = performance.now() + 350;
+      wake(4200);
+      update();
+    }
+
+    function pull(items) {
+      const now = performance.now();
+      items.forEach((item) => { item.left = now; });
+      leaving.push(...items);
+      picked = picked.filter((p) => !items.includes(p));
+      nudge = now;
+      wake(3600);
+      update();
+    }
+
+    // 꽃병에 꽂은 꽃을 누르면 빠집니다.
+    function itemAt(event) {
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX - box.left - view.x) / view.s;
+      const y = (event.clientY - box.top - view.y) / view.s;
+      let best = null, near = 1;
+      picked.forEach((item) => {
+        const up = item.size * item.flower.middle;
+        const dx = x - item.end[0] - Math.sin(item.turn) * up;
+        const dy = y - item.end[1] + Math.cos(item.turn) * up;
+        const d = Math.hypot(dx, dy) / (item.flower.id === 'eucalyptus' ? item.size * .4 : item.size * .9);
+        if (d < near) { near = d; best = item; }
+      });
+      return best;
+    }
+
+    function update() {
+      const full = picked.length === SLOTS.length;
+      const lines = chosen();
+
+      $('order').classList.toggle('empty', !lines.length);
+      $('total').textContent = won(totalPrice());
+      $('status').textContent = full ? '꽃병이 가득 찼습니다'
+        : lines.length ? `고른 꽃 ${picked.length}` : '꽃을 누르면 꽃병에 꽂힙니다';
+      canvas.setAttribute('aria-label', '유리 꽃병에 꽂힌 꽃' + (lines.length
+        ? '. 고른 꽃: ' + lines.map((l) => `${l.flower.name} ${l.count}${l.flower.unit}`).join(', ') : ''));
+
+      FLOWERS.forEach((flower) => {
+        const li = $('pick-' + flower.id);
+        const count = countOf(flower);
+        li.querySelector('output').textContent = count;
+        li.querySelector('.stepper').classList.toggle('none', !count);
+        li.querySelector('.plus').disabled = li.querySelector('.pick').disabled = full;
+      });
+    }
+
+    async function copyOrder() {
+      const text = [
+        '[꽃, 피어나다] 고른 꽃',
+        ...chosen().map(({ flower, count }) => `${flower.name} ${count}${flower.unit} ${won(flower.price * count)}`),
+        `합계 ${won(totalPrice())}`
+      ].join('\n');
+
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        document.body.append(area);
+        area.select();
+        copied = document.execCommand('copy');
+        area.remove();
+      }
+      $('status').textContent = copied ? '복사했습니다' : '복사하지 못했습니다';
+    }
+
+    /* ---------- 시작 ---------- */
+
+    FLOWERS.forEach((flower) => {
+      const li = document.createElement('li');
+      li.id = 'pick-' + flower.id;
+      li.innerHTML = `
+        <button type="button" class="pick" aria-label="${flower.name} ${won(flower.price)} 꽂기">
+          <canvas width="186" height="198" aria-hidden="true"></canvas>
+          <span><b>${flower.name}</b><span class="price">${won(flower.price)}</span></span>
+        </button>
+        <div class="stepper none">
+          <button type="button" class="minus" aria-label="${flower.name} 하나 빼기">−</button>
+          <output aria-label="${flower.name} 고른 개수">0</output>
+          <button type="button" class="plus" aria-label="${flower.name} 하나 더 꽂기">+</button>
+        </div>`;
+      li.querySelector('.pick').addEventListener('click', () => add(flower));
+      li.querySelector('.plus').addEventListener('click', () => add(flower));
+      li.querySelector('.minus').addEventListener('click', () => {
+        const last = picked.filter((p) => p.flower === flower).pop();
+        if (last) pull([last]);
+      });
+      $('shelf').append(li);
+    });
+
+    // 목록에 놓이는 작은 꽃
+    function drawThumb(flower) {
+      const c = $('pick-' + flower.id).querySelector('canvas');
+      const g = c.getContext('2d');
+      const { canvas: image } = sprites[flower.id][0];
+      const k = Math.min(c.width / image.width, c.height / image.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(image, (c.width - image.width * k) / 2, (c.height - image.height * k) / 2, image.width * k, image.height * k);
+    }
+
+    $('copyOrder').addEventListener('click', copyOrder);
+    $('clear').addEventListener('click', () => pull([...picked]));
+    canvas.addEventListener('click', (event) => {
+      const item = itemAt(event);
+      if (item) pull([item]);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      canvas.style.cursor = itemAt(event) ? 'pointer' : '';
+    });
+    addEventListener('resize', layout);
+
+    async function start() {
+      const breathe = () => new Promise((done) => setTimeout(done));
+      update();
+      layout();
+      vase = growVase();
+      wake();
+      // 꽃을 하나씩 만들며 사이사이 화면에 틈을 줍니다.
+      for (const [order, flower] of FLOWERS.entries()) {
+        sprites[flower.id] = [];
+        for (let n = 0; n < VARIANTS[flower.id]; n++) {
+          await breathe();
+          sprites[flower.id].push(GROW[flower.id](randomFrom(order * 101 + n * 17 + 5), n));
+        }
+        drawThumb(flower);
+      }
+      opening = OPENING.map(([id, x, y, size], i) => plant(flowerOf(id), x, y, size, -1, i * 90));
+      wake(OPENING.length * 90 + 1700);
+    }
+
+    start();
+    document.fonts.ready.then(layout);
+  </script>
+</body>
+</html>

@@ -79,6 +79,7 @@ export default function Palette({ onClose }: { onClose: () => void }) {
       })),
       ...WORK_INDEX.map((w) => nav('w-' + w.id, t(w.name), workPath(w), t(UI.works))),
       nav('p-home', lang === 'ko' ? '첫 화면' : 'Home', '/'),
+      nav('p-samples', t(UI.samples), '/samples'),
       nav('p-log', t(UI.log), '/log'),
       nav('p-docs', t(UI.docs), '/docs'),
       nav('p-about', t(UI.about), '/about'),

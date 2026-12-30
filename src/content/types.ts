@@ -122,6 +122,31 @@ export interface Tool {
   icon: string;
 }
 
+/* 샘플에 이르기까지의 한 장면. ask 는 그때 부탁한 말, 없으면 line */
+export interface SampleStep {
+  href: string;
+  src: string;
+  name: L;
+  ask?: L;
+  line?: L;
+  alt: L;
+}
+
+export interface Sample {
+  id: string;
+  href: string;
+  name: L;
+  line: L;
+  /* 가상의 가게라는 표시 같은 작은 글 */
+  note?: L;
+  ask?: L;
+  /* src 2400폭, small 1280폭, phone 은 휴대폰 화면(780폭) */
+  shot: { src: string; small: string; phone: string; alt: L };
+  /* 만든 과정을 담은 영상 주소. 없으면 아무것도 보이지 않는다 */
+  video?: string;
+  path?: { line: L; steps: SampleStep[] };
+}
+
 export interface LogRow extends LogEntry {
   w: string;
   /* 로그 화면의 줄 자리(#id)와 RSS 항목 주소. 날짜-작업-그날 그 작업 안 순번 */

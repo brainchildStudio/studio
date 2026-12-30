@@ -21,6 +21,7 @@ export const PAGES = {
   home: once(() => import('../pages/Home.tsx')),
   work: once(() => import('../pages/WorkDetail.tsx')),
   log: once(() => import('../pages/Log.tsx')),
+  samples: once(() => import('../pages/Samples.tsx')),
   about: once(() => import('../pages/About.tsx')),
   atelier: once(() => import('../pages/Atelier.tsx')),
   docs: once(() => import('../pages/Docs.tsx')),
@@ -30,7 +31,7 @@ export const PAGES = {
 const pageOf = (path: string): keyof typeof PAGES => {
   if (path === '/') return 'home';
   if (/^\/works\/[^/]+$/.test(path)) return 'work';
-  if (path === '/log' || path === '/about' || path === '/atelier') return path.slice(1) as 'log' | 'about' | 'atelier';
+  if (path === '/log' || path === '/samples' || path === '/about' || path === '/atelier') return path.slice(1) as 'log' | 'samples' | 'about' | 'atelier';
   return /^\/docs(\/[^/]+\/[^/]+)?$/.test(path) ? 'docs' : 'notFound';
 };
 

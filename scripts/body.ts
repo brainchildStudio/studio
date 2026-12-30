@@ -3,7 +3,8 @@
 import { LOG, MAIL, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, slugify, type Doc } from '../src/content/docs/parse.ts';
-import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META } from '../src/content/meta.ts';
+import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META, SAMPLES_META } from '../src/content/meta.ts';
+import { SAMPLES } from '../src/content/samples.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import type { Lang, Work } from '../src/content/types.ts';
 
@@ -85,8 +86,8 @@ export function mdHtml(body: string, lang: Lang): string {
 }
 
 const NAV: Record<Lang, [string, string][]> = {
-  en: [['/', 'Works'], ['/docs', 'Docs'], ['/log', 'Log'], ['/about', 'About']],
-  ko: [['/', '작업'], ['/docs', '문서'], ['/log', '로그'], ['/about', '소개']]
+  en: [['/', 'Works'], ['/docs', 'Docs'], ['/samples', 'Samples'], ['/log', 'Log'], ['/about', 'About']],
+  ko: [['/', '작업'], ['/docs', '문서'], ['/samples', '샘플'], ['/log', '로그'], ['/about', '소개']]
 };
 
 /* 머리(사이트 이름과 메뉴)와 꼬리(메일)를 두른다 */
@@ -138,7 +139,7 @@ function docsIndex(docs: Doc[], lang: Lang): string {
   return out.join('\n');
 }
 
-export type BodyOf = { kind: 'home' } | { kind: 'work'; work: Work } | { kind: 'log' } | { kind: 'about' } | { kind: 'atelier' } | { kind: 'docs'; docs: Doc[] } | { kind: 'doc'; doc: Doc } | { kind: '404' };
+export type BodyOf = { kind: 'home' } | { kind: 'work'; work: Work } | { kind: 'log' } | { kind: 'samples' } | { kind: 'about' } | { kind: 'atelier' } | { kind: 'docs'; docs: Doc[] } | { kind: 'doc'; doc: Doc } | { kind: '404' };
 
 export function pageBody(b: BodyOf, lang: Lang): string {
   let main: string;
@@ -149,7 +150,9 @@ export function pageBody(b: BodyOf, lang: Lang): string {
       `<h2>${lang === 'ko' ? '작업' : 'Works'}</h2>`,
       workList(lang),
       `<h2>${lang === 'ko' ? '도구' : 'Tools'}</h2>`,
-      '<ul>' + TOOLS.map((t) => `<li>${a(t.href ?? '/', t.name[lang], lang)}: ${e(t.line[lang])}</li>`).join('') + '</ul>'
+      '<ul>' + TOOLS.map((t) => `<li>${a(t.href ?? '/', t.name[lang], lang)}: ${e(t.line[lang])}</li>`).join('') + '</ul>',
+      `<h2>${e(SAMPLES_META.title[lang])}</h2>`,
+      '<ul>' + SAMPLES.map((s) => `<li>${a(s.href, s.name[lang], lang)}: ${e(s.line[lang])}</li>`).join('') + '</ul>'
     ].join('\n');
   } else if (b.kind === 'work') main = workBody(b.work, lang);
   else if (b.kind === 'log') {
@@ -157,6 +160,18 @@ export function pageBody(b: BodyOf, lang: Lang): string {
       `<h1>${e(LOG_META.title[lang])}</h1>`,
       `<p>${e(LOG_META.desc[lang])}</p>`,
       '<ul>' + LOG.map((l) => `<li id="${l.id}"><time datetime="${l.d}">${l.d}</time> ${e(workById(l.w)?.name[lang] ?? '')}: ${e(l[lang])}</li>`).join('') + '</ul>'
+    ].join('\n');
+  } else if (b.kind === 'samples') {
+    main = [
+      `<h1>${e(SAMPLES_META.title[lang])}</h1>`,
+      `<p>${e(SAMPLES_META.desc[lang])}</p>`,
+      ...SAMPLES.flatMap((s) => [
+        `<h2>${a(s.href, s.name[lang], lang)}</h2>`,
+        `<p>${e(s.line[lang])}</p>`,
+        s.note ? `<p>${e(s.note[lang])}</p>` : '',
+        `<img src="${s.shot.small}" alt="${e(s.shot.alt[lang])}" width="1280" height="800" loading="lazy" />`,
+        s.path ? `<p>${e(s.path.line[lang])}</p>\n<ul>${s.path.steps.map((x) => `<li>${a(x.href, x.name[lang], lang)}: ${e((x.ask ?? x.line)?.[lang] ?? '')}</li>`).join('')}</ul>` : ''
+      ])
     ].join('\n');
   } else if (b.kind === 'about') {
     main = [`<h1>${e(ABOUT_META.title[lang])}</h1>`, `<p>${e(ABOUT_META.desc[lang])}</p>`, workList(lang), `<p><a href="mailto:${MAIL}">${MAIL}</a></p>`].join('\n');

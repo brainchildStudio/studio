@@ -132,6 +132,9 @@ export function TopBar() {
           >
             {t(UI.works)}
           </Link>
+          <Link to={href('/samples')} {...page('samples')} onPointerEnter={() => setOpen(false)}>
+            {t(UI.samples)}
+          </Link>
           <Link to={href('/log')} {...page('log')} onPointerEnter={() => setOpen(false)}>
             {t(UI.log)}
           </Link>
@@ -278,6 +281,9 @@ export function TopBar() {
             <div className="gn-pages">
               <Link to={toolsHref}>
                 <span>{t(UI.tools)}</span>
+              </Link>
+              <Link to={href('/samples')} {...page('samples')}>
+                <span>{t(UI.samples)}</span>
               </Link>
               <Link to={href('/log')} {...page('log')}>
                 <span>{t(UI.log)}</span>

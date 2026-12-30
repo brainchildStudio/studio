@@ -3,7 +3,8 @@ import { LOG, SITE, WORKS } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, headings } from '../src/content/docs/parse.ts';
 import { readDocs } from '../scripts/read-docs.ts';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { SAMPLES } from '../src/content/samples.ts';
 import { applyMeta, buildLlms, buildLlmsFull, buildRoutes, buildRss, buildSitemap, docText, notFoundRoute, pageUrl } from '../scripts/site.ts';
 
 const docs = readDocs();
@@ -92,6 +93,26 @@ test('도구 화면의 canonical 이 자기 주소다', () => {
     expect(canonicalOf(html), path).toBe(SITE + path);
     expect(html, path).toMatch(/<meta name="description" content="[^"]{20,}"/);
     expect(html, path).toContain('/tools/shell.js');
+  }
+});
+
+test('샘플: 파일이 있고, 완성본만 검색에 올라간다', () => {
+  const pub = (p: string) => new URL('../public' + p, import.meta.url);
+  expect(existsSync(pub('/samples/index.html'))).toBe(false); // 있으면 /samples 화면을 덮는다
+  const llms = buildLlms(docs.en);
+  for (const s of SAMPLES) {
+    const html = readFileSync(pub(s.href + 'index.html'), 'utf8');
+    expect(canonicalOf(html), s.href).toBe(SITE + s.href);
+    expect(html, s.href).not.toContain('noindex');
+    expect(html, s.href).toContain('href="/samples"');
+    expect(llms).toContain(SITE + s.href);
+    for (const f of [s.shot.src, s.shot.small, s.shot.phone]) expect(existsSync(pub(f)), f).toBe(true);
+    for (const x of s.path?.steps ?? []) {
+      const step = readFileSync(pub(x.href + 'index.html'), 'utf8');
+      expect(step, x.href).toContain('<meta name="robots" content="noindex" />');
+      expect(step, x.href).toContain('href="/samples"');
+      expect(existsSync(pub(x.src)), x.src).toBe(true);
+    }
   }
 });
 

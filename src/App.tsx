@@ -21,6 +21,7 @@ const page = (load: () => Promise<{ default: ComponentType }>) =>
 const Home = page(PAGES.home);
 const WorkDetail = page(PAGES.work);
 const Log = page(PAGES.log);
+const Samples = page(PAGES.samples);
 const Atelier = page(PAGES.atelier);
 const About = page(PAGES.about);
 const Docs = page(PAGES.docs);
@@ -135,6 +136,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/works/:slug" element={<WorkDetail />} />
             <Route path="/log" element={<Log />} />
+            <Route path="/samples" element={<Samples />} />
             <Route path="/about" element={<About />} />
             <Route path="/atelier" element={<Atelier />} />
             <Route path="/docs" element={<Docs />} />

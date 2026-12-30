@@ -7,6 +7,7 @@ import { Steps } from '../components/Steps.tsx';
 import { FEATURED, PAST, PAST_NOTE } from '../content/home.ts';
 import { COUNTS, LOG, SITE_NAME, WORKS, workById, workPath } from '../content/index.ts';
 import { HOME_DESC } from '../content/meta.ts';
+import { SAMPLES } from '../content/samples.ts';
 import { TOOLS } from '../content/tools.ts';
 import { STATUS, UI } from '../content/ui.ts';
 import { useLang } from '../lib/i18n.tsx';
@@ -296,6 +297,31 @@ export default function Home() {
               nextWork={SHOWN[(work + 1) % SHOWN.length]}
               onNextWork={() => setWork((work + 1) % SHOWN.length, true)}
             />
+          </div>
+        </section>
+
+        <section className="samp" id="samples">
+          <div className="wrap">
+            <div className="tools-box">
+              <div>
+                <p className="eyebrow">{t(UI.samples)}</p>
+                <h2>{lang === 'ko' ? '대화로 만든 화면' : 'Made by talking'}</h2>
+                <p className="tools-sub">
+                  {lang === 'ko' ? 'Claude와 대화하며 만든 웹 화면이에요. 눌러서 직접 만져 볼 수 있어요.' : 'Web pages made by talking with Claude. Open one and try it.'}
+                </p>
+              </div>
+              <Link className="samp-c" to={href('/samples')}>
+                <img src={SAMPLES[0].shot.small} width="1280" height="800" alt={t(SAMPLES[0].shot.alt)} loading="lazy" decoding="async" />
+                <span className="samp-tx">
+                  <b>{t(SAMPLES[0].name)}</b>
+                  <span>{t(SAMPLES[0].line)}</span>
+                </span>
+                <span className="samp-go">
+                  {lang === 'ko' ? '샘플 보기' : 'See samples'}
+                  <Arrow />
+                </span>
+              </Link>
+            </div>
           </div>
         </section>
 
