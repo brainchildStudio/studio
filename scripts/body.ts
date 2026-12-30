@@ -6,12 +6,13 @@ import { GROUPS, slugify, type Doc } from '../src/content/docs/parse.ts';
 import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META, SAMPLES_META } from '../src/content/meta.ts';
 import { SAMPLES } from '../src/content/samples.ts';
 import { TOOLS } from '../src/content/tools.ts';
+import { withLang } from '../src/lib/lang.ts';
 import type { Lang, Work } from '../src/content/types.ts';
 
 const e = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* 사이트 안 주소에 언어를 붙인다. 한국어판 링크는 ?lang=ko 로 */
-const href = (path: string, lang: Lang) => (lang === 'ko' && path.startsWith('/') && !/\.(md|txt|xml)$/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'lang=ko' : path);
+const href = (path: string, lang: Lang) => (lang === 'ko' && path.startsWith('/') && !/\.(md|txt|xml)$/.test(path) ? withLang(path, lang) : path);
 const a = (path: string, text: string, lang: Lang) => `<a href="${e(href(path, lang))}">${e(text)}</a>`;
 
 function inline(text: string, lang: Lang): string {
