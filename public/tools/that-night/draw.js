@@ -6,8 +6,8 @@ export const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD
 export const PAGE = '#ece6e4', INK = '#1c1a1d', SOFT = '#645e60', GOLD = '#ffdf94'
 
 const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16))
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
-const css = (c, a = 1) => `rgb(${c.map((v) => Math.round(v)).join(' ')} / ${+a.toFixed(3)})`
+export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
+export const css = (c, a = 1) => `rgb(${c.map((v) => Math.round(v)).join(' ')} / ${+a.toFixed(3)})`
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // ---------- 쟁반 ----------
@@ -24,14 +24,16 @@ export const TRAY = {
 }
 /** engine 의 x, y(가운데가 머리 위, 반지름 1이 지평선)가 쟁반 안쪽 면에 앉는 자리 */
 export const spot = ({ P: [a, b, c] }, x, y) => { const w = 1 - x * x - y * y, d = c[0] * x + c[1] * y + c[2] * w + 1; return [(a[0] * x + a[1] * y + a[2] * w + a[3]) / d, (b[0] * x + b[1] * y + b[2] * w + b[3]) / d] }
-for (const t of Object.values(TRAY)) {
+/** P 만 있는 자리에 하늘빛을 칠할 때 쓰는 네모(box)와 타원(oval, flat)을 더한다 */
+export function lay(t) {
   const at = (r) => Array.from({ length: 96 }, (_, i) => spot(t, r * Math.cos(i * Math.PI / 48), r * Math.sin(i * Math.PI / 48)))
   const q = at(1.05), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys))
   t.box = [x, y, Math.ceil(Math.max(...xs)) - x, Math.ceil(Math.max(...ys)) - y]
   // 지평선 둘레를 원에서 타원으로 옮기는 변환. 하늘빛처럼 매끈한 것은 이걸로 넉넉하다
   const [e, s, w, n] = [[1, 0], [0, 1], [-1, 0], [0, -1]].map((p) => spot(t, ...p)), O = [0, 1].map((i) => (e[i] + s[i] + w[i] + n[i]) / 4), U = [0, 1].map((i) => (e[i] - w[i]) / 2), V = [0, 1].map((i) => (s[i] - n[i]) / 2), det = U[0] * V[1] - U[1] * V[0]
-  t.oval = [...U, ...V, ...O]; t.flat = (X, Y) => { const p = X - O[0], q2 = Y - O[1]; return [(p * V[1] - q2 * V[0]) / det, (q2 * U[0] - p * U[1]) / det] }
+  t.oval = [...U, ...V, ...O]; t.flat = (X, Y) => { const p = X - O[0], q2 = Y - O[1]; return [(p * V[1] - q2 * V[0]) / det, (q2 * U[0] - p * U[1]) / det] }; return t
 }
+Object.values(TRAY).forEach(lay)
 /** 쟁반 안쪽인지. 여유는 단위 원의 비율 */
 export const inside = (t, X, Y, r = 1) => Math.hypot(...t.flat(X, Y)) <= r
 
@@ -54,7 +56,7 @@ const starColor = (bv) => { const i = BV.findIndex((s) => s[0] > bv); return i <
 const size = (mag) => .36 + .185 * Math.max(0, 6 - mag) ** 1.27
 const COLOR = STARS.map((s) => css(starColor(s[3]))), SIZE = STARS.map((s) => size(s[2])), PLANET = { 수성: '#d9cdbd', 금성: '#fffdf2', 화성: '#e0805c', 목성: '#f3dcb4', 토성: '#e8cf94' }
 
-const sheet = (w, h = w) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) })
+export const sheet = (w, h = w) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) })
 /** 왼쪽 위에서 빛을 받은 작은 공. 색마다 한 번만 만든다 */
 const balls = {}
 const ball = (col) => {
@@ -117,7 +119,7 @@ function wash(t, sky, s) {
 }
 
 /** 크게 그린 해와 달은 가운데가 지평선 아래여도 반쯤 솟아 보인다. 지고 나면 1.5도 안에 테두리 뒤로 다 내려가게 바깥으로 민다 */
-const sink = (t, o) => { const k = o.alt < 0 ? 1 + .12 * Math.min(1, -o.alt / 1.5) : 1; return spot(t, o.x * k, o.y * k) }
+export const sink = (t, o) => { const k = o.alt < 0 ? 1 + .12 * Math.min(1, -o.alt / 1.5) : 1; return spot(t, o.x * k, o.y * k) }
 
 /** 하늘을 그린다. c 는 이미 쟁반 그림의 칸 단위로 맞춰져 있다. s 는 한 칸의 화면 px, res 는 한 칸의 캔버스 px */
 export function drawSky(c, t, sky, { pick = null, s = 1, res = s } = {}) {
@@ -186,10 +188,10 @@ export function wrap(c, text, max) {
 export const POSTER = { phone: [1080, 1920], insta: [1080, 1350] }
 /** text 한 줄(없으면 날짜가 큰 글자), date 「1987년 7월 1일」, where 「저녁 9시, 서울」, img 는 picture('phone') */
 export function drawPoster(cv, kind, sky, { text, date, where, img, scale = 1 }) {
-  const [w, h] = POSTER[kind], c = cv.getContext('2d'), phone = kind === 'phone', t = TRAY.phone, pad = 80; cv.width = Math.round(w * scale); cv.height = Math.round(h * scale); c.scale(scale, scale)
+  const [w, h] = POSTER[kind], c = cv.getContext('2d'), phone = kind === 'phone', t = TRAY.phone, pad = phone ? 124 : 80; cv.width = Math.round(w * scale); cv.height = Math.round(h * scale); c.scale(scale, scale)
   const fs = text ? (phone ? 72 : 68) : phone ? 96 : 92, lh = Math.round(fs * 1.3), big = `700 ${fs}px ${FONT}`, small = `500 ${phone ? 38 : 36}px ${FONT}`, tight = (v) => { c.letterSpacing = `${v}px` }
   c.font = big; tight(-fs * .035); const lines = wrap(c, text || date, w - pad * 2), sub = text ? `${date} ${where}` : where, tall = lines.length * lh
-  // 폰 배경은 위쪽 시계 자리를 비우고 글을 쟁반 아래에, 인스타는 화면처럼 글을 위에 놓는다. 쟁반은 그림의 34칸부터 385칸까지다
+  // 아이폰 잠금화면은 폰 배경의 양옆을 97칸쯤 잘라 내서 글을 그 안쪽에 둔다. 위쪽은 시계 자리로 비우고 글을 쟁반 아래에, 인스타는 화면처럼 글을 위에 놓는다. 쟁반은 그림의 34칸부터 385칸까지다
   const gap = 66, top = phone ? h - 196 - gap - tall : 72, y0 = phone ? 470 : top + tall + gap + 40, room = (phone ? top - 40 : h - 54) - y0, u = Math.min(phone ? 2.62 : 2.6, room / 351), x = w / 2 - 320 * u, y = y0 + (room - 351 * u) * (phone ? .6 : .5) - 34 * u
   c.fillStyle = PAGE; c.fillRect(0, 0, w, h); c.save(); c.translate(x, y); c.scale(u, u); drawSky(c, t, sky, { s: 1, res: u * scale }); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, ...t.size); c.restore()
   c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = INK; c.font = big; tight(-fs * .035); lines.forEach((l, i) => c.fillText(l, pad, top + lh * i + fs * .95))

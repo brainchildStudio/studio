@@ -76,9 +76,19 @@
   </section>
 
   <section class="keep js" aria-labelledby="keep-h">
-    <canvas id="preview" aria-hidden="true"></canvas>
+    <h2 id="keep-h" tabindex="-1">그림으로 간직하기</h2>
+    <div class="view" id="view"><canvas id="preview" width="680" height="1209" aria-hidden="true"></canvas></div>
+    <fieldset class="shape" aria-describedby="shape-said">
+      <legend>형태</legend>
+      <label><input type="radio" name="form" value="tray" checked><i></i><span>쟁반</span></label>
+      <label><input type="radio" name="form" value="cup"><i></i><span>찻잔</span></label>
+      <label><input type="radio" name="form" value="boat"><i></i><span>조각배</span></label>
+      <label><input type="radio" name="form" value="window"><i></i><span>둥근 창</span></label>
+      <label><input type="radio" name="form" value="frame"><i></i><span>액자</span></label>
+      <label><input type="radio" name="form" value="stage"><i></i><span>검은 무대</span></label>
+      <p id="shape-said" role="status"></p>
+    </fieldset>
     <div class="make">
-      <h2 id="keep-h" tabindex="-1">그림으로 간직하기</h2>
       <label class="word" for="text">한 줄 적기 <small id="count">0/40</small></label>
       <input id="text" type="text" autocomplete="off" enterkeyhint="done" placeholder="우리 처음 만난 날">
       <p class="small">안 적으면 날짜가 크게 들어가요.</p>

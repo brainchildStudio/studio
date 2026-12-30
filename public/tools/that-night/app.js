@@ -1,7 +1,8 @@
 import { sky as skyAt, day, sunCurve, light, limit, clockNote, toMs, toLocal, toHash, fromHash, cut, letters, validDate, TEXT_MAX } from './engine.js'
 import { PLACES, KOREA } from './places.js'
 import { STARS, STAR_NAMES, CONSTELLATIONS } from './data.js'
-import { TRAY, spot, inside, covered, drawSky, drawPoster, barColor, planetSeen, planetSize, thick, picture as trayPicture, POSTER, MOON, SUN, FONT } from './draw.js'
+import { TRAY, spot, inside, covered, drawSky, barColor, planetSeen, planetSize, thick, POSTER, MOON, SUN, FONT } from './draw.js'
+import { FORMS, load, drawForm } from './forms.js'
 
 const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1000px), (min-width: 640px) and (min-aspect-ratio: 5/4)')
 const URL_BASE = 'https://www.brainchild.studio/tools/that-night/', NINE = 21 * 60
@@ -268,22 +269,36 @@ $('place').append(group('국내', KOREA), group('해외', Object.keys(PLACES).fi
 $('place').onchange = (e) => go({ place: e.target.value })
 
 // ---------- 그림 ----------
-const kind = () => document.querySelector('[name=kind]:checked').value
+const kind = () => document.querySelector('[name=kind]:checked').value, form = () => document.querySelector('[name=form]:checked').value
 const words = () => ({ text: state.text, date: dateText(state.date), where: `${clock(state.min)}, ${PLACES[state.place][0]}`, img: null })
 /** 캔버스 글꼴은 쓸 글자를 알려 주고 기다려야 온다 */
 const fonts = (w) => Promise.all([`700 60px ${FONT}`, `500 36px ${FONT}`].map((f) => document.fonts.load(f, w.text + w.date + w.where))).catch(() => {})
-let turn = 0, close = false
-/** 미리 보기는 그 구역이 가까워져야 그린다. 넓은 화면은 그때 폰 쟁반 그림도 받는다 */
+let turn = 0, close = false, shown = null
+const busy = new Set(), lock = (why, on) => { busy[on ? 'add' : 'delete'](why); $('save').disabled = busy.size > 0 }
+/** 미리 보기는 그 구역이 가까워져야 그린다. 배경은 고른 것만 받고, 받는 동안에는 저장을 막아 화면과 다른 형태가 저장되지 않게 한다 */
 async function preview() {
   $('shot').hidden = true; if (!close) return
-  const my = ++turn, w = words(); try { [w.img] = await Promise.all([trayPicture('phone'), fonts(w)]) } catch { return }
-  if (my === turn && !move && !playing) drawPoster($('preview'), kind(), now, { ...w, scale: 680 / 1080 })
+  const my = ++turn, w = words(), f = form(), k = kind(), wait = setTimeout(() => { if (my === turn) $('view').setAttribute('aria-busy', 'true') }, 120); lock('배경', true)
+  try { [w.img] = await Promise.all([load(f, k), fonts(w)]) } catch { if (my === turn) back(f); return } finally { clearTimeout(wait); if (my === turn) { $('view').removeAttribute('aria-busy'); lock('배경', false) } }
+  if (my !== turn) return
+  if (!move && !playing) { drawForm($('preview'), f, k, now, { ...w, scale: 680 / 1080 }); shown = [f, k] }
+  load(f, k === 'phone' ? 'insta' : 'phone').catch(() => {}) // 다른 크기도 미리
 }
-new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); close = true; preview() } }, { rootMargin: '700px' }).observe($('preview'))
+/** 배경을 못 받으면 마지막에 보여 준 형태와 크기로 돌아간다 */
+function back(f) {
+  if (!shown) return note('그림을 받지 못했어요. 페이지를 새로 열어 주세요.')
+  const on = document.activeElement, [a, b] = [`[name=form][value=${shown[0]}]`, `[name=kind][value=${shown[1]}]`].map((q) => document.querySelector(q)); a.checked = b.checked = true
+  if (on.name === 'form') a.focus({ preventScroll: true }); else if (on.name === 'kind') b.focus({ preventScroll: true })
+  note(`${FORMS[f].name} 그림을 받지 못해 전에 보던 그림으로 돌아왔어요. 잠시 뒤 다시 골라 주세요.`); preview()
+}
+const note = (t) => { $('shape-said').textContent = t }
+new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); close = true; document.querySelector('.keep').classList.add('near'); preview() } }, { rootMargin: '300px' }).observe($('view'))
+/** 누른 순간의 날짜, 글, 형태, 크기로 그린다 */
 async function picture() {
-  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), k = kind(); [w.img] = await Promise.all([trayPicture('phone'), fonts(w)]); drawPoster(cv, k, s, w)
+  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), f = form(), k = kind(), name = `그날밤하늘-${state.date}-${f === 'tray' ? '' : FORMS[f].name.replace(' ', '') + '-'}${POSTER[k].join('x')}.png`
+  ;[w.img] = await Promise.all([load(f, k), fonts(w)]); drawForm(cv, f, k, s, w)
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); if (!blob) throw Error('그림 없음')
-  return new File([blob], `그날밤하늘-${state.date}-${POSTER[k].join('x')}.png`, { type: 'image/png' })
+  return new File([blob], name, { type: 'image/png' })
 }
 const input = $('text'), tell = (t) => { $('said').textContent = t }, FIX = '날짜와 시각을 먼저 고쳐 주세요.'
 let ime = false
@@ -296,11 +311,11 @@ input.addEventListener('input', word)
 const commit = () => { ime = false; word(); $('line').textContent = state.text; $('line').hidden = !state.text; save() }
 input.addEventListener('change', commit); input.addEventListener('blur', () => { if ($('line').textContent !== cut(input.value)) commit() })
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) input.blur() })
-document.querySelectorAll('[name=kind]').forEach((e) => { e.onchange = preview })
+document.querySelectorAll('[name=kind], [name=form]').forEach((e) => { e.onchange = () => { note(''); play(false); if (move) move.end(); clearTimeout(later); preview() } })
 $('toKeep').onclick = () => { $('keep-h').focus({ preventScroll: true }); document.querySelector('.keep').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) }
 $('save').onclick = async (e) => {
   const b = e.currentTarget; if (b.disabled) return; if (!ready()) return tell(FIX)
-  b.disabled = true; tell('그림을 만들고 있어요.')
+  lock('저장', true); tell('그림을 만들고 있어요.')
   try {
     const f = await picture(), touch = matchMedia('(pointer: coarse)').matches
     // 폰은 공유 창에서 사진첩에 저장할 수 있다. 안 되면 내려받고, 그림을 띄워 길게 눌러 저장하게 한다
@@ -311,7 +326,7 @@ $('save').onclick = async (e) => {
     }
     tell(how === 'sent' ? '고른 곳으로 그림을 넘겼어요.' : how === 'closed' ? '저장하지 않고 창을 닫았어요.' : touch ? '내려받기를 시작했어요. 안 받아지면 아래 그림을 길게 눌러 저장해 주세요.' : '그림 내려받기를 시작했어요.')
   } catch { tell('그림을 만들지 못했어요. 「그림으로 저장」을 다시 눌러 주세요.') }
-  b.disabled = false; b.focus({ preventScroll: true })
+  lock('저장', false); b.focus({ preventScroll: true })
 }
 const link = () => (ready() ? URL_BASE + toHash(state) : null)
 $('copy').onclick = async () => {
