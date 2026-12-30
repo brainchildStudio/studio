@@ -66,10 +66,10 @@
 
 /* 폰과 세로 화면 */
 .think.tall .side { position: static; width: auto }
-.think.tall .head { position: absolute; left: calc(20px * var(--t)); right: calc(20px * var(--t)); top: calc(74px * var(--t)); min-height: 0; justify-content: flex-start }
-.think.tall .ask { font-size: calc(15px * var(--t) * var(--ask)); line-height: 1.5 }
-.think.tall h1 { margin: calc(2px * var(--t)) 0 0; font-size: calc(35px * var(--t) * var(--fit)); line-height: 1.26; letter-spacing: -.035em }
-.think.tall[data-face=ask] h1 { max-width: 100%; margin-top: calc(4px * var(--t)); font-size: calc(27px * var(--t)); line-height: 1.32 }
+.think.tall .head { position: absolute; left: calc(20px * var(--t)); right: calc(20px * var(--t)); top: calc(68px * var(--t)); min-height: 0; justify-content: flex-start }
+.think.tall .ask { display: none }
+.think.tall h1 { margin: 0; font-size: calc(28px * var(--t) * var(--fit)); line-height: 1.3; letter-spacing: -.03em }
+.think.tall[data-face=ask] h1 { max-width: 100%; margin-top: 0; font-size: calc(24px * var(--t)); line-height: 1.32 }
 .think.tall .desk { position: absolute; left: calc(20px * var(--t)); right: calc(20px * var(--t)); bottom: calc(max(124px, 124px * var(--t)) - 48px + var(--tail)); margin: 0; --k: 48px }
 .think.tall .opts { gap: 8px }
 .think.tall .opts button { padding: 5px calc(14px * var(--t)); border-radius: 14px; font-size: clamp(13px, 14.5px * var(--t), 18px); line-height: 1.28 }

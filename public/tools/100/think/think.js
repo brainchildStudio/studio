@@ -48,8 +48,9 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
   const result = (q, a) => QUESTIONS[q].tiny?.includes(a) ? '100명 중 1명이 안 돼요' : `100명 중 ${QUESTIONS[q].n[a]}명이에요`
   function words() {
     const f = face(), q = QUESTIONS[st.q], a = mine(), tall = V?.tall, [few, at] = rarest(), none = few === 1e9; root.dataset.face = f
-    $('.ask').textContent = f === 'got' ? q.ask : f === 'ask' ? `질문 ${st.q + 1} / ${LAST + 1}` : '내 답 모아 보기'
-    $('h1').innerHTML = f === 'got' ? `<em>나와 같은 답</em>은<br>${result(st.q, a)}` : f === 'ask' ? q.ask : none ? '아직 고른<br>답이 없어요' : `<em>가장 드문 내 답</em>은<br>${result(at, picks[at])}`
+    $('.skip').textContent = tall ? `건너뛰기 ${st.q + 1}/${LAST + 1}` : '건너뛰기'; $('.ask').textContent = f === 'got' ? q.ask : f === 'ask' ? `질문 ${st.q + 1} / ${LAST + 1}` : '내 답 모아 보기'
+    const short = (q, a) => QUESTIONS[q].tiny?.includes(a) ? '1명이 안 돼요' : `${QUESTIONS[q].n[a]}명이에요`
+    $('h1').innerHTML = tall && f === 'got' ? `<em>나와 같은 답</em>은 ${short(st.q, a)}` : tall && f === 'end' ? none ? '아직 고른 답이 없어요' : `<em>가장 드문 내 답</em>은 ${short(at, picks[at])}` : f === 'got' ? `<em>나와 같은 답</em>은<br>${result(st.q, a)}` : f === 'ask' ? q.ask : none ? '아직 고른<br>답이 없어요' : `<em>가장 드문 내 답</em>은<br>${result(at, picks[at])}`
     $('.count').textContent = f === 'ask' ? '한국에서 답한 Claude 사용자를 100명으로 줄였어요.\n고른 답은 저장하거나 보내지 않아요.' : f === 'end' ? '카드를 누르면 그 질문으로 돌아가요.\n한국에서 답한 Claude 사용자를 100명으로 줄였어요.' : `한국에서 답한 Claude 사용자 ${q.of.toLocaleString('ko')}명을 100명으로 줄였어요.\n${tall ? `${WHEN} 인터뷰예요. 한국 사람 전체는 아니에요.` : '한국 사람 전체의 생각은 아니에요.'}`
     const key = f + st.q; if (shown !== key) {
       shown = key; const O = $('.opts'); O.setAttribute('aria-label', f === 'end' ? '내가 고른 답' : '답 고르기')
@@ -127,7 +128,7 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
   /* ---------- 열고 닫기 ---------- */
   /** v 는 겉장의 measure() 가 준 값. 낮은 폰에서는 이름표가 겹치지 않을 만큼 높이를 늘린다 */
   function fit(v) {
-    if (v.tall) v = v.seat(196, 0.73)
+    if (v.tall) v = v.seat(144, 0.73)
     // 작은 가로 화면은 글자가 더 못 줄어드니 장면을 조금 키우고, 바닥글은 장면 아래로 내린다
     else if (v.s < 0.85) { const s = Math.max(v.s, Math.min(v.w / 1440, 0.7)), h = Math.max(v.h, Math.ceil(900 * s + 80)); v = { ...v, s, h, H: v.H + h - v.h, ox: (v.w - 1440 * s) / 2, oy: Math.min((h - 900 * s) / 2, h - 80 - 900 * s) } }
     root.classList.toggle('small', !v.tall && v.s < 0.85)

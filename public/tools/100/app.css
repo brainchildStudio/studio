@@ -34,7 +34,7 @@ nav a[aria-disabled] { cursor: default; opacity: .62 }
 .noscript { padding: 120px 24px }
 #fps { position: absolute; font: 500 11px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none }
 /* 폰에서는 조각과 글에 닿지 않게 머리글과 제목 사이의 빈 띠에 둔다. 가로 자리는 탭마다 다르다 */
-.tall #stage #fps { left: calc(20px * var(--t)); top: calc(46px * var(--t)); line-height: 1.25 }
+.tall #stage #fps { left: calc(20px * var(--t)); top: calc(47px * var(--t)); font-size: 10px; line-height: 1 }
 
 /* 읽는 법 */
 dialog { margin: auto; width: min(560px, calc(100% - 32px)); max-height: min(80svh, 720px); border: 0; border-radius: 20px; background: #fff; color: var(--ink); padding: 0 24px 26px; overflow: auto; box-shadow: 0 20px 60px rgb(60 45 40 / .22); font-size: 15px; line-height: 1.6 }

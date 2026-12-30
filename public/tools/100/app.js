@@ -13,7 +13,7 @@ function measure() {
   if (tall) {
     // 폰의 장면은 시안 y 240 부터 464 만큼. 위쪽 글이 끝나는 높이(top)와 장면을 더 줄이지 않을 배율(low)은 탭마다 다르다. 단추와 설명은 아래 128
     const t = Math.min(1.3, Math.max(0.82, w / 390)), foot = Math.max(128, 128 * t), seat = (top, low) => { const h = Math.max(svh, Math.ceil(top * t + foot + 464 * low)), room = h - top * t - foot, s = Math.min(w / 390, room / 464); return done({ tall, w, h, t, s, ox: (w - 390 * s) / 2, oy: top * t + (room - 464 * s) / 2 - 240 * s, mode: 'tall', tag: Math.min(17, Math.max(13, 13 * s)), seat }) }
-    v = seat(202, 0.725)
+    v = seat(156, 0.725)
   } else { const h = Math.max(svh, w * 0.52), s = Math.min(w / 1440, h / 900); v = done({ tall, w, h, t: 1, s, ox: (w - 1440 * s) / 2, oy: (h - 900 * s) / 2, mode: 'wide', tag: Math.min(20, Math.max(12.5, 15 * s)) }) }
   for (const [k, x] of Object.entries({ tail: v.tail + 'px', s: v.s, t: v.t, ox: v.ox + 'px', oy: v.oy + 'px', tag: v.tag + 'px' })) root.style.setProperty('--' + k, x); root.classList.toggle('tall', tall); return v
 }

@@ -52,7 +52,7 @@ export function open(box, { hash = '', onHash = () => {}, test = false } = {}) {
   /** 제목, 설명, 바닥글, 낭독기용 목록 */
     function words() {
     const n = counts(st.day, st.age, st.hour), top = lead(IDS, n), h1 = $('title')
-    h1.innerHTML = `${say(st.hour)}, 100명 중<br>${n[top]}명은 ${DOING[top]}`
+    h1.innerHTML = `${V?.tall ? '' : `${say(st.hour)}, 100명 중<br>`}${n[top]}명은 ${DOING[top]}`      // 폰은 한 줄. 시각은 아래 막대에 있다
     const tall = V.tall, dots = tall && IDS.some((id) => id !== top && n[id] && n[id] < 8)
     const low = V && !V.tall && V.s < 0.85      // 낮은 가로 화면은 장면이 바로 옆이라 짧게
     $('count').textContent = (st.live && st.holiday ? '공휴일이라 일요일 자료예요.' + (low ? '' : ' 인형 하나가 한 명이에요.') : dots ? '흰 숫자를 누르면 이름이 보여요.' : '인형 하나가 한 명이에요.') + `\n${low ? '' : '한국 '}${st.age === '00' ? '10세 이상' : AGES[st.age]}${low ? `, ${DAYS[st.day]} 평균이에요.` : `의 ${DAYS[st.day]} 평균을 100명으로 줄였어요.`}`

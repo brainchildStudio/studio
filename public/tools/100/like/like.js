@@ -44,7 +44,7 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
   const options = (k) => k === 'a' ? [...LIST].sort((p, q) => nameOf(p).localeCompare(nameOf(q), 'ko')).map((i) => new Option(nameOf(i), i)) : rank(st.a).map((r) => new Option(`${nameOf(r.iso)} ${r.same}개`, r.iso))
   function words() {
     const R = rank(st.a), a = nameOf(st.a), b = nameOf(st.b); M = match(st.a, st.b); M.names = [a, b]; M.note = { kr: brief(M.left), mate: brief(M.right) }; M.short = { kr: brief(M.left, 2), mate: brief(M.right, 2) }
-    $('h1').innerHTML = st.a === BASE ? `${wa(b)} 100개 중<br>${M.same}개는 같은 주제예요` : `${wa(a)} ${eun(b)}<br>100개 중 ${M.same}개가 같아요`
+    $('h1').innerHTML = V?.tall ? `${M.same}개는 같은 주제예요` : st.a === BASE ? `${wa(b)} 100개 중<br>${M.same}개는 같은 주제예요` : `${wa(a)} ${eun(b)}<br>100개 중 ${M.same}개가 같아요`
     for (const e of $$('[data-n]')) e.textContent = e.dataset.n === 'a' ? a : b
     $('.count').textContent = `조각 하나가 클로드와 나눈 대화 한 개예요. 사람 수가 아니에요.\n${lead()}.`
     for (const s of $$('select')) { const k = s.dataset.k; if (k === 'a' ? !s.length : s.dataset.of !== st.a) { s.replaceChildren(...options(k)); s.dataset.of = st.a } s.value = st[k] }
@@ -105,7 +105,7 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
 
   /** v { w, h, H, s, t, ox, oy, tall, mode, tag }. 「지금」의 measure() 가 내는 값과 같은 꼴. 폰에서는 머리글이 색 안내만큼 길어서 그림을 조금 더 아래에서 시작한다. 낮은 폰에서는 무리와 이름이 겹치지 않을 만큼 높이를 스스로 늘리고, 늘어난 만큼 스크롤된다 */
   function fit(v) {
-    if (v.tall) v = v.seat(198, 0.765)
+    if (v.tall) v = v.seat(124, 0.765)
     const a = V; V = v; root.style.height = v.H + 'px'; root.classList.toggle('tall', v.tall); const y = root.style; for (const [k, x] of Object.entries({ s: v.s, t: v.t, ox: v.ox + 'px', oy: v.oy + 'px', tail: v.H - v.h + 'px', tag: v.tag + 'px' })) y.setProperty('--' + k, x); if (a && a.w === v.w && a.H === v.H) return; view?.fit(v, devicePixelRatio); drawn = ''; render(true) }
   function close() { shut = true; clearTimeout(sayTimer); ac.abort(); view?.close(); view = L = null; if (test) delete window.like }
 

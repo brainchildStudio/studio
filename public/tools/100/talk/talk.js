@@ -46,7 +46,7 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
   }
   function words() {
     const name = nameOf(st.iso), when = WHEN(st.m); T = talk(st.iso, st.m)
-    $('h1').innerHTML = T ? `${name} 대화 100개 중<br>${T.dots[T.top]}개는 ${was(GROUPS[T.top])}` : `${name}의 이달 자료는<br>공개되지 않았어요`; $('.note').textContent = note(); $('.src span').textContent = `출처 Anthropic Economic Index (CC BY), ${when}`
+    $('h1').innerHTML = V?.tall ? T ? `${T.dots[T.top]}개는 ${was(GROUPS[T.top])}` : '이달 자료는 공개되지 않았어요' : T ? `${name} 대화 100개 중<br>${T.dots[T.top]}개는 ${was(GROUPS[T.top])}` : `${name}의 이달 자료는<br>공개되지 않았어요`; $('.note').textContent = note(); $('.src span').textContent = `출처 Anthropic Economic Index (CC BY), ${when}`
     if (!select.length) select.replaceChildren(...[...LIST].sort((p, q) => nameOf(p).localeCompare(nameOf(q), 'ko')).map((c) => new Option(nameOf(c), c))); select.value = st.iso; $('.pick span').textContent = name
     if (shown !== st.iso) { shown = st.iso; $('.gaps').replaceChildren(...Array.from({ length: LAST + 1 }, (_, m) => m).filter((m) => !has(st.iso, m)).map((m) => { const e = document.createElement('s'); e.dataset.m = m; return e })) }
     $('.list caption').textContent = `${name}, ${when}. 대화 100개의 주제`; $('.list tbody').innerHTML = T ? GROUPS.map((g, k) => `<tr><th scope="row">${g}</th><td>${T.hush.includes(k) ? '공개 안 됨' : T.dots[k]}</td></tr>`).join('') : '<tr><td colspan="2">자료 없음</td></tr>'
@@ -119,7 +119,7 @@ export function open(root, { hash = '', onHash = () => {}, test = false } = {}) 
 
   /** v 는 겉장의 measure() 가 준 값. 낮은 폰에서는 이름표가 겹치지 않을 만큼 높이를 늘린다 */
   function fit(v) {
-    if (v.tall) v = v.seat(178, 0.79)
+    if (v.tall) v = v.seat(124, 0.79)
     // 낮은 가로 화면은 안내가 주황 무리와 겹치니 장면 아래로 내린다
     else if (v.s < 0.7) { const h = Math.max(v.h, Math.ceil(900 * v.s + 76)); v = { ...v, h, H: v.H + h - v.h, oy: 0 } }
     root.classList.toggle('small', !v.tall && v.s < 0.7)
