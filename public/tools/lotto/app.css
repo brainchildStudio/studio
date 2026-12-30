@@ -1,0 +1,108 @@
+@font-face { font-family: Paper; src: url(fonts/300.woff2) format('woff2'); font-weight: 300 }
+@font-face { font-family: Paper; src: url(fonts/500.woff2) format('woff2'); font-weight: 500 }
+@font-face { font-family: Paper; src: url(fonts/600.woff2) format('woff2'); font-weight: 600 }
+:root { --navy: #0a2f6b; --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --k: 1; --band: 92px }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { height: 100%; overflow: hidden; background: #0a4f9c; overscroll-behavior: none }
+body { font: 500 15px/1.5 Paper, sans-serif; color: #fff; word-break: keep-all; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+#svh { position: fixed; inset: 0; height: 100svh; visibility: hidden; padding: var(--sat) var(--sar) var(--sab) var(--sal) }
+#stage { position: fixed; inset: 0 0 auto 0; height: 100svh; overflow: hidden; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab }
+#stage.held { cursor: grabbing }
+#view, #flat, #veil { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+#flat { display: none; background: linear-gradient(#00468f, #1a6fc0 60%, #5a97d2) }
+.flat #flat { display: block } .flat #view { display: none }
+.flat #flat::before { content: ''; position: absolute; inset: 0 auto 0 calc(var(--cx) * 1% - var(--tw) / 2); width: var(--tw); background: repeating-linear-gradient(#dfe5ec 0 5px, #8fb4d8 5px 6px) }
+#veil { background: linear-gradient(to left, rgba(0, 52, 114, .46), rgba(0, 52, 114, .43) 34%, rgba(0, 52, 114, .30) 48%, rgba(0, 52, 114, .10) 62%, rgba(0, 52, 114, 0) 76%); pointer-events: none; transition: opacity .3s }
+#veil::after { content: ''; position: absolute; inset: 55% 0 0 0; background: linear-gradient(to top, rgba(6, 58, 116, .72), rgba(6, 58, 116, .62) 45%, rgba(6, 58, 116, 0)); -webkit-mask: linear-gradient(to left, #000 45%, transparent 85%); mask: linear-gradient(to left, #000 45%, transparent 85%); opacity: var(--low, 0) }      /* 땅 가까이에서는 뒤가 밝아 글자 뒤만 어둡게 */
+#veil::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, rgba(0, 46, 102, .34), rgba(0, 46, 102, .30) 40%, rgba(0, 46, 102, 0) 70%); opacity: var(--high, 0) } .wide #veil::before { display: none }      /* 꼭대기에서는 뒤로 도시가 내려다보인다 */
+
+/* ---------- 글 ---------- */
+#top, #count { position: absolute; top: calc(var(--sat) + 40px * var(--k)); right: calc(var(--sar) + 22px); text-align: right; pointer-events: none; transition: opacity .35s }
+h1 { font-size: calc(33px * var(--k)); font-weight: 600; line-height: 1.34; letter-spacing: -.01em }
+#count, #here { opacity: 0 }
+#count { font-size: calc(17px * var(--k)); line-height: 1.5 } #count b { display: block; font-size: calc(32px * var(--k)); font-weight: 600; line-height: 1.35; margin-top: calc(2px * var(--k)) }
+#here { position: absolute; top: 0; left: 0; pointer-events: none; transition: opacity .35s } #here span { position: absolute; right: 0; top: 0; transform: translateY(-50%); text-align: right; white-space: nowrap; font-size: calc(23px * var(--k)); font-weight: 600; line-height: 1.36 }
+[data-phase=mine] #count, [data-phase=go] #count, .there[data-phase=mine] #here { opacity: 1 }
+
+/* ---------- 자: 1등 번호를 찾으러 갈 때부터 ---------- */
+#rule { position: absolute; top: 0; right: calc(var(--sar) + 22px); width: 8px; pointer-events: none; opacity: 0; transition: opacity .35s }
+[data-phase=go] #rule, [data-phase=result] #rule { opacity: 1 }
+#ticks { position: absolute; right: 0; top: 0; width: 8px; opacity: .7; background: linear-gradient(#fff, #fff) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(#fff 0 1px, transparent 1px calc(100% / 57)) }
+.mark { position: absolute; right: -6px; top: 0; height: 0; opacity: 0; transition: opacity .35s; white-space: nowrap }
+.mark::before { content: ''; position: absolute; right: 0; top: -1.5px; width: 20px; height: 3px; background: #fff }
+.mark b { position: absolute; right: 27px; top: 0; padding: calc(4px * var(--k)) calc(8px * var(--k)) calc(2px * var(--k)); border-radius: 4px; background: #fff; color: var(--navy); transform: translateY(calc(-50% + var(--push, 0px))); font-size: calc(13px * var(--k)); font-weight: 600; line-height: 1.3; transition: opacity .2s }
+.mark.on { opacity: 1 } .mark.trip b { opacity: 0 }
+
+/* ---------- 아래 띠와 결과 ---------- */
+#go, #again, #trip, #way { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: var(--band); padding: 0 calc(var(--sar) + 16px) calc(var(--sab) + 6px * var(--k)) calc(var(--sal) + 16px); font-size: calc(19px * var(--k)); font-weight: 600; outline: 0 }
+#go { background: #fff; color: var(--navy) } #go:active { background: #e6edf6 } #go:focus-visible { box-shadow: inset 0 0 0 3px #2f7fd0 }
+#way { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; color: #46566e; font-size: calc(16px * var(--k)); font-weight: 500; padding-left: calc(var(--sal) + 22px); cursor: auto; visibility: hidden }
+[data-phase=mine] #way, [data-phase=go] #way, [data-phase=result] #way { visibility: visible }
+[data-phase=mine] #go, [data-phase=go] #go, [data-phase=result] #go { visibility: hidden }
+#skip { flex: none; min-width: 44px; height: 44px; padding: 2px 10px 0; margin-right: -4px; border-radius: 4px; outline: 0; font-size: calc(14px * var(--k)); color: #51617a } #skip:active { background: #e6edf6 }
+#again { background: var(--navy); color: #fff } #again:active { background: #082657 }
+@media (hover: hover) { #go:hover { background: #f1f5fa } #grid button:hover { background-color: #edf3fa } #shut:hover, #wipe:hover, #skip:hover { background: #edf3fa } #any:hover { background: #d9e4f1 } #trip:not([aria-disabled=true]):hover, #again:hover { background: #0d3a82 } }
+#again:focus-visible { box-shadow: inset 0 0 0 3px #fff }
+#panel { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; color: #14233b; transform: translateY(100%); visibility: hidden; cursor: auto; will-change: transform; padding-bottom: var(--band) }
+#panel .in { padding: calc(24px * var(--k)) calc(20px * var(--k)) calc(20px * var(--k)); max-width: 470px; margin: 0 auto }
+#head { font-size: calc(27px * var(--k)); line-height: 1.32; font-weight: 600; outline: 0 } #head span { display: block; font-size: calc(18px * var(--k)); line-height: 1.45 }
+#sub { font-size: calc(14.5px * var(--k)); color: #46566e; margin-top: calc(3px * var(--k)) }
+#hits { font-size: calc(16px * var(--k)); font-weight: 600; margin-top: calc(16px * var(--k)) }
+#note { font-size: calc(12.5px * var(--k)); line-height: 1.55; color: #56657c; margin-top: calc(14px * var(--k)); text-wrap: pretty }
+#rows { margin-top: calc(8px * var(--k)); display: grid; gap: calc(6px * var(--k)) }
+#rows div { display: grid; grid-template-columns: 1fr repeat(6, calc(37px * var(--k))); column-gap: calc(3px * var(--k)); align-items: center }
+#rows dt { font-size: calc(14.5px * var(--k)); line-height: 1.35; color: #46566e; white-space: nowrap }
+#rows dd { height: calc(37px * var(--k)); padding-top: calc(3px * var(--k)); display: grid; place-items: center; font-size: calc(19px * var(--k)); font-weight: 500; border-radius: 4px; font-variant-numeric: tabular-nums }
+#rows dd.hit { background: var(--navy); color: #fff; font-weight: 600 }
+
+/* ---------- 내 번호 고르기 ---------- */
+#six { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; color: #14233b; cursor: auto; padding: calc(8px * var(--k)) 20px calc(var(--band) + 12px); display: grid; grid-template: calc(46px * var(--k)) calc(46px * var(--k)) auto / minmax(0, 1fr) auto auto; align-items: center; transform: translateY(101%); visibility: hidden; transition: transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s .36s; max-height: 100%; overflow: hidden auto }
+[data-phase=find] #six { transform: none; visibility: visible; transition-delay: 0s }
+.bar { display: flex; align-items: baseline; gap: calc(10px * var(--k)); min-width: 0 }
+#ask { font-size: calc(21px * var(--k)); line-height: 1.35; font-weight: 600; outline: 0; white-space: nowrap }
+#left { font-size: calc(14.5px * var(--k)); color: #46566e; white-space: nowrap }
+#any { height: 44px; padding: 2px calc(12px * var(--k)) 0; margin-right: 6px; border-radius: 4px; background: #e6edf6; font-size: calc(14.5px * var(--k)); white-space: nowrap; outline: 0 } #any:active { background: #cfdceb }
+#shut, #wipe { min-width: 44px; height: 44px; border-radius: 4px; outline: 0; justify-self: end }
+#shut { display: grid; place-items: center; margin-right: -13px } #wipe { grid-column: 2 / -1; white-space: nowrap; padding: 0 8px; margin-right: -8px; font-size: calc(14px * var(--k)); color: #46566e }
+#shut:focus-visible, #wipe:focus-visible, #any:focus-visible, #skip:focus-visible, #grid button:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f7fd0; position: relative; z-index: 1 }
+#slots { display: flex; gap: calc(6px * var(--k)); height: 100%; align-items: center }
+#slots b, #slots i { width: calc(34px * var(--k)); text-align: center; font-size: calc(26px * var(--k)); line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums }
+#slots i { height: 1px; width: calc(22px * var(--k)); margin: calc(20px * var(--k)) calc(6px * var(--k)) 0; background: #9fb0c6 }
+#grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: var(--cell); margin: calc(4px * var(--k)) -8px 0 }
+#grid button { font-size: calc(19px * var(--k)); font-weight: 500; padding-top: 3px; border-radius: 4px; outline: 0; border: 2px solid transparent; background-clip: padding-box; font-variant-numeric: tabular-nums }
+.full #grid button { color: #66748a }
+#grid button[aria-pressed=true] { background-color: var(--navy); color: #fff; font-weight: 600 }
+#trip { background: var(--navy); color: #fff } #trip[aria-disabled=true] { background: #e3eaf3; color: #51617a; cursor: default } #trip:not([aria-disabled=true]):active { background: #082657 }
+#trip:focus-visible { box-shadow: inset 0 0 0 3px #7fb2e6 }
+
+/* ---------- 단계 ---------- */
+[data-phase=mine] #top, [data-phase=go] #top, [data-phase=result] #top, [data-phase=back] #top, html:not(.wide) [data-phase=find] #top, .tight [data-phase=find] #top, .card #veil, .card#stage #count, .card[data-phase=go] #rule { opacity: 0 }
+[data-phase=mine], [data-phase=go], [data-phase=result], [data-phase=back] { cursor: auto }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.noscript { position: fixed; inset: auto 24px 50% }
+
+/* ---------- 옆으로 넓은 화면: 글은 왼쪽 위, 결과는 오른쪽 옆 ---------- */
+.wide #top, .wide #count { right: auto; left: calc(var(--sal) + 40px * var(--k)); top: calc(var(--sat) + 40px * var(--k)); text-align: left } .wide .narrow { display: none }
+.wide h1 { font-size: calc(40px * var(--k)) } .wide #count { font-size: calc(20px * var(--k)) } .wide #count b { font-size: calc(40px * var(--k)) } .wide #here span { right: auto; left: 0; text-align: left; font-size: calc(26px * var(--k)) }
+.wide #here span::before { content: ''; position: absolute; z-index: -1; inset: -90% -60%; background: radial-gradient(closest-side, rgba(0, 46, 106, .72), rgba(0, 46, 106, .60) 45%, rgba(0, 46, 106, 0)) }      /* 구름이 글 뒤로 지나갈 때 */
+.low #top, .low #count { left: calc(var(--sal) + 28px); top: calc(var(--sat) + 24px) } .low h1 { font-size: 27px } .low #count { font-size: 16px } .low #count b { font-size: 27px } .low #here span { font-size: 21px }
+.wide #veil { background: linear-gradient(to right, rgba(0, 46, 106, .60), rgba(0, 46, 106, .54) 18%, rgba(0, 46, 106, 0) 34%), linear-gradient(to left, rgba(0, 46, 106, .52), rgba(0, 46, 106, .46) 16%, rgba(0, 46, 106, 0) 46%) }
+.flat9 #veil { background: linear-gradient(to right, rgba(0, 46, 106, .62), rgba(0, 46, 106, .58) 25%, rgba(0, 46, 106, .46) 34%, rgba(0, 46, 106, 0) 46%), linear-gradient(to left, rgba(0, 46, 106, .52), rgba(0, 46, 106, .46) 16%, rgba(0, 46, 106, 0) 46%) }      /* 낮은 화면은 제목이 탑 바로 옆까지 온다 */
+.wide #panel { left: auto; top: 0; width: var(--pw); transform: translateX(100%); padding-right: var(--sar) }
+.wide #panel .in { height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: none }
+.wide #six { left: auto; top: 0; width: var(--pw); padding: calc(20px * var(--k)) calc(var(--sar) + 28px) calc(var(--band) + 12px) 28px; align-content: center; transform: translateX(101%) }
+.wide #left, .wide #any { font-size: min(16px, 14.5px * var(--k)) }
+.wide [data-phase=find] #six { transform: none } .wide #go { transition: opacity .3s } .wide [data-phase=find] #go { opacity: 0 }
+.wide #slots { gap: calc(3px * var(--k)) } .wide #slots b { width: calc(29px * var(--k)); font-size: calc(23px * var(--k)) } .wide #slots i { width: calc(19px * var(--k)); margin-inline: calc(5px * var(--k)) }
+.flat9 #six { width: min(100%, 640px + var(--sar)); padding: 8px calc(var(--sar) + 24px) calc(var(--band) + 8px) 24px; grid-template: 48px auto / auto 1fr auto auto auto; column-gap: 8px }
+.flat9 #slots { grid-area: 1 / 2; justify-self: end; gap: 0 } .flat9 #slots b { font-size: 22px; width: 29px } .flat9 #slots i { width: 17px; margin: 16px 6px 0 } .flat9 #any { grid-area: 1 / 4; margin: 0 } .flat9 #wipe { grid-area: 1 / 3; margin: 0 } .flat9 #shut { grid-area: 1 / 5 } .flat9 #left { font-size: 13px }
+.wide #head { font-size: calc(30px * var(--k)) } .wide #head span { font-size: calc(19px * var(--k)) } .low #head { font-size: 25px } .low #head span { font-size: 16px }
+.low #panel .in { padding: 12px 24px } .low #hits { margin-top: 8px; font-size: 15px } .low #rows { margin-top: 4px; gap: 2px } .low #rows dd { height: 34px } .low #note { margin-top: 8px; font-size: 12px; line-height: 1.5 }
+.tall #panel .in { justify-content: flex-start; padding: calc(44px * var(--k)) calc(28px * var(--k)) calc(24px * var(--k)) } .tall #sub { font-size: calc(16px * var(--k)); margin-top: calc(6px * var(--k)) } .tall #hits { font-size: calc(20px * var(--k)); margin-top: calc(56px * var(--k)) }
+.tall #rows { margin-top: calc(24px * var(--k)); gap: calc(28px * var(--k)) } .tall #rows div { grid-template-columns: repeat(6, 1fr); row-gap: calc(4px * var(--k)) } .tall #rows dt { grid-column: 1 / -1 } .tall #rows dd { height: calc(54px * var(--k)); font-size: calc(27px * var(--k)) } .tall #head { font-size: calc(35px * var(--k)) } .tall #head span { font-size: calc(21px * var(--k)) } .tall #rows dt { font-size: calc(16px * var(--k)) }
+.tall #note { margin-top: auto; font-size: calc(13px * var(--k)) }
+@media (prefers-reduced-motion: reduce) { #stage * { transition-duration: .01s !important; transition-delay: 0s !important } }
+@media (forced-colors: active) { #rows dd.hit, #grid button[aria-pressed=true] { outline: 2px solid } }
+#note a { color: inherit; text-underline-offset: 3px } #note a:focus-visible { outline: 2px solid #2f7fd0; outline-offset: 2px; border-radius: 2px }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로또 한 장 | BrainChild Studio</title>
+<meta name="description" content="나올 수 있는 로또 번호 814만 가지를 한 장씩 쌓고, 그중 내 번호와 1등 번호가 어디 있는지 보여 줘요.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/lotto/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="로또 한 장">
+<meta property="og:description" content="나올 수 있는 로또 번호 814만 가지를 한 장씩 쌓고, 그중 내 번호와 1등 번호가 어디 있는지 보여 줘요.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/lotto/">
+<meta property="og:image" content="https://www.brainchild.studio/tools/lotto/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a3f86">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a3f86'/%3E%3Cpath d='M8 5h13v22H8z' fill='%23fff'/%3E%3Cpath d='M8 14h19v4H8z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="svh" aria-hidden="true"></div>
+<main id="stage" data-phase="load">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div id="flat" aria-hidden="true"></div>
+  <div id="veil" aria-hidden="true"></div>
+  <header id="top"><h1>내 로또 번호,<br>1등 될 수 <br class="narrow">있을까</h1></header>
+  <p id="count" aria-hidden="true">나올 수 있는 번호를<br>한 장씩 쌓으면<b>814만 장</b></p>
+  <p id="here" aria-hidden="true"><span>내 번호는<br>이 한 장</span></p>
+  <div id="rule" aria-hidden="true"><i id="ticks"></i><span class="mark" id="mine"><b>내 번호</b></span><span class="mark" id="first"><b>1등</b></span></div>
+  <button id="go" type="button">내 번호 고르기</button>
+  <div id="way" inert><p id="road" aria-hidden="true"></p><button id="skip" type="button">건너뛰기</button></div>
+  <section id="six" role="dialog" aria-modal="true" aria-labelledby="ask" inert>
+    <div class="bar"><h2 id="ask" tabindex="-1">내 번호</h2><p id="left" role="status"></p></div>
+    <button id="any" type="button">아무 번호나</button>
+    <button id="shut" type="button" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+    <p id="slots"></p>
+    <button id="wipe" type="button">모두 지우기</button>
+    <div id="grid" role="group" aria-label="1부터 45까지 번호"></div>
+    <button id="trip" type="button">찾아가기</button>
+  </section>
+  <section id="panel" aria-labelledby="head" inert>
+    <div class="in">
+      <h2 id="head" tabindex="-1"></h2>
+      <p id="sub"></p>
+      <p id="hits"></p>
+      <dl id="rows"></dl>
+      <p id="note">1등 번호는 실제 당첨 번호가 아니라 무작위로 정한 번호예요. 높이는 종이 한 장을 0.07mm로 가정한 값이에요.<br>만든 곳: <a id="home" href="/">BrainChild Studio</a></p>
+    </div>
+    <button id="again" type="button">다른 번호 고르기</button>
+  </section>
+  <p class="sr" id="say" role="status"></p>
+</main>
+<noscript><p class="noscript">이 화면을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<script defer src="math.js"></script>
+<script defer src="vendor/three.js"></script>
+<script defer src="clouds.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>

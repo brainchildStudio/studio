@@ -61,5 +61,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'See how many of 100 new Seoul restaurants are still open, year by year. In Korean.', ko: '같은 해 서울에 문 연 식당 100곳이 해마다 몇 곳 남았는지 보여 줘요' },
     cta: { en: 'Look in', ko: '들여다보기' },
     icon: '<path d="M6 5h20l2.5 6.5h-25z"/><path d="M3.5 11.5a3.1 3.1 0 0 0 6.2 0 3.1 3.1 0 0 0 6.3 0 3.1 3.1 0 0 0 6.3 0 3.1 3.1 0 0 0 6.2 0"/><path d="M6 15v12h20V15"/><path d="M11 19h10a5 5 0 0 1-10 0z"/>'
+  },
+  {
+    id: 'lotto',
+    status: 'live',
+    href: '/tools/lotto/',
+    name: { en: 'One Lotto Ticket', ko: '로또 한 장' },
+    line: { en: 'Find your numbers and the winning ones in a tower of 8.14 million tickets. In Korean.', ko: '로또 번호 814만 장을 쌓은 탑에서 내 번호와 1등 번호를 찾아 줘요' },
+    cta: { en: 'Pick numbers', ko: '번호 고르기' },
+    icon: '<path d="M8 13V4h13v9M8 19v9h13v-9"/><path d="M8 13h20v6H8z"/><path d="M11.5 8.5h6M11.5 23.5h6"/>'
   }
 ];
