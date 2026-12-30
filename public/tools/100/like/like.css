@@ -1,0 +1,101 @@
+/* 「닮은 나라」. 바탕, 머리글, 읽는 법은 ../app.css. 색, 크기, 자리는 승인된 시안(stills/ui6.mjs)의 값. --s 는 가로 화면에서 시안 1점의 크기, --t 는 폰 글자의 배율 */
+.like { --ink: #1c1a1d; --soft: #645e60; --pill: #dcd6d3; --s: 1; --t: 1; --fit: 1; --tail: 0px; position: relative; overflow: hidden; width: 100%; color: var(--ink); word-break: keep-all; letter-spacing: -.01em }
+.like *::after { box-sizing: border-box }
+.like button, .like select { letter-spacing: inherit }
+.like .view { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; touch-action: pan-y }
+.like.ready .view { opacity: 1 }
+.like .chip { display: block; flex: none }
+.like .chev { flex: none }
+
+/* 가로 */
+.like .head { position: absolute; left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 180px * var(--s)); width: calc(606px * var(--s)); pointer-events: none }
+.like h1 { width: max-content; margin-left: calc(-4px * var(--s)); font-size: calc(64px * var(--s) * var(--fit)); line-height: 1.24; letter-spacing: -.038em; font-weight: 700; white-space: nowrap }
+.like .legend { margin-top: calc(18px * var(--s)); display: flex; flex-wrap: wrap; align-items: center; column-gap: calc(14px * max(var(--s), .7)); row-gap: calc(6px * var(--s)); font-size: clamp(13px, 19px * var(--s), 26px); font-weight: 600; letter-spacing: -.015em; line-height: 1.68; white-space: nowrap }
+.like .legend .add, .like .legend .is { display: flex; align-items: center; gap: inherit; column-gap: calc(14px * max(var(--s), .7)) }
+.like .legend .add > span, .like .legend .is > span { display: flex; align-items: center; gap: .45em }
+.like .legend b { font-weight: inherit }
+.like .legend i { font-style: normal; font-weight: 500; color: var(--soft) }
+.like .legend .chip { height: 1.36em; width: auto }
+.like .desk { position: absolute; left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 414px * var(--s)) }
+.like .ctl { display: flex; gap: calc(14px * var(--s)); --k: clamp(44px, 54px * var(--s), 66px) }
+.like .pick, .like .next { height: var(--k); border-radius: 99px; font-size: clamp(14px, 16px * var(--s), 20px); font-weight: 600; white-space: nowrap; display: flex; align-items: center; flex: none }
+.like .pick { position: relative; background: var(--pill); padding: 0 calc(22px * max(var(--s), .7)); gap: .5em; cursor: pointer }
+.like .pick .chip { height: 1.36em; width: auto; margin-left: -3px }
+.like .pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; appearance: none }
+.like .pick select option { color: #1c1a1d; background: #fff }
+.like .pick:has(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px }
+.like .next { background: var(--ink); color: #fff; padding: 0 calc(27px * max(var(--s), .7)); justify-content: center; transition: background .16s ease }
+.like .next:focus-visible { border-radius: 99px }
+.like .next svg { display: none }
+.like .near { display: flex; gap: calc(20px * var(--s)); margin-top: calc(8px * var(--s)) }
+.like .near button { min-height: 44px; min-width: 44px; font-size: clamp(13px, 15px * var(--s), 19px); font-weight: 500; color: var(--soft); white-space: nowrap }
+.like .near b { margin-left: 5px; font-weight: 600; font-variant-numeric: tabular-nums }
+.like .near [aria-current] { color: var(--ink); font-weight: 700 }
+.like .tags p, .like .owns button { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: var(--tag); line-height: 1.32; font-weight: 600; transition: opacity .2s ease }
+.like .tags { pointer-events: none }
+.like .tags b { margin-left: .45em; font-weight: 700 }
+.like .owns button { text-align: left }
+.like .owns button::after { content: ""; position: absolute; inset: 50% -8px auto; height: max(44px, 100%); transform: translateY(-50%) }
+.like .who { font-size: 1.067em; font-weight: 700; margin-right: 7px }
+.like .odd { display: inline-flex; align-items: center; gap: 4px }
+.like .odd .chev { width: .72em; height: .72em; transition: transform .2s ease }
+.like [aria-expanded=true] .chev { transform: rotate(180deg) }
+.like .which { display: block; font-size: .933em; font-weight: 500; color: var(--soft) }
+.like.away .tags p, .like.away .owns button { opacity: 0 }
+.like footer { position: absolute; left: calc(var(--ox) + 66px * var(--s)); bottom: calc(var(--oy) + 32px * var(--s) + var(--tail)) }
+.like .count { font-size: clamp(12.5px, 14px * var(--s), 18px); font-weight: 600; line-height: 1.5; white-space: pre-line }
+.like .src { margin-top: calc(10px * var(--s)); font-size: clamp(12.5px, 13px * var(--s), 17px); line-height: 1.6; color: var(--soft); white-space: nowrap }
+.like .how { position: relative; margin-left: 12px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px }
+.like .how:focus-visible { outline-offset: 1px }
+.like .how::after { content: ""; position: absolute; inset: 50% -10px auto; height: 44px; transform: translateY(-50%) }
+@media (hover: hover) { .like .next:hover { background: #3a363b } .like .pick:hover { background: #d3ccc9 } .like .near button:hover { color: var(--ink) } .like .owns button:hover .odd { text-decoration: underline; text-underline-offset: 3px } }
+
+/* 내역. 「지금」의 카드와 같은 꼴. 읽는 법은 app.css 에 있다 */
+.like .card { position: absolute; z-index: 3; width: max-content; min-width: 216px; max-width: min(300px, calc(100% - 24px)); background: #fff; border-radius: 16px; padding: 16px 20px 17px; box-shadow: 0 10px 30px rgb(60 45 40 / .16); font-size: 15px; line-height: 1.5 }
+.like .card h2 { font-size: 16px; font-weight: 700; letter-spacing: -.015em }
+.like .card h2 b { margin-left: 7px; font-weight: 600 }
+.like .card ul { margin-top: 6px }
+.like .card li { list-style: none; display: flex; justify-content: space-between; gap: 24px }
+.like .card li b { font-variant-numeric: tabular-nums }
+.like .card p { margin-top: 6px; font-size: 14px; color: var(--soft) }
+
+/* 폰과 세로 화면 */
+.like.tall .head { left: calc(20px * var(--t)); right: calc(20px * var(--t)); width: auto; top: calc(76px * var(--t)) }
+.like.tall h1 { margin-left: 0; font-size: calc(35px * var(--t) * var(--fit)); line-height: 1.26; letter-spacing: -.035em }
+.like.tall .legend { margin-top: calc(5px * var(--t)); column-gap: calc(9px * var(--t)); row-gap: 0; font-size: clamp(13px, 15px * var(--t), 20px); line-height: 1.6 }
+.like.tall .legend .add, .like.tall .legend .is { column-gap: calc(9px * var(--t)) }
+.like.tall .legend .add > span, .like.tall .legend .is > span { gap: .36em }
+.like.tall .legend .chip { height: 1.3em }
+.like.tall .slim .is { display: none }
+.like.tall .tags b { margin-left: .32em }
+.like.tall .desk { left: calc(20px * var(--t)); right: calc(20px * var(--t)); top: calc(100% - var(--tail) - max(124px, 124px * var(--t))) }
+.like.tall .ctl { gap: calc(8px * var(--t)); --k: 48px; overflow: visible }
+.like.tall .pick, .like.tall .next { font-size: clamp(14px, 15px * var(--t), 18px) }
+.like.tall .pick { padding: 0 calc(16px * var(--t)) }
+.like.tall .next { flex: 1 0 auto; padding: 0 calc(12px * var(--t)) }
+.like.tall .t1 .pick { font-size: 14px; padding: 0 12px; gap: .35em }
+.like.tall .t1 .pick .chip { display: none }
+.like.tall .t2 .pick { flex: 1 1 auto; justify-content: center; font-size: 13px; padding: 0 8px }
+.like.tall .t2 .next { flex: none; width: 48px; padding: 0 }
+.like.tall .t2 .next span { display: none }
+.like.tall .t2 .next svg { display: block }
+.like.tall .near { display: none }
+.like.tall.stack .who { display: block }
+.like.tall .who { margin-right: 5px }
+.like.tall footer { left: calc(20px * var(--t)); right: calc(20px * var(--t)); bottom: calc(10px * var(--t) + var(--tail)) }
+.like.tall .count { font-size: clamp(11px, 13px * var(--t), 16px); line-height: 1.44 }
+.like.tall .src { margin-top: 2px; font-size: clamp(11px, 12.5px * var(--t), 16px); line-height: 1.44 }
+.like.tall .how { margin-left: .6em }
+
+/* ?fps=1 */
+.like #fps { left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 540px * var(--s)) }
+
+/* 3D 를 못 그리는 기기에서는 같은 숫자를 표로 */
+.like.flat .view, .like.flat .tags, .like.flat .owns { display: none }
+.like.flat .list { position: absolute; right: calc(var(--ox) + 66px * var(--s)); top: 130px; min-width: 460px; font-size: 17px; line-height: 2.1; border-spacing: 22px 0 }
+.like.flat .list caption { font-weight: 700; text-align: left; padding: 0 22px; white-space: nowrap }
+.like.flat .list th { font-weight: 600; text-align: left }
+.like.flat .list thead th + th { text-align: right }
+.like.flat .list td { text-align: right; font-variant-numeric: tabular-nums }
+.like.flat.tall .list { left: calc(20px * var(--t)); right: calc(20px * var(--t)); top: calc(206px * var(--t)); font-size: 15px; line-height: 1.9; border-spacing: 0; min-width: 0; width: calc(100% - 40px * var(--t)) }
+.like.flat.tall .list caption { text-align: left; padding: 0 }

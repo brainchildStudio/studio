@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>100으로 줄이면 | BrainChild Studio</title>
+<meta name="description" content="세상을 100으로 줄여서 봐요. 지금 이 시각 한국 사람 100명이 하는 일, 나라마다 클로드와 나눈 대화 100개, AI에 대한 질문에 나와 같은 답을 한 사람 수를 보여 드려요.">
+<link rel="canonical" href="https://www.brainchild.studio/tools/100/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BrainChild Studio">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="100으로 줄이면">
+<meta property="og:description" content="세상을 100으로 줄여서 봐요. 지금 이 시각 한국 사람 100명이 하는 일, 나라마다 클로드와 나눈 대화 100개, AI에 대한 질문에 나와 같은 답을 한 사람 수를 보여 드려요.">
+<meta property="og:url" content="https://www.brainchild.studio/tools/100/">
+<meta property="og:image" content="https://www.brainchild.studio/tools/100/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ece6e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ece6e3'/%3E%3Ccircle cx='16' cy='10.5' r='4.5' fill='%23c94f2b'/%3E%3Cpath d='M9.500 26v-3a6.500 6.500 0 0 1 13 0v3z' fill='%23c94f2b'/%3E%3C/svg%3E">
+<link rel="preload" href="pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="modulepreload" href="app.js">
+</head>
+<body>
+<div id="svh" aria-hidden="true"></div><div id="lvh" aria-hidden="true"></div>
+<header>
+  <span class="name" id="brand"></span>
+  <!-- 탭의 정본. 준비된 탭에는 data-* 를 적는다: 주소의 # 뒤 이름, 제목, 그 탭만의 스타일과 코드(첫 파일이 여는 파일). 나머지는 app.js 가 알아서 한다 -->
+  <nav aria-label="보기">
+    <a href="#now-00" data-tab="now" data-title="지금 100명" data-css="now.css" data-code="now.js scene.js vendor/three.js layout.js engine.js data.js">지금</a>
+    <a href="#talk" data-tab="talk" data-title="대화 100개" data-css="talk/talk.css" data-code="talk/talk.js talk/scene.js vendor/three.js talk/layout.js talk/earth.js talk/bead.js talk/topics.js talk/globe.js talk/data.js">대화</a>
+    <a href="#think" data-tab="think" data-title="생각" data-css="think/think.css" data-code="think/think.js think/layout.js think/questions.js scene.js layout.js vendor/three.js">생각</a>
+    <a href="#like" data-tab="like" data-title="닮은 나라" data-css="like/like.css" data-code="like/like.js like/scene.js vendor/three.js like/layout.js like/land.js like/shapes.js like/pairs.js like/data.js like/names.js">닮은 나라</a>
+  </nav>
+</header>
+<script>
+  // 주소가 가리키는 탭을 고르고 그 탭의 파일만 미리 받는다. app.js 도 이 두 함수를 쓴다
+  function tabOf(hash) { var id = (/^#([a-z]+)/i.exec(hash) || [])[1]; return id && document.querySelector('[data-tab="' + id.toLowerCase() + '"]') || document.querySelector('[data-tab]') }
+  var asked = {}      // 여러 탭이 함께 쓰는 파일을 사파리가 다시 받지 않게
+  function fetchTab(tab) {
+    if (tab.got) return tab.got
+    var add = function (rel, href) { return document.head.appendChild(Object.assign(document.createElement('link'), { rel: rel, href: href })) }
+    tab.dataset.code.split(' ').forEach(function (f) { if (!asked[f]) asked[f] = add('modulepreload', f) })
+    return tab.got = new Promise(function (done, fail) { var css = add('stylesheet', tab.dataset.css); css.onload = done; css.onerror = function () { tab.got = null; css.remove(); fail(Error(tab.dataset.css)) } })
+  }
+  tabOf(location.hash).setAttribute('aria-current', 'page'); fetchTab(tabOf(location.hash)).catch(function () {})
+</script>
+<main id="stage"></main>
+<noscript><p class="noscript">사람들을 그리려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

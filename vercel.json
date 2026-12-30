@@ -175,6 +175,36 @@
       "permanent": false
     },
     {
+      "source": "/tools/now-100",
+      "destination": "/tools/100/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/tools/now-100",
+      "destination": "/docs/tools/100",
+      "permanent": true
+    },
+    {
+      "source": "/tools/talk100",
+      "destination": "/tools/100/#talk",
+      "permanent": true
+    },
+    {
+      "source": "/docs/tools/talk100",
+      "destination": "/docs/tools/100",
+      "permanent": true
+    },
+    {
+      "source": "/tools/same-answer",
+      "destination": "/tools/100/#think",
+      "permanent": true
+    },
+    {
+      "source": "/docs/tools/same-answer",
+      "destination": "/docs/tools/100",
+      "permanent": true
+    },
+    {
       "source": "/tools",
       "destination": "https://v8.brainchild.studio/tools",
       "permanent": false
@@ -372,6 +402,15 @@
         {
           "key": "Content-Type",
           "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/tools/100/shapes.bin",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
         }
       ]
     },

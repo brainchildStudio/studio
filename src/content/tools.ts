@@ -36,22 +36,13 @@ export const TOOLS: Tool[] = [
     icon: '<path d="M4 13.5h19.5"/><path d="M4 13.5c.3 6.5 4 10.5 7.5 11.5H16c3.5-1 7.2-5 7.5-11.5"/><path d="M10.5 25l-.5 2.5h7.5L17 25"/><path d="M11.5 13.5l2 3-2 2 2.5 3"/><path d="M23.5 8.5a4 4 0 0 1 2.5 2.5"/><path d="M24 4.5a8 8 0 0 1 6 6"/>'
   },
   {
-    id: 'talk100',
+    id: '100',
     status: 'live',
-    href: '/tools/talk100/',
-    name: { en: '100 Talks', ko: '대화 100개' },
-    line: { en: 'Shows what Korea talks to Claude about, as 100 bubbles. In Korean.', ko: '한국에서 Claude와 나눈 대화를 말풍선 100개로 보여 줘요' },
-    cta: { en: 'Watch', ko: '보기' },
-    icon: '<path d="M11 6h10a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-7l-3 3v-3a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path d="M6 19.5h5a2.5 2.5 0 0 1 0 5H8l-2 2v-2a2.5 2.5 0 0 1 0-5zM21 19.5h5a2.5 2.5 0 0 1 0 5h-3l-2 2v-2a2.5 2.5 0 0 1 0-5z"/>'
-  },
-  {
-    id: 'same-answer',
-    status: 'live',
-    href: '/tools/same-answer/',
-    name: { en: 'Same Answer', ko: '나랑 같은 답' },
-    line: { en: 'Answer six questions about AI and see who said the same. In Korean.', ko: 'AI에 대한 질문 여섯 개, 몇 명이 나와 같은 답인지 보여 줘요' },
-    cta: { en: 'Answer', ko: '답하기' },
-    icon: '<circle cx="8" cy="15" r="3.5"/><path d="M2.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><circle cx="21" cy="15" r="3.5"/><path d="M15.5 27v-1.5a5.5 5.5 0 0 1 11 0V27"/><path d="M26.5 24.5L28.5 9M28.5 9l-2-3.5M28.5 9V4.5M28.5 9l2-3"/>'
+    href: '/tools/100/',
+    name: { en: 'If It Were 100', ko: '100으로 줄이면' },
+    line: { en: 'Daily life, talks with Claude and views on AI, each scaled down to 100. In Korean.', ko: '하루, 클로드와 나눈 대화, AI에 대한 생각을 100으로 줄여서 보여 줘요' },
+    cta: { en: 'Look in', ko: '들여다보기' },
+    icon: '<circle cx="8" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><path d="M3 24v-4a5 5 0 0 1 5-5M29 24v-4a5 5 0 0 0-5-5"/><circle cx="16" cy="13" r="4"/><path d="M9 28v-2a7 7 0 0 1 14 0v2z"/>'
   },
   {
     id: 'that-night',
@@ -61,15 +52,6 @@ export const TOOLS: Tool[] = [
     line: { en: 'Pick a date and a city, and keep the sky of that night as a picture.', ko: '태어난 날, 처음 만난 날의 밤하늘을 보고 그림으로 저장해요' },
     cta: { en: 'Look up', ko: '올려다보기' },
     icon: '<path d="M4 28h24M8 28v-7l8-6 8 6v7M14 28v-4h4v4"/><path d="M26 11.5A5 5 0 1 1 20.5 5a4 4 0 0 0 5.5 6.5z"/><path d="M8 5v5M5.5 7.5h5"/>'
-  },
-  {
-    id: 'now-100',
-    status: 'live',
-    href: '/tools/now-100/',
-    name: { en: '100 People Now', ko: '지금 100명' },
-    line: { en: 'See what 100 people in Korea are doing at this hour. In Korean.', ko: '지금 이 시각, 한국 사람 100명이 무엇을 하는지 보여 줘요' },
-    cta: { en: 'Look in', ko: '들여다보기' },
-    icon: '<circle cx="8" cy="9" r="3"/><circle cx="24" cy="9" r="3"/><path d="M3 24v-4a5 5 0 0 1 5-5M29 24v-4a5 5 0 0 0-5-5"/><circle cx="16" cy="13" r="4"/><path d="M9 28v-2a7 7 0 0 1 14 0v2z"/>'
   },
   {
     id: 'opened-100',

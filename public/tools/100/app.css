@@ -1,0 +1,49 @@
+/* 겉장. 네 탭이 함께 쓰는 바탕, 글꼴, 머리글, 읽는 법. 탭마다 다른 것은 now.css, talk/talk.css, think/think.css, like/like.css 에 있고, 그 탭을 열 때만 받는다
+   --s 는 가로 화면에서 시안 1점의 크기, --t 는 폰 글자의 배율, --ox 와 --oy 는 시안 상자가 시작하는 곳, --tail 은 바닥에 더 깔린 땅 */
+@font-face { font-family: Pretendard; src: url(pretendard.woff2) format('woff2'); font-weight: 400 700; font-display: swap }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root { --bg: #ece6e3; --ink: #1c1a1d; --soft: #645e60; --rail: #d3ccc9; --s: 1; --t: 1; --tail: 0px; --soil: #e4dad6 }
+html { background: var(--bg); -webkit-text-size-adjust: 100% }
+html.low { background: var(--soil) }
+body { font-family: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: var(--ink); background: var(--bg); word-break: keep-all; -webkit-font-smoothing: antialiased; overflow-x: hidden }
+button, select { font: inherit; color: inherit; border: 0; background: none; cursor: pointer }
+[hidden] { display: none !important }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+#svh, #lvh { position: absolute; height: 100vh; height: 100svh; width: 0; visibility: hidden }
+#lvh { height: 100vh; height: 100lvh; padding-bottom: env(safe-area-inset-bottom) }
+
+/* 머리글 */
+header { position: absolute; left: calc(var(--ox) + 66px * var(--s)); right: calc(var(--ox) + 66px * var(--s)); top: 0; height: calc(80px * max(var(--s), .7)); display: flex; align-items: center; justify-content: space-between; z-index: 2 }
+.name { font-size: clamp(16px, 19px * var(--s), 24px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap }
+nav { display: flex; gap: clamp(20px, 36px * var(--s), 44px) }
+nav a { position: relative; font-size: clamp(14px, 16px * var(--s), 20px); font-weight: 500; color: var(--soft); text-decoration: none; min-height: 44px; display: grid; place-items: center; white-space: nowrap }
+nav a[aria-current] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px }
+nav a[aria-disabled] { cursor: default; opacity: .62 }
+.tall header { left: calc(20px * var(--t)); right: calc(8px * var(--t)); height: calc(60px * var(--t)) }
+.tall .name { font-size: calc(17px * min(var(--t), 1.15)) }
+.tall nav { gap: 0 }
+.tall nav a { min-width: 44px; font-size: clamp(14px, 15px * var(--t), 18px); padding: 0 calc(6px * var(--t)); box-shadow: none }
+.tall nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px }
+@media (max-width: 350px) { .tall .name { font-size: 15px } .tall nav a { padding: 0 3px; font-size: 13.5px; min-width: 40px } .tall header { right: 4px; left: 14px } }
+
+/* 탭 자리. 다음 탭을 받는 동안에는 앞 화면을 흐리게 둔다 */
+#stage[aria-busy=true] { opacity: .45; transition: opacity .2s ease .25s; pointer-events: none }
+.oops { padding: 120px 24px 40px; max-width: 460px; margin: auto; text-align: center; line-height: 1.6; font-size: 16px }
+.oops button { height: 48px; margin-top: 16px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600 }
+.noscript { padding: 120px 24px }
+#fps { position: absolute; font: 500 11px/1.4 ui-monospace, monospace; white-space: pre; pointer-events: none }
+/* 폰에서는 조각과 글에 닿지 않게 머리글과 제목 사이의 빈 띠에 둔다. 가로 자리는 탭마다 다르다 */
+.tall #stage #fps { left: calc(20px * var(--t)); top: calc(46px * var(--t)); line-height: 1.25 }
+
+/* 읽는 법 */
+dialog { margin: auto; width: min(560px, calc(100% - 32px)); max-height: min(80svh, 720px); border: 0; border-radius: 20px; background: #fff; color: var(--ink); padding: 0 24px 26px; overflow: auto; box-shadow: 0 20px 60px rgb(60 45 40 / .22); font-size: 15px; line-height: 1.6 }
+dialog::backdrop { background: rgb(28 26 29 / .28) }
+dialog form { position: sticky; top: 0; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 14px 0 8px; margin-right: -12px }
+dialog form button { width: 44px; height: 44px; display: grid; place-items: center }
+dialog h2 { font-size: 19px; letter-spacing: -.02em }
+dialog dt { font-weight: 700; margin-top: 14px }
+dialog > p { margin-top: 20px; font-size: 14px }
+dialog a { color: inherit; text-underline-offset: 3px }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

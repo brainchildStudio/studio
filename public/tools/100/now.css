@@ -1,0 +1,60 @@
+/* 「지금」. 색, 크기, 자리는 승인된 시안(stills/ui3.mjs)의 값. 바탕과 머리글은 app.css */
+.now { position: relative; overflow: hidden; width: 100% }
+.now #view { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; touch-action: pan-y }
+.ready .now #view { opacity: 1 }
+
+/* 가로. 글은 시안 상자(--ox, --oy 에서 시작하는 1440x900) 안에 놓는다 */
+.now h1, .now .ctl, .now .opts, .now footer { position: absolute }
+.now h1 { left: calc(var(--ox) + 62px * var(--s)); top: calc(var(--oy) + 180px * var(--s)); font-size: calc(64px * var(--s) * var(--fit, 1)); line-height: 1.24; letter-spacing: -.038em; font-weight: 700; white-space: nowrap }
+.now .ctl { left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 399px * var(--s) - var(--k) / 2); width: calc(372px * var(--s)); --k: clamp(44px, 54px * var(--s), 66px) }
+.now .track { position: relative; height: var(--k); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none }
+.now .track::before, .now .track i { content: ""; position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px }
+.now .track::before { width: 100%; background: var(--rail) }
+.now .track i { background: var(--ink); width: var(--x, 0) }
+.now .thumb { position: absolute; left: var(--x, 0); top: 0; transform: translateX(-50%); height: 100%; padding: 0 calc(var(--k) * .5); display: grid; place-items: center; white-space: nowrap; border-radius: 99px; background: var(--ink); color: #fff; font-size: clamp(14px, 16px * var(--s), 20px); font-weight: 600; font-variant-numeric: tabular-nums }
+.now .track input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; margin: 0 }
+.now .track:has(:focus-visible) .thumb { outline: 2px solid var(--ink); outline-offset: 3px }
+.now .opts { left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 399px * var(--s) + clamp(22px, 27px * var(--s), 33px) + 6px); display: flex; gap: clamp(12px, 18px * var(--s), 24px); align-items: center; font-size: clamp(14px, 15px * var(--s), 18px); font-weight: 600; letter-spacing: -.01em }
+.now select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 18px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%231c1a1d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right center; font-size: max(16px, 1em); font-weight: 600; field-sizing: content }
+.now #live { height: 44px; padding: 0 4px; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; white-space: nowrap }
+.now footer { left: calc(var(--ox) + 66px * var(--s)); bottom: calc(var(--oy) + 22px * var(--s) + var(--tail)) }
+.now .count { font-size: clamp(12px, 14px * var(--s), 18px); font-weight: 600; line-height: 1.5; white-space: pre-line }
+.now .src { font-size: clamp(12px, 13px * var(--s), 16px); color: var(--soft); display: flex; align-items: center; gap: 12px; white-space: nowrap }
+.now #how { height: 44px; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+
+/* 이름표. 위치는 자바스크립트가 배치에서 받아 적는다 */
+.now #tags button { position: absolute; left: 0; top: 0; font-size: var(--tag); line-height: 1.2; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; transition: opacity .18s ease; padding: 0 }
+.now #tags button::after { content: ""; position: absolute; inset: 50% -6px auto; height: 44px; transform: translateY(-50%); min-width: 44px }
+.now #tags b { margin-left: 6px; font-weight: 700; font-variant-numeric: tabular-nums }
+.tall .now #tags b { margin-left: 4px }
+.now #tags .dot { width: 44px; height: 44px; display: grid; place-items: center }
+.now #tags .dot::after { display: none }
+.now #tags i { font-style: normal; font-size: 13px; font-weight: 700; min-width: 24px; height: 24px; line-height: 24px; padding: 0 6px; border-radius: 99px; background: #fff; text-align: center }
+.now #tags [aria-expanded=true] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+.now #tags .dot[aria-expanded=true] i { background: var(--ink); color: #fff }
+.now #tags.away button { opacity: 0 }
+.now #card { position: absolute; z-index: 3; width: max-content; max-width: min(280px, calc(100% - 24px)); background: #fff; border-radius: 16px; padding: 16px 20px 17px; box-shadow: 0 10px 30px rgb(60 45 40 / .16); font-size: 15px; line-height: 1.5 }
+.now #card h2 { font-size: 16px; font-weight: 700; letter-spacing: -.015em }
+.now #card h2 b { margin-left: 6px }
+.now #card li { list-style: none; display: flex; justify-content: space-between; gap: 24px }
+.now #card ul { margin-top: 6px }
+.now #card p { margin-top: 6px }
+
+/* 폰과 세로 화면 */
+.tall .now h1 { left: calc(20px * var(--t)); top: calc(76px * var(--t)); font-size: calc(35px * var(--t) * var(--fit, 1)); line-height: 1.26; letter-spacing: -.035em }
+.tall .now .opts { left: calc(20px * var(--t)); top: calc(168px * var(--t)); gap: 16px }
+.tall .now .ctl { left: calc(20px * var(--t)); right: calc(20px * var(--t)); width: auto; top: calc(100% - var(--tail) - max(124px, 124px * var(--t))); --k: 48px }
+.tall .now .thumb { font-size: 16px; padding: 0 22px }
+.tall .now footer { left: calc(20px * var(--t)); right: calc(20px * var(--t)); bottom: calc(10px * var(--t) + var(--tail)) }
+.tall .now .count { font-size: clamp(11px, 13px * var(--t), 16px); line-height: 1.44 }
+.tall .now .src { margin-top: 2px; font-size: clamp(11px, 12.5px * var(--t), 16px); line-height: 1.44; gap: .6em }
+.tall .now #how { height: auto; position: relative }
+.tall .now #how::after { content: ""; position: absolute; inset: 50% -10px auto; height: 44px; transform: translateY(-50%) }
+
+/* 3D 를 못 그리는 기기에서는 같은 숫자를 목록으로 */
+.flat .now #list { position: absolute; width: auto; height: auto; clip-path: none; right: calc(var(--ox) + 66px * var(--s)); top: 130px; list-style: none; font-size: 18px; line-height: 2.1; font-weight: 600 }
+.flat.tall .now #list { left: 20px; right: 20px; top: calc(222px * var(--t)); font-size: 16px; line-height: 1.9 }
+.flat .now #view, .flat .now #tags { display: none }
+
+/* ?fps=1 */
+.now #fps { left: calc(var(--ox) + 66px * var(--s)); top: calc(var(--oy) + 399px * var(--s) + 90px); }

@@ -28,8 +28,6 @@ order: 2
 - [Tone](/docs/tools/tone): checks Korean UI copy line by line.
 - [Measure](/docs/tools/measure): measures a live site and turns it into design tokens.
 - [Ting](/docs/tools/ting): finds wrong sums and claims to look up in a Korean AI answer.
-- [100 Talks](/docs/tools/talk100): shows what Korea talks to Claude about, as 100 bubbles.
-- [Same Answer](/docs/tools/same-answer): answer six questions about AI and see how many people said the same.
+- [If It Were 100](/docs/tools/100): shows daily life, talks with Claude and views on AI, each scaled down to 100. In Korean.
 - [That Night's Sky](/docs/tools/that-night): shows the night sky for any date and city, and saves it as a picture.
-- [100 People Now](/docs/tools/now-100): shows what 100 people in Korea are doing at this hour. In Korean.
 - [100 New Restaurants](/docs/tools/opened-100): shows how many of 100 restaurants that opened in Seoul in the same year are still open. In Korean.
