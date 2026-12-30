@@ -6,6 +6,9 @@
 <title>그날 밤하늘 | BrainChild Studio</title>
 <meta name="description" content="날짜와 장소를 고르면 그날 그곳에서 올려다본 하늘을 보여 드려요. 한 줄을 적어 그림으로 간직할 수 있어요.">
 <link rel="canonical" href="https://www.brainchild.studio/tools/that-night/">
+<link rel="alternate" hreflang="ko" href="https://www.brainchild.studio/tools/that-night/">
+<link rel="alternate" hreflang="en" href="https://www.brainchild.studio/tools/that-night/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://www.brainchild.studio/tools/that-night/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BrainChild Studio">
 <meta property="og:locale" content="ko_KR">
@@ -21,6 +24,8 @@
 <link rel="stylesheet" href="/fonts/pretendard.css">
 <link rel="stylesheet" href="./app.css">
 <noscript><style>.js { display: none !important } .play { display: block !important; min-height: 0 !important; padding-bottom: 8px } .off { display: block !important }</style></noscript>
+<script>/* 영어로 열 때 한국어가 먼저 비치지 않게 잠깐 가린다. 늦어도 1.5초 뒤에는 보인다 */
+(function () { var d = document.documentElement, q = new URLSearchParams(location.search).get('lang'), s = null; try { s = localStorage.getItem('studio-lang') } catch (e) {} if (q === 'en' || (q !== 'ko' && s === 'en')) { d.className = 'wait'; setTimeout(function () { d.classList.remove('wait') }, 1500) } })()</script>
 <script src="./vendor/astronomy.js"></script>
 <script type="module" src="./app.js"></script>
 </head>
@@ -28,6 +33,7 @@
 <main>
   <div class="play" id="play">
     <h1>그날 밤하늘</h1>
+    <div class="lang js" role="group" aria-label="언어 Language"><button type="button" data-lang="ko" lang="ko" aria-label="한국어" aria-pressed="true">KO</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
     <div class="off" hidden>
       <p>날짜와 장소를 고르면 그날 그곳에서 올려다본 하늘을 보여 드려요.</p>
       <p>하늘을 그리려면 브라우저에서 자바스크립트를 켜 주세요. 읽는 법과 출처는 아래에서 바로 볼 수 있어요.</p>
@@ -46,7 +52,7 @@
         </div>
         <p class="err" id="err" role="alert"></p>
       </form>
-      <div class="brief"><p id="brief"></p><button type="button" class="link" id="nine" hidden>그날 밤 9시로</button></div>
+      <div class="brief"><p id="brief"></p><button type="button" class="link" id="nine" hidden>그날 밤 9시 보기</button></div>
     </div>
     <div class="tray js" id="stage">
       <canvas id="sky" role="img" aria-label="올려다본 하늘 그림" aria-describedby="desc"></canvas>
@@ -58,10 +64,11 @@
       <div class="flow">
         <button type="button" class="go" id="go" aria-label="재생"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8.5 5.5 18.5 12l-10 6.5z"/><path class="i-stop" d="M8.5 6v12M15.5 6v12"/></svg></button>
         <div class="bar"><i id="track"></i><input type="range" id="range" min="0" max="1439" step="1" aria-label="시간"><span class="tick" aria-hidden="true"><b>0시</b><b>6시</b><b>12시</b><b>18시</b><b>24시</b></span></div>
+        <button type="button" class="go now" id="now" aria-label="지금, 현재 날짜와 시각으로">지금</button>
       </div>
       <button type="button" class="main" id="toKeep">그림으로 간직하기</button>
     </div>
-    <p class="hint js">별이나 달을 누르면 이름이 보여요.<span> 가운데가 머리 위, 둘레가 지평선이에요.</span></p>
+    <p class="hint js">별이나 달을 누르면 이름이 보여요.<span> 가운데가 머리 위, 가장자리가 지평선이에요.</span></p>
   </div>
 
   <section class="facts js" aria-labelledby="facts-h">
@@ -69,7 +76,7 @@
     <div class="cols">
       <ul id="facts"></ul>
       <div>
-        <h3 id="up-h">이 시각 눈에 보이는 것</h3>
+        <h3 id="up-h">이 시각에 보이는 것</h3>
         <div class="up" id="up" role="group" aria-labelledby="up-h"></div>
       </div>
     </div>
@@ -91,7 +98,7 @@
     <div class="make">
       <label class="word" for="text">한 줄 적기 <small id="count">0/40</small></label>
       <input id="text" type="text" autocomplete="off" enterkeyhint="done" placeholder="우리 처음 만난 날">
-      <p class="small">안 적으면 날짜가 크게 들어가요.</p>
+      <p class="small">비워 두면 날짜가 크게 들어가요.</p>
       <fieldset>
         <legend>그림 크기</legend>
         <label><input type="radio" name="kind" value="phone" checked><span>폰 배경<small>1080x1920</small></span></label>
@@ -111,14 +118,14 @@
   <section class="read" aria-labelledby="read-h">
     <h2 id="read-h">읽는 법</h2>
     <div class="faq">
-      <details><summary>어느 쪽이 북쪽인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>하늘을 쟁반 하나에 담은 그림이에요. 쟁반 가운데가 머리 위, 둘레가 지평선이에요. 누워서 올려다본 방향대로라 위가 북쪽, 아래가 남쪽, 왼쪽이 동쪽이에요. 땅 지도와는 좌우가 반대예요.</p></details>
-      <details><summary>정말 이렇게 보였나요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>해와 달, 행성과 별의 자리는 계산한 값이에요. 날씨는 넣지 않아서, 그날 구름이나 비가 있었을 수 있어요. 맨눈으로 볼 수 있는 6등급 별까지 그려서 도시에서 본 것보다 별이 많아요. 해와 달, 행성은 알아보기 쉽게 실제보다 크게 그렸어요.</p></details>
-      <details><summary>쟁반에 앉은 두 사람은 누구인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>하늘을 함께 보는 두 사람을 상상해서 넣었어요. 앉은 자리는 고른 장소와 상관없고, 그 뒤에 놓인 별은 가려질 수 있어요.</p></details>
-      <details><summary>별의 자리는 얼마나 맞나요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>2000년의 별 목록에 지구 축이 천천히 도는 <span class="nb">움직임(세차)을</span> 더했어요. 별이 저마다 조금씩 움직이는 것은 넣지 않았어요. 1900년부터 2100년까지 볼 수 있어요.</p></details>
-      <details><summary>시각은 어느 시계인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>고른 도시의 그날 시계예요. 서머타임이나 옛 표준시를 쓰던 때는 그때 시계에 맞췄어요.</p></details>
-      <details><summary>적은 글은 어디로 가나요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>날짜와 글은 이 기기에서만 쓰고 서버로 보내지 않아요. 링크에는 들어 있어서, 링크를 받은 사람은 볼 수 있어요.</p></details>
+      <details><summary>어느 쪽이 북쪽인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>하늘을 쟁반 하나에 담은 그림이에요. 가운데가 머리 위, 가장자리가 지평선이에요. 누워서 올려다본 모습이라 위가 북쪽, 아래가 남쪽, 왼쪽이 동쪽이에요. 지도와는 동서가 반대예요.</p></details>
+      <details><summary>정말 이렇게 보였나요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>해와 달, 행성과 별의 위치는 계산해서 그렸어요. 날씨는 반영하지 않아서, 그날 실제로는 구름이 끼었거나 비가 왔을 수도 있어요. 맨눈으로 겨우 보이는 6등급 별까지 그려서 도시에서 보던 하늘보다 별이 많아요. 해와 달, 행성은 알아보기 쉽게 실제보다 크게 그렸어요.</p></details>
+      <details><summary>쟁반에 앉은 두 사람은 누구인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>하늘을 함께 보는 두 사람을 상상해서 그렸어요. 앉은 자리는 고른 장소와 관계없어요. 두 사람 뒤에 있는 별은 가려질 수 있어요.</p></details>
+      <details><summary>별의 위치는 얼마나 정확한가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>2000년 기준 별 목록에 지구 자전축이 천천히 도는 <span class="nb">움직임(세차)을</span> 반영했어요. 별 하나하나가 조금씩 움직이는 것은 반영하지 않았어요. 1900년부터 2100년까지 볼 수 있어요.</p></details>
+      <details><summary>어느 나라 시각인가요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>고른 도시의 현지 시각이에요. 서머타임이나 옛 표준시를 쓰던 때라면 당시 시계에 맞췄어요.</p></details>
+      <details><summary>적은 글은 어디에 저장되나요?<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8l4-3.8"/></svg></summary><p>날짜와 글은 이 기기에서만 쓰고 서버로 보내지 않아요. 링크에는 날짜와 글이 들어 있어서, 링크를 받은 사람은 볼 수 있어요.</p></details>
     </div>
-    <p class="src">출처: 별과 별자리 선은 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD-3-Clause), 별 목록은 XHIP(Anderson, Francis 2012), 하늘 계산은 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>(Don Cross, MIT)이에요.</p>
+    <p class="src">출처: 별과 별자리 선은 <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD-3-Clause), 별 목록은 XHIP(Anderson, Francis 2012), 해와 달, 행성의 위치 계산은 <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>(Don Cross, MIT)이에요.</p>
     <p class="src home">만든 곳: <a href="/">BrainChild Studio</a></p>
   </section>
   <p class="sr" id="desc"></p>

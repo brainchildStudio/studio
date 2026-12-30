@@ -28,6 +28,10 @@ h3 { font-size: 16px; line-height: 24px; font-weight: 700; }
 .play { position: relative; display: flex; flex-direction: column; min-height: 100svh; padding: env(safe-area-inset-top) var(--side) max(14px, env(safe-area-inset-bottom)); }
 .play > * { position: relative; z-index: 1; flex: none; }
 h1 { height: 52px; font-size: 17px; line-height: 52px; font-weight: 700; letter-spacing: -.02em; }
+.wait body { visibility: hidden; }
+.play > .lang { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top) + 4px); right: calc(var(--side) - 12px); display: flex; }
+.lang button { min-width: 44px; height: 44px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+.lang button[aria-pressed="true"] { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .off p { max-width: 620px; margin-top: 14px; font-size: 17px; line-height: 27px; }
 
 .line { margin-bottom: 4px; font-size: 17px; line-height: 25px; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
@@ -45,6 +49,10 @@ h1 { height: 52px; font-size: 17px; line-height: 52px; font-weight: 700; letter-
 .n:focus-within { border-color: var(--ink); }
 .n:has([aria-invalid="true"]) { border-color: var(--bad); }
 .time { display: inline-flex; }
+/* 영어는 달을 이름으로 보이고, 칠 때만 숫자로 바꾼다 */
+.n[data-name]:not(:focus-within)::after { content: attr(data-name); visibility: visible; }
+.n[data-name]:not(:focus-within) input { color: transparent; }
+:lang(en) .time { gap: .04em; }
 .place { position: relative; display: inline-flex; align-items: baseline; border-bottom: 2px solid var(--line); }
 .place svg { align-self: center; width: .56em; height: .56em; margin-left: .1em; fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .place select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; font-size: 16px; opacity: 0; cursor: pointer; }
@@ -88,6 +96,7 @@ h1 { height: 52px; font-size: 17px; line-height: 52px; font-weight: 700; letter-
 .tick b:nth-child(1) { transform: translateX(-13px); } .tick b:nth-child(2) { left: 25%; } .tick b:nth-child(3) { left: 50%; } .tick b:nth-child(4) { left: 75%; } .tick b:nth-child(5) { left: 100%; transform: translateX(calc(-100% + 13px)); }
 .go { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #ddd6d3; }
 .go svg { display: block; width: 22px; height: 22px; margin: auto; fill: currentColor; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.now { font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
 .i-stop, .on .i-play { display: none; } .on .i-stop { display: block; stroke-width: 3.2; }
 .main { min-height: 52px; padding: 0 28px; border-radius: 26px; font-size: 17px; font-weight: 700; color: #fff; background: var(--ink); }
 .main:disabled { opacity: .6; cursor: default; }
@@ -145,6 +154,7 @@ fieldset input { width: 22px; height: 22px; margin-right: 9px; border-radius: 50
 fieldset input:checked { box-shadow: inset 0 0 0 7px var(--ink); }
 fieldset span { font-size: 16px; font-weight: 600; }
 fieldset small { margin-left: 6px; font-size: 14px; font-weight: 500; color: var(--soft); }
+@media (max-width: 900px) { :lang(en) fieldset { column-gap: 12px; } :lang(en) fieldset input { margin-right: 6px; } :lang(en) fieldset small { margin-left: 4px; font-size: 13px; letter-spacing: -.02em; } }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: 16px; }
 .acts .link { font-size: 16px; }
 .shot { display: block; width: min(100%, 300px); height: auto; margin-top: 12px; border-radius: 22px; }
@@ -169,6 +179,7 @@ details p { padding: 0 34px 22px 0; font-size: 16px; line-height: 26px; color: v
   .go:hover { background: #d3cbc8; }
   summary:hover svg { stroke: var(--ink); }
   .shape label:hover span { color: var(--ink); }
+  .lang button:hover { color: var(--ink); }
   .link:hover, .up button:hover, .src a:hover { text-decoration-color: var(--ink); }
   .n:hover, .place:hover { border-color: rgb(28 26 29 / .5); }
 }
@@ -180,6 +191,7 @@ details p { padding: 0 34px 22px 0; font-size: 16px; line-height: 26px; color: v
 @media (min-width: 640px) {
   :root { --side: 32px; --big: 52px; --u: min(100vw / 390, (100svh - 450px) / 352, 1.7px); }
   h1 { height: 72px; line-height: 72px; font-size: 19px; }
+  .play > .lang { top: 14px; }
   .brief { min-height: 56px; margin-top: 14px; font-size: 18px; line-height: 28px; }
   .tags b { font-size: 16px; line-height: 20px; }
   .tags i { font-size: 15px; }
@@ -200,6 +212,7 @@ details p { padding: 0 34px 22px 0; font-size: 16px; line-height: 26px; color: v
   :root { --u: min(100vw / 1440, max(100svh / 900, min(100svh / 640, .62px)), 1.5px); --big: max(34px, var(--u) * 60); --left: max(24px, env(safe-area-inset-left), var(--u) * 66, 50vw - var(--u) * 800); }
   .play { padding: 0 24px 0 var(--left); }
   h1 { height: max(48px, var(--u) * 84); line-height: max(48px, var(--u) * 84); font-size: max(16px, var(--u) * 19); }
+  .play > .lang { top: calc((max(48px, var(--u) * 84) - 44px) / 2); right: max(12px, env(safe-area-inset-right)); }
   .when { margin-top: auto; align-self: flex-start; }
   h1, .hint { pointer-events: none; }
   .play > .tray { position: absolute; left: calc(min(100vw - var(--u) * 440, 50vw + var(--u) * 420) - var(--u) * 800); top: calc(46svh - var(--u) * 366); width: calc(var(--u) * 1500); height: calc(var(--u) * 880); margin: 0; }

@@ -6,16 +6,16 @@ order: 7
 
 ## Open
 
-[/tools/that-night/](/tools/that-night/)
+[/tools/that-night/](/tools/that-night/?lang=en)
 
-The page is in Korean.
+Switch between Korean and English at the top right.
 
 ## Use
 
 1. Pick a date, a time and a place. Dates run from 1900 to 2100, with 44 cities in Korea and abroad.
-2. Drag the time bar to watch the sun set and the stars turn.
+2. Drag the time bar to watch the sun set and the stars turn. Press Now to go to the current date and time in that city.
 3. Write a line of up to 40 characters, or leave it empty.
-4. Save a phone wallpaper or an Instagram size picture, or copy the link.
+4. Pick one of six styles, save a phone wallpaper or an Instagram size picture, or copy the link.
 
 The date and the line are not sent to a server. They are part of the link, so anyone you send it to can see them.
 

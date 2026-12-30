@@ -2,51 +2,29 @@ import { sky as skyAt, day, sunCurve, light, limit, clockNote, toMs, toLocal, to
 import { PLACES, KOREA } from './places.js'
 import { STARS, STAR_NAMES, CONSTELLATIONS } from './data.js'
 import { TRAY, spot, inside, covered, drawSky, barColor, planetSeen, planetSize, thick, POSTER, MOON, SUN, FONT } from './draw.js'
-import { FORMS, load, drawForm } from './forms.js'
+import { load, drawForm } from './forms.js'
+import { TEXT, PAGE, META } from './text.js'
 
 const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1000px), (min-width: 640px) and (min-aspect-ratio: 5/4)')
-const URL_BASE = 'https://www.brainchild.studio/tools/that-night/', NINE = 21 * 60
+const NINE = 21 * 60
 const canvas = $('sky'), ctx = canvas.getContext('2d'), range = $('range'), tip = $('tip'), stage = $('stage'), bowl = $('bowl')
 const F = ['y', 'm', 'd', 'hh', 'mm'].map($), dirty = new Set(); let typing = 0 // 날짜 칸과, 그중 사용자가 고치는 중인 칸
 let slid = 0, state, ms, now, view, scale = 1, pick = null, move = null, playing = false, sun24 = { key: '' }
 
 // ---------- 말 ----------
 const pad = (n) => String(n).padStart(2, '0')
-const clock = (min) => { const h = Math.floor(min / 60), m = min % 60; return h ? `${h < 6 ? '새벽' : h < 12 ? '오전' : h < 13 ? '낮' : h < 18 ? '오후' : h < 21 ? '저녁' : '밤'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}` : `0시${m ? ` ${m}분` : ''}` }
-const dateText = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일` }
+// 언어: 주소 ?lang > 스튜디오에서 고른 값 > 한국어. 이미 나간 링크에는 언어가 없어서 한국어로 연다
+const LANG_KEY = 'studio-lang', asked = new URLSearchParams(location.search).get('lang'), known = (l) => l === 'ko' || l === 'en', kept = () => { try { return localStorage.getItem(LANG_KEY) } catch { return null } }
+let lang = known(asked) ? asked : known(kept()) ? kept() : 'ko', L = TEXT[lang]
+const clock = (min) => L.clock(min), dateText = (d) => L.date(d), side = (o) => L.side(o), city = (k = state.place) => L.city(k, PLACES[k])
 const values = (s) => [...s.date.split('-').map(Number), Math.floor(s.min / 60), pad(s.min % 60)], plain = (s) => s.normalize('NFKC').replace(/\D/g, '')
 /** 치다 만 값과 오류를 버리고 지금 날짜로 돌아간다 */
 const forget = () => { clearTimeout(typing); dirty.clear(); F.forEach((e) => e.removeAttribute('aria-invalid')); $('err').textContent = '' }
-const LIGHT = { day: '낮', dusk: '어스름', night: '밤' }
-const side = (o) => (o.alt > 75 ? '머리 위' : `${['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(o.az / 45) % 8]}쪽 하늘`)
-const join = (a) => a.reduce((s, v, i) => (i ? `${s}${i === 1 && a.length === 2 ? (has(a[0]) ? '과' : '와') : ','} ${v}` : v), '')
-const has = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0 }
 const at = (t) => clock(toLocal(t, state.place).min)
 const azalt = ([x, y]) => ({ az: (Math.atan2(-x, -y) * 180 / Math.PI + 360) % 360, alt: 90 - 2 * Math.atan(Math.hypot(x, y)) * 180 / Math.PI })
 
-function facts() {
-  const t = day(state.date, state.place), max = Math.max(...sun24.alts), min = Math.min(...sun24.alts), out = []
-  if (t.sunrise == null && t.sunset == null) out.push(max > 0 ? '이날은 해가 지지 않아요.' : '이날은 해가 뜨지 않아요.')
-  else if (t.sunset == null) out.push(`해는 ${at(t.sunrise)}에 떠요. 이날은 해가 지지 않아요.`)
-  else if (t.sunrise == null) out.push(`해는 ${at(t.sunset)}에 져요. 이날은 해가 뜨지 않아요.`)
-  else out.push(t.sunrise < t.sunset ? `해는 ${at(t.sunrise)}에 떠서 ${at(t.sunset)}에 져요.` : `해는 ${at(t.sunset)}에 지고 ${at(t.sunrise)}에 다시 떠요.`)
-  if (min > -12 && (t.sunrise != null || t.sunset != null)) out[0] += ' 밤이 깊어지지 않는 날이에요.'
-  const m = now.moon, who = `달은 ${/는 달$/.test(m.name) ? m.name.replace(/달$/, '중이') : m.name + (has(m.name) ? '이' : '')}고, `
-  out.push(m.name === '삭' ? '달은 해와 같은 쪽에 있어서 안 보이는 때(삭)예요.' : who + (t.moonrise == null && t.moonset == null ? (m.alt > 0 ? '온종일 떠 있어요.' : '이날은 뜨지 않아요.') : t.moonset == null ? `${at(t.moonrise)}에 떠서 자정을 넘겨요.` : t.moonrise == null ? `${at(t.moonset)}에 지고 이날은 다시 뜨지 않아요.` : t.moonrise < t.moonset ? `${at(t.moonrise)}에 떠서 ${at(t.moonset)}에 져요.` : `${at(t.moonset)}에 지고 ${at(t.moonrise)}에 다시 떠요.`))
-  const seen = now.planets.filter((p) => planetSeen(p, now)).map((p) => p.name)
-  if (light(now.sun.alt) !== 'day') out.push(seen.length ? `이 시각 맨눈에 보이는 행성은 ${join(seen)}${has(seen.at(-1)) ? '이에요' : '예요'}.` : '이 시각 맨눈에 보이는 행성은 없어요.')
-  const note = clockNote(ms, state.place)
-  if (note) out.push({ '서머타임': '이때는 서머타임이라 시계가 요즘보다 1시간 빨랐어요.', '옛 표준시': '이때는 옛 표준시라 시계가 요즘보다 30분 늦었어요.', '표준시 이전': '이때는 표준시를 정하기 전이라 시계가 요즘보다 32분쯤 늦었어요.', '옛 표준시와 서머타임': '이때는 옛 표준시에 서머타임이 겹쳐 시계가 요즘보다 30분 빨랐어요.' }[note])
-  return out
-}
-
-/** 날짜 아래 두 줄. 지금 무엇이 보이는지 */
-function brief(nine) {
-  const m = now.moon, up = m.alt > 0, seen = now.planets.filter((p) => planetSeen(p, now)).map((p) => p.name), ga = (w) => w + (has(w) ? '이' : '가')
-  if (light(now.sun.alt) === 'day') return nine ? '낮이라 별은 자리만 옅게 그렸어요.' : '이날은 밤 9시에도 해가 떠 있어요.'
-  return `${!up ? '달은 지평선 아래에 있어요.' : m.name === '삭' ? '달은 안 보이는 때(삭)예요.' : `${ga(m.name)} 떠 있어요.`}\n${seen.length ? (up && m.name !== '삭' ? `${join(seen)}도 보여요.` : `${ga(join(seen))} 보여요.`) : '맨눈에 보이는 행성은 없어요.'}`
-}
-const THEN = { '서머타임': '서머타임을 쓰던 때예요.', '옛 표준시': '옛 표준시를 쓰던 때예요.', '표준시 이전': '표준시를 정하기 전이에요.', '옛 표준시와 서머타임': '옛 표준시와 서머타임을 쓰던 때예요.' }
+const seen = () => now.planets.filter((p) => planetSeen(p, now)).map((p) => L.name(p.name)), told = () => ({ moon: now.moon.name, up: now.moon.alt > 0, day: light(now.sun.alt) === 'day', seen: seen() })
+const facts = () => L.facts({ ...told(), t: day(state.date, state.place), at, high: Math.max(...sun24.alts), low: Math.min(...sun24.alts), min: state.min, note: clockNote(ms, state.place) })
 
 // ---------- 누를 수 있는 것 ----------
 // at 은 하늘 좌표, r 은 쟁반 그림의 칸으로 잰 반지름
@@ -54,11 +32,11 @@ const body = (o, r = () => 0) => ({ at: (s) => { const b = o(s); return [b.x, b.
 /** see 는 맨눈에 보이는지. 이름표, 목록, 읽는 글이 모두 이 값을 쓴다 */
 function things(s) {
   const out = [], lim = limit(s.sun.alt)
-  if (s.sun.alt > -.5) out.push({ id: 'sun', name: '해', see: true, ...body((k) => k.sun, () => view.t.R * SUN) })
-  if (s.moon.alt > 0) out.push({ id: 'moon', name: s.moon.name === '삭' ? '달(삭)' : s.moon.name, see: s.moon.name !== '삭', ...body((k) => k.moon, () => view.t.R * MOON) })
-  s.planets.forEach((p, i) => { const see = planetSeen(p, s); if (p.alt > 0 && (see || s.sun.alt > -4)) out.push({ id: 'p' + i, name: p.name, see, ...body((k) => k.planets[i], (k, q) => planetSize(k.planets[i], q)) }) })
-  for (const [i, name] of Object.entries(STAR_NAMES)) if (Math.hypot(s.stars[2 * i], s.stars[2 * i + 1]) < .985 && STARS[i][2] < Math.max(lim, 3.4)) out.push({ id: 's' + i, name, see: STARS[i][2] <= lim, at: (k) => [k.stars[2 * i], k.stars[2 * i + 1]] })
-  s.cons.forEach((q, i) => { if (CONSTELLATIONS[i].rank < 3 && Math.hypot(...q.at) < .9) out.push({ id: 'c' + i, name: CONSTELLATIONS[i].name, see: lim >= 3, con: i, spot: (k) => k.cons[i].at }) })
+  if (s.sun.alt > -.5) out.push({ id: 'sun', name: L.name('해'), see: true, ...body((k) => k.sun, () => view.t.R * SUN) })
+  if (s.moon.alt > 0) out.push({ id: 'moon', name: L.name(s.moon.name === '삭' ? '달(삭)' : s.moon.name), see: s.moon.name !== '삭', ...body((k) => k.moon, () => view.t.R * MOON) })
+  s.planets.forEach((p, i) => { const see = planetSeen(p, s); if (p.alt > 0 && (see || s.sun.alt > -4)) out.push({ id: 'p' + i, name: L.name(p.name), see, ...body((k) => k.planets[i], (k, q) => planetSize(k.planets[i], q)) }) })
+  for (const [i, name] of Object.entries(STAR_NAMES)) if (Math.hypot(s.stars[2 * i], s.stars[2 * i + 1]) < .985 && STARS[i][2] < Math.max(lim, 3.4)) out.push({ id: 's' + i, name: L.name(name), see: STARS[i][2] <= lim, at: (k) => [k.stars[2 * i], k.stars[2 * i + 1]] })
+  s.cons.forEach((q, i) => { if (CONSTELLATIONS[i].rank < 3 && Math.hypot(...q.at) < .9) out.push({ id: 'c' + i, name: L.con(CONSTELLATIONS[i]), see: lim >= 3, con: i, spot: (k) => k.cons[i].at }) })
   return out
 }
 const where = (o) => (o.at ?? o.spot)(now), size = (o) => o.r?.(now, thick(view.t, view.u)) ?? 0
@@ -109,7 +87,7 @@ function placeTip() {
   if (pick) pick = things(now).find((o) => o.id === pick.id) ?? null
   tip.hidden = !pick; if (!pick) return null
   const p = where(pick), o = azalt(p), { t, u, oy, left, right } = view, [X, Y] = spot(t, ...p), x = X * u, y = Y * u + oy
-  tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: pick.name }), !pick.see ? `${side(o)}, ${pick.id === 'moon' ? '해와 같은 쪽이라' : '밝아서'} 눈에는 안 보여요` : covered(t, bowl, X, Y) ? `${side(o)}, 앉은 사람에 가렸어요` : `${side(o)}, 높이 ${Math.round(Math.max(0, o.alt))}도`)
+  tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: pick.name }), !pick.see ? L.tip[pick.id === 'moon' ? 'near' : 'bright'](side(o)) : covered(t, bowl, X, Y) ? L.tip.behind(side(o)) : L.tip.high(side(o), Math.round(Math.max(0, o.alt))))
   const W = tip.offsetWidth, H = tip.offsetHeight, r = size(pick) * u
   let l, q
   if (pick.con != null) { // 별자리 그림을 덮지 않게 위나 아래에
@@ -124,7 +102,7 @@ function fit() {
   const s = stage.getBoundingClientRect(), p = $('play').getBoundingClientRect(), t = wide.matches ? TRAY.wide : TRAY.phone, u = s.width / t.size[0]; if (!u) return
   const oy = wide.matches ? 0 : -34 * u, [x, y, w, h] = t.box, was = view; view = { t, u, oy, w: w * u, h: h * u, left: p.left - s.left, right: p.right - s.left }
   Object.assign(canvas.style, { left: x * u + 'px', top: y * u + oy + 'px', width: w * u + 'px', height: h * u + 'px' })
-  if (was?.t !== t || was.u !== u) { tags.clear(); $('tags').replaceChildren(...t.rim.map(([a, b], i) => { const e = document.createElement('i'); e.textContent = '북동남서'[i]; e.style.left = a * u + 'px'; e.style.top = b * u + 'px'; return e })) }
+  if (was?.t !== t || was.u !== u) { tags.clear(); $('tags').replaceChildren(...t.rim.map(([a, b], i) => { const e = document.createElement('i'); e.textContent = L.compass[i]; e.style.left = a * u + 'px'; e.style.top = b * u + 'px'; return e })) }
   scale = 0; paint()
 }
 let night = ''
@@ -138,17 +116,17 @@ function paint() {
   placeTags(placeTip())
 }
 /** 숫자 길이에 칸 너비와 밑줄을 맞춘다 */
-const long = (e) => { const v = e.value || '0'; if (e.parentNode.dataset.v !== v) e.parentNode.dataset.v = v }
+const long = (e) => { const v = e.value || '0', n = e.parentNode.dataset; if (n.v !== v) n.v = v; if (e.id === 'm') { const name = L.month(+e.value); if (name !== (n.name ?? '')) name ? n.name = name : delete n.name } }
 /** 날짜 칸, 시간 막대, 알림 줄. 움직이는 동안에도 부른다 */
 function labels() {
   const v = values(move?.goal ?? state), w = values(state)
   // 치고 있는 칸은 건드리지 않는다. 커서만 놓인 칸은 흐르는 값이 아니라 끝 값을 보인다
   F.forEach((e, i) => { if (!dirty.has(i)) { if (document.activeElement !== e) e.value = w[i]; else if (+e.value !== +v[i]) e.value = v[i] } long(e) })
-  $('place').value = state.place; range.value = state.min; range.setAttribute('aria-valuetext', `${clock(state.min)}, ${LIGHT[light(now.sun.alt)]}`); const city = PLACES[state.place][0]; if ($('city').textContent !== city) { $('city').textContent = city; $('spot').dataset.n = city.length }
+  $('place').value = state.place; range.value = state.min; range.setAttribute('aria-valuetext', `${clock(state.min)}, ${L.light[light(now.sun.alt)]}`); const here = city(); if ($('city').textContent !== here) { $('city').textContent = here; $('spot').dataset.n = lang === 'ko' ? here.length : here.length > 9 ? 6 : here.length > 7 ? 5 : 2 }
   const key = state.date + state.place
   if (sun24.key !== key) { const alts = sunCurve(state.date, state.place, 64); sun24 = { key, alts }; $('track').style.background = `linear-gradient(90deg, ${alts.map((a, i) => `${barColor(a)} calc(13px + (100% - 26px) * ${i / 64})`).join()})` }
   const bright = light(now.sun.alt) === 'day', nine = bright && light(skyAt(toMs(state.date, NINE, state.place), state.place).sun.alt) !== 'day'
-  const note = THEN[clockNote(ms, state.place)], text = brief(nine) + (note ? `\n${note}` : ''); if ($('brief').textContent !== text) $('brief').textContent = text
+  const note = L.then[clockNote(ms, state.place)], text = L.brief({ ...told(), nine }) + (note ? `\n${note}` : ''); if ($('brief').textContent !== text) $('brief').textContent = text
   $('nine').hidden = !nine
 }
 const inSight = (o) => o.see && (o.con == null || CONSTELLATIONS[o.con].rank === 1)
@@ -157,7 +135,7 @@ function list() {
   const show = things(now).filter(inSight), box = $('up'), key = show.map((o) => o.id + o.name + (pick?.id === o.id)).join(); if (key === listed) return
   listed = key; const had = box.contains(document.activeElement) && document.activeElement.dataset.id
   box.replaceChildren(...show.map((o) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = o.id; b.textContent = o.name; b.setAttribute('aria-pressed', String(pick?.id === o.id)); b.onclick = () => select(o, true); return b }))
-  if (!show.length) box.append(Object.assign(document.createElement('p'), { textContent: '이 시각에는 눈에 띄는 것이 없어요.' }))
+  if (!show.length) box.append(Object.assign(document.createElement('p'), { textContent: L.empty }))
   if (had) box.querySelector(`[data-id="${had}"]`)?.focus({ preventScroll: true })
 }
 /** 멈춘 뒤에 한 번. 글, 목록, 링크, 미리 보기 */
@@ -167,8 +145,8 @@ function settle(speak = true) {
   labels(); const f = tellFacts()
   const line = $('line'); line.textContent = state.text; line.hidden = !state.text
   const names = things(now).filter(inSight).map((o) => `${o.name} ${side(azalt(where(o)))}`)
-  $('desc').textContent = `${dateText(state.date)} ${clock(state.min)}, ${PLACES[state.place][0]}의 ${LIGHT[light(now.sun.alt)]} 하늘이에요. ${f.join(' ')} ${names.length ? `보이는 것: ${names.join(', ')}.` : ''}`
-  if (speak) say(`${dateText(state.date)} ${clock(state.min)}, ${PLACES[state.place][0]}, ${LIGHT[light(now.sun.alt)]} 하늘`)
+  const title = L.title(dateText(state.date), clock(state.min), city(), light(now.sun.alt)); $('desc').textContent = `${L.sentence(title)} ${f.join(' ')} ${names.length ? L.visible(names) : ''}`
+  if (speak) say(title)
   clearTimeout(later); later = setTimeout(preview, 120)
 }
 const say = (t) => { $('live').textContent = t }
@@ -191,7 +169,7 @@ function glide(from, to, took, then) {
 }
 /** 새 날짜나 장소로. 두 시간 앞에서 흘러 들어온다 */
 function go(next, { hash = true, took = 1100 } = {}) {
-  forget(); if ($('said').textContent === FIX) tell('')
+  forget(); if ($('said').textContent === L.fix) tell('')
   play(false); if (move) move.end(); const was = state, first = !was; state = { ...was, ...next }
   if (!first && was.date === state.date && was.min === state.min && was.place === state.place) return settle(false)
   const to = toMs(state.date, state.min, state.place), back = first || to > ms ? -1 : 1
@@ -200,7 +178,7 @@ function go(next, { hash = true, took = 1100 } = {}) {
 let last = 0
 function play(on) {
   if (on === playing) return
-  if (on) { forget(); if (move) move.end() } playing = on; $('go').classList.toggle('on', on); $('go').setAttribute('aria-label', on ? '멈춤' : '재생')
+  if (on) { forget(); if (move) move.end() } playing = on; $('go').classList.toggle('on', on); $('go').setAttribute('aria-label', on ? L.stop : L.play)
   if (!on) { stop(); paint(); settle(false); save(); return }
   last = 0; let told = 0; const step = (t) => {
     if (!playing) return
@@ -218,19 +196,21 @@ range.addEventListener('keydown', (e) => {
   const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[e.key]
   if (d) { e.preventDefault(); slide(Math.max(0, Math.min(1439, state.min + d))) }
 })
+/** 도시와 적은 글은 두고 날짜와 시각만 그 도시의 지금으로 */
+$('now').onclick = () => go(toLocal(Date.now(), state.place))
 $('nine').onclick = () => { go({ min: NINE }); range.focus({ preventScroll: true }) }
 
 // ---------- 날짜, 시각, 장소 ----------
 function read(final) {
   // 사용자가 고친 칸만 화면에서 읽고, 나머지는 끝 값에서 가져온다
   const from = values(move?.goal ?? state), v = F.map((e, i) => (dirty.has(i) ? plain(e.value) : String(from[i]))), n = v.map(Number), okNum = v.map((s) => /^\d+$/.test(s)), bad = []
-  if (!okNum[0] || v[0].length !== 4) bad.push([0, '년은 네 자리 숫자로 적어 주세요.'])
-  else if (n[0] < 1900 || n[0] > 2100) bad.push([0, '1900년부터 2100년까지 볼 수 있어요.'])
-  if (!okNum[1] || n[1] < 1 || n[1] > 12) bad.push([1, '월은 1부터 12까지 적어 주세요.'])
-  if (!okNum[2] || n[2] < 1 || n[2] > 31) bad.push([2, '일은 1부터 31까지 적어 주세요.'])
-  const date = `${v[0]}-${pad(n[1])}-${pad(n[2])}`; if (!bad.length && !validDate(date)) bad.push([2, `${n[0]}년 ${n[1]}월에는 ${n[2]}일이 없어요.`])
-  if (!okNum[3] || n[3] > 23) bad.push([3, '시는 0부터 23까지 적어 주세요. 자정은 0시예요.'])
-  if (!okNum[4] || n[4] > 59) bad.push([4, '분은 0부터 59까지 적어 주세요.'])
+  if (!okNum[0] || v[0].length !== 4) bad.push([0, L.bad.year])
+  else if (n[0] < 1900 || n[0] > 2100) bad.push([0, L.bad.range])
+  if (!okNum[1] || n[1] < 1 || n[1] > 12) bad.push([1, L.bad.month])
+  if (!okNum[2] || n[2] < 1 || n[2] > 31) bad.push([2, L.bad.day])
+  const date = `${v[0]}-${pad(n[1])}-${pad(n[2])}`; if (!bad.length && !validDate(date)) bad.push([2, L.bad.none(n[0], n[1], n[2])])
+  if (!okNum[3] || n[3] > 23) bad.push([3, L.bad.hour])
+  if (!okNum[4] || n[4] > 59) bad.push([4, L.bad.minute])
   if (bad.length && !final) return false
   F.forEach((e, i) => (bad.some((b) => b[0] === i) ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'))); $('err').textContent = bad[0]?.[1] ?? ''
   if (bad.length) return false
@@ -264,13 +244,13 @@ F.forEach((e, i) => {
   })
 })
 $('when').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); read(true) })
-const group = (label, keys) => { const g = document.createElement('optgroup'); g.label = label; for (const k of keys) g.append(new Option(PLACES[k][0], k)); return g }
-$('place').append(group('국내', KOREA), group('해외', Object.keys(PLACES).filter((k) => !KOREA.includes(k))))
+const group = (label, keys) => { const g = document.createElement('optgroup'); g.label = label; for (const k of keys) g.append(new Option(city(k), k)); return g }
+const cities = () => $('place').replaceChildren(group(L.groups[0], KOREA), group(L.groups[1], Object.keys(PLACES).filter((k) => !KOREA.includes(k))))
 $('place').onchange = (e) => go({ place: e.target.value })
 
 // ---------- 그림 ----------
 const kind = () => document.querySelector('[name=kind]:checked').value, form = () => document.querySelector('[name=form]:checked').value
-const words = () => ({ text: state.text, date: dateText(state.date), where: `${clock(state.min)}, ${PLACES[state.place][0]}`, img: null })
+const words = () => ({ text: state.text, date: state.text ? L.caption(dateText(state.date)) : dateText(state.date), where: `${clock(state.min)}, ${city()}`, img: null })
 /** 캔버스 글꼴은 쓸 글자를 알려 주고 기다려야 온다 */
 const fonts = (w) => Promise.all([`700 60px ${FONT}`, `500 36px ${FONT}`].map((f) => document.fonts.load(f, w.text + w.date + w.where))).catch(() => {})
 let turn = 0, close = false, shown = null
@@ -286,21 +266,21 @@ async function preview() {
 }
 /** 배경을 못 받으면 마지막에 보여 준 형태와 크기로 돌아간다 */
 function back(f) {
-  if (!shown) return note('그림을 받지 못했어요. 페이지를 새로 열어 주세요.')
+  if (!shown) return note(L.noShape)
   const on = document.activeElement, [a, b] = [`[name=form][value=${shown[0]}]`, `[name=kind][value=${shown[1]}]`].map((q) => document.querySelector(q)); a.checked = b.checked = true
   if (on.name === 'form') a.focus({ preventScroll: true }); else if (on.name === 'kind') b.focus({ preventScroll: true })
-  note(`${FORMS[f].name} 그림을 받지 못해 전에 보던 그림으로 돌아왔어요. 잠시 뒤 다시 골라 주세요.`); preview()
+  note(L.back(document.querySelector(`[value=${f}] ~ span`).textContent)); preview()
 }
 const note = (t) => { $('shape-said').textContent = t }
 new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); close = true; document.querySelector('.keep').classList.add('near'); preview() } }, { rootMargin: '300px' }).observe($('view'))
 /** 누른 순간의 날짜, 글, 형태, 크기로 그린다 */
 async function picture() {
-  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), f = form(), k = kind(), name = `그날밤하늘-${state.date}-${f === 'tray' ? '' : FORMS[f].name.replace(' ', '') + '-'}${POSTER[k].join('x')}.png`
+  const w = words(), cv = document.createElement('canvas'), s = skyAt(ms, state.place), f = form(), k = kind(), name = L.file(state.date, f, POSTER[k].join('x'))
   ;[w.img] = await Promise.all([load(f, k), fonts(w)]); drawForm(cv, f, k, s, w)
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')); if (!blob) throw Error('그림 없음')
   return new File([blob], name, { type: 'image/png' })
 }
-const input = $('text'), tell = (t) => { $('said').textContent = t }, FIX = '날짜와 시각을 먼저 고쳐 주세요.'
+const input = $('text'), tell = (t) => { $('said').textContent = t }
 let ime = false
 const word = () => {
   let v = input.value; if (!ime && letters(v).length > TEXT_MAX) input.value = v = letters(v).slice(0, TEXT_MAX).join('')
@@ -314,8 +294,8 @@ input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposi
 document.querySelectorAll('[name=kind], [name=form]').forEach((e) => { e.onchange = () => { note(''); play(false); if (move) move.end(); clearTimeout(later); preview() } })
 $('toKeep').onclick = () => { $('keep-h').focus({ preventScroll: true }); document.querySelector('.keep').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) }
 $('save').onclick = async (e) => {
-  const b = e.currentTarget; if (b.disabled) return; if (!ready()) return tell(FIX)
-  lock('저장', true); tell('그림을 만들고 있어요.')
+  const b = e.currentTarget; if (b.disabled) return; if (!ready()) return tell(L.fix)
+  lock('저장', true); tell(L.making)
   try {
     const f = await picture(), touch = matchMedia('(pointer: coarse)').matches
     // 폰은 공유 창에서 사진첩에 저장할 수 있다. 안 되면 내려받고, 그림을 띄워 길게 눌러 저장하게 한다
@@ -324,25 +304,44 @@ $('save').onclick = async (e) => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4)
       if (touch) { const r = new FileReader(); await new Promise((ok) => { r.onload = r.onerror = ok; r.readAsDataURL(f) }); clearTimeout(later); $('shot').src = r.result; $('shot').hidden = false }
     }
-    tell(how === 'sent' ? '고른 곳으로 그림을 넘겼어요.' : how === 'closed' ? '저장하지 않고 창을 닫았어요.' : touch ? '내려받기를 시작했어요. 안 받아지면 아래 그림을 길게 눌러 저장해 주세요.' : '그림 내려받기를 시작했어요.')
-  } catch { tell('그림을 만들지 못했어요. 「그림으로 저장」을 다시 눌러 주세요.') }
+    tell(how === 'sent' ? L.sent : how === 'closed' ? L.closed : touch ? L.hold : L.got)
+  } catch { tell(L.failed) }
   lock('저장', false); b.focus({ preventScroll: true })
 }
-const link = () => (ready() ? URL_BASE + toHash(state) : null)
+const link = () => (ready() ? pageURL() + toHash(state) : null)
 $('copy').onclick = async () => {
-  const u = link(); $('url').hidden = true; if (!u) return tell(FIX)
-  try { await navigator.clipboard.writeText(u); tell(state.text ? '링크를 복사했어요. 적은 글도 함께 들어 있어요.' : '링크를 복사했어요.') } catch { const e = $('url'); e.value = u; e.hidden = false; e.focus(); e.select(); tell('복사가 막혀 있어요. 아래 링크를 길게 눌러 복사해 주세요.') }
+  const u = link(); $('url').hidden = true; if (!u) return tell(L.fix)
+  try { await navigator.clipboard.writeText(u); tell(state.text ? L.copiedText : L.copied) } catch { const e = $('url'); e.value = u; e.hidden = false; e.focus(); e.select(); tell(L.noCopy) }
 }
 $('send').hidden = !navigator.share
-$('send').onclick = async () => { const u = link(), w = words(); if (!u) return tell(FIX); try { await navigator.share({ title: '그날 밤하늘', text: w.text || `${w.date} ${w.where}`, url: u }) } catch (e) { if (e.name !== 'AbortError') tell('보내기를 열지 못했어요. 「링크 복사」를 써 주세요.') } }
+$('send').onclick = async () => { const u = link(), w = words(); if (!u) return tell(L.fix); try { await navigator.share({ title: L.app, text: w.text || `${w.date} ${w.where}`, url: u }) } catch (e) { if (e.name !== 'AbortError') tell(L.noSend) } }
+
+// ---------- 언어 ----------
+const pageURL = () => 'https://www.brainchild.studio/tools/that-night/' + (lang === 'en' ? '?lang=en' : '')
+const korean = PAGE.map(([q, , attr]) => { const e = document.querySelector(q.replace('>', '')); return attr ? e.getAttribute(attr) : q[0] === '>' ? e.firstChild.data : e.innerHTML }), head = { title: document.title, desc: document.querySelector('meta[name=description]').content }
+/** 화면 글을 지금 언어로 갈아 끼운다. 날짜 칸은 언어마다 쓰는 순서가 달라서 자리도 옮긴다 */
+function dress() {
+  L = TEXT[lang]; const root = document.documentElement, en = lang === 'en', m = en ? META : head; root.lang = lang
+  PAGE.forEach(([q, text, attr], i) => { const e = document.querySelector(q.replace('>', '')), t = en ? text : korean[i]; attr ? e.setAttribute(attr, t) : q[0] === '>' ? e.firstChild.data = t : e.innerHTML = t })
+  document.querySelector('.date').append(...(en ? ['m', 'd', 'y'] : ['y', 'm', 'd']).map((id) => $(id).closest('label')))
+  cities(); document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)))
+  document.title = m.title; document.querySelector('meta[name=description]').content = m.desc; document.querySelector('link[rel=canonical]').href = pageURL(); root.classList.remove('wait')
+}
+document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => {
+  if (b.dataset.lang === lang) return
+  play(false); if (move) move.end(); forget(); lang = b.dataset.lang; try { localStorage.setItem(LANG_KEY, lang) } catch {}
+  const u = new URL(location.href); lang === 'en' ? u.searchParams.set('lang', 'en') : u.searchParams.delete('lang'); try { history.replaceState(null, '', u) } catch {}
+  dress(); tell(''); note(''); $('url').hidden = true; listed = view = null; $('go').setAttribute('aria-label', L.play); fit(); settle(false)
+} })
+dress()
 
 // ---------- 열기 ----------
 const tonight = () => ({ date: toLocal(Date.now(), 'seoul').date, min: NINE, place: 'seoul', text: '' })
 function open(first) {
   const from = fromHash(location.hash), broken = !from && location.hash.length > 1, next = from ?? tonight()
   forget(); if (!first) go(next, { hash: !broken })
-  $('err').textContent = broken ? '링크를 읽지 못해 오늘 밤 서울로 열었어요.' : ''
-  if (broken) try { history.replaceState(null, '', location.pathname) } catch {}
+  $('err').textContent = broken ? L.broken : ''
+  if (broken) try { history.replaceState(null, '', location.pathname + location.search) } catch {}
   input.value = next.text; $('count').textContent = `${letters(next.text).length}/${TEXT_MAX}`; $('line').textContent = next.text; $('line').hidden = !next.text; pick = null
   if (!first) return
   state = next; const to = toMs(state.date, state.min, state.place), t = day(state.date, state.place), dusk = !from && t.sunset && t.sunset < to ? t.sunset : to - 72e5

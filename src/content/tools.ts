@@ -56,9 +56,9 @@ export const TOOLS: Tool[] = [
   {
     id: 'that-night',
     status: 'live',
-    href: '/tools/that-night/',
+    href: '/tools/that-night/?lang=en',
     name: { en: "That Night's Sky", ko: '그날 밤하늘' },
-    line: { en: 'Pick a date and a city, and keep the sky of that night as a picture. In Korean.', ko: '태어난 날, 처음 만난 날의 밤하늘을 보고 그림으로 저장해요' },
+    line: { en: 'Pick a date and a city, and keep the sky of that night as a picture.', ko: '태어난 날, 처음 만난 날의 밤하늘을 보고 그림으로 저장해요' },
     cta: { en: 'Look up', ko: '올려다보기' },
     icon: '<path d="M4 28h24M8 28v-7l8-6 8 6v7M14 28v-4h4v4"/><path d="M26 11.5A5 5 0 1 1 20.5 5a4 4 0 0 0 5.5 6.5z"/><path d="M8 5v5M5.5 7.5h5"/>'
   },

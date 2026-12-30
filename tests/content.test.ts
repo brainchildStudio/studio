@@ -78,7 +78,7 @@ test('로그 줄은 모두 있는 작업을 가리키고 날짜 형식이 맞다
 });
 
 test('공개 도구는 정적 화면이 있다', () => {
-  for (const t of TOOLS) if (t.status === 'live' && t.href) expect(pub(t.href + 'index.html'), t.href).toBe(true);
+  for (const t of TOOLS) if (t.status === 'live' && t.href) expect(pub(t.href.split('?')[0] + 'index.html'), t.href).toBe(true);
 });
 
 test('가벼운 작업 목록(lite.ts)이 전체 작업과 같은 순서이고 가벼운 항목이 같다', () => {

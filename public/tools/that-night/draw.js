@@ -181,7 +181,7 @@ export function wrap(c, text, max) {
     }
     return cur ? [...out, cur] : out
   }
-  const n = fold(max).length; let lo = max / Math.max(1, n) * .8, hi = max
+  const n = fold(max).length; let hi = max, lo = Math.max(max / Math.max(1, n) * .8, ...text.split(' ').map((s) => c.measureText(s).width).filter((x) => x <= max)) // 한 줄에 들어가는 낱말은 자르지 않음
   for (let i = 0; i < 9 && n > 1; i++) { const m = (lo + hi) / 2; if (fold(m).length > n) lo = m; else hi = m }
   return fold(hi)
 }
