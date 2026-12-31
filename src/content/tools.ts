@@ -88,5 +88,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Place your leave days between Korean holidays in 2027 and see how long each break gets. In Korean.', ko: '2027년 쉬는 날 사이에 연차를 돌처럼 놓고, 며칠을 이어 쉬는지 봐요' },
     cta: { en: 'Place stones', ko: '돌 놓기' },
     icon: '<ellipse cx="8" cy="25" rx="5" ry="3"/><rect x="12" y="13" width="9" height="6" rx="1.5"/><ellipse cx="24" cy="7" rx="5" ry="3"/><path d="M17 25h4M25 25h4M3 16h4M25 16h4M3 7h4M11 7h4"/>'
+  },
+  {
+    id: 'tape',
+    status: 'live',
+    href: '/tools/tape/',
+    name: { en: 'Cover Tape', ko: '가림 테이프' },
+    line: { en: 'Tape over names, phone numbers and accounts before you paste text into an AI, then put them back in its answer. For Korean text.', ko: 'AI에 글을 붙여 넣기 전에 이름, 전화번호, 계좌번호를 가리고, 받은 답은 원래대로 되돌려요' },
+    cta: { en: 'Cover text', ko: '글 가리기' },
+    icon: '<path d="M4 7h24M4 25h15M4 16h4M25 16h3"/><path d="M10 12.5l13-1-1 2.3 1.4 2-1 2.2.8 2-13 .8 1-2.3-1.4-2 1-2z"/>'
   }
 ];

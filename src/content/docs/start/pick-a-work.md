@@ -35,3 +35,4 @@ order: 2
 - [One Lotto Ticket](/docs/tools/lotto): finds your numbers and the winning ones in a tower of 8.14 million tickets. In Korean.
 - [A Year on One Tray](/docs/tools/year-meal): pours a year of your rice, ramen, eggs, chicken and coffee onto one lunch tray, at true size. In Korean.
 - [2027 Stepping Stones](/docs/tools/day-off): place your leave days between Korean holidays in 2027 and see how long each break gets. In Korean.
+- [Cover Tape](/docs/tools/tape): cover personal details before you paste Korean text into an AI, then restore them in its answer.
