@@ -1,0 +1,81 @@
+@font-face{font-family:Neo;src:url(neo.woff2) format("woff2");font-weight:300 900;font-display:block}
+:root{--ink:#2a1a12;--soft:#66554a;--table:#1c3f8f;--bar:#93847a;--rule:#a79c93;--red:#c9280f;--paper:#fff;--side:12px;--roof:calc(8px + env(safe-area-inset-top));--slip:202px;--low:calc(var(--slip) + 10px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;padding:0}ol{list-style:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--table);font-family:Neo,sans-serif;color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main{position:fixed;inset:0;user-select:none;-webkit-user-select:none}
+/* 지도가 화면 전체이고, 제목과 영수증은 그 위에 놓인 흰 종이다. 따로 깔린 띠는 없다 */
+header{position:absolute;z-index:2;left:var(--side);top:var(--roof);padding:9px 12px 10px;touch-action:none}
+h1{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:20px;white-space:nowrap}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}#map.grab{cursor:grabbing}#map.on{cursor:pointer}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:pre;text-align:center;font-size:12.5px;font-weight:700;line-height:1.2;padding:5px 8px;background:var(--paper);border-radius:3px;will-change:transform;transition:opacity .16s}
+.tag.off{opacity:0}.tag.pick{background:var(--red);color:#fff}.tag.hall{background:none;padding:0;font-size:14px;font-weight:800}
+#list{position:absolute;left:var(--side);top:calc(var(--roof) + 40px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:3px;padding:6px 6px 6px 14px;font-size:14px;font-weight:700}
+#list:focus-within{opacity:1;pointer-events:auto}#list select{height:44px;font:inherit;color:inherit;border:0;background:#f3efe9;border-radius:3px;padding:0 10px;max-width:230px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* 감열지. 제목, 영수증, 가로 화면의 시각 종이가 같은 종이(.paper)를 깐다. 절단 톱니는 폭과 깊이가 조금씩 다르고 되풀이 길이도 위아래가 달라 무늬로 보이지 않는다. 그림자는 filter 없이 상자 그림자 두 겹(닿은 자리의 짙은 것, 들린 만큼 멀리 번지는 것)이라 지도를 끌어도 다시 그리지 않는다 */
+:root{--cut-t:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 137 7' width='137' height='7'%3e%3cpath d='M0.0 5.8 3.1 1.1 4.2 1.0 7.2 6.0 11.1 1.3 11.9 1.5 15.5 5.6 19.1 1.8 20.3 2.0 23.2 5.5 27.5 2.0 28.4 2.2 31.8 5.5 35.2 2.5 35.9 2.5 40.4 5.8 43.0 1.5 43.9 1.5 47.0 5.7 49.7 1.6 51.0 1.8 53.4 5.9 58.4 1.1 59.5 1.3 62.8 5.6 66.5 0.9 67.5 0.8 70.1 6.0 73.4 1.2 74.2 1.3 77.3 5.8 80.9 0.9 82.2 0.8 87.3 6.0 91.0 2.1 92.3 2.2 95.3 5.6 100.0 2.6 100.8 2.8 104.7 6.0 109.1 1.8 109.8 1.8 112.8 5.7 116.2 2.6 117.1 2.5 121.4 5.5 125.0 2.6 125.7 2.8 128.3 5.7 132.1 2.0 133.1 2.1 137.0 5.8 137.0 7.0 0.0 7.0z'/%3e%3c/svg%3e");--cut-b:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 151 7' width='151' height='7'%3e%3cpath d='M0.0 1.2 3.1 5.4 3.6 5.6 7.6 1.2 11.0 4.7 11.5 4.6 15.7 1.2 19.8 5.9 20.9 5.7 24.9 1.5 27.8 5.2 29.2 5.0 32.6 1.1 35.9 5.6 36.6 5.7 40.5 1.2 43.7 5.7 45.0 5.5 48.6 1.5 51.0 5.9 51.7 5.8 55.3 1.3 58.8 6.1 59.4 6.0 63.2 1.5 66.3 4.8 67.1 4.7 71.4 1.0 75.1 4.5 75.7 4.4 80.2 1.1 83.1 4.6 84.0 4.5 86.7 1.2 90.1 4.6 90.7 4.6 93.8 1.2 96.9 4.8 98.1 4.6 100.2 1.3 103.8 4.7 105.1 4.8 109.1 1.4 112.5 6.1 113.2 6.2 117.5 1.3 119.9 4.9 120.5 4.9 123.8 1.5 127.8 5.4 128.8 5.4 133.3 1.1 138.2 5.4 138.9 5.2 142.7 1.4 146.1 5.8 146.8 5.6 151.0 1.2 151.0 0.0 0.0 0.0z'/%3e%3c/svg%3e");--cut-l:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 121' width='7' height='121'%3e%3cpath d='M5.8 0.0 1.6 3.0 1.8 3.7 5.9 8.1 1.3 11.2 1.4 12.5 5.9 16.6 2.5 19.6 2.4 20.8 5.5 25.3 0.9 30.2 0.9 30.9 5.7 34.5 1.4 37.7 1.7 39.0 5.9 43.0 1.0 46.9 1.0 47.7 6.0 52.2 2.6 54.5 2.7 55.5 5.8 58.3 2.1 61.2 2.0 62.4 5.5 65.9 1.8 70.5 1.7 71.1 5.6 75.1 1.3 79.4 1.3 79.9 5.9 83.3 1.6 86.7 1.9 87.3 5.5 92.3 2.3 95.1 2.3 96.5 5.9 98.7 2.0 101.9 2.2 103.1 5.5 106.3 1.2 109.9 1.1 110.4 5.8 113.2 2.1 116.6 2.3 117.9 5.8 121.0 7.0 121.0 7.0 0.0z'/%3e%3c/svg%3e");--cut-r:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 127' width='7' height='127'%3e%3cpath d='M1.2 0.0 4.3 2.9 4.3 3.7 1.0 7.2 4.5 11.0 4.4 12.4 1.3 17.0 5.0 20.2 5.0 21.0 1.1 23.9 5.5 28.4 5.6 29.5 1.5 32.8 6.1 35.7 6.0 36.4 1.2 39.4 5.7 43.2 5.5 43.9 1.3 46.7 4.6 51.9 4.4 52.5 1.1 56.7 6.1 60.2 6.1 61.2 1.5 63.8 5.3 67.9 5.2 68.4 1.0 72.5 5.6 75.7 5.6 76.4 1.4 80.5 4.8 84.0 4.6 84.8 1.3 88.5 4.6 92.1 4.4 92.8 1.0 96.7 4.7 100.1 4.5 100.9 1.1 103.7 4.9 107.4 4.9 108.3 1.1 113.1 5.1 115.8 5.2 116.9 1.2 119.8 4.5 122.4 4.3 123.4 1.2 127.0 0.0 127.0 0.0 0.0z'/%3e%3c/svg%3e");--grain:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160'%3e%3cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3e%3cfeTurbulence type='fractalNoise' baseFrequency='.32 .5' numOctaves='3' seed='7' stitchTiles='stitch'/%3e%3cfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .19 0 0 0 0 .2 0 0 0 .1 -.036'/%3e%3c/filter%3e%3crect width='220' height='160' filter='url(%23f)'/%3e%3c/svg%3e")}
+.paper{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.paper::before{content:"";position:absolute;inset:7px 2px 7px 1px;border-radius:2px;box-shadow:0 0 1px 1px #10182a18,2px 3px 4px #10182a38,5px 13px 18px -3px #10182a52}
+/* 말린 자국은 뜯긴 위아래 끝에만 옅게 두고, 글이 놓인 가운데는 희게 비운다 */
+.paper::after{content:"";position:absolute;inset:0;background:linear-gradient(#7f8f924a,#7f8f921c 8px,#7f8f9200 22px,#7f8f9200 calc(100% - 34px),#7f8f921f calc(100% - 13px),#7f8f9205 calc(100% - 8px),#7f8f9240),linear-gradient(90deg,#7f8f9218,#7f8f9200 8px,#7f8f9200 calc(100% - 14px),#7f8f9226),var(--grain),#fff;-webkit-mask:var(--m);mask:var(--m);--k:.86;--m:var(--cut-t) 0 0/calc(137px*var(--k)) calc(7px*var(--k)) repeat-x,var(--cut-b) 0 100%/calc(151px*var(--k)) calc(7px*var(--k)) repeat-x,linear-gradient(#000 0 0) 0 50%/100% calc(100% - 13px*var(--k)) no-repeat}
+header>.paper::after{--k:.62}
+/* 감열 인쇄의 가는 줄. 종이색 줄이라 글자와 막대 위에서만 드러난다 */
+#bill :is(h2,dl),#count,#now{position:relative}#bill :is(h2,dl)::after,#count::after,#now::after,#bars::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#fff0 0 1px,#ffffff18 1px 2px);pointer-events:none}
+/* 영수증 한 장에 식당, 시각, 출처가 같이 찍힌다. 위는 식당, 절취선 아래는 시각. 폰은 식당을 한 줄(이름과 그 시각의 건수)로 접어 두고, 누르면 종이가 위로 길어지며 나머지가 나온다. --slip 은 접힌 높이 */
+#slip{position:absolute;z-index:2;left:var(--side);right:var(--side);bottom:calc(10px + env(safe-area-inset-bottom));min-height:var(--slip);padding:15px 18px 15px;touch-action:none}
+#bill>.paper,#desk>.paper{display:none}
+#bill{overflow:hidden}
+#bill .in{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+#flap{position:absolute;z-index:1;left:0;right:0;top:0;height:47px;border:0;background:none;cursor:pointer}#flap:focus-visible{outline-offset:-7px;border-radius:9px}
+#bill h2 svg{display:inline-block;width:10px;height:7px;margin-left:7px;vertical-align:3px;transition:transform .2s}#flap[aria-expanded=true]+.in h2 svg{transform:rotate(180deg)}
+/* 건수 칸은 세 자리 폭을 늘 비워 두어 시각을 밀 때 이름 크기가 바뀌지 않는다 */
+#count{min-width:50px;text-align:right;font-size:18px;font-weight:800;line-height:24px;font-variant-numeric:tabular-nums;color:var(--red)}
+/* 접혔을 때의 8px 은 이름과 절취선 사이 여백이다. 펼친 높이는 app.js 의 hold 가 넣는다 */
+#items{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;column-gap:12px;align-content:start;height:8px;overflow:hidden;visibility:hidden}.long #items{visibility:visible}
+#bill h2{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:24px;height:24px;white-space:nowrap}
+#bill p{font-size:13px;font-weight:600;color:var(--soft);line-height:16px;margin-top:2px;white-space:nowrap}#bill .addr{display:flex;align-items:center;gap:5px;color:var(--ink)}#bill svg{width:13px;height:15px;flex:none}
+/* 항목표. 위아래 줄은 인쇄된 짧은 줄표이고, 항목명과 값은 같은 세로줄에 맞춘다 */
+#bill dl{--dash:repeating-linear-gradient(90deg,var(--rule) 0 4px,#fff0 4px 7px);grid-column:1/-1;display:grid;grid-template-columns:1fr .8fr 1.3fr;margin-top:8px;padding:7px 0 6px;background:var(--dash) 0 0/100% 1px no-repeat}
+#bill dl div+div{text-align:right}#bill dt{font-size:12.5px;font-weight:600;color:var(--soft);line-height:15px}#bill dd{margin-top:1px;font-size:18px;font-weight:800;letter-spacing:0;line-height:21px;font-variant-numeric:tabular-nums}#bill .hot dd{color:var(--red)}
+#bill .note{display:none}
+
+/* 절취선. 종이 끝에서 끝까지 뚫린 작은 구멍 */
+#desk{position:relative}#desk::before{content:"";position:absolute;left:-18px;right:-18px;top:0;height:3px;background:radial-gradient(circle at 50% 50%,#7a849a 0 1px,#7a849a00 1.5px) 1px 0/6px 3px repeat-x}
+#now{display:flex;justify-content:space-between;align-items:baseline;padding-top:10px}#now b{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:24px;font-variant-numeric:tabular-nums}#now span{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#rail{position:relative;margin:3px 12px 0;height:81px;touch-action:none;cursor:grab}#rail::before{content:"";position:absolute;inset:0 -30px}#rail.grab{cursor:grabbing}
+#bars{position:absolute;left:0;right:0;top:0;height:26px}#bars li{position:absolute;bottom:0;width:9px;min-height:2px;margin-left:-4.5px;border-radius:1px;background:var(--bar)}#bars li.on{background:var(--red)}
+#spoon{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 4px 4px #1d141040)}
+#ticks{position:absolute;left:0;right:0;top:67px}#ticks li{position:absolute;transform:translateX(-50%);font-size:12.5px;font-weight:600;line-height:14px;white-space:nowrap}
+#time{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none}#rail:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+#src{display:none;margin-top:10px;font-size:12.5px;font-weight:500;color:var(--soft);line-height:18px}#src b{font-weight:700;color:var(--ink)}#src a{position:relative;font-weight:700;color:var(--ink);text-underline-offset:3px}#src a::after{content:"";position:absolute;inset:-6px -10px -8px}.more #src{display:block}.more #foot span{visibility:hidden}
+#foot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;font-size:12px;font-weight:500;color:var(--soft);line-height:16px;white-space:nowrap}
+#more{position:relative;flex:none;display:flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}#more::after{content:"";position:absolute;inset:-6px -18px -24px -14px}#more svg{width:9px;height:6px;transition:transform .2s}.more #more svg{transform:rotate(180deg)}
+.stop{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:16px;font-weight:600;line-height:1.6;padding:24px}
+.lost #bill{display:none}
+
+/* 처음 뜰 때 까는 정지 그림. 지도와 같은 식으로 배율(--w)과 자리를 잡아 바뀔 때 어긋나지 않는다. 그림은 화면보다 위아래로 60px, 옆으로 125px 넓게 찍혀 있다. 화면을 고쳤으면 tools/first.mjs 를 다시 돌린다 */
+#map{--over:env(safe-area-inset-top,0px);--w:46.21dvh;--row:.1538;background:url(first-phone.webp) 50% calc(var(--over) - var(--w)*var(--row))/calc(var(--w)*1.641) auto no-repeat}
+#map canvas,#tags,#spoon{opacity:0;transition:opacity .25s}.ready #map canvas,.ready #tags,.ready #spoon{opacity:1}
+html:not(.ready) :is(#map,#rail,#more,#flap){pointer-events:none}.lost #map{background:none}
+
+/* 가로 화면. 식판과 상이 화면 전체에 깔리고, 제목이 찍힌 영수증은 식당이 없는 왼쪽 위에, 시각은 아래 가운데 종이에 놓인다 */
+.wide{--side:40px;--low:170px}
+.wide #slip,.wide #items{display:contents}.wide #items{visibility:visible}.wide :is(#flap,#count,#bill h2 svg){display:none}
+.wide header{top:0;width:300px;padding:22px 24px 0;z-index:3}.wide :is(header,#slip)>.paper{display:none}.wide :is(#bill,#desk)>.paper{display:block}.wide h1{font-size:28px;line-height:34px}
+.wide .tag{font-size:13.5px;padding:5px 9px}.wide .tag.hall{font-size:16px;padding:0}.wide #list{left:364px;top:18px}
+.wide #bill{position:absolute;z-index:2;left:var(--side);top:0;width:300px;padding:74px 24px 24px;touch-action:none}.wide #bill>.paper{top:-20px}
+/* 시각 종이는 같은 두루마리를 옆으로 눕힌 것이라 톱니가 좌우에 있다 */
+.wide #desk>.paper::before{inset:1px 7px}.wide #desk>.paper::after{background:linear-gradient(90deg,#7f8f924a,#7f8f921c 9px,#7f8f9200 28px,#7f8f9200 calc(100% - 40px),#7f8f921f calc(100% - 15px),#7f8f9205 calc(100% - 8px),#7f8f9240),var(--grain),#fff;--m:var(--cut-l) 0 0/7px 121px repeat-y,var(--cut-r) 100% 0/7px 127px repeat-y,linear-gradient(#000 0 0) 50% 0/calc(100% - 13px) 100% no-repeat}.wide #desk::before{display:none}
+.wide #bill h2{font-size:21px;line-height:26px;height:26px}.wide #bill p{font-size:14px;line-height:18px}.wide #bill .note{display:block;grid-column:1/-1;font-size:12px;font-weight:500;line-height:16px;margin-top:12px;letter-spacing:-.02em}
+.wide #bill .in{grid-template-columns:minmax(0,1fr)}.wide #bill dl{grid-template-columns:1fr;gap:7px;margin-top:14px;padding:13px 0 12px;background:var(--dash) 0 0/100% 1px no-repeat,var(--dash) 0 100%/100% 1px no-repeat}.wide #bill dl div{display:flex;justify-content:space-between;align-items:baseline}.wide #bill dt{font-size:14px}.wide #bill dd{margin:0;font-size:19px}
+.wide #desk{position:absolute;z-index:2;left:50%;bottom:18px;width:min(900px,100vw - 80px);transform:translateX(-50%);padding:18px 26px 14px;touch-action:none}
+.wide #now{position:absolute;left:26px;top:20px;padding:0;display:block}.wide #now b{display:block;font-size:32px;line-height:38px}.wide #now span{display:block;margin-top:38px;font-size:13.5px;line-height:18px}
+.wide #rail{margin:0 26px 0 232px;height:94px}.wide #bars{height:34px}.wide #bars li{width:12px;margin-left:-6px}.wide #ticks{top:80px}.wide #ticks li{font-size:13px}
+.wide #foot,.wide #src .term{display:none}.wide #src{display:flex;flex-wrap:wrap;column-gap:6px;margin-top:10px;font-size:12px;line-height:16px}.wide #src p{white-space:nowrap}
+@media(min-aspect-ratio:11/10){#map{--low:170px;--w:min(100vw,calc((100dvh - 36px - var(--low))*2.152));background:url(first-wide.webp) 50% calc((100dvh + 36px - var(--low))/2 - var(--w)*.3285 - (100dvh - 228px - var(--w)*.4646)*.185)/calc(var(--w)*1.1945) auto no-repeat}}
+@media(max-width:1100px){.wide #bill{width:276px;padding:70px 20px 20px}.wide header{padding-left:20px}.wide h1{font-size:26px}.wide #bill dl{margin-top:10px;gap:4px}.wide #bill .note{letter-spacing:-.04em}.wide #rail{margin-left:210px}.wide #list{left:340px}}
+@media(prefers-reduced-motion:reduce){#bill h2 svg{transition:none}}

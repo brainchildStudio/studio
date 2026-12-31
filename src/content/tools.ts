@@ -97,5 +97,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Tape over names, phone numbers and accounts before you paste text into an AI, then put them back in its answer. For Korean text.', ko: 'AI에 글을 붙여 넣기 전에 이름, 전화번호, 계좌번호를 가리고, 받은 답은 원래대로 되돌려요' },
     cta: { en: 'Cover text', ko: '글 가리기' },
     icon: '<path d="M4 7h24M4 25h15M4 16h4M25 16h3"/><path d="M10 12.5l13-1-1 2.3 1.4 2-1 2.2.8 2-13 .8 1-2.3-1.4-2 1-2z"/>'
+  },
+  {
+    id: 'lunch',
+    status: 'live',
+    href: '/tools/lunch/',
+    name: { en: 'Lunch by City Hall', ko: '시청 앞 점심 지도' },
+    line: { en: 'See when 60 restaurants near Seoul City Hall fill up with its staff at lunch. In Korean.', ko: '서울시청 공무원이 점심에 간 식당 60곳을 시간대별로 보여 줘요' },
+    cta: { en: 'See the map', ko: '지도 보기' },
+    icon: '<path d="M4 15h24a12 12 0 0 1-7.5 10.5V28h-9v-2.5A12 12 0 0 1 4 15z"/><path d="M13 11.5 26 3.5M18 11.5l10-4.5"/>'
   }
 ];
