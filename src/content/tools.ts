@@ -70,5 +70,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Find your numbers and the winning ones in a tower of 8.14 million tickets. In Korean.', ko: '로또 번호 814만 장을 쌓은 탑에서 내 번호와 1등 번호를 찾아 줘요' },
     cta: { en: 'Pick numbers', ko: '번호 고르기' },
     icon: '<path d="M8 13V4h13v9M8 19v9h13v-9"/><path d="M8 13h20v6H8z"/><path d="M11.5 8.5h6M11.5 23.5h6"/>'
+  },
+  {
+    id: 'year-meal',
+    status: 'live',
+    href: '/tools/year-meal/',
+    name: { en: 'A Year on One Tray', ko: '한 해치 밥상' },
+    line: { en: 'Pour a year of your rice, ramen, eggs, chicken and coffee onto one lunch tray. In Korean.', ko: '1년 동안 먹은 밥, 라면, 달걀, 닭, 커피를 급식판 하나에 쏟아 담아 봐요' },
+    cta: { en: 'Fill a tray', ko: '담아 보기' },
+    icon: '<rect x="3" y="5" width="26" height="22" rx="4"/><rect x="6.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="13.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="20.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="6.5" y="16.5" width="8.5" height="7" rx="2"/><rect x="17" y="16.5" width="8.5" height="7" rx="2"/>'
   }
 ];

@@ -33,3 +33,4 @@ order: 2
 - [That Night's Sky](/docs/tools/that-night): shows the night sky for any date and city, and saves it as a picture.
 - [100 New Restaurants](/docs/tools/opened-100): shows how many of 100 restaurants that opened in Seoul in the same year are still open. In Korean.
 - [One Lotto Ticket](/docs/tools/lotto): finds your numbers and the winning ones in a tower of 8.14 million tickets. In Korean.
+- [A Year on One Tray](/docs/tools/year-meal): pours a year of your rice, ramen, eggs, chicken and coffee onto one lunch tray, at true size. In Korean.

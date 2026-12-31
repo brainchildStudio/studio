@@ -45,7 +45,7 @@ for (const [i, d] of docs.en.entries()) {
   write(join(dist, d.path + '.ko.md'), docs.ko[i].md);
 }
 
-write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools/stamp/', '/tools/tone/', '/tools/measure/sample/', '/tools/ting/', '/tools/100/', '/tools/that-night/', '/tools/opened-100/', '/tools/lotto/', ...SAMPLES.map((s) => s.href)]));
+write(join(dist, 'sitemap.xml'), buildSitemap([...en.map((r) => r.path), '/tools/stamp/', '/tools/tone/', '/tools/measure/sample/', '/tools/ting/', '/tools/100/', '/tools/that-night/', '/tools/opened-100/', '/tools/lotto/', '/tools/year-meal/', ...SAMPLES.map((s) => s.href)]));
 write(join(dist, 'robots.txt'), buildRobots());
 write(join(dist, 'llms.txt'), buildLlms(docs.en));
 write(join(dist, 'llms-full.txt'), buildLlmsFull(docs.en));
