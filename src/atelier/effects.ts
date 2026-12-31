@@ -84,7 +84,7 @@ export function addEffects(scene: THREE.Scene, still: boolean, layout: FloorLayo
     new THREE.MeshBasicMaterial({ map: dot, color: '#ffe9c4', transparent: true, opacity: HOME_GLOW, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
   );
   glow.rotation.x = -Math.PI / 2;
-  glow.position.set(fet?.x ?? 0, 0.011, fet?.z ?? 0);
+  glow.position.set(fet?.x ?? 0, 0.03, fet?.z ?? 0); // 둥근 깔개 윗면(0.026)보다 위. 낮으면 깔개에 묻힌다
   glow.renderOrder = 1;
   glow.name = 'fettle_glow';
   if (fet) scene.add(glow);

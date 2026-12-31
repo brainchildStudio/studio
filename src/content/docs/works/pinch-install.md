@@ -21,7 +21,12 @@ git clone https://github.com/brainchildStudio/pinch.git
 cd pinch
 pnpm install
 pnpm dev      # app at http://localhost:5173
-pnpm bridge   # AI bridge at http://127.0.0.1:8787, only for the AI panel
+```
+
+For the AI panel, open a second terminal in the `pinch` folder and start the bridge.
+
+```bash
+pnpm bridge   # AI bridge at http://127.0.0.1:8787
 ```
 
 Then open http://localhost:5173 in a browser. Open the app through `pnpm dev`, because only that server hands the bridge token to the page (see below).

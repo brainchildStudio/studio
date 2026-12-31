@@ -4,7 +4,11 @@ import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
 import { GROUPS, headings } from '../src/content/docs/parse.ts';
 import { readDocs } from '../scripts/read-docs.ts';
 import { existsSync, readFileSync } from 'node:fs';
+import { PAST, PAST_NOTE } from '../src/content/home.ts';
 import { SAMPLES } from '../src/content/samples.ts';
+import { phoneShots, RATIO } from '../src/components/phone-shots.ts';
+import { TOOLS } from '../src/content/tools.ts';
+import { STATUS } from '../src/content/ui.ts';
 import { applyMeta, buildLlms, buildLlmsFull, buildRoutes, buildRss, buildSitemap, docText, notFoundRoute, pageUrl } from '../scripts/site.ts';
 
 const docs = readDocs();
@@ -251,4 +255,57 @@ test('한국어판 머리의 구독 링크는 한국어 피드', () => {
   const [r] = buildRoutes('ko', docs.ko);
   expect(applyMeta(t, r, 'ko')).toContain('href="/rss.ko.xml"');
   expect(applyMeta(t, buildRoutes('en', docs.en)[0], 'en')).toContain('href="/rss.xml"');
+});
+
+test('/tools 와 /works 는 이 사이트 목록으로, 옛 하위 주소는 전처럼 넘긴다', () => {
+  const { redirects } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as { redirects: { source: string; destination: string; permanent?: boolean }[] };
+  const of = (source: string) => redirects.filter((r) => r.source === source);
+  for (const [source, destination] of [['/tools', '/#tools'], ['/works', '/#works']]) {
+    expect(of(source)).toHaveLength(1);
+    expect(of(source)[0]).toMatchObject({ destination, permanent: false });
+  }
+  /* /tools/ 아래에서 넘기는 것은 옛 놀이 넷과 「100으로 줄이면」에 합친 셋뿐이다. 도구 화면(/tools/stamp/ 등)은 걸리지 않는다 */
+  const merged = ['/tools/now-100', '/tools/talk100', '/tools/same-answer'];
+  const under = redirects.filter((r) => r.source.startsWith('/tools/'));
+  expect(under.map((r) => r.source).sort()).toEqual([...merged, '/tools/:slug(saju|mbti|tarot|gunghap)'].sort());
+  for (const r of under) expect(r.destination).toContain(merged.includes(r.source) ? '/tools/100/' : 'v8.brainchild.studio');
+  for (const t of TOOLS) expect(merged).not.toContain((t.href ?? '').replace(/\/$/, ''));
+  for (const t of TOOLS) expect(t.href).not.toMatch(/^\/tools\/(saju|mbti|tarot|gunghap)\//);
+});
+
+test('지난 작업: 상태와 안내가 메뉴, 문서, 미리 굽는 본문에서 같다', () => {
+  expect(WORKS.filter((w) => w.status === 'past').map((w) => w.id).sort()).toEqual([...PAST].sort());
+  expect([STATUS.past.ko, STATUS.past.en]).toEqual(['지난 작업', 'Past work']);
+  for (const lang of ['ko', 'en'] as const) {
+    const pick = docs[lang].find((d) => d.path === '/docs/start/pick-a-work')!;
+    for (const w of WORKS) {
+      const label = STATUS[w.status][lang];
+      const over = docs[lang].find((d) => d.slug === w.slug + '-overview')!;
+      expect(over.raw, w.slug + lang).toContain(`${lang === 'ko' ? '상태' : 'Status'}: ${label}`);
+      expect(pick.raw.split('\n').find((l) => l.includes(over.path + ')')), w.slug + lang).toMatch(new RegExp(`\\| ${label} \\|$`));
+      const pages = [pageBody({ kind: 'work', work: w }, lang), pageBody({ kind: 'doc', doc: over }, lang)];
+      for (const html of pages) {
+        if (w.status !== 'past') continue;
+        expect(html).toContain(PAST_NOTE[w.id].note[lang]);
+        if (PAST_NOTE[w.id].next) expect(html).toContain(`/works/${PAST_NOTE[w.id].next}`);
+      }
+    }
+    /* 조사는 영문 이름에 붙인다 */
+    for (const { state, note } of Object.values(PAST_NOTE)) expect(state.ko + note.ko).not.toMatch(/[A-Za-z0-9] (은|는|이|가|을|를|로|에서)(\s|$)/);
+  }
+});
+
+test('폰 상세의 그림은 단계의 캡처이고 자를 자리가 그림 안에 있다', () => {
+  for (const w of WORKS) {
+    expect(w.phone.length, w.id).toBeGreaterThan(1);
+    expect(new Set(w.phone.map((p) => p.src)).size, w.id).toBe(w.phone.length);
+    for (const s of phoneShots(w)) {
+      expect(existsSync(new URL('../public' + s.src, import.meta.url)), s.src).toBe(true);
+      const [x, y, cw] = s.crop;
+      expect(Math.min(x, y), s.src).toBeGreaterThanOrEqual(0);
+      expect(x + cw, s.src).toBeLessThanOrEqual(s.w);
+      expect(y + cw / RATIO, s.src).toBeLessThanOrEqual(s.h);
+      for (const l of [s.name, s.cap, s.alt]) expect(l.en && l.ko, s.src).toBeTruthy();
+    }
+  }
 });

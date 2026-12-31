@@ -4,7 +4,8 @@ import type { L, Status } from './types.ts';
 export const STATUS: Record<Status, L> = {
   live: { en: 'Live', ko: '공개' },
   building: { en: 'Building', ko: '만드는 중' },
-  private: { en: 'Personal', ko: '개인용' }
+  private: { en: 'Personal', ko: '개인용' },
+  past: { en: 'Past work', ko: '지난 작업' }
 };
 
 export const UI = {
@@ -48,5 +49,13 @@ export const UI = {
   menu: { en: 'Menu', ko: '메뉴' },
   past: { en: 'Past work', ko: '지난 작업' },
   panHint: { en: 'Capture, enlarged. Swipe sideways to see the rest.', ko: '크게 키운 캡처예요. 옆으로 밀면 나머지를 볼 수 있어요' },
+  otherWorks: { en: 'Other works', ko: '다른 작업' },
+  viewing: { en: 'Viewing', ko: '보는 중' },
+  start: { en: 'How to start', ko: '시작 방법' },
+  oneLine: { en: 'Start in one line', ko: '한 줄로 시작' },
+  aiAsk: { en: 'AI request', ko: 'AI 요청문' },
+  form: { en: 'Form', ko: '형태' },
+  need: { en: 'Needs', ko: '준비물' },
+  captures: { en: 'Screen captures', ko: '화면 캡처' },
   openHere: { en: 'Open it here', ko: '이 자리에서 열기' }
 } satisfies Record<string, L>;

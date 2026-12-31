@@ -88,6 +88,15 @@ const work: Work = {
     ]
   },
   focus: { '/works/wedge/rules.webp': 0.4, '/works/wedge/flows.webp': 0.4, '/works/wedge/changes.webp': 0.5 },
+  phone: [
+    { src: '/works/wedge/components.webp', crop: [470, 150, 500], cap: { en: 'Components on the tokens', ko: '토큰을 따라가는 버튼' } },
+    { src: '/works/wedge/home.webp', crop: [238, 50, 800], cap: { en: 'The home page you get', ko: '명령 한 줄로 생기는 홈' } },
+    { src: '/works/wedge/rules.webp', crop: [480, 80, 680], cap: { en: 'Lint and copy check results', ko: 'lint와 문구 검사 결과' } },
+    { src: '/works/wedge/screens.webp', crop: [620, 30, 800], cap: { en: 'One request per screen', ko: '화면마다 요청문 하나' } },
+    { src: '/works/wedge/flows.webp', crop: [470, 60, 740], cap: { en: 'A flow drawn from code', ko: '코드에서 그려지는 흐름도' } },
+    { src: '/works/wedge/review.webp', crop: [620, 60, 800], cap: { en: 'Comments on a screen', ko: '화면에 달린 댓글' } },
+    { src: '/works/wedge/figma.webp', crop: [240, 130, 740], cap: { en: 'Tokens to variables', ko: '토큰을 Figma 변수로' } }
+  ],
   quick: {
     line: 'npm create wedge@latest my-design',
     ask: {
@@ -316,7 +325,7 @@ const work: Work = {
         },
         {
           t: 'status',
-          kind: 'live',
+          kind: 'past',
           text: { en: 'Open source, MIT. Needs Node 20+ and pnpm.', ko: '오픈 소스, MIT예요. Node 20 이상과 pnpm이 필요해요' }
         }
       ]

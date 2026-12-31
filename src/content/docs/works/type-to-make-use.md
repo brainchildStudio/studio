@@ -22,7 +22,7 @@ help
 
 ## 2. Three tools, one line each
 
-Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want. When the last line prints a version number, it worked.
+Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want and run it. Then open a new terminal window, and when the version command prints a number, it worked.
 
 **Claude Code**
 

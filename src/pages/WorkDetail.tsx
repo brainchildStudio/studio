@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { Arrow, CopyButton, copyText, WorkIcon } from '../components/bits.tsx';
+import { Arrow, CopyButton, copyText, PastNote, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { Live } from '../components/Live.tsx';
+import { PhoneShots, PhoneStart, WorkSwitch } from '../components/PhoneHead.tsx';
 import { aimPan, Rich, Steps } from '../components/Steps.tsx';
 import { SITE_NAME, WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Block, L, Step, Work } from '../content/types.ts';
@@ -222,17 +223,7 @@ function Detail({ work }: { work: Work }) {
     };
   }, [work]);
 
-  const mainLink = work.links.find((l) => l.main);
-  const actRef = useRef<HTMLDivElement>(null);
-  const [bar, setBar] = useState(false);
-  useEffect(() => {
-    const el = actRef.current;
-    if (!el || !mainLink || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [mainLink]);
-
+  const mainLink = work.links.find((l) => l.main) ?? work.links[0];
   const i = WORKS.indexOf(work);
   const n = WORKS.length;
   const next = WORKS[(i + 1) % n];
@@ -240,9 +231,10 @@ function Detail({ work }: { work: Work }) {
   const d = work.detail;
   const facts: [string | number, L][] = [
     [steps.length, { en: 'Steps to follow', ko: '따라갈 단계' }],
-    [work.log[0]?.d ?? '', { en: 'Started', ko: '시작한 날' }],
-    [work.log[work.log.length - 1]?.d ?? '', { en: 'Last entry', ko: '최근 기록' }]
+    [work.log[0]?.d ?? '', { en: 'Started', ko: '시작한 날' }]
   ];
+  /* 레이더는 매일 새 호가 나오는데 이 기록은 작업 로그라, 날짜를 두면 멈춘 피드처럼 보인다 */
+  if (work.id !== 'radar') facts.push([work.log[work.log.length - 1]?.d ?? '', { en: 'Last entry', ko: '최근 기록' }]);
   const days = [...new Set(work.log.map((l) => l.d))].reverse();
 
   const card = (o: Work, k: L, cls: string) => (
@@ -288,7 +280,11 @@ function Detail({ work }: { work: Work }) {
                   </Link>
                 ))}
               </nav>
+              <WorkSwitch work={work} />
             </div>
+          </div>
+          <PhoneShots work={work} />
+          <div className="wrap">
             <div className="wh">
               <div className="wh-id">
                 <span className="wh-ic">
@@ -304,6 +300,8 @@ function Detail({ work }: { work: Work }) {
               </div>
               <div className="wh-lw">
                 <p className="wh-l">{t(work.line)}</p>
+                <p className="ph ph-sh">{t(work.short)}</p>
+                <PastNote work={work} />
                 {live && work.links.length > 0 && !dup && (
                   <a className="wh-jump only-wide" href="#try">
                     {live.embed === false ? (lang === 'ko' ? '화면 보기' : 'See the screen') : lang === 'ko' ? '여기서 써 보기' : 'Try it here'}
@@ -311,7 +309,7 @@ function Detail({ work }: { work: Work }) {
                   </a>
                 )}
               </div>
-              <div className="wh-act" ref={actRef}>
+              <div className="wh-act">
                 {work.links.length ? (
                   work.links.map((l) => (
                     <a key={l.url} className={'btn ' + (l.main ? 'btn-w' : 'btn-line')} href={outHref(l, lang)} target="_blank" rel="noopener">
@@ -327,6 +325,19 @@ function Detail({ work }: { work: Work }) {
                 <QuickStart quick={work.quick} lang={lang} />
               </div>
             </div>
+            <dl className="ph ph-fit">
+              <div>
+                <dt>{t(UI.form)}</dt>
+                <dd>{work.fit.form.map(t).join(', ')}</dd>
+              </div>
+              <div>
+                <dt>{t(UI.need)}</dt>
+                <dd>
+                  {t(work.fit.need)}
+                  {work.fit.extra && <span>{t(work.fit.extra)}</span>}
+                </dd>
+              </div>
+            </dl>
             <dl className="facts">
               {facts.map(([v, k]) => (
                 <div key={k.en}>
@@ -338,9 +349,12 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
 
+        <PhoneStart work={work} hint={askHint(work.quick.ask[lang])} />
+
         <section className="about" id="w-about">
           <div className="wrap">
             <SecHead k={{ en: 'About', ko: '소개' }} h={{ en: 'What it does', ko: '하는 일' }} />
+            <p className="ph ph-lead">{t(work.line)}</p>
             <div className="ab">
               {work.about.map((p) => (
                 <p key={p.en}>{t(p)}</p>
@@ -360,6 +374,14 @@ function Detail({ work }: { work: Work }) {
                 </li>
               ))}
             </ul>
+            <dl className="ph ph-facts">
+              {facts.map(([v, k]) => (
+                <div key={k.en}>
+                  <dt>{t(k)}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
@@ -461,25 +483,35 @@ function Detail({ work }: { work: Work }) {
           </div>
         </section>
       </main>
-      {mainLink && (
-        <div className={'obar' + (bar ? ' is-on' : '')} data-w={work.id} aria-hidden={!bar}>
-          <a className="btn btn-w" href={outHref(mainLink, lang)} target="_blank" rel="noopener" tabIndex={bar ? undefined : -1}>
+      {/* 폰: 첫 행동은 늘 아래에. 밖으로 나가는 곳이 없는 작업은 이 화면의 써 보기로 */}
+      <div className="obar" data-w={work.id}>
+        {mainLink ? (
+          <a className="btn btn-w" href={outHref(mainLink, lang)} target="_blank" rel="noopener">
             {t(mainLink.label)}
             <Arrow />
           </a>
-        </div>
-      )}
+        ) : (
+          <a className="btn btn-w" href="#try">
+            {t(d.jump)}
+          </a>
+        )}
+        <a className="btn btn-line" href="#start">
+          {t(UI.start)}
+        </a>
+      </div>
       <Footer />
     </>
   );
 }
 
-/* 머리 맨 위 빠른 시작: 한 줄 명령과 에이전트 요청문 복사 */
+/* 요청문 미리보기는 앞의 문서 주소를 빼고 할 일부터 보여 준다. 복사는 원문 그대로 */
+const askHint = (ask: string) => ask.replace(/^Read \S+ and (\w)/, (_, c: string) => c.toUpperCase()).replace(/^\S+ (문서|피드)를 읽고,? /, '');
+
+/* 머리 맨 위 빠른 시작: 한 줄 명령과 AI 요청문 복사 */
 function QuickStart({ quick, lang }: { quick: Work['quick']; lang: 'en' | 'ko' }) {
   const ko = lang === 'ko';
   const ask = quick.ask[lang];
-  /* 미리보기는 앞의 문서 주소를 빼고 할 일부터 보여 준다 */
-  const hint = ask.replace(/^Read \S+ and (\w)/, (_, c: string) => c.toUpperCase()).replace(/^\S+ (문서|피드)를 읽고,? /, '');
+  const hint = askHint(ask);
   const [ok, setOk] = useState<'' | 'ok' | 'fail'>('');
   const [say, setSay] = useState('');
   const timer = useRef(0);
@@ -506,7 +538,7 @@ function QuickStart({ quick, lang }: { quick: Work['quick']; lang: 'en' | 'ko' }
           });
         }}
       >
-        <span className="q-k">{ok === 'ok' ? (ko ? '복사 완료' : 'Copied') : ok === 'fail' ? (ko ? '복사 실패' : 'Copy failed') : ko ? '에이전트 요청문 복사' : 'Copy agent prompt'}</span>
+        <span className="q-k">{ok === 'ok' ? (ko ? '복사 완료' : 'Copied') : ok === 'fail' ? (ko ? '복사 실패' : 'Copy failed') : ko ? 'AI 요청문 복사' : 'Copy the AI request'}</span>
         <span className="q-p">{hint}</span>
       </button>
       <span className="q-sr" role="status" aria-live="polite">

@@ -206,7 +206,12 @@
     },
     {
       "source": "/tools",
-      "destination": "https://v8.brainchild.studio/tools",
+      "destination": "/#tools",
+      "permanent": false
+    },
+    {
+      "source": "/works",
+      "destination": "/#works",
       "permanent": false
     },
     {

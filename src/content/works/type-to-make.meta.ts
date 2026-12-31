@@ -7,7 +7,7 @@ const meta: WorkLite = {
   no: '07',
   status: 'live',
   name: { en: 'type-to-make', ko: 'type-to-make' },
-  short: { en: 'Practice AI in the terminal on a mock desktop', ko: '모의 터미널로 연습하는 터미널 AI 입문이에요' },
+  short: { en: 'New to the terminal? Practice using AI on a mock screen', ko: '터미널이 처음이어도 모의 화면에서 AI 쓰는 법을 연습해요' },
   line: {
     en: 'A first guide to Claude Code, Codex and Antigravity CLI that you practice in a mock terminal and desktop before installing anything.',
     ko: '설치하기 전에 모의 터미널과 바탕화면에서 먼저 연습하는 Claude Code, Codex, Antigravity CLI 입문 가이드예요'

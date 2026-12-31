@@ -7,7 +7,7 @@ const meta: WorkLite = {
   no: '08',
   status: 'live',
   name: { en: 'Icon Prompt Pack', ko: '아이콘 프롬프트 팩' },
-  short: { en: 'Same-style 3D icons from a ChatGPT prompt', ko: 'ChatGPT로 같은 결의 3D 아이콘을 만드는 프롬프트 팩이에요' },
+  short: { en: 'Make matching 3D icons in ChatGPT, no design tool needed', ko: '디자인 도구 없이 ChatGPT로 같은 느낌의 3D 아이콘을 만들어요' },
   line: {
     en: 'Pick a look, type one word, take the reference image and the prompt, and make a 3D icon in the same look in ChatGPT. Two looks to start: felt and clay.',
     ko: '결을 고르고 한 단어를 입력해 기준 그림과 프롬프트를 받으면, ChatGPT에서 같은 결의 3D 아이콘을 만들 수 있어요. 펠트와 클레이 두 가지 결이 있어요'

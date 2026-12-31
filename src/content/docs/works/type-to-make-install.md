@@ -8,7 +8,8 @@ order: 72
 
 ## Before you start
 
-- A computer with a terminal app and an account for each tool. Codex works with a ChatGPT account, free ones included
+- A Mac or Linux computer with a terminal app and an account for one tool. What each plan covers differs, so check the official pricing pages
+- On Windows, use the commands in the tables in chapters 1 and 3 of the guide
 
 ## Open in a browser
 
@@ -18,7 +19,7 @@ Nothing to install. It opens in a browser.
 
 ## Install
 
-Install commands for the tools the guide covers. Paste one into a terminal.
+Install commands for the tools the guide covers. Pick one and paste it into a terminal.
 
 **Claude Code**
 
@@ -39,6 +40,8 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
 ## Check
+
+These are the commands for Claude Code. Open a new terminal window first.
 
 **Check install**
 

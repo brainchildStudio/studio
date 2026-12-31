@@ -10,16 +10,16 @@ const work: Work = {
       ko: '터미널에서 AI를 처음 쓰는 사람을 위한 Claude Code, Codex, Antigravity CLI 입문 가이드예요. 여섯 장으로 터미널 알아보기, AI CLI 알아보기, 설치와 로그인, 첫 대화, 세 도구 비교, 작업 방식을 다뤄요.'
     },
     {
-      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a computer, a terminal app, and an account for each tool. Codex works with a ChatGPT account, free ones included.',
-      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 컴퓨터, 터미널 앱, 도구별 계정이에요. Codex는 무료 계정을 포함한 ChatGPT 계정으로 쓸 수 있어요.'
+      en: 'Read it as a document, or practice in a Play view that imitates desktop windows and a terminal. What you need is a Mac or Linux computer, a terminal app, and an account for one tool. Windows commands are in the tables in chapters 1 and 3.',
+      ko: '문서처럼 읽거나, 데스크톱 창과 터미널을 흉내 낸 놀이 화면에서 연습할 수 있어요. 준비물은 맥이나 리눅스 컴퓨터, 터미널 앱, 도구 하나의 계정이에요. 윈도우 명령은 1장과 3장의 표에 있어요.'
     }
   ],
   features: [
     {
       title: { en: 'Concept, command, check', ko: '개념, 명령, 확인' },
       body: {
-        en: 'Every chapter has three tabs: what it is, the command to type, and a check that it worked.',
-        ko: '장마다 탭이 셋 있어요. 무엇인지 설명하는 개념, 입력할 명령, 제대로 됐는지 보는 확인이에요.'
+        en: 'Every chapter has three tabs: the concept to read, the commands to type in order, and the six checks all chapters share.',
+        ko: '장마다 탭이 셋 있어요. 설명을 읽는 개념, 순서대로 입력할 명령, 모든 장이 함께 쓰는 확인 6개예요.'
       }
     },
     {
@@ -65,6 +65,13 @@ const work: Work = {
   detail: {
     phoneFrame: true
   },
+  phone: [
+    { src: '/works/type-to-make/claude-tidy.webp', crop: [214, 134, 760], cap: { en: 'Tidying a desktop', ko: '연습 터미널에서 바탕화면 정리' } },
+    { src: '/works/type-to-make/live.webp', crop: [214, 134, 760], cap: { en: 'A practice terminal', ko: '놀이 화면의 연습 터미널' } },
+    { src: '/works/type-to-make/install-cmds.webp', crop: [308, 150, 770], cap: { en: 'Numbered commands', ko: '번호 붙은 설치 명령' } },
+    { src: '/works/type-to-make/plain.webp', crop: [295, 160, 790], cap: { en: 'Chapters in plain view', ko: '일반 화면의 장 목록' } },
+    { src: '/works/type-to-make/compare.webp', crop: [295, 60, 790], cap: { en: 'Three tools side by side', ko: '세 도구 비교' } }
+  ],
   quick: {
     line: 'https://type-to-make.brainchild.studio',
     ask: {
@@ -76,8 +83,8 @@ const work: Work = {
     {
       q: { en: 'Do I have to sign up or install anything?', ko: '가입하거나 설치할 게 있나요?' },
       a: {
-        en: 'The guide opens in a browser as it is. The tools it teaches each need their own account. Codex works with a ChatGPT account, free ones included.',
-        ko: '이 가이드는 브라우저에서 바로 열려요. 가이드가 알려 주는 도구는 도구마다 계정이 필요해요. Codex는 무료 계정을 포함한 ChatGPT 계정으로 쓸 수 있어요.'
+        en: 'The guide opens in a browser as it is. The tools it teaches each need their own account. What each plan covers differs, so check the official pricing pages.',
+        ko: '이 가이드는 브라우저에서 바로 열려요. 가이드가 알려 주는 도구는 도구마다 계정이 필요해요. 요금제마다 쓸 수 있는 범위가 달라 각 공식 요금 페이지에서 확인해요.'
       }
     },
     {
@@ -90,8 +97,8 @@ const work: Work = {
     {
       q: { en: 'Does it save anything about me?', ko: '내 정보를 저장하나요?' },
       a: {
-        en: 'There is no account. The browser remembers only which view you used last, Play or Reading. The chosen chapter and checks carry over when you switch views, but they are not saved.',
-        ko: '계정이 없어요. 브라우저에는 마지막에 쓴 화면(놀이 화면이나 일반 화면)만 기억해 둬요. 고른 장과 확인 상태는 화면을 오갈 때만 이어지고 저장되지는 않아요.'
+        en: 'There is no account. Your own browser remembers the view, the chapter you were on and what you checked, so you can pick up where you left off.',
+        ko: '계정이 없어요. 마지막에 쓴 화면과 보던 장, 확인한 항목을 내 브라우저에만 기억해 둬서 다시 열면 이어서 볼 수 있어요.'
       }
     },
     {
@@ -176,8 +183,8 @@ const work: Work = {
       tab: { en: 'Install', ko: '설치' },
       title: { en: 'Three tools, one line each', ko: '도구 셋, 한 줄씩' },
       body: {
-        en: 'Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want, and when the last line prints a version number, it worked. Every command in the Commands tab has a copy button and a one-line reason.',
-        ko: 'Claude Code, Codex, Antigravity CLI가 있어요. 쓸 도구의 줄을 복사해서 실행해요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요. 명령 탭의 명령마다 복사 단추와 한 줄 이유가 붙어요.'
+        en: 'Claude Code, Codex, and Antigravity CLI. Copy the line for the one you want and run it. Then open a new terminal window, and when the version command prints a number, it worked. Every command in the Commands tab has a copy button and a one-line reason.',
+        ko: 'Claude Code, Codex, Antigravity CLI가 있어요. 쓸 도구 하나의 줄을 복사해 실행해요. 터미널 창을 새로 연 뒤 버전 숫자가 나오면 설치가 끝난 거예요. 명령 탭의 명령마다 복사 버튼과 한 줄 이유가 붙어요.'
       },
       blocks: [
         {
@@ -209,7 +216,7 @@ const work: Work = {
           src: '/works/type-to-make/install-cmds.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Reading view of chapter 3 with numbered install commands and copy buttons', ko: '3장 일반 화면. 번호 붙은 설치 명령과 복사 단추' }
+          alt: { en: 'Reading view of chapter 3 with numbered install commands and copy buttons', ko: '3장 일반 화면. 번호 붙은 설치 명령과 복사 버튼' }
         }
       ]
     },

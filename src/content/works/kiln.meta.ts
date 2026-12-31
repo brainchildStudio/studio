@@ -5,7 +5,7 @@ const meta: WorkLite = {
   id: 'kiln',
   slug: 'kiln',
   no: '02',
-  status: 'live',
+  status: 'past',
   name: { en: 'Kiln', ko: 'Kiln 킬른' },
   short: { en: 'Rule-based check of AI drafts against your style', ko: 'AI 시안을 내 스타일 규칙으로 점검해요' },
   line: {

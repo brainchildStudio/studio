@@ -8,19 +8,20 @@ order: 2
 
 | You want to | Work | Status |
 |---|---|---|
-| Check an AI draft against your style guide | [Kiln](/docs/works/kiln-overview) | Live |
 | Keep design rules enforced by a system | [Fettle](/docs/works/fettle-overview) | Live |
 | Learn AI in the terminal from zero | [type-to-make](/docs/works/type-to-make-overview) | Live |
-| Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Live |
 | Get a morning digest of what you can use | [Tech Radar](/docs/works/radar-overview) | Live |
-| Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Live |
 | Make a brand kit from one line, with your own AI | [Livery](/docs/works/livery-overview) | Live |
 | Make 3D icons in one look with ChatGPT | [Icon Prompt Pack](/docs/works/icon-pack-overview) | Live |
+| Check an AI draft against your style guide | [Kiln](/docs/works/kiln-overview) | Past work |
+| Make 3D characters and icons | [Pinch](/docs/works/pinch-overview) | Past work |
+| Scaffold a team design workspace for AI agents | [Wedge](/docs/works/wedge-overview) | Past work |
 
 ## What the status means
 
 - **Live**: open at a public address. Try it now.
 - **Building**: screens exist, no public address yet.
+- **Past work**: no longer updated. The last version stays open.
 
 ## Small tools
 

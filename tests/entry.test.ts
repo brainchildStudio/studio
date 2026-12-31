@@ -7,7 +7,30 @@ import { ARRIVE, ENTRY, LANDING, climbPath, onStairs, samplePath, type Point } f
 import { APPS, MENCHI_WALK, SHELF_APPS } from '../src/content/apps.ts';
 import { SPOT_NAMES } from '../src/atelier/copy.ts';
 import { PAST, PAST_NOTE } from '../src/content/home.ts';
-import { homeAction, parseEntry } from '../src/atelier/entry.ts';
+import { TOOLS } from '../src/content/tools.ts';
+import { fettleEntry, homeAction, parseEntry, startsUpper, type UpState } from '../src/atelier/entry.ts';
+
+describe('moving in to the Fettle bench', () => {
+  it('waits while the studio is hidden behind another page', () => {
+    for (const seen of [true, false]) for (const spot of [true, false]) expect(fettleEntry(seen, true, spot)).toBe('later');
+  });
+  it('happens only for a returning visitor whose address names no spot', () => {
+    expect(fettleEntry(true, false, false)).toBe('now');
+    expect(fettleEntry(true, false, true)).toBe('never');
+    expect(fettleEntry(false, false, false)).toBe('never');
+    expect(fettleEntry(false, false, true)).toBe('never');
+  });
+});
+
+describe('fetching the upstairs', () => {
+  const starts = (by: 'see' | 'pick') => (['idle', 'loading', 'ready', 'failed'] as UpState[]).filter((s) => startsUpper(s, by));
+  it('passing by fetches once and never retries on its own', () => {
+    expect(starts('see')).toEqual(['idle']);
+  });
+  it('picking the floor again retries after a failure, but not while loading or once ready', () => {
+    expect(starts('pick')).toEqual(['idle', 'failed']);
+  });
+});
 
 describe('entry memory', () => {
   it('parseEntry accepts only the two values', () => {
@@ -17,12 +40,18 @@ describe('entry memory', () => {
     expect(parseEntry(null)).toBeNull();
   });
   it('homeAction', () => {
-    expect(homeAction(null, '')).toBe('redirect'); // 기본 홈은 공방
-    expect(homeAction('list', '')).toBe('none');
-    expect(homeAction('atelier', '')).toBe('redirect');
-    expect(homeAction('atelier', '?stay')).toBe('none');
-    expect(homeAction(null, '?stay&lang=ko')).toBe('none');
-    expect(homeAction('atelier', '?lang=ko')).toBe('redirect');
+    expect(homeAction(null, '', '')).toBe('redirect'); // 기본 홈은 공방
+    expect(homeAction('list', '', '')).toBe('none');
+    expect(homeAction('atelier', '', '')).toBe('redirect');
+    expect(homeAction('atelier', '?stay', '')).toBe('none');
+    expect(homeAction(null, '?stay&lang=ko', '')).toBe('none');
+    expect(homeAction('atelier', '?lang=ko', '')).toBe('redirect');
+    expect(homeAction(null, '', '#')).toBe('redirect'); // 자리 없는 # 은 해시가 아니다
+  });
+  it('a hash on / always means a spot in the list, so it never bounces to the studio', () => {
+    for (const hash of ['#tools', '#works', '#log', '#fettle'])
+      for (const search of ['', '?lang=ko', '?lang=en'])
+        for (const entry of [null, 'atelier', 'list'] as const) expect(homeAction(entry, search, hash), search + hash).toBe('none');
   });
 });
 
@@ -54,6 +83,39 @@ describe('atelier spots', () => {
       expect(shelf.rows?.map((r) => r.id)).toEqual(PAST);
       for (const r of shelf.rows!) expect(r.state && r.note).toBeTruthy();
     }
+  });
+});
+
+describe('first floor cards and names', () => {
+  it('rail and tabs carry service names, place names stay on the card only', () => {
+    for (const lang of ['ko', 'en'] as const) {
+      const c = buildContent(lang);
+      for (const id of SPOT_WORK_SLUGS) {
+        const s = c.spots.find((x) => x.id === id)!;
+        expect(s.rail, id).toBe(s.name.split(' 리버리')[0]);
+        expect(s.rail, id).not.toBe(s.place);
+        expect(s.tab, id).not.toBe(s.place);
+        expect(s.short, id).toBeTruthy();
+      }
+    }
+  });
+  it('the shelf card picks from every small tool, then the past work, with no shared ids', () => {
+    for (const lang of ['ko', 'en'] as const) {
+      const spots = buildContent(lang).spots;
+      const { tools = [], rows = [] } = spots.find((x) => x.id === 'shelf')!;
+      expect(tools.map((r) => r.id)).toEqual(TOOLS.map((x) => x.id));
+      for (const r of tools) {
+        expect(r.name && r.note && r.svg && r.cta, r.id).toBeTruthy();
+        expect(r.open, r.id).toMatch(lang === 'ko' ? /^\/tools\/.*[?&]lang=ko$/ : /^\/tools\/(?!.*lang=ko)/);
+      }
+      for (const r of rows) expect(r.open && r.detail && r.icon, r.id).toBeTruthy();
+      expect(new Set([...tools, ...rows].map((r) => r.id)).size).toBe(tools.length + rows.length);
+      expect(spots.filter((x) => x.tools)).toHaveLength(1);
+      expect(homeAction(null, lang === 'ko' ? '?lang=ko' : '', '#tools')).toBe('none');
+    }
+  });
+  it('standing at the past kiln opens no card', () => {
+    for (const x of SPOTS.filter((s) => s.floor === 1 && isStation(s))) expect(Math.hypot(4.6 - x.x, 0.95 - x.z), x.id).toBeGreaterThan(x.radius);
   });
 });
 
@@ -123,6 +185,7 @@ describe('hash aliases', () => {
     for (const a of SHELF_APPS) expect(at(a.id)).toEqual(['app-shelf', a.id]);
     for (const id of ['menchi-walk', 'subway', 'fillo', 'runpop', 'akasha', 'slab', 'that-night', 'app-shelf']) expect(at(id)).toEqual([id, null]);
     expect(at('')).toEqual([null, null]);
+    for (const id of ['tools', 'works', 'none']) expect(at(id)).toEqual([null, null]);
   });
 });
 

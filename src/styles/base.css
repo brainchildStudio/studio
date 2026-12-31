@@ -66,6 +66,12 @@ main:focus{outline:none}
   .sf-soc{margin-left:-13px}
 }
 
+/* 지난 작업의 머리 안내 (작업 상세, 그 작업의 문서) */
+.past-note{max-width:38em;font-size:15px;line-height:1.6;color:var(--mut)}
+.past-note b{font-weight:700;color:var(--ink)}
+.past-note a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.d-sum+.past-note{margin-top:calc(14px*var(--dn,1))}
+
 /* 저장된 테마가 어두울 때 토큰이 심기 전 첫 칠의 값(index.html 이 data-theme 를 먼저 건다) */
 html:root[data-theme="dark"]{
   --bg:#0a0b0e;--s1:#111318;--s2:#181b22;--s3:#20242d;

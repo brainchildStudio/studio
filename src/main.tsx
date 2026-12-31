@@ -11,7 +11,7 @@ import { readyPage } from './lib/pages.ts';
 /* 첫 화면을 그릴 것이 다 온 뒤에 띄운다. 먼저 띄우면 미리 구운 본문이 지워지고 조각이 올 때까지 빈 화면이 된다.
    끝내 받지 못하면 띄우지 않는다. 구운 본문이 그대로 남아 글은 읽을 수 있다 */
 const lang = resolveLang(new URLSearchParams(location.search).get('lang'), stored());
-readyPage(location.pathname, location.search, lang).then(
+readyPage(location.pathname, location.search, location.hash, lang).then(
   () => {
     createRoot(document.getElementById('root')!).render(
       <StrictMode>

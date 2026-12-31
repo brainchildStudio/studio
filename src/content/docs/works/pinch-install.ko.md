@@ -21,7 +21,12 @@ git clone https://github.com/brainchildStudio/pinch.git
 cd pinch
 pnpm install
 pnpm dev      # 화면 http://localhost:5173
-pnpm bridge   # AI 브리지 http://127.0.0.1:8787 (AI 패널을 쓸 때만)
+```
+
+AI 패널을 쓰려면 터미널을 하나 더 열고 `pinch` 폴더에서 브리지를 켜요.
+
+```bash
+pnpm bridge   # AI 브리지 http://127.0.0.1:8787
 ```
 
 실행한 뒤 브라우저에서 http://localhost:5173을 열어요. 브리지 토큰은 `pnpm dev` 서버만 화면에 건네므로(아래 참고) 화면은 `pnpm dev`로 열어야 해요.

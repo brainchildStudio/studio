@@ -71,7 +71,7 @@ code{font-family:var(--mono)}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .st-building::before{background:#ffb347}
 
-/* 지난 작업: Fettle 로 합쳐졌거나 쉬는 중인 작업. 작은 한 줄씩 (공방 선반 카드와 같은 순서·같은 글) */
+/* 지난 작업: Fettle 로 합쳐졌거나 더 키우지 않는 작업. 작은 한 줄씩 (공방 선반 카드와 같은 순서·같은 글) */
 .past{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:calc(24px*var(--dn,1)) calc(48px*var(--dn,1));margin-top:calc(56px*var(--dn,1));padding-top:calc(28px*var(--dn,1));border-top:1px solid var(--ln);text-align:left}
 .past-h h2{font-size:14px;font-weight:650;letter-spacing:0;color:var(--ink)}
 .past ul{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:calc(8px*var(--dn,1))}

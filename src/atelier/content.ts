@@ -4,11 +4,13 @@ import { WORKS, workBySlug, workPath } from '../content/index.ts';
 import type { Lang } from '../content/types.ts';
 import { outHref, withLang } from '../lib/lang.ts';
 import { PAST, PAST_NOTE } from '../content/home.ts';
+import { TOOLS } from '../content/tools.ts';
+import { UI } from '../content/ui.ts';
 import { APPS, MENCHI_WALK, SHELF_APPS, SLAB, SUBWAY24, THAT_NIGHT, type App } from '../content/apps.ts';
-import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, RACK, SHELF, SPOT_NAMES } from './copy.ts';
+import { AT, CHAR_NAMES, DOOR, FETTLE_LEAD, RACK, SPOT_NAMES } from './copy.ts';
 import { SPOTS } from './data.ts';
 
-/* 선반·목록 카드의 한 줄 */
+/* 선반·목록 카드의 한 줄. 1층 선반 카드에서는 고르는 것 하나 */
 export interface ShelfRow {
   id: string; // 선반: 작업 slug (옛 해시 #kiln 등이 이 줄을 강조한다). 앱 선반: 앱 id
   name: string;
@@ -16,6 +18,8 @@ export interface ShelfRow {
   note: string;
   icon?: string;
   iconDark?: string;
+  svg?: string; // 작은 도구의 선 그림 (32x32 viewBox 안쪽)
+  cta?: string; // 작은 도구 단추 글자
   open?: string;
   detail?: string;
 }
@@ -33,10 +37,11 @@ export interface SpotText {
   iconDark?: string; // 어두운 테마용
   open?: string; // 서비스 주소 (새 탭)
   detail?: string; // 사이트 안 /works/:slug (SPA 이동)
-  copy?: string; // 설치 한 줄 (Fettle 만)
+  copy?: string; // 내 AI에게 붙여 넣을 요청문 (Fettle 만)
   lead?: string; // 카드 맨 위 한 줄 (Fettle, 멘치 산책)
-  title?: string; // 선반 카드 제목
-  rows?: ShelfRow[]; // 선반 카드의 세 줄, 앱 선반 카드의 네 줄, 지하철 카드 아래 지하철 24시
+  title?: string; // 앱 선반 카드 제목
+  rows?: ShelfRow[]; // 1층 선반의 지난 작업, 앱 선반 카드의 줄, 지하철 카드 아래 지하철 24시
+  tools?: ShelfRow[]; // 1층 선반에서 지난 작업 앞에 고르는 작은 도구. 첫 도구가 처음에 골라져 있다
 }
 
 export interface Content {
@@ -75,7 +80,10 @@ export function buildContent(lang: Lang): Content {
           detail: withLang(workPath(w), lang)
         };
       });
-      return { ...base, title: SHELF.title[lang], short: SHELF.desc[lang], rows };
+      const tools = TOOLS.flatMap<ShelfRow>((x) =>
+        x.href ? [{ id: x.id, name: x.name[lang], state: '', note: x.line[lang], svg: x.icon, cta: (x.cta ?? UI.tryIt)[lang], open: withLang(x.href, lang) }] : []
+      );
+      return { ...base, rows, tools };
     }
     if (s.kind === 'rack') return { ...base, title: RACK.title[lang], short: RACK.desc[lang], rows: SHELF_APPS.map(appRow) };
     if (s.id === MENCHI_WALK.id) {

@@ -46,8 +46,8 @@ const work: Work = {
     {
       title: { en: 'Downloads and Figma', ko: '내려받기와 Figma' },
       body: {
-        en: 'A one-line Claude Code plugin, a starter zip, and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
-        ko: '한 줄 Claude Code 플러그인, 스타터 zip, 위젯별 shadcn registry 설치 명령이 있어요. 토큰을 Figma 변수로 보내고 가져올 수 있어요. 에이전트용 llms.txt도 들어 있어요.'
+        en: 'A one-line Claude Code plugin and shadcn registry install commands per widget. Tokens can be pushed to and pulled from Figma variables. llms.txt is included for agents.',
+        ko: '한 줄 Claude Code 플러그인과 위젯별 shadcn registry 설치 명령이 있어요. 토큰을 Figma 변수로 보내고 가져올 수 있어요. 에이전트용 llms.txt도 들어 있어요.'
       }
     }
   ],
@@ -70,11 +70,20 @@ const work: Work = {
     phoneFrame: true,
     trySub: { en: 'The live app. Check code against 12 rules, set a style with one dial, browse 39 widgets and 75 components.', ko: '실제 앱이에요. 규칙 12개로 코드를 검사하고, 다이얼 하나로 스타일을 정하고, 위젯 39개와 컴포넌트 75개를 둘러볼 수 있어요.' }
   },
+  phone: [
+    { src: '/works/fettle/before.webp', crop: [332, 240, 720], cap: { en: '42 violations, numbered pins', ko: '위반 42건에 번호 핀' } },
+    { src: '/works/fettle/fix.webp', crop: [332, 240, 720], cap: { en: '18 fixed, 24 left', ko: '18건 고침, 24건 남음' } },
+    { src: '/works/fettle/final.webp', crop: [332, 240, 720], cap: { en: '0 violations left', ko: '손질 뒤 위반 0건' } },
+    { src: '/works/fettle/install.webp', crop: [0, 110, 900], cap: { en: 'Four steps to set up', ko: '네 단계 설치 화면' } },
+    { src: '/works/fettle/dials.webp', crop: [560, 150, 880], cap: { en: 'Color, corners and type', ko: '색, 모서리, 글꼴 조절' } },
+    { src: '/works/fettle/token-chain.webp', crop: [740, 150, 700], cap: { en: 'Tokens behind a widget', ko: '위젯이 쓰는 토큰' } },
+    { src: '/works/fettle/export-figma.webp', crop: [740, 170, 700], cap: { en: 'Token files and Figma', ko: '토큰 파일과 Figma 변수' } }
+  ],
   quick: {
     line: 'https://app.fettle.brainchild.studio',
     ask: {
-      en: 'Read https://www.brainchild.studio/docs/works/fettle-install.md and add the Fettle to this repo. When done, run node .fettle/ds-lint.mjs src and tell me the result.',
-      ko: 'https://www.brainchild.studio/docs/works/fettle-install.ko.md 문서를 읽고 이 레포에 Fettle를 넣어 줘. 끝나면 node .fettle/ds-lint.mjs src를 돌려 결과를 알려 줘.'
+      en: 'Read https://www.brainchild.studio/docs/works/fettle-install.md and add Fettle to this repo. When done, run npx @brainchildstudio/fettle lint and tell me the result.',
+      ko: 'https://www.brainchild.studio/docs/works/fettle-install.ko.md 문서를 읽고 이 레포에 Fettle를 넣어 줘. 끝나면 npx @brainchildstudio/fettle lint를 돌려 결과를 알려 줘.'
     }
   },
   faq: [
@@ -88,15 +97,15 @@ const work: Work = {
     {
       q: { en: 'What do I need to add it to my project?', ko: '내 프로젝트에 넣으려면 무엇이 필요한가요?' },
       a: {
-        en: 'Node 18 or later, and Claude Code if you want AI to read the rules and run the check on its own. Claude Code 2.1.275 or later installs the plugin in one line. The other route is the starter, 10 files: DESIGN.md, llms.txt, a CLAUDE.md snippet and settings, a hook, a skill, the ds-lint checker and base tokens.',
-        ko: 'Node 18 이상이 필요하고, AI가 규칙을 읽고 검사까지 스스로 돌게 하려면 Claude Code도 있어야 해요. Claude Code 2.1.275 이상이면 플러그인을 한 줄로 설치해요. 다른 길은 스타터이고, 파일 10개예요. DESIGN.md, llms.txt, CLAUDE.md 문구와 설정 조각, 훅, 스킬, 검사기 ds-lint, 기본 토큰이 들어 있어요.'
+        en: 'Node 18 or later, and Claude Code if you want AI to read the rules and run the check on its own. Claude Code 2.1.275 or later installs the plugin in one line. Without Claude Code, use init, lint and check from `npx @brainchildstudio/fettle`.',
+        ko: 'Node 18 이상이 필요하고, AI가 규칙을 읽고 검사까지 스스로 돌게 하려면 Claude Code도 있어야 해요. Claude Code 2.1.275 이상이면 플러그인을 한 줄로 설치해요. Claude Code가 없으면 `npx @brainchildstudio/fettle`의 init, lint, check를 써요.'
       }
     },
     {
       q: { en: 'Will it change my code on its own?', ko: '내 코드를 마음대로 고치나요?' },
       a: {
-        en: 'ds-lint only reports violations. It edits files when you run it with `--fix`, which fixes font sizes, spacing, number alignment and button copy to the rule\'s values. A color is replaced only when it is nearly the same as a token. Farther colors get a suggested token, and contrast, labels and touch targets are left for you to fix by hand.',
-        ko: 'ds-lint는 위반을 알려 주기만 하고, `--fix`로 돌릴 때 파일을 고쳐요. 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 바꿔요. 색은 토큰과 거의 같을 때만 바꾸고, 먼 색은 어느 토큰이 맞는지 알려 줘요. 대비, 이름표, 누르는 영역은 직접 고쳐야 해요.'
+        en: 'ds-lint only reports violations. It edits files when you run it with `--fix`, which fixes font sizes, spacing, number alignment and button copy to the rule\'s values. A color is replaced only when it is nearly the same as a token and the text stays readable. Other colors get a suggested token, and contrast, labels and touch targets are left for you to fix by hand.',
+        ko: 'ds-lint는 위반을 알려 주기만 하고, `--fix`로 돌릴 때 파일을 고쳐요. 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 바꿔요. 색은 토큰과 거의 같고 글자가 읽힐 때만 바꾸고, 나머지 색은 어느 토큰이 맞는지 알려 줘요. 대비, 이름표, 누르는 영역은 직접 고쳐야 해요.'
       }
     },
     {
@@ -109,8 +118,8 @@ const work: Work = {
     {
       q: { en: 'What stays if the site goes away?', ko: '사이트가 닫히면 무엇이 남나요?' },
       a: {
-        en: 'The starter files live inside your project, and the checker is a plain file you run with Node. The source is MIT licensed, so you can also get it and run it yourself.',
-        ko: '스타터로 넣은 파일은 내 프로젝트 안에 있고, 검사기는 Node로 돌리는 파일 하나예요. 소스가 MIT라서 직접 받아 돌릴 수도 있어요.'
+        en: 'The config files init made stay in your project. The checker comes as an npm package and a plugin, and the source is MIT licensed, so you can also run it yourself.',
+        ko: 'init으로 만든 설정 파일은 내 프로젝트에 남아요. 검사기는 npm 패키지와 플러그인으로 받고, 소스가 MIT라서 직접 돌릴 수도 있어요.'
       }
     },
     {
@@ -172,7 +181,7 @@ const work: Work = {
         {
           t: 'copy',
           label: { en: 'Check a file', ko: '파일 검사 명령' },
-          text: { en: 'pnpm ds-lint <file>', ko: 'pnpm ds-lint <파일>' },
+          text: { en: 'npx @brainchildstudio/fettle lint <file>', ko: 'npx @brainchildstudio/fettle lint <파일>' },
           mono: true
         },
         {
@@ -186,13 +195,13 @@ const work: Work = {
     },
     {
       tab: { en: 'Auto-fix', ko: '자동 고침' },
-      title: { en: '24 fixed with no one deciding', ko: '판단 없이 고쳐지는 24건' },
+      title: { en: '18 fixed with no one deciding', ko: '판단 없이 고쳐지는 18건' },
       body: {
-        en: 'ds-lint --fix rewrites type sizes, spacing, number alignment, and button copy to the values the rules name. A color is rewritten only when it is nearly the same as a token. 18 are left, the ones that need judgment.',
-        ko: 'ds-lint --fix가 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 색은 토큰과 거의 같을 때만 바꿔요. 판단이 필요한 18건이 남아요.'
+        en: 'ds-lint --fix rewrites type sizes, spacing, number alignment, and button copy to the values the rules name. A color is rewritten only when it is nearly the same as a token and the text stays readable. 24 are left, the ones that need judgment.',
+        ko: 'ds-lint --fix가 글자 크기, 간격, 숫자 정렬, 버튼 문구를 규칙의 값으로 고쳐요. 색은 토큰과 거의 같고 글자가 읽힐 때만 바꿔요. 판단이 필요한 24건이 남아요.'
       },
       chips: [
-        { en: '42 → 18', ko: '42 → 18' }
+        { en: '42 → 24', ko: '42 → 24' }
       ],
       blocks: [
         {
@@ -200,19 +209,19 @@ const work: Work = {
           src: '/works/fettle/fix.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Check with rules page after auto-fix: 24 fixed, 18 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 24건 고침, 18건 남음' }
+          alt: { en: 'Check with rules page after auto-fix: 18 fixed, 24 left', ko: '규칙으로 검사 화면, 자동 고침 뒤. 18건 고침, 24건 남음' }
         }
       ]
     },
     {
       tab: { en: 'Finish', ko: '손질' },
-      title: { en: 'The last 18, by hand', ko: '남은 18건은 손으로' },
+      title: { en: 'The last 24, by hand', ko: '남은 24건은 손으로' },
       body: {
-        en: 'Contrast, labels, tap targets and the colors far from any token get fixed by hand until the count reaches 0. When AI writes the screen, the same loop runs on its own: a Claude Code hook checks the file right after every edit and hands the violations back to the AI.',
-        ko: '대비, 이름표, 누르는 영역, 어느 토큰과도 먼 색은 직접 고쳐서 0건이 돼요. AI가 화면을 쓸 때는 같은 순환이 저절로 돌아요. Claude Code 훅이 편집 직후마다 그 파일을 검사해서 위반을 AI에게 되돌려 줘요.'
+        en: 'Contrast, labels, tap targets and the remaining colors get fixed by hand until the count reaches 0. When AI writes the screen, the same loop runs on its own: a Claude Code hook checks the file right after every edit and hands the violations back to the AI.',
+        ko: '대비, 이름표, 누르는 영역, 남은 색은 직접 고쳐서 0건이 돼요. AI가 화면을 쓸 때는 같은 순환이 저절로 돌아요. Claude Code 훅이 편집 직후마다 그 파일을 검사해서 위반을 AI에게 되돌려 줘요.'
       },
       chips: [
-        { en: '18 → 0', ko: '18 → 0' }
+        { en: '24 → 0', ko: '24 → 0' }
       ],
       blocks: [
         {
@@ -226,13 +235,12 @@ const work: Work = {
     },
     {
       tab: { en: 'Install', ko: '설치' },
-      title: { en: 'Rules, hook and checker in one line or one zip', ko: '규칙, 훅, 검사기를 한 줄이나 한 묶음으로' },
+      title: { en: 'Rules, hook and checker in one line', ko: '규칙, 훅, 검사기를 한 줄로' },
       body: {
-        en: 'The Claude Code plugin installs in one line with claude plugin install fettle --marketplace brainchildStudio/fettle, and npx @brainchildstudio/fettle init, lint and check do the same from a terminal. The other route is the starter, 10 files. DESIGN.md and llms.txt for the AI to read, a CLAUDE.md snippet and a settings snippet, a hook that checks each edited file, a skill that reads the rules before building a screen and checks it afterward, the ds-lint checker that needs only Node, and the base tokens. An MCP server answers rule, component and token questions, and a pull-request action runs the same check on the changed files only.',
-        ko: 'Claude Code 플러그인은 claude plugin install fettle --marketplace brainchildStudio/fettle 한 줄로 설치하고, 터미널에서는 npx @brainchildstudio/fettle의 init, lint, check가 같은 일을 해요. 다른 길은 스타터이고 파일 10개예요. AI가 읽는 DESIGN.md와 llms.txt, CLAUDE.md 문구와 설정 조각, 고친 파일마다 검사하는 훅, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하게 하는 스킬, Node만 있으면 도는 검사기 ds-lint, 기본 토큰이 들어 있어요. MCP 서버는 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR에서는 액션이 바뀐 파일만 같은 검사로 훑어요.'
+        en: 'The Claude Code plugin installs in one line with claude plugin install fettle --marketplace brainchildStudio/fettle, with a hook that checks each saved file and a skill that reads the rules before building a screen and checks it afterward. Without Claude Code, use init, lint and check from npx @brainchildstudio/fettle. init creates only the config files you do not have yet. An MCP server answers rule, component and token questions, and a pull-request action runs the same check on the changed files only.',
+        ko: 'Claude Code 플러그인은 claude plugin install fettle --marketplace brainchildStudio/fettle 한 줄로 설치해요. 저장한 파일마다 검사하는 훅과, 화면을 만들기 전에 규칙을 읽고 만든 뒤 검사까지 하는 스킬이 들어 있어요. Claude Code가 없으면 npx @brainchildstudio/fettle의 init, lint, check를 써요. init은 없는 설정 파일만 만들어요. MCP 서버는 규칙, 컴포넌트, 토큰을 물어보면 답하고, PR에서는 액션이 바뀐 파일만 같은 검사로 훑어요.'
       },
       chips: [
-        { en: '10 files', ko: '파일 10개' },
         { en: 'Claude Code plugin', ko: 'Claude Code 플러그인' },
         { en: 'MCP server', ko: 'MCP 서버' },
         { en: 'PR check', ko: 'PR 검사' }
@@ -243,7 +251,7 @@ const work: Work = {
           src: '/works/fettle/install.webp',
           w: 1440,
           h: 900,
-          alt: { en: 'Install page with five steps and the list of ten starter files', ko: '다섯 단계와 스타터 파일 열 개 목록이 있는 설치 화면' }
+          alt: { en: 'Install page with four steps and the list of what the plugin and init add', ko: '네 단계와 플러그인·init 목록이 있는 설치 화면' }
         }
       ]
     },

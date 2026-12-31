@@ -22,7 +22,7 @@ help
 
 ## 2. 도구 셋, 한 줄씩
 
-Claude Code, Codex, Antigravity CLI 중 쓸 도구의 줄을 복사해 실행하세요. 마지막 줄에 버전 숫자가 나오면 설치가 끝난 거예요.
+Claude Code, Codex, Antigravity CLI 중 쓸 도구 하나의 줄을 복사해 실행하세요. 터미널 창을 새로 연 뒤 버전 숫자가 나오면 설치가 끝난 거예요.
 
 **Claude Code**
 

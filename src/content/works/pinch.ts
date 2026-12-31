@@ -90,8 +90,16 @@ const work: Work = {
     }
   },
   focus: { '/works/pinch/04-ai.webp': 1, '/works/pinch/05-export-png.webp': 1 },
+  phone: [
+    { src: '/works/pinch/01-menchi.webp', crop: [322, 150, 680], cap: { en: 'A character on the bench', ko: '캐릭터가 열린 작업대' } },
+    { src: '/works/pinch/03-tint-face.webp', crop: [322, 150, 680], cap: { en: 'New color, new face', ko: '색과 표정을 바꾼 캐릭터' } },
+    { src: '/works/pinch/08-sheet.webp', crop: [800, 230, 640], cap: { en: 'Pick one of two sheets', ko: '시트 후보 두 장' } },
+    { src: '/works/pinch/09-rounds.webp', crop: [770, 90, 670], cap: { en: 'Sheet vs model score', ko: '시트와 모델 비교, 점수' } },
+    { src: '/works/pinch/07-hq-render.webp', crop: [240, 100, 940], cap: { en: 'Web PNG and final render', ko: '웹 PNG와 고품질 렌더' } },
+    { src: '/works/pinch/05-export-png.webp', crop: [950, 415, 490], cap: { en: 'Pick a size for the PNG', ko: '크기를 골라 PNG 저장' } }
+  ],
   quick: {
-    line: 'git clone https://github.com/brainchildStudio/pinch.git\ncd pinch && pnpm install\npnpm dev\npnpm bridge',
+    line: 'git clone https://github.com/brainchildStudio/pinch.git\ncd pinch && pnpm install\npnpm dev',
     ask: {
       en: 'Read https://www.brainchild.studio/docs/works/pinch-install.md and set up Pinch on my computer. Tell me the address once the screen is up.',
       ko: 'https://www.brainchild.studio/docs/works/pinch-install.ko.md 문서를 읽고 Pinch를 내 컴퓨터에 세워 줘. 화면이 뜨면 주소를 알려 줘.'
@@ -101,8 +109,8 @@ const work: Work = {
     {
       q: { en: 'What do I need to run it?', ko: '돌리려면 무엇이 필요한가요?' },
       a: {
-        en: 'Node. You get the repo and start it with `pnpm install` and `pnpm dev`. The AI panel needs `pnpm bridge` running and Claude Code or Codex on your computer. Drawing sheets needs Codex, and modeling and high-quality renders need Blender. Character pack stickers also need ffmpeg, img2webp and cwebp.',
-        ko: 'Node가 필요해요. 레포를 받아 `pnpm install`, `pnpm dev`로 켜요. AI 패널은 `pnpm bridge`를 켜 두고 컴퓨터에 Claude Code나 Codex가 있어야 해요. 시트를 그리려면 Codex, 모델링과 고품질 렌더에는 Blender가 필요해요. 캐릭터 팩 스티커에는 ffmpeg, img2webp, cwebp도 필요해요.'
+        en: 'macOS and Node. You get the repo and start it with `pnpm install` and `pnpm dev`. The AI panel needs `pnpm bridge` running and Claude Code or Codex on your computer. Drawing sheets needs Codex, and modeling and high-quality renders need Blender. Character pack stickers also need ffmpeg, img2webp and cwebp.',
+        ko: 'macOS와 Node가 필요해요. 레포를 받아 `pnpm install`, `pnpm dev`로 켜요. AI 패널은 `pnpm bridge`를 켜 두고 컴퓨터에 Claude Code나 Codex가 있어야 해요. 시트를 그리려면 Codex, 모델링과 고품질 렌더에는 Blender가 필요해요. 캐릭터 팩 스티커에는 ffmpeg, img2webp, cwebp도 필요해요.'
       }
     },
     {
@@ -319,7 +327,7 @@ const work: Work = {
         },
         {
           t: 'status',
-          kind: 'live',
+          kind: 'past',
           text: { en: 'The landing page is public. The app runs with a local AI bridge.', ko: '소개 페이지는 공개돼 있어요. 앱은 로컬 AI 브리지가 있어야 해요' }
         }
       ]

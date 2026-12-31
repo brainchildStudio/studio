@@ -7,7 +7,7 @@ const meta: WorkLite = {
   no: '01',
   status: 'live',
   name: { en: 'Fettle', ko: 'Fettle' },
-  short: { en: 'Trims off-token values from AI-built screens', ko: 'AI가 짠 화면에서 토큰 밖 값을 다듬어요' },
+  short: { en: 'Fits the colors and spacing of AI-built screens to your design rules', ko: 'AI가 만든 화면의 색과 간격을 디자인 기준에 맞춰 줘요' },
   line: { en: 'Right after Claude saves a file, a hook checks it against that project\'s tokens and hands violations back, so Claude fixes them itself.', ko: 'Claude가 파일을 저장하면 훅이 그 프로젝트의 토큰 기준으로 바로 검사하고, 위반을 돌려받은 Claude가 스스로 고쳐요' },
   color: { w: '#62e8b0', on: '#04140c' },
   fit: {

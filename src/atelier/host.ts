@@ -3,6 +3,7 @@
    three 는 동적 import 로만 끌어온다 (첫 화면 번들에 넣지 않는다) */
 import type { Lang } from '../content/types.ts';
 import type { Content } from './content.ts';
+import { AT } from './copy.ts';
 import { readSeen, writeSeen } from './entry.ts';
 import type { Handle } from './scene.ts';
 
@@ -35,6 +36,18 @@ function fail() {
   notify();
 }
 
+/* 장면 코드(three)를 받는 동안의 불러오는 화면. scene.ts 의 .at-load 와 같은 모양이고, 장면이 뜨면 통째로 덮인다 */
+function shell(box: HTMLElement) {
+  box.classList.add('is-loading');
+  box.innerHTML = '<div class="at-load" role="status"><p></p><div class="at-bar wait"><i></i></div><button class="at-listlink" type="button"></button></div>';
+  box.querySelector('button')!.addEventListener('click', () => cbs?.onList());
+  fillShell(box);
+}
+function fillShell(box: HTMLElement) {
+  box.querySelector('p')!.textContent = AT.loading[lang];
+  box.querySelector('button')!.textContent = AT.toList[lang];
+}
+
 function ensure(l: Lang) {
   lang = l;
   if (starting || failed) return;
@@ -42,12 +55,14 @@ function ensure(l: Lang) {
   el = document.createElement('main');
   el.className = 'atelier';
   el.hidden = true;
+  shell(el);
   document.body.appendChild(el);
   const box = el;
   Promise.all([import('./scene.ts'), import('./content.ts'), import('../styles/home.css'), import('../styles/atelier.css')]).then(
     ([scene, content]) => {
       if (el !== box) return;
       build = content.buildContent;
+      const held = document.activeElement === box.querySelector('.at-listlink');
       handle = scene.mount(box, {
         content: build(lang),
         seenIntro: readSeen(),
@@ -56,6 +71,8 @@ function ensure(l: Lang) {
         onDetail: (p) => cbs?.onDetail(p),
         onFail: fail
       });
+      /* 불러오는 화면의 「목록으로 보기」에 있던 초점은 새 화면의 같은 단추로 옮긴다 */
+      if (held) box.querySelector<HTMLElement>('.at-load .at-listlink')?.focus();
       if (!visible) handle.pause();
     },
     fail
@@ -117,4 +134,5 @@ export function setAtelierLang(l: Lang) {
   if (l === lang) return;
   lang = l;
   if (handle && build) handle.setContent(build(l));
+  else if (el) fillShell(el);
 }

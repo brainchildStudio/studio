@@ -22,7 +22,7 @@ To make something new, you describe it and GPT draws a reference sheet. Blender 
 
 ## At a glance
 
-- Status: Live
+- Status: Past work
 - Started: 2026-12-04
 - Work page: [/works/pinch](/works/pinch)
 

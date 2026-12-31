@@ -39,24 +39,24 @@ A transfer confirmation screen with hard-coded colors, off-scale spacing, and lo
 **Check a file**
 
 ```bash
-pnpm ds-lint <file>
+npx @brainchildstudio/fettle lint <file>
 ```
 
 ![Fettle check, before fixing: 42 violations pinned on a transfer screen](/works/fettle/before.webp)
 
-## 3. 28 fixed with no one deciding
+## 3. 18 fixed with no one deciding
 
-`ds-lint --fix` rewrites colors, type sizes, spacing, number alignment, and button copy to the values the rules name. 14 are left, the ones that need judgment.
+`fettle lint --fix` rewrites type sizes, spacing, number alignment, and button copy. 24 are left: colors that could make text unreadable, and the ones that need judgment.
 
-- 42 → 14
+- 42 → 24
 
-![After auto-fix: 28 fixed, 14 left](/works/fettle/fix.webp)
+![After auto-fix: 18 fixed, 24 left](/works/fettle/fix.webp)
 
-## 4. The last 14, by hand
+## 4. The last 24, by hand
 
-Contrast, labels, and tap targets get fixed by hand until the count reaches 0. In Claude Code, a hook runs the same check right after every edit.
+Colors, contrast, labels, and tap targets get fixed by hand until the count reaches 0. In Claude Code, a hook runs the same check right after every edit.
 
-- 14 → 0
+- 24 → 0
 
 ![After hand fixes: 0 violations](/works/fettle/final.webp)
 

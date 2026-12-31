@@ -21,7 +21,7 @@ The app is split into four paths on the entry page. Every path sits under `https
 | Check with rules | `/check` | Paste code, check it against 12 rules, and fix it |
 | Style with dials | `/style` | Set colors, corners, and type with dials, then export tokens |
 | Browse | `/library` | Open 39 widgets, 75 components, and icons |
-| Install in your project | `/install` | Add the rules and checker to your repo with one starter command |
+| Install in your project | `/install` | Add the checks with a one-line plugin and create the config files with npx |
 
 ## Links
 

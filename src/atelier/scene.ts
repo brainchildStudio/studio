@@ -3,6 +3,7 @@ import { SPOTS, ALL, CHARS, LAYOUT, LAYOUT_UP, ANNEX, SHELF_TILES, isStation, sp
 import { buildRoom, buildUpstairs, ROOM } from './room.ts';
 import { resolve, AREAS, COLLIDERS, type Collider } from './walk.ts';
 import { ARRIVE, LANDING, climbPath, onStairs, samplePath, type Point } from './stairs.ts';
+import { fettleEntry, startsUpper, type FettleEntry, type UpState } from './entry.ts';
 import { isDark, makeNight } from './night.ts';
 import { addFrame } from './frame.ts';
 import { loadSky, SKY_BOX } from './sky.ts';
@@ -12,7 +13,7 @@ import { addEffects } from './effects.ts';
 import { loadChars, animate } from './chars.ts';
 import { createMinds, stepMinds, greet, WALK_MS } from './behavior.ts';
 import { ATELIER_CHARS, ATELIER_DRACO, ATELIER_GLB, ATELIER_UP_GLB } from './paths.ts';
-import { GITHUB, type Content } from './content.ts';
+import { GITHUB, type Content, type ShelfRow } from './content.ts';
 import { PAST } from '../content/home.ts';
 import { SHELF_APPS } from '../content/apps.ts';
 
@@ -141,8 +142,8 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       return b;
     }),
   );
-  /* 2층 glb: 1층이 뜬 뒤 받는다 */
-  let upState: 'loading' | 'ready' | 'failed' = 'loading';
+  /* 2층 glb: 지난 작업 선반에 왔거나 2층을 고르면 그때 받는다 */
+  let upState: UpState = 'idle';
 
   /* 정적 글: 언어가 바뀌면 다시 채운다 */
   const railBtns: HTMLElement[] = [];
@@ -295,7 +296,19 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const themeWatch = new MutationObserver(() => (setNight(isDark()), setUpNight?.(isDark()), sync())); // 표지·카드 아이콘도 테마 따라
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     undo.push(() => themeWatch.disconnect());
-    const upper = boot(renderer, built, baked, fx);
+    /* 2층은 boot 가 부를 때 받는다. 못 받으면 null 이고 2층 자리는 앱 목록 카드가 된다 */
+    const fetchUpper = async (): Promise<Upper | null> => {
+      const [up, sky] = await Promise.all([loadBaked(ATELIER_UP_GLB, ATELIER_DRACO), loadSky()]);
+      if (disposed || !up) return null;
+      upScene = buildUpstairs(up.root, !!rigs);
+      addSlab(upScene);
+      if (sky) upScene.add(sky);
+      const upFx = addEffects(upScene, reduced, LAYOUT_UP, null);
+      setUpNight = makeNight(upScene);
+      setUpNight(isDark());
+      return { scene: upScene, baked: up, fx: upFx };
+    };
+    boot(renderer, built, baked, fx, fetchUpper);
     ready = true;
     pChars = 1;
     paint();
@@ -303,19 +316,6 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     sync();
     const first = container.querySelector<HTMLElement>('.at-intro:not([hidden]) .at-panel:not([hidden]) button');
     first?.focus();
-
-    /* 2층은 뒤에서 받는다. 못 받으면 2층 자리는 앱 목록 카드가 된다 */
-    const [up, sky] = await Promise.all([loadBaked(ATELIER_UP_GLB, ATELIER_DRACO), loadSky()]);
-    if (disposed) return;
-    if (up) {
-      upScene = buildUpstairs(up.root, !!rigs);
-      addSlab(upScene);
-      if (sky) upScene.add(sky);
-      const upFx = addEffects(upScene, reduced, LAYOUT_UP, null);
-      setUpNight = makeNight(upScene);
-      setUpNight(isDark());
-      upper({ scene: upScene, baked: up, fx: upFx });
-    } else upper(null);
   }
 
   type Loaded = NonNullable<Awaited<ReturnType<typeof loadBaked>>>;
@@ -325,8 +325,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     fx: ReturnType<typeof addEffects>;
   }
 
-  /* 돌려주는 함수에 2층을 넘긴다 (못 받았으면 null) */
-  function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: Loaded, fx: ReturnType<typeof addEffects>): (u: Upper | null) => void {
+  function boot(rd: THREE.WebGLRenderer, room: ReturnType<typeof buildRoom>, baked: Loaded, fx: ReturnType<typeof addEffects>, fetchUpper: () => Promise<Upper | null>) {
     const OV = LAYOUT.camera.overview;
     const camera = new THREE.PerspectiveCamera(OV.fov, 1, 0.5, 120);
     let W = 1;
@@ -501,6 +500,18 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     let upper: Upper | null = null;
     /* 캐릭터는 1층에 산다. 걷기로 데려간 캐릭터만 2층에 있다 */
     const charFloor: Record<string, Floor> = Object.fromEntries(CHARS.map((c) => [c.id, 1]));
+    function needUpper(by: 'see' | 'pick' = 'see') {
+      if (!startsUpper(upState, by)) return;
+      upState = 'loading';
+      fetchUpper()
+        .then((u) => {
+          if (disposed) return;
+          upper = u;
+          upState = u ? 'ready' : 'failed';
+          if (SPOTS[idx].floor === 2) syncUi(); // 1층 카드는 달라질 것이 없다. 다시 그리면 읽던 초점만 잃는다
+        })
+        .catch(fail);
+    }
     const listCard = () => upState === 'failed' && SPOTS[idx].floor === 2 && SPOTS[idx].kind !== 'end';
     const tallCard = () => SPOTS[idx].kind === 'shelf' || SPOTS[idx].kind === 'rack' || listCard();
 
@@ -519,25 +530,33 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const UPSTAIRS = SPOTS.findIndex((s) => s.id === 'upstairs');
     const overviewOf = (f: Floor) => (f === 2 ? UPSTAIRS : 0);
     let shelfRow: string | null = null;
+    /* 1층 선반에서 고른 것이 주소에 남는 이름. 지난 작업만 옛 해시(#kiln 등)가 있고, 작은 도구는 선반(#shelf)으로 남는다 */
+    const pastRow = () => (SPOTS[idx].kind === 'shelf' && shelfRow && PAST.includes(shelfRow) ? shelfRow : null);
+
+    /* 주소가 공방 것이 아닐 때: 목록 뒤에 숨어 있거나, 떠나는 중 다음 화면을 받느라 아직 보일 때 */
+    const away = () => paused || !/^\/atelier\/?$/.test(location.pathname);
 
     function parseHash(): { i: number; row: string | null } {
+      if (away()) return { i: -1, row: null };
       return spotForHash(decodeURIComponent(location.hash.slice(1)), PAST, SHELF_APPS.map((a) => a.id));
     }
 
     function setHash(i: number, push: boolean) {
-      const url = '#' + SPOTS[i].id;
+      if (away()) return;
+      const url = '#' + ((i === idx && pastRow()) || SPOTS[i].id);
       if (location.hash === url) return;
       if (push) location.hash = url;
       else history.replaceState(history.state, '', location.pathname + location.search + url);
     }
 
     /* ---------- 이동 ---------- */
-    function goTo(i: number, o: { push?: boolean; instant?: boolean; row?: string | null } = {}) {
+    function goTo(i: number, o: { push?: boolean; instant?: boolean; row?: string | null; retry?: boolean } = {}) {
       i = Math.max(0, Math.min(END, i));
+      if (SPOTS[i].floor === 2 && SPOTS[idx].floor === 1 && o.retry !== false) needUpper('pick');
       const push = o.push ?? true;
       shelfRow = SPOTS[i].kind === 'shelf' || SPOTS[i].kind === 'rack' ? (o.row ?? null) : null;
       climb = null;
-      waiting = false;
+      stopWaiting();
       for (const w of Object.values(walkers)) w.y = 0;
       /* 전체·끝은 투어 시점. 아직 못 받은 2층도 투어로 계단 앞에서 기다린다 */
       if (mode === 'walk' && (!isStation(SPOTS[i]) || (SPOTS[i].floor === 2 && upState !== 'ready'))) mode = 'tour';
@@ -616,18 +635,21 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
 
     /* 층 단추·계단 누르기. 걷는 중이면 캐릭터도 함께 옮긴다 */
     function goFloor(f: Floor) {
+      if (f === 2) needUpper('pick');
       if (mode === 'walk' && chosen && (f === 1 || upState === 'ready')) {
         const w = walker()!;
         [w.x, w.z] = f === 2 ? ARRIVE : LANDING;
         w.y = 0;
         climb = null;
-        waiting = false;
+        stopWaiting();
         walkInRadius = false;
         idx = overviewOf(f);
         setHash(idx, false);
         syncUi();
         return;
       }
+      /* 걷는 중에 아직 안 받은 2층: 다 받으면 계단까지 걸어가 올라간다 */
+      if (mode === 'walk' && chosen) return startClimb();
       goTo(overviewOf(f));
     }
 
@@ -637,6 +659,13 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     let waiting = false; // 2층을 받는 동안 계단 앞
     let holdInput = false; // 도착한 뒤 누르고 있던 키를 한 번 뗄 때까지 멈춘다 (안 그러면 곧바로 되돌아간다)
     let stairArmed = true; // 올라선 뒤에는 계단에서 한 번 벗어나야 다시 탄다
+    let stairPicked = false; // 계단에 닿은 것은 2층을 한 번 고른 것. 벗어났다 다시 닿아야 또 고른 것이 된다
+    /* 기다리기를 그만두면 안내도 함께 거둔다 */
+    function stopWaiting() {
+      if (!waiting) return;
+      waiting = false;
+      toast.hidden = true;
+    }
 
     function startClimb() {
       const w = walker();
@@ -644,15 +673,16 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const to: Floor = shown === 1 ? 2 : 1;
       if (to === 2 && upState === 'failed') {
         setMode('tour');
-        goTo(UPSTAIRS);
+        goTo(UPSTAIRS, { retry: false });
         return;
       }
-      if (to === 2 && upState === 'loading') {
-        if (!waiting) showToast(content.ui.upLoading);
+      if (to === 2 && upState !== 'ready') {
+        needUpper();
+        if (!waiting) showToast(content.ui.upLoading, true);
         waiting = true;
         return;
       }
-      waiting = false;
+      stopWaiting();
       stairArmed = false;
       holdInput = true;
       const p = climbPath(shown, w.x, w.z, obstacles());
@@ -746,7 +776,6 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         else holdInput = false;
       }
       if (m > 0.05) {
-        waiting = false;
         const k = m > 1 ? 1 / m : 1;
         ix *= k;
         iy *= k;
@@ -768,7 +797,14 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       }
       /* 계단에 닿으면 탄다. 기다리던 2층이 오면 그대로 올라간다 */
       const at = onStairs(shown, w.x, w.z);
-      if (!at) stairArmed = true;
+      if (!at) {
+        stairArmed = true;
+        stairPicked = false;
+        if (m > 0.05) stopWaiting(); // 기다리지 않고 걸어가면 그만둔 것
+      } else if (shown === 1 && !stairPicked && m > 0.05) {
+        stairPicked = true;
+        needUpper('pick');
+      }
       if ((waiting && upState !== 'loading') || (stairArmed && at && m > 0.05)) return startClimb();
       /* 자리 반경 */
       let best = -1;
@@ -862,7 +898,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       const t = content.spots[idx];
       const ui = content.ui;
       /* 줄 카드의 목록 (선반, 앱 선반, 2층을 못 받았을 때) */
-      const list = (items: NonNullable<typeof t.rows>) => {
+      const list = (items: ShelfRow[]) => {
         const dark = document.documentElement.dataset.theme === 'dark';
         const rows = items
           .map((r) => {
@@ -885,23 +921,92 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         html = `<h2>${esc(t.place)}</h2><p>${esc(ui.audienceLine)}</p><p>${esc(t.short)}</p><div class="at-actions"><button class="at-btn primary" data-act="start" type="button">${esc(ui.startTour)}</button></div>`;
       } else if (s.kind === 'end') {
         html = `<h2>${esc(ui.endTitle)}</h2><div class="at-actions"><button class="at-btn primary" data-act="fettle" type="button">${esc(ui.backFettle)}</button><button class="at-btn" data-act="list" type="button">${esc(ui.toList)}</button><a class="at-btn" href="${GITHUB}" target="_blank" rel="noopener">${esc(ui.github)}</a></div>`;
-      } else if (s.kind === 'shelf' || s.kind === 'rack') {
-        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(s.kind === 'rack' ? ui.apps : ui.past)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p>${list(t.rows ?? [])}`;
+      } else if (s.kind === 'shelf') {
+        html = pickCard();
+      } else if (s.kind === 'rack') {
+        html = `<div class="at-eyebrow"><span class="at-tagpill">${esc(ui.apps)}</span></div><h2>${esc(t.title ?? '')}</h2><p>${esc(t.short)}</p>${list(t.rows ?? [])}`;
       } else {
         const lead = t.lead ? `<div class="at-lead">${esc(t.lead)}</div>` : '';
-        const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyLine)}</button>` : '';
+        const copy = t.copy ? `<button class="at-btn" data-act="copy" type="button">${esc(ui.copyAsk)}</button>` : '';
         const open = t.open ? `<a class="at-btn primary" href="${esc(t.open)}" target="_blank" rel="noopener">${esc(ui.open)}</a>` : '';
         const more = t.detail ? `<a class="at-btn" href="${esc(t.detail)}" data-detail="${esc(t.detail)}">${esc(ui.details)}</a>` : '';
         const dark = document.documentElement.dataset.theme === 'dark';
         const src = dark && t.iconDark ? t.iconDark : t.icon;
         const mark = src ? `<img class="ic" src="${esc(src)}" alt="" width="28" height="28" decoding="async">` : `<span class="sw" style="background:${esc(t.color)}"></span>`;
-        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${copy}${open}${more}</div>${t.rows ? list(t.rows) : ''}`;
+        html = `${lead}<div class="at-place">${esc(t.place)}</div><h2>${mark}${esc(t.nameEn)}</h2><p>${esc(t.short)}</p><div class="at-actions">${open}${copy}${more}</div>${t.rows ? list(t.rows) : ''}`;
       }
       if (s.floor === 2 && upState === 'loading') html += `<p class="at-wait">${esc(ui.upLoading)}</p>`;
+      /* 통째로 다시 그려도 읽던 자리를 잃지 않게, 같은 자리의 카드면 누르고 있던 단추·링크로 초점을 돌려준다 */
+      const had = cardShown() && drawn === idx && card.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+      const same = !had ? '' : had.dataset.act ? `[data-act="${had.dataset.act}"]` : had.dataset.pick ? `[data-pick="${had.dataset.pick}"]` : `a[href="${CSS.escape(had.getAttribute('href') ?? '')}"]`;
       card.innerHTML = html;
+      drawn = idx;
+      if (had) (card.querySelector<HTMLElement>(same) ?? card.querySelector<HTMLElement>('a,button'))?.focus({ preventScroll: true });
     }
+    let drawn = -1; // 카드에 그려 둔 자리
+    const cardShown = () => started && !cardClosed && (mode === 'tour' || walkInRadius);
+
+    /* ---------- 1층 선반 카드: 아래 줄에서 고른 하나만 위에 보인다 ---------- */
+    const SHELF = SPOTS.findIndex((s) => s.kind === 'shelf');
+    const pickItems = () => [...(content.spots[SHELF].tools ?? []), ...(content.spots[SHELF].rows ?? [])];
+    const picked = () => pickItems().find((r) => r.id === shelfRow) ?? pickItems()[0];
+    const pickMark = (r: ShelfRow) => {
+      if (r.svg) return `<svg class="ti" viewBox="0 0 32 32" aria-hidden="true">${r.svg}</svg>`;
+      const src = document.documentElement.dataset.theme === 'dark' && r.iconDark ? r.iconDark : r.icon;
+      return `<img class="ic${r.iconDark ? '' : ' rim'}" src="${esc(src ?? '')}" alt="" width="28" height="28" decoding="async">`;
+    };
+    function pickPanel() {
+      const r = picked();
+      const ui = content.ui;
+      const open = r.open ? `<a class="at-btn primary" href="${esc(r.open)}" target="_blank" rel="noopener">${esc(r.cta ?? ui.open)}</a>` : '';
+      const more = r.detail ? `<a class="at-btn" href="${esc(r.detail)}" data-detail="${esc(r.detail)}">${esc(ui.details)}</a>` : '';
+      return `<div class="at-kind">${esc(r.svg ? ui.tools : ui.past)}</div><h2>${pickMark(r)}<span>${esc(r.name)}</span></h2><p>${esc(r.note)}</p><div class="at-actions">${open}${more}</div>`;
+    }
+    function pickCard() {
+      const on = picked().id;
+      const { tools = [], rows = [], rail: name } = content.spots[SHELF];
+      const tab = (r: ShelfRow, label: string) =>
+        `<button type="button" role="tab" id="at-pick-${esc(r.id)}" data-pick="${esc(r.id)}" aria-controls="at-picked" aria-selected="${r.id === on}" tabindex="${r.id === on ? 0 : -1}" aria-label="${esc(label)}" title="${esc(r.name)}">${pickMark(r)}</button>`;
+      return `<div class="at-picked" id="at-picked" role="tabpanel" aria-labelledby="at-pick-${esc(on)}">${pickPanel()}</div><div class="at-pick" role="tablist" aria-label="${esc(name)}">${tools.map((r) => tab(r, r.name)).join('')}<span class="lb" aria-hidden="true">${esc(content.ui.past)}</span>${rows.map((r) => tab(r, r.name + ', ' + content.ui.past)).join('')}</div>`;
+    }
+    /* 고르기: 위 칸만 바꾼다. 아래 줄은 그대로라 초점이 남는다 */
+    function pick(id: string) {
+      if (id === picked().id) return;
+      shelfRow = id;
+      const panel = card.querySelector('.at-picked')!;
+      panel.innerHTML = pickPanel();
+      panel.setAttribute('aria-labelledby', 'at-pick-' + id);
+      card.querySelectorAll<HTMLElement>('[data-pick]').forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.pick === id));
+        b.tabIndex = b.dataset.pick === id ? 0 : -1;
+      });
+      setHash(idx, false);
+    }
+    /* 방향키로 고르기. 자리 이동·걷기 키보다 먼저 받는다 */
+    on(card, 'keydown', (e: KeyboardEvent) => {
+      const now = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]');
+      if (!now || e.metaKey || e.ctrlKey || e.altKey) return;
+      const all = [...card.querySelectorAll<HTMLElement>('[data-pick]')];
+      const n = all.indexOf(now);
+      let to: HTMLElement | undefined;
+      if (e.key === 'ArrowLeft') to = all[(n + all.length - 1) % all.length];
+      else if (e.key === 'ArrowRight') to = all[(n + 1) % all.length];
+      else if (e.key === 'Home') to = all[0];
+      else if (e.key === 'End') to = all[all.length - 1];
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        const dir = e.key === 'ArrowUp' ? -1 : 1;
+        const far = (b: HTMLElement) => Math.abs(b.offsetTop - now.offsetTop) * 100 + Math.abs(b.offsetLeft - now.offsetLeft);
+        to = all.filter((b) => (b.offsetTop - now.offsetTop) * dir > 0).sort((a, b) => far(a) - far(b))[0];
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!to) return;
+      pick(to.dataset.pick!);
+      to.focus();
+    });
 
     function syncUi() {
+      if (SPOTS[idx].kind === 'shelf' || SPOTS[idx].floor === 2) needUpper();
       renderCard();
       const darkNow = document.documentElement.dataset.theme === 'dark';
       markEls.forEach((m, i) => {
@@ -921,8 +1026,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       railBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
       tabBtns.forEach((b, i) => (b.hidden = SPOTS[i].floor !== floor));
       floorBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.f) === floor)));
-      const showCard = !cardClosed && (mode === 'tour' || walkInRadius);
-      card.classList.toggle('off', !showCard || !started);
+      card.classList.toggle('off', !cardShown());
       railBtns.forEach((b, i) => b.classList.toggle('on', i === idx && (mode === 'tour' || walkInRadius)));
       tabBtns.forEach((b, i) => {
         const onNow = i === idx && (mode === 'tour' || walkInRadius);
@@ -954,6 +1058,12 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         opts.onDetail(d.dataset.detail!);
         return;
       }
+      const p = el.closest('[data-pick]') as HTMLElement | null;
+      if (p) {
+        pick(p.dataset.pick!);
+        if (mode === 'walk' && e.detail) p.blur(); // 걷다가 마우스로 고른 뒤의 방향키는 다시 걷기
+        return;
+      }
       const t = el.closest('[data-act]') as HTMLElement | null;
       if (!t) return;
       const a = t.dataset.act;
@@ -964,7 +1074,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
         try {
           await navigator.clipboard.writeText(content.spots[idx].copy ?? '');
           t.textContent = content.ui.copied;
-          window.setTimeout(() => (t.textContent = content.ui.copyLine), 1600);
+          window.setTimeout(() => (t.textContent = content.ui.copyAsk), 1600);
         } catch {
           /* 복사가 막힌 환경: 글자는 그대로 둔다 */
         }
@@ -998,21 +1108,22 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       w.y = 0;
     }
 
-    /* 걷기에 들어갈 때 조작 안내를 5초 보여 준다 */
+    /* 걷기에 들어갈 때 조작 안내를 5초 보여 준다. stay 면 부른 쪽이 거둘 때까지 둔다 */
     let toastTimer = 0;
-    function showToast(text?: string) {
+    function showToast(text?: string, stay = false) {
       const touch = matchMedia('(hover:none),(pointer:coarse)').matches;
       toast.textContent = text ?? (touch ? content.ui.walkTouch : content.ui.walkKbd);
       toast.hidden = false;
       window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => (toast.hidden = true), 5000);
+      if (!stay) toastTimer = window.setTimeout(() => (toast.hidden = true), 5000);
     }
     undo.push(() => window.clearTimeout(toastTimer));
     function setMode(m: Mode) {
       if (m === mode) return;
       mode = m;
       climb = null;
-      waiting = false;
+      stopWaiting();
+      stairPicked = false;
       for (const w of Object.values(walkers)) w.y = 0;
       if (m === 'walk') {
         if (chosen) joinFloor(chosen);
@@ -1123,7 +1234,7 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       if (mode === 'tour') {
         if (k === 'arrowleft') goTo(idx - 1);
         else if (k === 'arrowright') goTo(idx + 1);
-        else if (['w', 'a', 's', 'd'].includes(k)) enterWalk();
+        else if (['w', 'a', 's', 'd'].includes(k) && !e.repeat) enterWalk(); // 누르고 있던 키가 투어로 돌아온 뒤 걷기를 다시 켜지 않게
         else if (k === 'enter' && document.activeElement === document.body) {
           const url = content.spots[idx].open;
           if (url) window.open(url, '_blank', 'noopener');
@@ -1175,10 +1286,22 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     on(stickEl, 'pointerup', stickEnd);
     on(stickEl, 'pointercancel', stickEnd);
 
-    on(window, 'hashchange', () => {
+    /* 주소의 자리로 간다. 자리를 정해 온 사람에게는 첫 안내창을 띄우지 않는다 */
+    function followHash() {
       const h = parseHash();
-      if (h.i >= 0 && (h.i !== idx || h.row !== shelfRow)) goTo(h.i, { push: false, row: h.row });
-    });
+      if (h.i < 0) return;
+      const fresh = !started;
+      if (fresh) {
+        started = true;
+        $('choosePanel').hidden = true;
+        $('introPanel').hidden = false;
+        hideIntro();
+      }
+      /* 작은 도구를 고른 채 #shelf 로 돌아온 것은 그대로 둔다 */
+      if (h.i !== idx || h.row !== (SPOTS[idx].kind === 'shelf' ? pastRow() : shelfRow)) goTo(h.i, { push: false, row: h.row });
+      else if (fresh) syncUi();
+    }
+    on(window, 'hashchange', followHash);
 
     /* ---------- 루프 ---------- */
     const sph = new THREE.Spherical();
@@ -1340,7 +1463,9 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
       for (const b of boxes) {
         const el = tagEls[b.i];
         el.style.transform = `translate(${b.x}px, ${b.y}px) translate(-50%, -100%)`;
-        el.style.visibility = b.y0 - 26 < headBottom ? 'hidden' : 'visible';
+        /* 폭이 꽉 찬 폰 카드는 옆으로 비킬 곳이 없다. 조각만 삐져나오느니 숨긴다 */
+        const under = obs.some((r) => b.y - b.th < r.bottom && b.y > r.top && b.x + b.tw / 2 > r.left && b.x - b.tw / 2 < r.right);
+        el.style.visibility = under || b.y0 - 26 < headBottom ? 'hidden' : 'visible';
         el.classList.toggle('me', mode === 'walk' && CHARS[b.i].id === chosen);
       }
 
@@ -1359,36 +1484,45 @@ export function mount(container: HTMLElement, opts: MountOpts): Handle {
     const h0 = parseHash();
     idx = h0.i >= 0 ? h0.i : 0;
     shelfRow = h0.row;
+    if (h0.i >= 0) started = true; // 자리를 정해 온 첫 방문은 안내창 없이 그 자리 카드부터
     const p = pose(idx);
     curPos.copy(p.pos);
     curTarget.copy(p.target);
     intro.hidden = started;
     syncUi();
-    const takeUpper = (u: Upper | null) => {
-      upper = u;
-      upState = u ? 'ready' : 'failed';
-      syncUi();
-    };
     onPause = () => {
       cancelAnimationFrame(raf);
       raf = 0;
       keys.clear();
       dragging = false;
+      window.clearTimeout(entryTimer);
+      if (entry === 'now') entry = 'later';
     };
     onResume = () => {
       resize();
-      const h = parseHash();
-      if (h.i >= 0 && (h.i !== idx || h.row !== shelfRow)) goTo(h.i, { push: false, row: h.row });
+      followHash();
+      enterFettle();
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
     if (!paused) raf = requestAnimationFrame(frame);
     /* 다시 온 사람(조작법을 본 적 있고 주소에 자리가 없을 때): 전체에서 시작해 잠깐 뒤 Fettle 로 밀고 들어감. 움직임 줄이기면 바로 도착 */
-    if (started && h0.i < 0) {
-      const t = window.setTimeout(() => idx === 0 && goTo(FETTLE, { push: false }), reduced ? 0 : 900);
-      undo.push(() => window.clearTimeout(t));
+    let entry: FettleEntry = 'later';
+    let entryTimer = 0;
+    undo.push(() => window.clearTimeout(entryTimer));
+    function enterFettle() {
+      if (entry !== 'later') return;
+      entry = fettleEntry(started, away(), parseHash().i >= 0);
+      if (entry !== 'now') return;
+      entryTimer = window.setTimeout(
+        () => {
+          entry = away() ? 'later' : 'never';
+          if (entry === 'never' && idx === 0) goTo(FETTLE, { push: false });
+        },
+        reduced ? 0 : 900,
+      );
     }
-    return takeUpper;
+    enterFettle();
   }
 
   init().catch(fail);

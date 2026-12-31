@@ -40,7 +40,7 @@ const work: Work = {
       title: { en: 'Copy the prompt', ko: '프롬프트 복사' },
       body: {
         en: 'One button copies the prompt with your word in it. The English original can be read before copying.',
-        ko: '단추 하나로 입력한 단어가 들어간 프롬프트를 복사해요. 복사 전에 영어 원문을 펼쳐 볼 수 있어요.'
+        ko: '버튼 하나로 입력한 단어가 들어간 프롬프트를 복사해요. 복사 전에 영어 원문을 펼쳐 볼 수 있어요.'
       }
     },
     {
@@ -66,6 +66,12 @@ const work: Work = {
     }
   ],
   detail: {},
+  phone: [
+    { src: '/works/icon-pack/examples.webp', crop: [700, 290, 560], cap: { en: 'A laptop in clay', ko: '클레이 결로 만든 노트북' }, h: { en: 'Example', ko: '예시 결과' } },
+    { src: '/works/icon-pack/choose.webp', crop: [190, 60, 640], cap: { en: 'Felt or clay', ko: '펠트와 클레이' } },
+    { src: '/works/icon-pack/clay.webp', crop: [190, 205, 640], cap: { en: 'One word is enough', ko: '한 단어 입력' } },
+    { src: '/works/icon-pack/copied.webp', crop: [690, 180, 600], cap: { en: 'The English prompt', ko: '복사한 영어 프롬프트' } }
+  ],
   quick: {
     line: 'https://icons.brainchild.studio',
     ask: {
@@ -137,7 +143,7 @@ const work: Work = {
       title: { en: 'Type one word', ko: '한 단어 입력' },
       body: {
         en: 'Type what you want an icon of. One word is enough. Until you type something, the copy button stays off. The shot shows the clay look with a laptop typed in.',
-        ko: '아이콘으로 만들 것을 입력해요. 한 단어면 충분해요. 입력하기 전에는 복사 단추가 꺼져 있어요. 화면은 클레이 결을 고르고 노트북을 입력한 모습이에요.'
+        ko: '아이콘으로 만들 것을 입력해요. 한 단어면 충분해요. 입력하기 전에는 복사 버튼이 꺼져 있어요. 화면은 클레이 결을 고르고 노트북을 입력한 모습이에요.'
       },
       blocks: [
         {
@@ -159,7 +165,7 @@ const work: Work = {
       title: { en: 'Download the image, copy the prompt', ko: '기준 그림 받고 프롬프트 복사' },
       body: {
         en: 'Download the 2x2 reference image, then press the copy button. The button turns into "Copied" when it worked. Open "View prompt" to read the English original with your word in it.',
-        ko: '2×2 기준 그림을 받고 프롬프트 복사 단추를 눌러요. 복사되면 단추가 「복사됨」으로 바뀌어요. 「프롬프트 보기」를 펼치면 입력한 단어가 들어간 영어 원문을 볼 수 있어요.'
+        ko: '2×2 기준 그림을 받고 프롬프트 복사 버튼을 눌러요. 복사되면 버튼이 「복사됨」으로 바뀌어요. 「프롬프트 보기」를 펼치면 입력한 단어가 들어간 영어 원문을 볼 수 있어요.'
       },
       note: { en: 'The pack works as a pair: the image and the prompt go into the same chat.', ko: '그림과 프롬프트를 한 대화에 함께 넣는 짝이에요' },
       blocks: [
@@ -203,7 +209,7 @@ const work: Work = {
   ],
   log: [
     { d: '2026-12-11', en: 'Felt and clay looks, with a reference image and a fixed prompt each', ko: '펠트와 클레이 두 결을 만들고, 결마다 기준 그림과 고정 프롬프트를 두었어요' },
-    { d: '2026-12-11', en: 'Tested in ChatGPT: a bicycle, an alarm clock, a laptop and a potted plant came out in the same looks without changing the prompt', ko: 'ChatGPT에서 시험했어요. 자전거, 알람 시계, 노트북, 화분이 프롬프트를 고치지 않고도 같은 결로 나왔어요', img: '/works/icon-pack/examples.webp' },
+    { d: '2026-12-11', en: 'Tested with the same GPT image model ChatGPT uses: a bicycle, an alarm clock, a laptop and a potted plant came out in the same looks without changing the prompt', ko: 'ChatGPT와 같은 GPT 그림 모델로 시험했어요. 자전거, 알람 시계, 노트북, 화분이 프롬프트를 고치지 않고도 같은 결로 나왔어요', img: '/works/icon-pack/examples.webp' },
     { d: '2026-12-11', en: 'Goes live', ko: '공개했어요', img: '/works/icon-pack/choose.webp' }
   ]
 };

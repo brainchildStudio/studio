@@ -11,12 +11,24 @@ export function parseEntry(v: string | null): Entry | null {
 
 export type HomeAction = 'redirect' | 'none';
 
-/* / 에 들어왔을 때 할 일. ?stay 가 붙으면 아무것도 안 한다.
+/* / 에 들어왔을 때 할 일. ?stay 가 붙거나 #tools 처럼 목록의 자리를 가리키면 아무것도 안 한다.
    기본 홈은 공방이다(12-17 사용자 결정, 첫 방문 두 문 선택창은 없앰): 기억이 없거나 atelier 면 공방으로 보내고, list 를 고른 사람만 목록 그대로 */
-export function homeAction(entry: Entry | null, search: string): HomeAction {
+export function homeAction(entry: Entry | null, search: string, hash: string): HomeAction {
+  if (hash.length > 1) return 'none';
   if (new URLSearchParams(search).has('stay')) return 'none';
   return entry === 'list' ? 'none' : 'redirect';
 }
+
+/* 다시 온 사람을 전체에서 Fettle 작업대로 밀고 들어갈지. 목록 뒤에 숨어 있으면 처음 보일 때로 미루고, 주소에 자리가 있으면 하지 않는다 */
+export type FettleEntry = 'now' | 'later' | 'never';
+export function fettleEntry(seen: boolean, hidden: boolean, hasSpot: boolean): FettleEntry {
+  if (hidden) return 'later';
+  return seen && !hasSpot ? 'now' : 'never';
+}
+
+/* 2층 파일을 받기 시작할지. 자리를 지나는 것(see)은 처음 한 번만 받고, 못 받은 뒤에는 2층을 다시 고를 때(pick)만 또 받는다 */
+export type UpState = 'idle' | 'loading' | 'ready' | 'failed';
+export const startsUpper = (state: UpState, by: 'see' | 'pick') => state === 'idle' || (state === 'failed' && by === 'pick');
 
 const read = (key: string, store: Storage = localStorage): string | null => {
   try {

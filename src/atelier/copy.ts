@@ -29,8 +29,8 @@ export const AT = {
     ko: 'Claude Code나 Codex로 화면을 만드는 사람을 위한 공방'
   },
   audienceSub: {
-    en: 'Fettle, on the bench in the middle, trims off-token values from AI-built screens. It opens in a browser alone.',
-    ko: '가운데 작업대의 Fettle 이 AI가 짠 화면에서 토큰 밖 값을 다듬어요. 브라우저만 있으면 열려요.'
+    en: 'Fettle, on the bench in the middle, fits the colors and spacing of AI-built screens to your design rules. All you need is a browser.',
+    ko: '가운데 작업대의 Fettle은 AI가 만든 화면의 색과 간격을 디자인 기준에 맞춰 줘요. 브라우저만 있으면 열려요.'
   },
   audienceUp: { en: "Upstairs you'll find our apps and Menchi's Walk.", ko: '2층에는 직접 만든 앱과 멘치 산책이 있어요.' },
   audienceLine: {
@@ -65,8 +65,9 @@ export const AT = {
   open: { en: 'Open', ko: '열기' },
   details: { en: 'Details', ko: '자세히' },
   copied: { en: 'Copied', ko: '복사 완료' },
-  copyLine: { en: 'Copy install line', ko: '설치 한 줄 복사' },
+  copyAsk: { en: 'Copy the AI request', ko: 'AI 요청문 복사' },
   past: { en: 'Past work', ko: '지난 작업' },
+  tools: { en: 'Small tools', ko: '작은 도구' },
   apps: { en: 'Apps', ko: '앱' },
   floors: { en: 'Floor', ko: '층' },
   floor1: { en: '1F', ko: '1층' },
@@ -77,22 +78,23 @@ export const AT = {
   upTour: { en: 'Look around upstairs', ko: '2층 둘러보기' },
   upFailed: { en: 'The upstairs view could not load, so here is the list.', ko: '2층 화면을 불러오지 못해 목록으로 보여 드려요.' },
   endTitle: { en: "That's the whole studio", ko: '한 바퀴 다 돌았어요' },
-  backFettle: { en: 'Back to Fettle', ko: 'Fettle 로 돌아가기' },
+  backFettle: { en: 'Back to Fettle', ko: 'Fettle로 돌아가기' },
   github: { en: 'GitHub', ko: 'GitHub' },
   slab: { en: 'Paper town', ko: '종이 동네' },
   slabOpen: { en: 'Paper town, open Slab in a new tab', ko: '종이 동네, Slab 새 탭으로 열기' },
   slabMap: { en: 'map data', ko: '지도 자료' }
 } satisfies Record<string, L>;
 
-/* 자리 이름(IA 4절)과 폰 탭의 짧은 이름. 2층 레일은 자리 이름만으로는 어떤 앱인지 몰라 작품 이름(rail)을 쓴다. 순서는 data.ts 의 SPOTS 와 같다 */
+/* 자리 이름(IA 4절), 폰 탭의 짧은 이름, 데스크톱 레일 이름. 「낙관」「게시판」만으로는 무엇이 열릴지 몰라 레일과 탭은
+   서비스 이름을 쓰고, 자리 이름(place)은 카드의 작은 글씨로만 남긴다. 순서는 data.ts 의 SPOTS 와 같다 */
 export const SPOT_NAMES: Record<string, { place: L; tab: L; rail?: L }> = {
   overview: { place: { en: 'The studio', ko: '공방 전체' }, tab: { en: 'All', ko: '전체' } },
-  fettle: { place: { en: 'Wheel bench', ko: '물레 작업대' }, tab: { en: 'Fettle', ko: 'Fettle' } },
-  'type-to-make': { place: { en: 'Starter desk', ko: '입문 책상' }, tab: { en: 'Starter', ko: '입문' } },
-  livery: { place: { en: 'Stamp table', ko: '낙관대' }, tab: { en: 'Stamp', ko: '낙관' } },
-  radar: { place: { en: 'Notice board', ko: '창가 게시판' }, tab: { en: 'Board', ko: '게시판' } },
-  'icon-pack': { place: { en: 'Sample cabinet', ko: '견본장' }, tab: { en: 'Samples', ko: '견본' } },
-  shelf: { place: { en: 'Past work shelf', ko: '지난 작업 선반' }, tab: { en: 'Past work', ko: '지난 작업' } },
+  fettle: { place: { en: 'Wheel bench', ko: '물레 작업대' }, tab: { en: 'Fettle', ko: 'Fettle' }, rail: { en: 'Fettle', ko: 'Fettle' } },
+  'type-to-make': { place: { en: 'Starter desk', ko: '입문 책상' }, tab: { en: 'type-to-make', ko: 'type-to-make' }, rail: { en: 'type-to-make', ko: 'type-to-make' } },
+  livery: { place: { en: 'Stamp table', ko: '낙관대' }, tab: { en: 'Livery', ko: 'Livery' }, rail: { en: 'Livery', ko: 'Livery' } },
+  radar: { place: { en: 'Notice board', ko: '창가 게시판' }, tab: { en: 'Radar', ko: '레이더' }, rail: { en: 'Tech Radar', ko: '테크 레이더' } },
+  'icon-pack': { place: { en: 'Sample cabinet', ko: '견본장' }, tab: { en: 'Icon Pack', ko: '아이콘 팩' }, rail: { en: 'Icon Prompt Pack', ko: '아이콘 프롬프트 팩' } },
+  shelf: { place: { en: 'Past work shelf', ko: '지난 작업 선반' }, tab: { en: 'Small tools', ko: '작은 도구' }, rail: { en: 'Small tools, past work', ko: '작은 도구, 지난 작업' } },
   upstairs: { place: { en: 'Upstairs', ko: '2층 전체' }, tab: { en: 'All', ko: '전체' } },
   'menchi-walk': { place: { en: 'Town table', ko: '동네 탁자' }, tab: { en: 'Walk', ko: '산책' }, rail: { en: "Menchi's Walk", ko: '멘치 산책' } },
   subway: { place: { en: 'Track bench', ko: '선로 자리' }, tab: { en: 'Subway', ko: '지하철' }, rail: { en: 'Seoul Subway', ko: '지하철대통합' } },
@@ -110,15 +112,6 @@ export const FETTLE_LEAD: L = {
   en: 'The tool I use the most right now. The other experiments gathered here.',
   ko: '지금 가장 열심히 쓰는 도구예요. 다른 실험은 여기로 모였어요.'
 };
-
-/* 지난 작업 선반 카드. 세 줄의 글(줄 제목·설명)은 목록판과 같은 content/home.ts 의 PAST_NOTE 를 읽는다 */
-export const SHELF = {
-  title: { en: 'Three tools on the shelf', ko: '선반에 올려 둔 도구 셋' },
-  desc: {
-    en: 'Tools I am done with stay on the shelf. Open any of them to look around.',
-    ko: '쓰임을 마친 도구는 버리지 않고 선반에 올려 둬요. 눌러서 열어 볼 수 있어요.'
-  }
-} satisfies Record<string, L>;
 
 /* 2층 앱 선반 카드. 줄의 글(이름·한 줄)은 content/apps.ts 를 읽는다 */
 export const RACK = {

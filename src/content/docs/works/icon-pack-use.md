@@ -34,7 +34,7 @@ Download the 2x2 reference image, then press the copy button. The button turns i
 
 ## 4. Attach the image, paste the prompt
 
-Open a new ChatGPT chat, attach the reference image, and paste the prompt. The result is one icon in the same look. Below the steps, the pack shows two results made this way for each look.
+Open a new ChatGPT chat, attach the reference image, and paste the prompt. The result is one icon in the same look on a white background. To put it in an app, remove the background yourself. Below the steps, the pack shows two results made this way for each look.
 
 ![Example results in the clay look, a potted plant and a laptop](/works/icon-pack/examples.webp)
 

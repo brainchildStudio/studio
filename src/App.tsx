@@ -110,13 +110,15 @@ function SkipLink() {
   );
 }
 
-/* 목록 등에서 첫 화면이 그려진 뒤 한가할 때 공방을 숨겨 지어 둔다. 언어가 바뀌면 같이 맞춘다 */
+/* 목록 등에서 첫 화면이 그려진 뒤 한가할 때 공방을 숨겨 지어 둔다. 언어가 바뀌면 같이 맞춘다.
+   문서와 작업 상세는 읽으러 온 화면이라 미리 받지 않는다. 다른 화면으로 옮기면 그때 받는다 */
 function AtelierPrefetch() {
   const { lang } = useLang();
+  const reading = /^\/(docs|works)(\/|$)/.test(useLocation().pathname);
   useEffect(() => {
     setAtelierLang(lang);
   }, [lang]);
-  useEffect(() => prefetchAtelier(lang), []); // 처음 한 번만
+  useEffect(() => (reading ? undefined : prefetchAtelier(lang)), [reading]); // 짓는 것은 host 가 한 번만 한다
   return null;
 }
 

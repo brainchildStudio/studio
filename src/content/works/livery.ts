@@ -90,6 +90,14 @@ const work: Work = {
       '/works/livery/guide.webp'
     ]
   },
+  phone: [
+    { src: '/works/livery/icon-3d.webp', crop: [400, 200, 640], cap: { en: '3D app icon in clay', ko: '클레이 질감 3D 앱 아이콘' } },
+    { src: '/works/livery/proposals.webp', crop: [0, 130, 720], cap: { en: 'Six symbols to pick from', ko: '제안받은 심볼 여섯 개' } },
+    { src: '/works/livery/small.webp', crop: [400, 200, 640], cap: { en: 'Checked at 16, 32, 64px', ko: '16, 32, 64px로 확인' } },
+    { src: '/works/livery/card.webp', crop: [560, 110, 640], cap: { en: 'Front and back preview', ko: '앞면과 뒷면 미리보기' } },
+    { src: '/works/livery/export.webp', crop: [275, 90, 820], cap: { en: 'Pick the pieces of the kit', ko: '킷에 담을 조각 고르기' } },
+    { src: '/works/livery/guide.webp', crop: [90, 150, 700], cap: { en: 'A page of the brand guide', ko: '브랜드 가이드 한 쪽' } }
+  ],
   quick: {
     line: 'npx livery-bridge',
     ask: {

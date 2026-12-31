@@ -21,7 +21,7 @@ A workbench that checks AI drafts against your style guide and sends what's off 
 
 ## At a glance
 
-- Status: Live
+- Status: Past work
 - Started: 2026-12-04
 - Work page: [/works/kiln](/works/kiln)
 

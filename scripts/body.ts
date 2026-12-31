@@ -2,12 +2,13 @@
    JS 가 뜨면 createRoot 가 #root 를 통째로 덮어쓴다. 검색 로봇과 JS 없는 읽기용이라 화면 모양은 맞추지 않는다 */
 import { LOG, MAIL, SITE_NAME, WORKS, workById, workPath } from '../src/content/index.ts';
 import { docsByWork, workOfDoc } from '../src/content/docs/by-work.ts';
+import { PAST_NOTE } from '../src/content/home.ts';
 import { GROUPS, slugify, type Doc } from '../src/content/docs/parse.ts';
 import { ABOUT_META, ATELIER_META, DOCS_META, HOME_DESC, LOG_META, NOT_FOUND_META, SAMPLES_META } from '../src/content/meta.ts';
 import { SAMPLES } from '../src/content/samples.ts';
 import { TOOLS } from '../src/content/tools.ts';
 import { withLang } from '../src/lib/lang.ts';
-import type { Lang, Work } from '../src/content/types.ts';
+import type { Lang, Work, WorkLite } from '../src/content/types.ts';
 
 const e = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -101,8 +102,17 @@ const shell = (main: string, lang: Lang) =>
 
 const workList = (lang: Lang) => '<ul>' + WORKS.map((w) => `<li>${a(workPath(w), w.name[lang], lang)}: ${e(w.line[lang])}</li>`).join('') + '</ul>';
 
+/* 지난 작업의 머리 안내 (화면의 PastNote 와 같은 글) */
+function pastNote(w: WorkLite | undefined, lang: Lang): string[] {
+  const past = w?.status === 'past' ? PAST_NOTE[w.slug] : undefined;
+  if (!past) return [];
+  const next = WORKS.find((x) => x.slug === past.next);
+  const link = next ? ' ' + a(workPath(next), lang === 'ko' ? `${next.name.ko} 보기` : `See ${next.name.en}`, lang) : '';
+  return [`<p>${e(past.state[lang])}. ${e(past.note[lang])}${link}</p>`];
+}
+
 function workBody(w: Work, lang: Lang): string {
-  const out = [`<h1>${e(w.name[lang])}</h1>`, `<p>${e(w.line[lang])}</p>`, ...w.about.map((p) => `<p>${e(p[lang])}</p>`)];
+  const out = [`<h1>${e(w.name[lang])}</h1>`, `<p>${e(w.line[lang])}</p>`, ...pastNote(w, lang), ...w.about.map((p) => `<p>${e(p[lang])}</p>`)];
   const links = w.links.map((l) => `<li><a href="${e((lang === 'ko' && l.urlKo) || l.url)}">${e(l.label[lang])}</a></li>`);
   if (links.length) out.push(`<ul>${links.join('')}</ul>`);
   out.push(`<pre><code>${e(w.quick.line)}</code></pre>`, `<p>${e(w.quick.ask[lang])}</p>`);
@@ -185,6 +195,7 @@ export function pageBody(b: BodyOf, lang: Lang): string {
       `<p>${a('/docs', DOCS_META.title[lang], lang)}${w ? ' / ' + a(workPath(w), w.name[lang], lang) : ''}</p>`,
       `<h1>${e(b.doc.title)}</h1>`,
       b.doc.summary ? `<p>${e(b.doc.summary)}</p>` : '',
+      ...pastNote(w, lang),
       mdHtml(b.doc.body, lang),
       `<p>${a(b.doc.path + (lang === 'ko' ? '.ko.md' : '.md'), 'Markdown', lang)}</p>`
     ].join('\n');

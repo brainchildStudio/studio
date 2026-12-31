@@ -5,7 +5,7 @@ const meta: WorkLite = {
   id: 'pinch',
   slug: 'pinch',
   no: '03',
-  status: 'live',
+  status: 'past',
   name: { en: 'Pinch', ko: 'Pinch 핀치' },
   short: { en: 'AI draws a sheet and Blender models it, in a 3D bench for characters and icons', ko: 'AI가 그린 시트를 Blender가 빚는 캐릭터와 아이콘 3D 작업대예요' },
   line: {

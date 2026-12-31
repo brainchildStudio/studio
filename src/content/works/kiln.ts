@@ -75,6 +75,12 @@ const work: Work = {
   ],
   detail: { phoneFrame: false },
   focus: { '/works/kiln/fix-value.webp': 0.85, '/works/kiln/screen-pair.webp': 0.5, '/works/kiln/contrast.webp': 0.85, '/works/kiln/style.webp': 0.45, '/works/kiln/site.webp': 0.85, '/works/kiln/task-new.webp': 0.12, '/works/kiln/task-fixing.webp': 0.1, '/works/kiln/screen.webp': 0.55, '/works/kiln/screen-ready.webp': 0.55, '/works/kiln/import.webp': 0.5, '/works/kiln/import-sheet.webp': 0.5, '/works/kiln/exception-sheet.webp': 0.5 },
+  phone: [
+    { src: '/works/kiln/screen.webp', crop: [352, 50, 790], cap: { en: '33 issues, pinned', ko: '어긋난 33곳에 핀' } },
+    { src: '/works/kiln/import.webp', crop: [380, 70, 840], cap: { en: 'Paste a draft to start', ko: '시안을 붙여 넣는 첫 화면' } },
+    { src: '/works/kiln/screen-pair.webp', crop: [300, 50, 860], cap: { en: '33 issues down to 12', ko: '어긋남 33곳에서 12곳으로' } },
+    { src: '/works/kiln/screen-ready.webp', crop: [1160, 50, 440], cap: { en: 'Score 100, ready to fire', ko: '점수 100, 굽기 가능' } }
+  ],
   quick: {
     line: 'https://app.kiln.brainchild.studio',
     ask: {

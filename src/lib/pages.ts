@@ -36,7 +36,7 @@ const pageOf = (path: string): keyof typeof PAGES => {
 };
 
 /* 지금 주소의 화면을 그릴 것을 모두 받는다. 문서면 목록과 그 문서 본문까지 함께 받는다 */
-export async function readyPage(pathname: string, search: string, lang: Lang): Promise<void> {
+export async function readyPage(pathname: string, search: string, hash: string, lang: Lang): Promise<void> {
   const path = pathname.replace(/\/+$/, '') || '/';
   const name = pageOf(path);
   const docs = async () => {
@@ -44,6 +44,6 @@ export async function readyPage(pathname: string, search: string, lang: Lang): P
     if (meta) await settled(loadDoc(meta, lang));
   };
   /* 홈에 처음 오면 곧바로 공방으로 넘어간다(HomeRedirect). 그 조각도 받아 두어 목록이 스쳐 보이지 않게 한다 */
-  const toAtelier = name === 'home' && homeAction(readEntry(), search) === 'redirect';
+  const toAtelier = name === 'home' && homeAction(readEntry(), search, hash) === 'redirect';
   await Promise.all([settled(PAGES[name]()), name === 'docs' && docs(), toAtelier && settled(PAGES.atelier())]);
 }

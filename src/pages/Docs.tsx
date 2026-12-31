@@ -1,6 +1,6 @@
 import { lazy, Suspense, use, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router';
-import { CopyButton, WorkIcon } from '../components/bits.tsx';
+import { CopyButton, PastNote, WorkIcon } from '../components/bits.tsx';
 import { Footer } from '../components/Footer.tsx';
 import { docsByWork, workOfDoc } from '../content/docs/by-work.ts';
 import { loadDoc, loadDocList } from '../content/docs/load.ts';
@@ -46,6 +46,7 @@ function Page({ doc, docs }: { doc: Doc; docs: DocMeta[] }) {
   const prev = docs[i - 1];
   const next = docs[i + 1];
   const group = GROUPS.find((g) => g.id === doc.group);
+  const work = workOfDoc(doc);
   const rawUrl = doc.path + (lang === 'ko' ? '.ko.md' : '.md');
   /* 참고 묶음: 지금 읽는 문서가 그 안이면 펼친 채로 시작. 문서를 옮겨도 연 묶음은 그대로 */
   const [refOpen, setRefOpen] = useState(() => {
@@ -163,6 +164,7 @@ function Page({ doc, docs }: { doc: Doc; docs: DocMeta[] }) {
             </div>
             <h1>{doc.title}</h1>
             {doc.summary && <p className="d-sum">{doc.summary}</p>}
+            {work && <PastNote work={work} />}
             <div className="d-body">
               <Markdown body={doc.body} href={href} embeds={EMBEDS} />
             </div>

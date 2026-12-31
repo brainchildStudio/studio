@@ -28,7 +28,7 @@ People who want to make their own 3D icons in the same look as ours, without a d
 
 - Status: Live
 - Started: 2026-12-11
-- Tested in ChatGPT: a bicycle and an alarm clock in felt, a laptop and a potted plant in clay came out in the same look without changing the prompt. The tests used the same GPT image model as ChatGPT. Gemini has not been tested.
+- In tests, a bicycle and an alarm clock in felt, a laptop and a potted plant in clay came out in the same look without changing the prompt. The tests used the same GPT image model as ChatGPT. Gemini has not been tested.
 - Work page: [/works/icon-pack](/works/icon-pack)
 
 ## Next

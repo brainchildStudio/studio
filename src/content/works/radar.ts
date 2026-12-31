@@ -10,8 +10,8 @@ const work: Work = {
       ko: '이번 주 안에 직접 써 볼 수 있는 것만 싣는 공개 피드예요. 매일 유튜브 채널의 영상(최근 3일, 새 영상은 자막 포함)과 Hacker News 글을 모아요.'
     },
     {
-      en: 'A haiku model summarizes each item. A Claude Code skill, run through claude -p with a fixed reader profile, picks at most 5 a day. If the leak guard passes, the feed is committed, pushed and deployed to Vercel automatically. Collection runs from a scheduled computer, not a server.',
-      ko: '항목마다 haiku 모델이 요약해요. 독자 프로필을 고정하고 claude -p로 도는 Claude Code 스킬이 하루 최대 5개를 골라요. 유출 검사를 통과하면 자동으로 커밋, 푸시하고 Vercel로 배포해요. 수집은 서버가 아니라 예약된 컴퓨터에서 실행해요.'
+      en: 'A haiku model summarizes each item. A Claude Code skill, run through claude -p with a fixed reader profile, picks at most 5 a day. If the leak guard passes, the feed is committed, pushed and deployed to Cloudflare automatically. Collection runs from a scheduled computer, not a server.',
+      ko: '항목마다 haiku 모델이 요약해요. 독자 프로필을 고정하고 claude -p로 도는 Claude Code 스킬이 하루 최대 5개를 골라요. 유출 검사를 통과하면 자동으로 커밋, 푸시하고 Cloudflare로 배포해요. 수집은 서버가 아니라 예약된 컴퓨터에서 실행해요.'
     }
   ],
   features: [
@@ -25,8 +25,8 @@ const work: Work = {
     {
       title: { en: 'Card labels', ko: '카드 표시' },
       body: {
-        en: 'Effort (small, medium, large), key needed, video claim or post claim, and 1 to 3 of 9 topic tags.',
-        ko: '노력(작음, 보통, 큼), 키 필요 여부, 영상 주장인지 글 주장인지, 주제 태그 9개 중 1~3개를 달아요.'
+        en: 'Effort (small, medium, large), key needed, video claim or post claim, a Sponsored mark when the original says it was paid for, and 1 to 3 of 9 topic tags.',
+        ko: '노력(작음, 보통, 큼), 키 필요 여부, 영상 주장인지 글 주장인지, 원문이 밝힌 협찬 여부, 주제 태그 9개 중 1~3개를 달아요.'
       }
     },
     {
@@ -100,6 +100,12 @@ const work: Work = {
     }
   ],
   focus: { '/works/radar/cards.webp': 0.35, '/works/radar/criteria.webp': 0.3, '/works/radar/archive.webp': 0.3 },
+  phone: [
+    { src: '/works/radar/live.webp', crop: [80, 130, 640], cap: { en: 'Things to try today', ko: '오늘 써 볼 것' }, h: { en: 'Issue', ko: '이번 호' }, alt: { en: 'The latest issue of the feed, with the day\'s counts', ko: '이번 호 첫 화면. 오늘 써 볼 것과 수집, 넘긴 개수' } },
+    { src: '/works/radar/criteria.webp', crop: [80, 90, 900], cap: { en: 'What gets in or skipped', ko: '써 볼 것과 넘긴 것의 기준' } },
+    { src: '/works/radar/cards.webp', crop: [410, 230, 660], cap: { en: 'Where it helps, and effort', ko: '어디에 쓰나 한 줄과 노력' } },
+    { src: '/works/radar/archive.webp', crop: [80, 180, 800], cap: { en: 'Past issues by date', ko: '날짜순 지난 호' } }
+  ],
   quick: {
     line: 'https://radar.brainchild.studio/rss.xml',
     ask: {
@@ -170,8 +176,8 @@ const work: Work = {
       tab: { en: 'Summarize', ko: '요약' },
       title: { en: 'A small model reads the long text once', ko: '긴 글은 작은 모델이 한 번만 읽기' },
       body: {
-        en: 'Each item is summarized once by a haiku model, with transcripts capped at 12,000 characters, and the result is cached. The picking step then reads only these summaries, never full transcripts. Transcripts and article text are not published either, only a short summary and a link to the original.',
-        ko: '항목마다 haiku 모델이 한 번만 요약하고 결과를 저장해요. 자막은 12,000자까지만 읽어요. 고르기 단계는 자막 전문이 아니라 이 요약만 읽어요. 발행할 때도 자막과 본문은 싣지 않고, 두세 줄 요약과 원문 링크만 남겨요.'
+        en: 'Each item is summarized once by a haiku model, with transcripts capped at 12,000 characters, and the result is cached. The picking step reads these summaries with the opening of each original, and checks the first part of a transcript only when that is not enough. Transcripts and article text are not published either, only a short summary and a link to the original.',
+        ko: '항목마다 haiku 모델이 한 번만 요약하고 결과를 저장해요. 자막은 12,000자까지만 읽어요. 고르기 단계는 이 요약과 원문 앞부분을 읽고, 그걸로 모자랄 때만 자막 앞부분을 확인해요. 발행할 때도 자막과 본문은 싣지 않고, 두세 줄 요약과 원문 링크만 남겨요.'
       },
       chips: [
         { en: 'haiku', ko: 'haiku' },
@@ -234,8 +240,8 @@ const work: Work = {
       tab: { en: 'Publish', ko: '발행' },
       title: { en: 'A script checks, then publishes by itself', ko: '스크립트 검사, 통과하면 자동 발행' },
       body: {
-        en: 'Publishing is a plain script, not AI. It checks the day\'s JSON against a banned-word list kept outside the repo, plus file paths, email addresses, first-person wording and em-dashes. Only a day that passes is committed to the site repo and deployed to Vercel, and a day that fails is held back. Each day stays in Past issues.',
-        ko: '발행은 AI가 아니라 평범한 스크립트가 해요. 그날의 JSON을 레포 밖에 둔 금지어 목록, 파일 경로, 메일 주소, 1인칭 표현, 긴 줄표와 대조해요. 통과한 날만 사이트 레포에 커밋하고 Vercel로 배포하며, 걸리면 그날은 올리지 않아요. 올라간 호는 「지난 호」에 쌓여요.'
+        en: 'Publishing is a plain script, not AI. It checks the day\'s JSON against a banned-word list kept outside the repo, plus file paths, email addresses, first-person wording and em-dashes. Only a day that passes is committed to the site repo and deployed to Cloudflare, and a day that fails is held back. Each day stays in Past issues.',
+        ko: '발행은 AI가 아니라 평범한 스크립트가 해요. 그날의 JSON을 레포 밖에 둔 금지어 목록, 파일 경로, 메일 주소, 1인칭 표현, 긴 줄표와 대조해요. 통과한 날만 사이트 레포에 커밋하고 Cloudflare로 배포하며, 걸리면 그날은 올리지 않아요. 올라간 호는 「지난 호」에 쌓여요.'
       },
       chips: [
         { en: 'Leak check', ko: '유출 검사' },

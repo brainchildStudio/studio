@@ -22,7 +22,7 @@ export function stored(): string | null {
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [params] = useSearchParams();
-  const { search, hash } = useLocation();
+  const { search } = useLocation();
   const navigate = useNavigate();
   const lang = resolveLang(params.get('lang'), stored());
   const asked = explicitLang(params.get('lang'));
@@ -48,14 +48,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
       } catch {
         /* 저장이 막힌 환경에서는 주소만 바꾼다 */
       }
-      /* #자리 는 그대로 두고 쿼리만 바꾼다. 같은 글 위치에 머문다 */
+      /* #자리 는 그대로 두고 쿼리만 바꾼다. 공방은 라우터를 거치지 않고 #자리 를 바꾸므로 실제 주소에서 읽는다 */
       const p = new URLSearchParams(search);
       if (l === 'ko') p.set('lang', 'ko');
       else p.delete('lang');
       const q = p.toString();
-      navigate({ search: q ? '?' + q : '', hash }, { replace: true, preventScrollReset: true });
+      navigate({ search: q ? '?' + q : '', hash: window.location.hash }, { replace: true, preventScrollReset: true });
     },
-    [navigate, search, hash]
+    [navigate, search]
   );
 
   const value = useMemo<Ctx>(

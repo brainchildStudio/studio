@@ -1,7 +1,8 @@
 /* 내용 모델. 작업 하나 = works/<slug>.ts 한 파일 + public/works/<slug>/ 화면 */
 export type Lang = 'en' | 'ko';
 export type L = { en: string; ko: string };
-export type Status = 'live' | 'building' | 'private';
+/* past 는 새로 고치지 않고 예전 판만 열어 두는 지난 작업. 안내 글은 home.ts 의 PAST_NOTE */
+export type Status = 'live' | 'building' | 'private' | 'past';
 
 export type Block =
   | { t: 'shot'; src: string; w: number; h: number; alt: L }
@@ -78,6 +79,17 @@ export interface Quick {
   ask: L;
 }
 
+/* 폰 상세의 첫 그림 하나. 이름과 크기, 대체 글은 같은 그림을 쓰는 단계에서 온다 */
+export interface PhoneShot {
+  src: string;
+  /* 원본 그림에서 보일 자리: 왼쪽 x, 위 y, 폭 (px). 높이는 폭의 11/13 */
+  crop: [x: number, y: number, w: number];
+  cap: L;
+  /* 단계 이름 대신 쓸 이름 */
+  h?: L;
+  alt?: L;
+}
+
 export interface Work {
   /* id 는 작업 색(data-w)과 주소의 ?w= 에 쓰는 짧은 이름, slug 는 /works/<slug> */
   id: string;
@@ -101,6 +113,8 @@ export interface Work {
   flow?: { name: L; sub: L }[];
   /* 좁은 화면에서 키운 캡처의 처음 가로 위치 (0 왼쪽, 1 오른쪽) */
   focus?: Record<string, number>;
+  /* 폰 상세 맨 위에서 옆으로 넘겨 보는 그림. 가장 중요한 화면이 맨 앞 */
+  phone: PhoneShot[];
   quick: Quick;
   /* 쓰기 전에 걱정되는 것(비용, 필요한 것, 데이터, 닫힐 때, 코드)에 미리 답하는 4~6개. 없으면 구역이 안 보인다 */
   faq?: Faq[];

@@ -5,7 +5,7 @@ const meta: WorkLite = {
   id: 'wedge',
   slug: 'wedge',
   no: '05',
-  status: 'live',
+  status: 'past',
   name: { en: 'Wedge', ko: 'Wedge 웨지' },
   short: { en: 'A design workspace that agents read and get checked against', ko: '에이전트가 읽고 lint로 점검받는 팀 디자인 작업 웹이에요' },
   line: {

@@ -32,7 +32,7 @@ You get a Vite + React + TypeScript app with nine pages: home, tokens, component
 
 ## At a glance
 
-- Status: Live
+- Status: Past work
 - Started: 2026-12-07
 - Work page: [/works/wedge](/works/wedge)
 
