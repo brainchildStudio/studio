@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc"],
-  "ignorePatterns": ["public/atelier/draco/**", "public/tools/lotto/vendor/**", "public/tools/year-meal/vendor/**"],
+  "ignorePatterns": ["public/atelier/draco/**", "public/tools/lotto/vendor/**", "public/tools/year-meal/vendor/**", "public/tools/day-off/vendor/**"],
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]

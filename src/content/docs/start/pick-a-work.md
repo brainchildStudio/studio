@@ -34,3 +34,4 @@ order: 2
 - [100 New Restaurants](/docs/tools/opened-100): shows how many of 100 restaurants that opened in Seoul in the same year are still open. In Korean.
 - [One Lotto Ticket](/docs/tools/lotto): finds your numbers and the winning ones in a tower of 8.14 million tickets. In Korean.
 - [A Year on One Tray](/docs/tools/year-meal): pours a year of your rice, ramen, eggs, chicken and coffee onto one lunch tray, at true size. In Korean.
+- [2027 Stepping Stones](/docs/tools/day-off): place your leave days between Korean holidays in 2027 and see how long each break gets. In Korean.

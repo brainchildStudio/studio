@@ -79,5 +79,14 @@ export const TOOLS: Tool[] = [
     line: { en: 'Pour a year of your rice, ramen, eggs, chicken and coffee onto one lunch tray. In Korean.', ko: '1년 동안 먹은 밥, 라면, 달걀, 닭, 커피를 급식판 하나에 쏟아 담아 봐요' },
     cta: { en: 'Fill a tray', ko: '담아 보기' },
     icon: '<rect x="3" y="5" width="26" height="22" rx="4"/><rect x="6.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="13.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="20.5" y="8.5" width="5" height="5" rx="1.5"/><rect x="6.5" y="16.5" width="8.5" height="7" rx="2"/><rect x="17" y="16.5" width="8.5" height="7" rx="2"/>'
+  },
+  {
+    id: 'day-off',
+    status: 'live',
+    href: '/tools/day-off/',
+    name: { en: '2027 Stepping Stones', ko: '2027 징검다리' },
+    line: { en: 'Place your leave days between Korean holidays in 2027 and see how long each break gets. In Korean.', ko: '2027년 쉬는 날 사이에 연차를 돌처럼 놓고, 며칠을 이어 쉬는지 봐요' },
+    cta: { en: 'Place stones', ko: '돌 놓기' },
+    icon: '<ellipse cx="8" cy="25" rx="5" ry="3"/><rect x="12" y="13" width="9" height="6" rx="1.5"/><ellipse cx="24" cy="7" rx="5" ry="3"/><path d="M17 25h4M25 25h4M3 16h4M25 16h4M3 7h4M11 7h4"/>'
   }
 ];
